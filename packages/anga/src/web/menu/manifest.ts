@@ -47,9 +47,8 @@ export const menuManifest = defineManifest({
   ],
   tokens: [
     { name: "--anga-color-bg", description: "Menu surface." },
-    { name: "--anga-color-border", description: "Menu border." },
+    { name: "--anga-color-border-strong", description: "Menu border." },
     { name: "--anga-border-width", description: "Menu border weight." },
-    { name: "--anga-color-bg-subtle", description: "Focused item background." },
   ],
   a11y: {
     role: "menu / menuitem",
@@ -89,7 +88,7 @@ export const menuItemManifest = defineManifest({
   events: [],
   slots: [{ name: "", description: "(default) Item label and any inline content." }],
   parts: [],
-  tokens: [],
+  tokens: [{ name: "--anga-color-bg-subtle", description: "Focused item background." }],
   a11y: {
     role: "menuitem",
     aria: ["aria-disabled"],

@@ -16,6 +16,7 @@ export const dialogManifest = defineManifest({
     {
       name: "modal",
       type: "boolean",
+      attribute: false,
       default: true,
       description: "Uses showModal(): focus trap, inert background, top layer.",
     },
@@ -72,7 +73,6 @@ export const dialogManifest = defineManifest({
     { name: "--anga-color-bg", description: "Surface background." },
     { name: "--anga-radius-lg", description: "Surface corner radius." },
     { name: "--anga-border-width", description: "Surface border weight." },
-    { name: "--anga-z-modal", description: "Stacking for nested overlays." },
   ],
   a11y: {
     role: "dialog",
