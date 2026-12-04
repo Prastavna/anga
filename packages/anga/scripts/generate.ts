@@ -5,6 +5,9 @@
  * code": the source of truth is the custom element plus its manifest, and the
  * adapter is mechanical. Nothing here rewrites component logic.
  *
+ * The barrel files re-export every adapter. Per-component modules exist so a
+ * consumer can import one component without pulling in every custom element.
+ *
  * Run with `pnpm gen` (or `vpx ./scripts/generate.ts`).
  */
 import { writeFileSync } from "node:fs";
@@ -37,8 +40,13 @@ function modelEvent(manifest: ComponentManifest): string | undefined {
   return preferred?.name;
 }
 
+/** `anga-tab-panel` -> `tab-panel`; used for generated files and subpath exports. */
+function slugify(tag: string): string {
+  return tag.replace(/^anga-/, "");
+}
+
 function reactAdapter(entry: AdapterEntry): string {
-  const { manifest, className } = entry;
+  const { manifest, className, entry: elementEntry } = entry;
   // @lit/react wants an event map keyed by the React prop name.
   const events = manifest.events
     .filter((event) => event.react)
@@ -46,7 +54,12 @@ function reactAdapter(entry: AdapterEntry): string {
     .join("\n");
   const eventsBlock = events ? `  events: {\n${events}\n  },` : "  events: {},";
 
-  return `export const ${manifest.name} = createComponent({
+  return `import { createComponent } from "@lit/react";
+import * as React from "react";
+
+import { ${className} } from "../web/${elementEntry}";
+
+export const ${manifest.name} = createComponent({
   tagName: "${manifest.tag}",
   elementClass: ${className},
   react: React,
@@ -57,7 +70,7 @@ ${eventsBlock}
 }
 
 function vueAdapter(entry: AdapterEntry): string {
-  const { manifest } = entry;
+  const { manifest, entry: elementEntry } = entry;
   const props = manifest.props
     .map((prop) => {
       const attributeNote = prop.attribute === false ? " // property only" : "";
@@ -73,7 +86,10 @@ function vueAdapter(entry: AdapterEntry): string {
       ? `  model: { prop: "${model.name}", event: "${modelEventName}" },\n`
       : "";
 
-  return `export const ${manifest.name} = defineVueElement({
+  return `import "../web/${elementEntry}";
+import { defineVueElement } from "./runtime.ts";
+
+export const ${manifest.name} = defineVueElement({
   tag: "${manifest.tag}",
   name: "${manifest.tag
     .split("-")
@@ -86,34 +102,26 @@ ${modelLine}${propsBlock}
 }
 
 function writeReact(): void {
-  const entries = adapters
-    .map((entry) => `import { ${entry.className} } from "../web/${entry.entry}";`)
+  for (const entry of adapters) {
+    const slug = slugify(entry.manifest.tag);
+    writeFileSync(resolve(src, `react/${slug}.ts`), `${BANNER}\n${reactAdapter(entry)}`);
+  }
+  const exports = adapters
+    .map((entry) => `export { ${entry.manifest.name} } from "./${slugify(entry.manifest.tag)}.ts";`)
     .join("\n");
-  const components = adapters.map(reactAdapter).join("\n");
-
-  writeFileSync(
-    resolve(src, "react/index.ts"),
-    `${BANNER}
-import { createComponent } from "@lit/react";
-import * as React from "react";
-
-${entries}
-
-${components}`,
-  );
+  writeFileSync(resolve(src, "react/index.ts"), `${BANNER}\n${exports}\n`);
   console.log(`react: ${adapters.length} adapters`);
 }
 
 function writeVue(): void {
-  const components = adapters.map(vueAdapter).join("\n");
-  writeFileSync(
-    resolve(src, "vue/index.ts"),
-    `${BANNER}
-import "../web/index.ts";
-import { defineVueElement } from "./runtime.ts";
-
-${components}`,
-  );
+  for (const entry of adapters) {
+    const slug = slugify(entry.manifest.tag);
+    writeFileSync(resolve(src, `vue/${slug}.ts`), `${BANNER}\n${vueAdapter(entry)}`);
+  }
+  const exports = adapters
+    .map((entry) => `export { ${entry.manifest.name} } from "./${slugify(entry.manifest.tag)}.ts";`)
+    .join("\n");
+  writeFileSync(resolve(src, "vue/index.ts"), `${BANNER}\n${exports}\n`);
   console.log(`vue: ${adapters.length} adapters`);
 }
 
