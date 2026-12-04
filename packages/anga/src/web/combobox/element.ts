@@ -518,16 +518,40 @@ export class AngaCombobox extends AngaElement {
 
   private sync(): void {
     if (!this.internals) return;
-    this.setFormValue(this.value || null);
+    // An editable combobox is a text field: empty is a value, not an absent
+    // entry, so it matches native <input> FormData semantics.
+    this.setFormValue(this.value);
+
+    const input = this.inputEl;
+    const flags: ValidityStateFlags = {};
+    let message = "";
+
     if (this.required && !this.value) {
-      this.setValidity(
-        { valueMissing: true },
-        this.error || "Please select an option.",
-        this.inputEl ?? undefined,
-      );
-    } else {
-      this.setValidity({});
+      flags.valueMissing = true;
+      message = "Please select an option.";
     }
+
+    if (input && !input.validity.valid) {
+      const native = input.validity;
+      flags.badInput ||= native.badInput;
+      flags.patternMismatch ||= native.patternMismatch;
+      flags.rangeOverflow ||= native.rangeOverflow;
+      flags.rangeUnderflow ||= native.rangeUnderflow;
+      flags.stepMismatch ||= native.stepMismatch;
+      flags.tooLong ||= native.tooLong;
+      flags.tooShort ||= native.tooShort;
+      flags.typeMismatch ||= native.typeMismatch;
+      flags.valueMissing ||= native.valueMissing;
+      message ||= input.validationMessage;
+    }
+
+    const custom = this.customValidity || this.error;
+    if (custom) {
+      flags.customError = true;
+      message = custom;
+    }
+
+    this.setValidity(flags, message, input ?? undefined);
   }
 
   formResetCallback(): void {

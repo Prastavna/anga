@@ -211,15 +211,22 @@ export class AngaSwitch extends AngaElement {
   private sync(): void {
     if (!this.internals) return;
     this.setFormValue(this.checked ? this.value || "on" : null);
+
+    const control = this.renderRoot.querySelector<HTMLInputElement>(".native") ?? undefined;
+    const flags: ValidityStateFlags = {};
+    let message = "";
+
     if (this.required && !this.checked) {
-      this.setValidity(
-        { valueMissing: true },
-        "This setting must be enabled.",
-        this.renderRoot.querySelector<HTMLElement>(".native") ?? undefined,
-      );
-    } else {
-      this.setValidity({});
+      flags.valueMissing = true;
+      message = "This setting must be enabled.";
     }
+
+    if (this.customValidity) {
+      flags.customError = true;
+      message = this.customValidity;
+    }
+
+    this.setValidity(flags, message, control);
   }
 
   protected override updated(): void {

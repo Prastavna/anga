@@ -237,16 +237,40 @@ export class AngaInput extends AngaElement {
 
   private sync(): void {
     if (!this.internals) return;
-    this.setFormValue(this.value ? this.value : null);
+    // A text field is a successful control even when empty, matching native
+    // <input> FormData semantics.
+    this.setFormValue(this.value);
+
+    const input = this.renderRoot.querySelector<HTMLInputElement>("input") ?? undefined;
+    const flags: ValidityStateFlags = {};
+    let message = "";
+
     if (this.required && !this.value) {
-      this.setValidity(
-        { valueMissing: true },
-        this.error || "Please fill out this field.",
-        this.renderRoot.querySelector<HTMLElement>("input") ?? undefined,
-      );
-    } else {
-      this.setValidity({});
+      flags.valueMissing = true;
+      message = "Please fill out this field.";
     }
+
+    if (input && !input.validity.valid) {
+      const native = input.validity;
+      flags.badInput ||= native.badInput;
+      flags.patternMismatch ||= native.patternMismatch;
+      flags.rangeOverflow ||= native.rangeOverflow;
+      flags.rangeUnderflow ||= native.rangeUnderflow;
+      flags.stepMismatch ||= native.stepMismatch;
+      flags.tooLong ||= native.tooLong;
+      flags.tooShort ||= native.tooShort;
+      flags.typeMismatch ||= native.typeMismatch;
+      flags.valueMissing ||= native.valueMissing;
+      message ||= input.validationMessage;
+    }
+
+    const custom = this.customValidity || this.error;
+    if (custom) {
+      flags.customError = true;
+      message = custom;
+    }
+
+    this.setValidity(flags, message, input);
   }
 
   protected override updated(): void {
