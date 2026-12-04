@@ -29,6 +29,13 @@ export function positionFloating(
   if (typeof window === "undefined") return;
 
   const a = anchor.getBoundingClientRect();
+
+  // Leave the UA popover box (`inset: 0`) before measuring. A fixed popover
+  // with `inline-size: auto` stretches to the viewport while its insets are
+  // still 0, so measuring first reads the viewport width and the horizontal
+  // clamp pins the surface to the left edge on its first open.
+  Object.assign(floating.style, { position: "fixed", inset: "auto", margin: "0" });
+
   const f = floating.getBoundingClientRect();
   const vw = document.documentElement.clientWidth;
   const vh = document.documentElement.clientHeight;
@@ -81,11 +88,8 @@ export function positionFloating(
   top = Math.min(Math.max(8, top), Math.max(8, vh - f.height - 8));
 
   Object.assign(floating.style, {
-    position: "fixed",
-    inset: "auto",
     top: `${Math.round(top)}px`,
     left: `${Math.round(left)}px`,
-    margin: "0",
   });
   floating.dataset.placement = side;
 }
