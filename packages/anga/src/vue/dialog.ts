@@ -8,7 +8,7 @@ export const Dialog = defineVueElement({
   name: "AngaDialog",
   props: {
     open: Boolean,
-    modal: Boolean,
+    modal: Boolean, // property only
     closable: Boolean,
     label: String,
     closeLabel: String,

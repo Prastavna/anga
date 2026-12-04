@@ -46,13 +46,12 @@ export const tabsManifest = defineManifest({
   ],
   parts: [
     { name: "tablist", description: "The element carrying role=tablist." },
-    { name: "tabs", description: "Wrapper around the tab slot." },
     { name: "panels", description: "Wrapper around the panels." },
   ],
   tokens: [
-    { name: "--anga-color-accent", description: "Selected tab indicator." },
     { name: "--anga-color-border", description: "Tab list divider." },
     { name: "--anga-border-width", description: "Tab list divider weight." },
+    { name: "--anga-space-6", description: "Gap between tabs." },
   ],
   a11y: {
     role: "tablist / tab / tabpanel",
@@ -80,7 +79,12 @@ export const tabManifest = defineManifest({
   summary: "A single tab in an <anga-tabs> tab list.",
   status: "stable",
   props: [
-    { name: "panel", type: "string", description: "Name of the panel this tab controls." },
+    {
+      name: "panel",
+      type: "string",
+      reflect: true,
+      description: "Name of the panel this tab controls.",
+    },
     {
       name: "disabled",
       type: "boolean",

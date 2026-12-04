@@ -6,8 +6,10 @@
  * touching `window` or a live document.
  */
 import assert from "node:assert/strict";
+import { gzipSync } from "node:zlib";
 import { html } from "lit";
 import { manifests, renderToString } from "../src/ssr/index.ts";
+import { adapters } from "../src/registry.ts";
 
 const DSD = 'shadowrootmode="open"';
 
@@ -74,6 +76,26 @@ const cases: Case[] = [
     </anga-tooltip>`,
     contains: ['role="tooltip"', "Deletes the project"],
   },
+  {
+    tag: "anga-tab",
+    template: html`<anga-tab panel="one">One</anga-tab>`,
+    contains: ['role="tab"', "One"],
+  },
+  {
+    tag: "anga-tab-panel",
+    template: html`<anga-tab-panel name="one">Panel one</anga-tab-panel>`,
+    contains: ['role="tabpanel"', "Panel one"],
+  },
+  {
+    tag: "anga-menu-item",
+    template: html`<anga-menu-item value="a">Alpha</anga-menu-item>`,
+    contains: ['role="menuitem"', "Alpha"],
+  },
+  {
+    tag: "anga-menu-separator",
+    template: html`<anga-menu-separator></anga-menu-separator>`,
+    contains: ['role="separator"'],
+  },
 ];
 
 let failures = 0;
@@ -94,7 +116,25 @@ for (const testCase of cases) {
   }
 }
 
-assert.equal(manifests.length, 11, "every element is in the manifest registry");
+assert.equal(manifests.length, adapters.length, "every adapter is in the manifest registry");
+
+const repeated = await renderToString(html`
+  ${Array.from({ length: 10 }, () => html`<anga-input label="Email" name="email"></anga-input>`)}
+`);
+const repeatedGzip = gzipSync(Buffer.from(repeated)).length;
+assert.ok(
+  repeatedGzip < 4096,
+  `SSR payload regressed: 10 inputs are ${repeatedGzip} bytes gzipped`,
+);
+console.log(`ok  SSR payload: 10 inputs, ${repeatedGzip} bytes gzipped`);
+const missingCases = adapters.filter(
+  (adapter) => !cases.some((testCase) => testCase.tag === adapter.manifest.tag),
+);
+assert.deepEqual(
+  missingCases.map((adapter) => adapter.manifest.tag),
+  [],
+  "every element has an SSR case",
+);
 console.log(`ok  ${manifests.length} manifests`);
 
 if (failures > 0) {

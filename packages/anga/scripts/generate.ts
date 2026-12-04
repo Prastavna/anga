@@ -48,16 +48,19 @@ function slugify(tag: string): string {
 function reactAdapter(entry: AdapterEntry): string {
   const { manifest, className, entry: elementEntry } = entry;
   // @lit/react wants an event map keyed by the React prop name.
-  const events = manifest.events
-    .filter((event) => event.react)
+  const reactEvents = manifest.events.filter((event) => event.react);
+  const events = reactEvents
     .map((event) => {
       const eventType = event.detail ? `CustomEvent<${event.detail}>` : "Event";
       return `    ${event.react}: "${event.name}" as EventName<${eventType}>,`;
     })
     .join("\n");
   const eventsBlock = events ? `  events: {\n${events}\n  },` : "  events: {},";
+  const importLine = reactEvents.length
+    ? 'import { createComponent, type EventName } from "@lit/react";'
+    : 'import { createComponent } from "@lit/react";';
 
-  return `import { createComponent, type EventName } from "@lit/react";
+  return `${importLine}
 import * as React from "react";
 
 import { ${className} } from "../web/${elementEntry}";
