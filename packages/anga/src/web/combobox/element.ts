@@ -515,6 +515,10 @@ export class AngaCombobox extends AngaElement {
       }
     }
 
+    if (this.open && (changed.has("query") || changed.has("options"))) {
+      this.positionPanel();
+    }
+
     if (changed.has("activeIndex") && this.open && this.activeIndex >= 0) {
       const option = this.renderRoot.querySelector<HTMLElement>(
         `[id="${this.optionId(this.activeIndex)}"]`,
