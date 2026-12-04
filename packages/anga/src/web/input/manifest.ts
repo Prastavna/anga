@@ -95,6 +95,7 @@ export const inputManifest = defineManifest({
   ],
   tokens: [
     { name: "--anga-control-height", description: "Height of the control." },
+    { name: "--anga-border-width", description: "Border weight." },
     { name: "--anga-color-border", description: "Default border colour." },
     { name: "--anga-color-accent", description: "Border/focus colour when active." },
   ],

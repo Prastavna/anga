@@ -78,7 +78,8 @@ export class AngaInput extends AngaElement {
         padding-inline: var(--anga-control-padding, 0.625rem);
         background: var(--anga-color-bg, #fff);
         color: var(--anga-color-fg, CanvasText);
-        border: 1px solid var(--anga-color-border-strong, oklch(0.829 0.025 265.6));
+        border: var(--anga-border-width, 1px) solid
+          var(--anga-color-border-strong, oklch(0.829 0.025 265.6));
         border-radius: var(--anga-radius-md, 0rem);
         transition:
           border-color 120ms ease,

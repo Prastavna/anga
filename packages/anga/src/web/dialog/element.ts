@@ -132,7 +132,8 @@ export class AngaDialog extends AngaElement {
         max-block-size: calc(100dvh - 2rem);
         background: var(--anga-color-bg, #fff);
         color: var(--anga-color-fg, #101319);
-        border: 1px solid var(--anga-color-border, oklch(0.891 0.016 266.3));
+        border: var(--anga-border-width, 1px) solid
+          var(--anga-color-border, oklch(0.891 0.016 266.3));
         border-radius: var(--anga-radius-lg, 0rem);
         box-shadow: var(--anga-shadow-dialog, 0 18px 48px -12px oklch(0.251 0.05 265 / 0.28));
         overflow: hidden;
@@ -165,7 +166,8 @@ export class AngaDialog extends AngaElement {
       }
 
       .header[data-has-title="true"] {
-        border-block-end: 1px solid var(--anga-color-border, oklch(0.891 0.016 266.3));
+        border-block-end: var(--anga-border-width, 1px) solid
+          var(--anga-color-border, oklch(0.891 0.016 266.3));
       }
 
       .title {
@@ -217,7 +219,8 @@ export class AngaDialog extends AngaElement {
         justify-content: flex-end;
         gap: var(--anga-space-2, 0.5rem);
         padding: var(--anga-space-3, 0.75rem) var(--anga-space-5, 1.25rem);
-        border-block-start: 1px solid var(--anga-color-border, oklch(0.891 0.016 266.3));
+        border-block-start: var(--anga-border-width, 1px) solid
+          var(--anga-color-border, oklch(0.891 0.016 266.3));
         background: color-mix(in oklab, var(--anga-color-bg-subtle, #f0f0f0) 40%, transparent);
       }
 

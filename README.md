@@ -45,9 +45,9 @@ behavioural specs against all three. Adding a component means writing the elemen
 the manifest, and one spec — the adapters and docs follow.
 
 A design system is the same idea applied to styling: a file of `--anga-*` custom
-properties plus one attribute. Morning Edition is the default; `soft` and
-`compact` ship as presets, and the playground can switch between them live. See
-`docs/theming.md`.
+properties plus one attribute. Morning Edition is the default; `soft`, `compact`
+and the riso-print `funky` ship as presets, and the playground can switch between
+them live. See `docs/theming.md`.
 
 Start with `docs/adr/0001-architecture.md`, then
 `packages/anga/src/web/input/element.ts` for the shape of a form control and

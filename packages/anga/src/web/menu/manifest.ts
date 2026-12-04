@@ -48,6 +48,7 @@ export const menuManifest = defineManifest({
   tokens: [
     { name: "--anga-color-bg", description: "Menu surface." },
     { name: "--anga-color-border", description: "Menu border." },
+    { name: "--anga-border-width", description: "Menu border weight." },
     { name: "--anga-color-bg-subtle", description: "Focused item background." },
   ],
   a11y: {

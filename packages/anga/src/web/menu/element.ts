@@ -64,7 +64,8 @@ export class AngaMenu extends AngaElement {
         overflow: auto;
         background: var(--anga-color-bg, #fff);
         color: var(--anga-color-fg, inherit);
-        border: 1px solid var(--anga-color-border-strong, oklch(0.829 0.025 265.6));
+        border: var(--anga-border-width, 1px) solid
+          var(--anga-color-border-strong, oklch(0.829 0.025 265.6));
         border-radius: var(--anga-radius-md, 0rem);
         box-shadow: var(--anga-shadow-popover, 0 12px 32px -8px oklch(0.251 0.05 265 / 0.24));
       }

@@ -36,6 +36,7 @@
   --anga-color-accent: var(--primary, oklch(0.289 0.062 263.9));
   --anga-color-accent-fg: var(--primary-foreground, oklch(1 0 0));
   --anga-color-danger: var(--destructive, oklch(0.53 0.207 22.3));
+  --anga-color-danger-fg: var(--destructive-foreground, oklch(1 0 0));
   --anga-color-ring: var(--ring, oklch(0.548 0.085 267.5));
 
   --anga-color-gain: var(--gain, oklch(0.515 0.112 156.4));

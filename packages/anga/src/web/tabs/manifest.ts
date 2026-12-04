@@ -52,6 +52,7 @@ export const tabsManifest = defineManifest({
   tokens: [
     { name: "--anga-color-accent", description: "Selected tab indicator." },
     { name: "--anga-color-border", description: "Tab list divider." },
+    { name: "--anga-border-width", description: "Tab list divider weight." },
   ],
   a11y: {
     role: "tablist / tab / tabpanel",
