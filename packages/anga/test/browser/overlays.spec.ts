@@ -44,8 +44,8 @@ test("combobox listbox is a visible top-layer surface under the control", async 
 });
 
 test("menu opens in the top layer, moves focus and selects", async ({ page }) => {
-  const trigger = page.locator("anga-menu [slot='trigger']");
-  const panel = page.locator("anga-menu [role='menu']");
+  const trigger = page.locator("#actions [slot='trigger']");
+  const panel = page.locator("#actions [role='menu']");
 
   await trigger.click();
   await expect(panel).toBeVisible();
@@ -56,7 +56,7 @@ test("menu opens in the top layer, moves focus and selects", async ({ page }) =>
   expect(panelBox!.y).toBeGreaterThan(triggerBox!.y);
 
   // Focus starts on the first item; ArrowDown moves to Duplicate.
-  await expect(page.locator("anga-menu").getByRole("menuitem")).toHaveCount(4);
+  await expect(page.locator("#actions").getByRole("menuitem")).toHaveCount(4);
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
   await expect(panel).toBeHidden();

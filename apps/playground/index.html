@@ -19,7 +19,7 @@
         }
       })();
     </script>
-    <link rel="stylesheet" href="/src/demo.css" />
+    <link rel="stylesheet" href="/src/app.css" />
   </head>
   <body>
     <header class="masthead">
@@ -231,6 +231,61 @@
           because slotted content sits outside the dialog's DOM subtree.
         </p>
         <button id="open-dialog" class="button" type="button">Delete project</button>
+      </section>
+
+      <section class="section" aria-labelledby="tailwind-title">
+        <div class="section__head">
+          <h2 id="tailwind-title" class="section__title">Tailwind</h2>
+          <p class="anga-eyebrow">Section 06 · tokens &amp; parts</p>
+        </div>
+        <p class="lede">
+          Tailwind styles the page and your slotted content. Components follow the same theme
+          through
+          <code>--anga-*</code> tokens, which inherit across the shadow boundary.
+        </p>
+
+        <div class="stack">
+          <!-- A token utility, then an arbitrary property. Both land on the host
+               and inherit into the shadow root; no internal class is touched. -->
+          <anga-input
+            class="anga-tall anga-brand [--anga-radius-md:0.75rem]"
+            label="Tailwind tokens"
+            hint="anga-tall and anga-brand are utilities; the radius is an arbitrary property."
+            placeholder="Taller, rounder, blue"
+          ></anga-input>
+
+          <!-- Slotted content is ordinary light DOM, so every utility works. -->
+          <anga-tabs label="Tailwind panels" value="one">
+            <anga-tab slot="tab" panel="one">One</anga-tab>
+            <anga-tab slot="tab" panel="two">Two</anga-tab>
+            <anga-tab-panel name="one">
+              <p class="rounded-[var(--anga-radius-md)] bg-muted p-4 text-muted-foreground">
+                Slotted content is light DOM. Utilities like <code>bg-muted</code> and
+                <code>text-muted-foreground</code> work exactly as they do anywhere else.
+              </p>
+            </anga-tab-panel>
+            <anga-tab-panel name="two">
+              <p class="text-gain">
+                Theme colours are utilities too: <span class="font-mono">text-gain</span>,
+                <span class="text-loss">text-loss</span>,
+                <span class="text-pending">text-pending</span>.
+              </p>
+            </anga-tab-panel>
+          </anga-tabs>
+
+          <!-- ::part() is the structural escape hatch. Tailwind can target it
+               with an arbitrary variant; tokens are still the preferred path. -->
+          <anga-menu
+            class="[&::part(panel)]:rounded-[var(--anga-radius-lg)] [&::part(panel)]:shadow-xl"
+            label="Tailwind menu"
+          >
+            <button slot="trigger" class="button button--outline" type="button">
+              Menu with a Tailwind panel
+            </button>
+            <anga-menu-item value="rounded">The panel is rounded with ::part()</anga-menu-item>
+            <anga-menu-item value="shadow">Its shadow is a Tailwind utility</anga-menu-item>
+          </anga-menu>
+        </div>
       </section>
     </main>
 

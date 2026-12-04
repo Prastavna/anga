@@ -1,10 +1,6 @@
 import "@fontsource-variable/red-hat-display";
 import "@fontsource-variable/red-hat-text";
 import "@fontsource-variable/red-hat-mono";
-import "@prastavna/anga/styles.css";
-import "@prastavna/anga/themes/soft.css";
-import "@prastavna/anga/themes/compact.css";
-import "@prastavna/anga/themes/funky.css";
 import "@prastavna/anga/web";
 
 const status = document.querySelector<HTMLOutputElement>("#status")!;
