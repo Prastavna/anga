@@ -185,6 +185,49 @@ test("fieldset disabling does not overwrite the author disabled state", async ({
   expect(result.after).toEqual(publicState);
 });
 
+test("switch restores its markup default on form reset", async ({ page }) => {
+  const result = await page.evaluate(async () => {
+    const checkedForm = document.createElement("form");
+    checkedForm.innerHTML = `<anga-switch name="a" label="A" checked></anga-switch>`;
+    document.body.append(checkedForm);
+    const checked = checkedForm.querySelector("anga-switch") as HTMLElement & {
+      checked: boolean;
+      updateComplete: Promise<unknown>;
+    };
+    await checked.updateComplete;
+    const checkedBefore = checked.checked;
+    checkedForm.reset();
+    await checked.updateComplete;
+    const checkedAfter = checked.checked;
+    checkedForm.remove();
+
+    const plainForm = document.createElement("form");
+    plainForm.innerHTML = `<anga-switch name="b" label="B"></anga-switch>`;
+    document.body.append(plainForm);
+    const plain = plainForm.querySelector("anga-switch") as HTMLElement & {
+      checked: boolean;
+      updateComplete: Promise<unknown>;
+    };
+    await plain.updateComplete;
+    plain.shadowRoot!.querySelector<HTMLInputElement>("input")!.click();
+    await plain.updateComplete;
+    const toggled = plain.checked;
+    plainForm.reset();
+    await plain.updateComplete;
+    const reset = plain.checked;
+    plainForm.remove();
+
+    return { checkedBefore, checkedAfter, toggled, reset };
+  });
+
+  expect(result).toEqual({
+    checkedBefore: true,
+    checkedAfter: true,
+    toggled: true,
+    reset: false,
+  });
+});
+
 test("switch toggles with Space and participates in the form", async ({ page }) => {
   await page.evaluate(async () => {
     const form = document.createElement("form");

@@ -31,6 +31,8 @@ export class AngaSwitch extends AngaElement {
   declare size: string;
 
   private readonly ids: { control: string; hint: string };
+  private defaultChecked = false;
+  private defaultCaptured = false;
 
   private get isDisabled(): boolean {
     return this.disabled || this.disabledByForm;
@@ -48,6 +50,17 @@ export class AngaSwitch extends AngaElement {
     this.disabled = false;
     this.required = false;
     this.size = "md";
+  }
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    if (!this.defaultCaptured) {
+      // Capture the markup default before Lit reflects user changes back to
+      // the attribute. `checked` is reflected for styling, so reading the
+      // attribute during reset would return the *current* state.
+      this.defaultChecked = this.hasAttribute("checked");
+      this.defaultCaptured = true;
+    }
   }
 
   static override styles = [
@@ -214,8 +227,14 @@ export class AngaSwitch extends AngaElement {
   }
 
   formResetCallback(): void {
-    this.checked = this.hasAttribute("checked") && this.getAttribute("checked") === "true";
+    this.checked = this.defaultChecked;
     this.sync();
+  }
+
+  formStateRestoreCallback(state: string | File | FormData | null): void {
+    if (typeof state === "string") {
+      this.checked = state === this.value || state === "on";
+    }
   }
 }
 
