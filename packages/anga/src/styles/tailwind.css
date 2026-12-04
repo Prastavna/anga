@@ -1,0 +1,83 @@
+/*
+ * Optional Tailwind bridge.
+ *
+ * ANGA renders into shadow roots, so a `class` on a component cannot reach its
+ * internals. Tailwind therefore styles two things:
+ *
+ *   1. your own markup — page chrome, slotted content and layout; and
+ *   2. the `--anga-*` token layer — which inherits into every component.
+ *
+ * Import it after the Tailwind entry point and after ANGA's own stylesheet:
+ *
+ *   @import "tailwindcss";
+ *   @import "@prastavna/anga/styles.css";
+ *   @import "@prastavna/anga/tailwind.css";
+ *
+ * Then `bg-background`, `text-muted-foreground`, `border-border` and friends
+ * follow the active design system and day/night edition. To re-theme a
+ * component, set a token on an ancestor or on the host itself:
+ *
+ *   <anga-input class="[--anga-color-border-strong:var(--color-blue-500)]" />
+ *   <anga-dialog class="[&::part(surface)]:rounded-2xl" />
+ *
+ * Components keep their internals in Lit CSS on purpose: tokens and `::part()`
+ * are the versionable styling API, internal class names are not.
+ */
+
+/* Colour. `inline` keeps the utility value as the token reference, so a
+ * subtree that re-themes an ancestor updates the utilities too. */
+@theme inline {
+  --color-background: var(--anga-color-bg);
+  --color-foreground: var(--anga-color-fg);
+  --color-card: var(--anga-color-bg);
+  --color-card-foreground: var(--anga-color-fg);
+  --color-muted: var(--anga-color-bg-subtle);
+  --color-muted-foreground: var(--anga-color-fg-muted);
+  --color-primary: var(--anga-color-accent);
+  --color-primary-foreground: var(--anga-color-accent-fg);
+  --color-secondary: var(--anga-color-bg-subtle);
+  --color-secondary-foreground: var(--anga-color-fg);
+  --color-accent: var(--anga-color-bg-subtle);
+  --color-accent-foreground: var(--anga-color-fg);
+  --color-destructive: var(--anga-color-danger);
+  --color-destructive-foreground: var(--anga-color-danger-fg);
+  --color-border: var(--anga-color-border);
+  --color-input: var(--anga-color-border-strong);
+  --color-ring: var(--anga-color-ring);
+
+  /* Market semantics. */
+  --color-gain: var(--anga-color-gain);
+  --color-loss: var(--anga-color-loss);
+  --color-pending: var(--anga-color-pending);
+  --color-pending-foreground: var(--anga-color-pending-fg);
+  --color-carbon: var(--anga-color-carbon);
+
+  /* Type. */
+  --font-sans: var(--anga-font-family);
+  --font-heading: var(--anga-font-heading);
+  --font-mono: var(--anga-font-mono);
+  --text-xs: var(--anga-font-size-xs);
+  --text-sm: var(--anga-font-size-sm);
+  --text-md: var(--anga-font-size-md);
+  --text-lg: var(--anga-font-size-lg);
+
+  /* Theme geometry, namespaced so the stock `rounded-*` scale is untouched. */
+  --radius-anga-sm: var(--anga-radius-sm);
+  --radius-anga-md: var(--anga-radius-md);
+  --radius-anga-lg: var(--anga-radius-lg);
+  --radius-anga-pill: var(--anga-radius-pill);
+
+  /* Control heights: `h-control`, `h-control-sm`, `h-control-lg`. */
+  --spacing-control: var(--anga-control-height);
+  --spacing-control-sm: var(--anga-control-height-sm);
+  --spacing-control-lg: var(--anga-control-height-lg);
+}
+
+/* Day/night edition, matching the selectors in anga.css. */
+@custom-variant anga-dark (&:where(.dark, .dark *, [data-anga-theme="dark"], [data-anga-theme="dark"] *));
+
+/* Design-system presets. Use these to make page chrome follow the switcher. */
+@custom-variant anga-morning (&:where([data-anga-style="morning"], [data-anga-style="morning"] *));
+@custom-variant anga-soft (&:where([data-anga-style="soft"], [data-anga-style="soft"] *));
+@custom-variant anga-compact (&:where([data-anga-style="compact"], [data-anga-style="compact"] *));
+@custom-variant anga-funky (&:where([data-anga-style="funky"], [data-anga-style="funky"] *));

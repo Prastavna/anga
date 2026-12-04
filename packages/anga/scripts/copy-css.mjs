@@ -8,7 +8,14 @@ const outDir = resolve(here, "../dist");
 
 mkdirSync(outDir, { recursive: true });
 
-for (const file of ["anga.css", "shadcn.css", "soft.css", "compact.css", "funky.css"]) {
+for (const file of [
+  "anga.css",
+  "tailwind.css",
+  "shadcn.css",
+  "soft.css",
+  "compact.css",
+  "funky.css",
+]) {
   copyFileSync(resolve(here, `../src/styles/${file}`), resolve(outDir, file));
   console.log(`styles: dist/${file}`);
 }
