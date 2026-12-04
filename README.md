@@ -47,7 +47,9 @@ the manifest, and one spec — the adapters and docs follow.
 A design system is the same idea applied to styling: a file of `--anga-*` custom
 properties plus one attribute. Morning Edition is the default; `soft`, `compact`
 and the riso-print `funky` ship as presets, and the playground can switch between
-them live. See `docs/theming.md`.
+them live. Tailwind apps can load `@prastavna/anga/tailwind.css` to map the same
+tokens into utilities, token-setting utilities and `::part()` variants. See
+`docs/theming.md`.
 
 Start with `docs/adr/0001-architecture.md`, then
 `packages/anga/src/web/input/element.ts` for the shape of a form control and
