@@ -52,8 +52,8 @@ jobs:
       - name: Build
         run: pnpm build
 
-      - name: Install Chromium
-        run: pnpm --filter @prastavna/anga exec playwright install --with-deps chromium
+      - name: Install browsers
+        run: pnpm --filter @prastavna/anga exec playwright install --with-deps chromium firefox webkit
 
       - name: Browser tests
         run: pnpm test:e2e
