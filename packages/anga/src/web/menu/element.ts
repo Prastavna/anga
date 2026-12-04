@@ -125,6 +125,8 @@ export class AngaMenu extends AngaElement {
     if (!this.open) return;
     this.open = false;
     this.focusAfterOpen = "none";
+    this.typeahead = "";
+    if (typeof window !== "undefined") window.clearTimeout(this.typeaheadTimer);
     if (restoreFocus) this.triggerEl?.focus();
   }
 
@@ -160,6 +162,7 @@ export class AngaMenu extends AngaElement {
   private select(item: AngaMenuItem): void {
     if (item.disabled) return;
     this.emit("select", { value: item.value });
+    this.typeahead = "";
     if (this.closeOnSelect) this.closeMenu(true);
   }
 
