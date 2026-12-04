@@ -63,12 +63,7 @@ describe("react adapters", () => {
   it("maps props to element properties and events to handlers", async () => {
     const seen: Array<{ value: string }> = [];
     const { container } = render(
-      <Input
-        label="Email"
-        hint="h"
-        required
-        onInput={(event: Event) => seen.push((event as CustomEvent<{ value: string }>).detail)}
-      />,
+      <Input label="Email" hint="h" required onInput={(event) => seen.push(event.detail)} />,
     );
     const element = container.querySelector("anga-input") as AngaInput;
     await flush(element)();

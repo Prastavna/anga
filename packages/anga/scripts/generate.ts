@@ -50,11 +50,14 @@ function reactAdapter(entry: AdapterEntry): string {
   // @lit/react wants an event map keyed by the React prop name.
   const events = manifest.events
     .filter((event) => event.react)
-    .map((event) => `    ${event.react}: "${event.name}",`)
+    .map((event) => {
+      const eventType = event.detail ? `CustomEvent<${event.detail}>` : "Event";
+      return `    ${event.react}: "${event.name}" as EventName<${eventType}>,`;
+    })
     .join("\n");
   const eventsBlock = events ? `  events: {\n${events}\n  },` : "  events: {},";
 
-  return `import { createComponent } from "@lit/react";
+  return `import { createComponent, type EventName } from "@lit/react";
 import * as React from "react";
 
 import { ${className} } from "../web/${elementEntry}";
