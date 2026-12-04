@@ -54,10 +54,10 @@ const cases: Case[] = [
   },
   {
     tag: "anga-dialog",
-    template: html`<anga-dialog label="Delete project">
+    template: html`<anga-dialog label="Delete project" open>
       <p>Body</p>
     </anga-dialog>`,
-    contains: ["<dialog", 'part="body"'],
+    contains: ["<dialog", 'part="body"', "open"],
   },
   {
     tag: "anga-menu",

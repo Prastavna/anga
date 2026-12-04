@@ -1,7 +1,6 @@
 import { css, html, nothing } from "lit";
 import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
-import { nextId } from "../../core/ids.ts";
 import { baseStyles } from "../../core/styles.ts";
 import { dialogManifest } from "./manifest.ts";
 
@@ -87,8 +86,8 @@ export class AngaDialog extends AngaElement {
   declare hasFooter: boolean;
   declare titleText: string;
 
-  private readonly titleId = nextId("anga-dialog-title");
   private scrollLocked = false;
+  private upgradingModal = false;
   private observer: MutationObserver | null = null;
 
   constructor() {
@@ -297,28 +296,59 @@ export class AngaDialog extends AngaElement {
   }
 
   protected override updated(changed: Map<string, unknown>): void {
-    if (changed.has("open")) this.syncOpen();
+    if (changed.has("open") || changed.has("modal")) this.syncOpen();
+  }
+
+  private isModalOpen(dialog: HTMLDialogElement): boolean {
+    try {
+      return dialog.matches(":modal");
+    } catch {
+      return false;
+    }
   }
 
   private syncOpen(): void {
     const dialog = this.dialogEl;
     if (!dialog) return;
 
-    if (this.open && !dialog.open) {
-      if (this.modal) {
+    if (this.open) {
+      if (dialog.open) {
+        // SSR renders `open` as a plain attribute, which is non-modal. Upgrade
+        // it to the top layer once the element is live.
+        if (this.modal && !this.isModalOpen(dialog)) {
+          this.upgradingModal = true;
+          dialog.close();
+          try {
+            dialog.showModal();
+          } catch {
+            dialog.show();
+          }
+          queueMicrotask(() => {
+            this.upgradingModal = false;
+          });
+        } else if (!this.modal && this.isModalOpen(dialog)) {
+          this.upgradingModal = true;
+          dialog.close();
+          dialog.show();
+          queueMicrotask(() => {
+            this.upgradingModal = false;
+          });
+        }
+      } else if (this.modal) {
         try {
           dialog.showModal();
         } catch {
           dialog.show();
         }
-        if (!this.scrollLocked) {
-          lockScroll();
-          this.scrollLocked = true;
-        }
       } else {
         dialog.show();
       }
-    } else if (!this.open && dialog.open) {
+
+      if (this.modal && !this.scrollLocked) {
+        lockScroll();
+        this.scrollLocked = true;
+      }
+    } else if (dialog.open) {
       dialog.close();
     }
   }
@@ -342,6 +372,9 @@ export class AngaDialog extends AngaElement {
   }
 
   private onNativeClose = (): void => {
+    // A modal upgrade briefly closes and reopens the dialog. Ignore the close
+    // event while that is in progress, or if the dialog is already open again.
+    if (this.upgradingModal || this.dialogEl?.open) return;
     if (this.scrollLocked) {
       unlockScroll();
       this.scrollLocked = false;
@@ -386,11 +419,14 @@ export class AngaDialog extends AngaElement {
 
   override render() {
     const showHeader = this.hasTitle || this.closable;
-    const label = this.label || this.titleText;
+    // A slotted title is the accessible name; the label attribute is the
+    // fallback for a title-less dialog.
+    const label = this.titleText || this.label;
 
     return html`
       <dialog
         part="dialog"
+        ?open=${this.open}
         aria-modal=${this.modal ? "true" : nothing}
         aria-label=${label || nothing}
         @cancel=${this.onCancel}
@@ -404,7 +440,7 @@ export class AngaDialog extends AngaElement {
             data-has-title=${String(this.hasTitle)}
             ?hidden=${!showHeader}
           >
-            <div class="title" part="title" id=${this.titleId}>
+            <div class="title" part="title">
               <slot name="title" @slotchange=${this.onTitleSlot}></slot>
             </div>
             ${
