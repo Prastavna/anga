@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 /**
@@ -353,4 +354,12 @@ test("switch toggles with Space and participates in the form", async ({ page }) 
   });
   expect(state.checked).toBe(true);
   expect(state.data).toEqual([["digest", "on"]]);
+});
+
+test("the component playground has no serious axe violations", async ({ page }) => {
+  const results = await new AxeBuilder({ page }).analyze();
+  const serious = results.violations.filter(
+    (violation) => violation.impact === "serious" || violation.impact === "critical",
+  );
+  expect(serious).toEqual([]);
 });

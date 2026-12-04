@@ -140,6 +140,7 @@ test("funky preset keeps readable contrast in light and dark modes", async ({ pa
         muted: probe("var(--anga-color-bg)", "var(--anga-color-fg-muted)"),
         accent: probe("var(--anga-color-accent)", "var(--anga-color-accent-fg)"),
         danger: probe("var(--anga-color-danger)", "var(--anga-color-danger-fg)"),
+        pending: probe("var(--anga-color-bg)", "var(--anga-color-pending)"),
       };
     });
 
