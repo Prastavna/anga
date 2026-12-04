@@ -83,6 +83,15 @@ export class AngaTabs extends AngaElement {
       ::slotted(anga-tab) {
         flex: none;
       }
+
+      /*
+       * Hide inactive panels only after the client has reconciled the tab
+       * state. Server-rendered markup therefore keeps its content visible when
+       * JavaScript never runs, instead of hiding every panel.
+       */
+      :host([data-anga-ready]) ::slotted(anga-tab-panel:not([data-anga-active])) {
+        display: none;
+      }
     `,
   ];
 
@@ -219,6 +228,10 @@ export class AngaTabs extends AngaElement {
     for (const panel of this.panels) {
       if (!paired.has(panel)) panel.hidden = true;
     }
+
+    // Only hide panels through CSS after the client has wired the tab state.
+    // Server-rendered/no-JS markup keeps all panel content visible.
+    this.setAttribute("data-anga-ready", "");
   }
 
   private select(index: number, focus: boolean): void {
