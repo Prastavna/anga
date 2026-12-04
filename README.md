@@ -22,6 +22,19 @@ pnpm check           # lint, format and type check
 pnpm build           # build the package
 ```
 
+## Deploying the playground
+
+`.github/workflows/deploy-pages.yml` builds `apps/playground` and publishes it
+to GitHub Pages on every push to `main` (and on manual dispatch).
+
+1. In the repository, open **Settings → Pages** and set **Source** to
+   **GitHub Actions**.
+2. Push to `main`, or run the workflow manually.
+
+The workflow asks `actions/configure-pages` for the site's `base_path` and
+passes it to Vite, so it works for both project sites (`/<repo>/`) and
+user/org sites (`/`). Local builds default to `/`.
+
 ## Design in one paragraph
 
 A component is a custom element plus a manifest. The manifest declares props,

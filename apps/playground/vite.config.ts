@@ -3,7 +3,15 @@ import { defineConfig } from "vite-plus";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
 
+/** GitHub Pages project sites live under `/<repo>/`; user sites under `/`. */
+function normalizeBase(value: string | undefined): string {
+  if (!value) return "/";
+  const withLeading = value.startsWith("/") ? value : `/${value}`;
+  return withLeading.endsWith("/") ? withLeading : `${withLeading}/`;
+}
+
 export default defineConfig({
+  base: normalizeBase(process.env.ANGA_BASE_PATH),
   resolve: {
     // The hydration fixture loads Lit's SSR client support from the
     // playground, while the elements resolve Lit from the package. Force one
