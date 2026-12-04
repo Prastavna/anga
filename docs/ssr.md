@@ -144,8 +144,8 @@ These are honest boundaries of the v0.1 design, not surprises:
 - **Styles are repeated per shadow root.** Lit's SSR output includes each
   element's CSS inside its declarative shadow root. The repetition compresses
   extremely well (ten `<anga-input>` instances are ~56 kB raw but ~2 kB gzip),
-  so serve SSR HTML compressed; the SSR gate guards the raw and compressed
-  payload against regressions.
+  so serve SSR HTML compressed; the SSR gate guards the compressed payload
+  against regressions.
 - **Ids are per-process.** `nextId` includes a per-realm suffix, because a
   hydrated page restarts its counter at zero and would otherwise collide with
   server ids. Server and client sequences need not match numerically; hydration
