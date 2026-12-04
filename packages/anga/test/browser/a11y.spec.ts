@@ -283,6 +283,52 @@ test("switch restores its markup default on form reset", async ({ page }) => {
   });
 });
 
+test("input and combobox submit their form on Enter", async ({ page }) => {
+  await page.evaluate(async () => {
+    (window as unknown as { submitted: Record<string, boolean> }).submitted = {};
+
+    const inputForm = document.createElement("form");
+    inputForm.innerHTML = `<anga-input name="query" label="Query"></anga-input><button type="submit">Go</button>`;
+    inputForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      (window as unknown as { submitted: Record<string, boolean> }).submitted.input = true;
+    });
+    document.body.append(inputForm);
+    const input = inputForm.querySelector("anga-input") as HTMLElement & {
+      updateComplete: Promise<unknown>;
+    };
+    await input.updateComplete;
+    input.shadowRoot!.querySelector("input")!.focus();
+
+    const comboboxForm = document.createElement("form");
+    comboboxForm.innerHTML = `<anga-combobox id="enter-combobox" name="city" label="City"></anga-combobox><button type="submit">Go</button>`;
+    comboboxForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      (window as unknown as { submitted: Record<string, boolean> }).submitted.combobox = true;
+    });
+    document.body.append(comboboxForm);
+    const combobox = comboboxForm.querySelector("anga-combobox") as HTMLElement & {
+      updateComplete: Promise<unknown>;
+    };
+    await combobox.updateComplete;
+  });
+
+  await page.keyboard.press("Enter");
+  await page.evaluate(() => {
+    const combobox = document.querySelector("#enter-combobox") as HTMLElement & {
+      shadowRoot: ShadowRoot;
+    };
+    combobox.shadowRoot.querySelector("input")!.focus();
+  });
+  await page.keyboard.press("Enter");
+
+  expect(
+    await page.evaluate(
+      () => (window as unknown as { submitted: Record<string, boolean> }).submitted,
+    ),
+  ).toEqual({ input: true, combobox: true });
+});
+
 test("switch toggles with Space and participates in the form", async ({ page }) => {
   await page.evaluate(async () => {
     const form = document.createElement("form");

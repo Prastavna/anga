@@ -255,6 +255,14 @@ export const comboboxSpec: Spec<AngaCombobox> = {
     expect(el.open).toBe(false);
     expect(input!.value).toBe("Shanghai");
 
+    // Blurring on an exact label commits that option instead of discarding it.
+    input!.value = "Shanghai";
+    input!.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
+    await flush();
+    input!.blur();
+    await flush();
+    expect(el.value).toBe("sha");
+
     // Required + empty is invalid through ElementInternals.
     el.value = "";
     el.required = true;
