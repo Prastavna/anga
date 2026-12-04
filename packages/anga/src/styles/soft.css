@@ -1,0 +1,50 @@
+/*
+ * Soft — ANGA's rounded design system.
+ *
+ * A token preset, not a second component library. Every element reads the same
+ * `--anga-*` custom properties, so switching is one attribute:
+ *
+ *   import "@prastavna/anga/styles.css";
+ *   import "@prastavna/anga/themes/soft.css";
+ *
+ *   <html data-anga-style="soft">
+ *
+ * Put the attribute on any subtree to theme only that region. The preset is
+ * geometry and type only, so the Night edition keeps working unchanged.
+ */
+:root[data-anga-style="soft"],
+[data-anga-style="soft"] {
+  /* Corners: cards and controls get a visible radius; switches become pills. */
+  --anga-radius-sm: 0.5rem;
+  --anga-radius-md: 0.75rem;
+  --anga-radius-lg: 1rem;
+  --anga-radius-pill: 999px;
+
+  /* Controls sit a little taller and breathe a little more. */
+  --anga-control-height: 2.5rem;
+  --anga-control-height-sm: 2.25rem;
+  --anga-control-height-lg: 2.75rem;
+  --anga-control-padding: 0.75rem;
+
+  /* Same Red Hat family, less display contrast for a friendlier tone. */
+  --anga-font-heading: "Red Hat Text Variable", "Helvetica Neue", Arial, sans-serif;
+
+  /* Complete geometry and type set: a Soft subtree inside Compact returns to
+     the default type and spacing rather than inheriting the dense scale. */
+  --anga-font-size-xs: 0.75rem;
+  --anga-font-size-sm: 0.875rem;
+  --anga-font-size-md: 0.875rem;
+  --anga-font-size-lg: 1.125rem;
+
+  --anga-space-1: 0.25rem;
+  --anga-space-2: 0.5rem;
+  --anga-space-3: 0.75rem;
+  --anga-space-4: 1rem;
+  --anga-space-5: 1.25rem;
+  --anga-space-6: 1.5rem;
+
+  /* Shadows are softer and further away than the printed-sheet default. */
+  --anga-shadow-popover: 0 18px 44px -14px oklch(0.251 0.05 265 / 0.26);
+  --anga-shadow-dialog:
+    0 1px 2px oklch(0.251 0.05 265 / 0.08), 0 28px 72px -20px oklch(0.251 0.05 265 / 0.32);
+}

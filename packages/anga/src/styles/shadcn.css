@@ -48,6 +48,8 @@
   --anga-radius-sm: calc(var(--radius, 0rem) * 0.6);
   --anga-radius-md: calc(var(--radius, 0rem) * 0.8);
   --anga-radius-lg: var(--radius, 0rem);
+  /* shadcn switches are pills regardless of --radius. */
+  --anga-radius-pill: 999px;
 
   /* h-9 in the shadcn scale (9 * 0.25rem). */
   --anga-control-height: calc(var(--spacing, 0.25rem) * 9);

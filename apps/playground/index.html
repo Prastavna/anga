@@ -4,6 +4,21 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>ANGA · the component desk</title>
+    <script>
+      // Apply saved preferences before the first paint so the page never
+      // flashes the default theme. Storage can be blocked; defaults are fine.
+      (() => {
+        const root = document.documentElement;
+        try {
+          const design = localStorage.getItem("anga-demo:design");
+          if (design) root.dataset.angaStyle = design;
+          const mode = localStorage.getItem("anga-demo:mode");
+          if (mode === "light" || mode === "dark") root.dataset.angaTheme = mode;
+        } catch {
+          /* Ignore private-mode storage errors. */
+        }
+      })();
+    </script>
     <link rel="stylesheet" href="/src/demo.css" />
   </head>
   <body>
@@ -26,6 +41,35 @@
         <p class="masthead__aside masthead__aside--right">Web components<br />React · Vue</p>
       </div>
     </header>
+
+    <section class="design-bar" aria-labelledby="design-bar-title">
+      <div class="design-bar__copy">
+        <p class="anga-eyebrow" id="design-bar-title">Design system</p>
+        <p class="design-bar__note" id="design-note" aria-live="polite">
+          Morning Edition — square corners, hairline rules, Red Hat.
+        </p>
+      </div>
+      <div class="segmented" role="radiogroup" aria-labelledby="design-bar-title">
+        <label class="segmented__option">
+          <input
+            class="segmented__input"
+            type="radio"
+            name="design-system"
+            value="morning"
+            checked
+          />
+          <span class="segmented__face">Morning</span>
+        </label>
+        <label class="segmented__option">
+          <input class="segmented__input" type="radio" name="design-system" value="soft" />
+          <span class="segmented__face">Soft</span>
+        </label>
+        <label class="segmented__option">
+          <input class="segmented__input" type="radio" name="design-system" value="compact" />
+          <span class="segmented__face">Compact</span>
+        </label>
+      </div>
+    </section>
 
     <dl class="figures">
       <div class="figures__item">
@@ -190,7 +234,8 @@
       <div class="colophon__rule"></div>
       <p class="anga-eyebrow">ANGA · the component desk · not advice</p>
       <p class="colophon__note">
-        Type set in Red Hat Display, Text and Mono. Square corners, one sheet, hairline rules.
+        One component set, three token presets. Switch the design system at the top; the markup
+        never changes.
       </p>
     </footer>
 

@@ -8,6 +8,7 @@ packages/anga/       @prastavna/anga — components, adapters, tests
 apps/playground/     vanilla demo + manual accessibility surface
 docs/adr/            architecture decisions
 docs/ssr.md          Nuxt/Astro rendering recipe and limits
+docs/theming.md      token contract and design-system presets
 ```
 
 ## Commands
@@ -42,6 +43,11 @@ events, slots, parts, tokens and the keyboard contract. The generator turns the
 manifest into React and Vue wrappers; the conformance suite runs the same
 behavioural specs against all three. Adding a component means writing the element,
 the manifest, and one spec — the adapters and docs follow.
+
+A design system is the same idea applied to styling: a file of `--anga-*` custom
+properties plus one attribute. Morning Edition is the default; `soft` and
+`compact` ship as presets, and the playground can switch between them live. See
+`docs/theming.md`.
 
 Start with `docs/adr/0001-architecture.md`, then
 `packages/anga/src/web/input/element.ts` for the shape of a form control and

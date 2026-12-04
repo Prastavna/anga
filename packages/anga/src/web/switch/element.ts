@@ -82,7 +82,7 @@ export class AngaSwitch extends AngaElement {
         flex: none;
         inline-size: var(--anga-switch-width);
         block-size: var(--anga-switch-height);
-        border-radius: var(--anga-radius-sm, 0rem);
+        border-radius: var(--anga-radius-pill, 0rem);
         background: var(--anga-color-track, oklch(0.829 0.025 265.6));
         transition: background 140ms ease;
       }
@@ -93,7 +93,7 @@ export class AngaSwitch extends AngaElement {
         inset-inline-start: 2px;
         inline-size: var(--anga-switch-thumb-size);
         block-size: var(--anga-switch-thumb-size);
-        border-radius: var(--anga-radius-sm, 0rem);
+        border-radius: var(--anga-radius-pill, 0rem);
         background: var(--anga-color-switch-thumb, var(--anga-color-bg, #fff));
         transition:
           inset-inline-start 140ms ease,

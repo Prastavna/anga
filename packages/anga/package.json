@@ -39,6 +39,8 @@
     },
     "./styles.css": "./dist/anga.css",
     "./themes/shadcn.css": "./dist/shadcn.css",
+    "./themes/soft.css": "./dist/soft.css",
+    "./themes/compact.css": "./dist/compact.css",
     "./package.json": "./package.json"
   },
   "publishConfig": {

@@ -224,6 +224,7 @@ export class AngaCombobox extends AngaElement {
         align-items: flex-start;
         gap: var(--anga-space-2, 0.5rem);
         padding: 0.4rem 0.5rem;
+        border-radius: var(--anga-radius-sm, 0rem);
         font-size: var(--anga-font-size-sm, 0.875rem);
         line-height: 1.4;
         cursor: pointer;

@@ -229,9 +229,32 @@ Override any token on `:root` or on a subtree:
 | `--anga-color-danger`                                  | red              | invalid, destructive            |
 | `--anga-color-ring`                                    | blue-slate       | focus ring                      |
 | `--anga-color-gain` / `-loss` / `-pending` / `-carbon` | market colours   | figures, stamps                 |
-| `--anga-radius-sm` / `-md` / `-lg`                     | `0`              | corners                         |
+| `--anga-radius-sm` / `-md` / `-lg` / `-pill`           | `0`              | corners and pills               |
 | `--anga-control-height`                                | `2.25rem`        | h-9 control scale               |
 | `--anga-focus-ring-width` / `-color`                   | `3px` / ring@50% | focus treatment                 |
+
+### Presets
+
+Two complete design systems ship as token files. Load them and pick one with the
+`data-anga-style` attribute:
+
+```ts
+import "@prastavna/anga/styles.css";
+import "@prastavna/anga/themes/soft.css";
+import "@prastavna/anga/themes/compact.css";
+```
+
+```html
+<html data-anga-style="soft">
+```
+
+- `soft` — 12px corners, pill switches, taller controls, softer shadows.
+- `compact` — 4px corners, 32px controls, tighter type and spacing.
+
+The attribute also works on a subtree. Both presets change geometry and type
+only, so the Night edition and market colours continue to work. To write your
+own, copy a preset's selector block and set the tokens you care about; see
+[`docs/theming.md`](../../docs/theming.md) for the contract and a worked example.
 
 Two editorial utilities live outside the shadow roots:
 `.anga-eyebrow` (11px uppercase, `0.12em` tracking) and `.anga-figure` (mono,
