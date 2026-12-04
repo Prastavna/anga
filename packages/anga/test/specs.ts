@@ -443,9 +443,13 @@ export const tooltipSpec: Spec<AngaTooltip> = {
     expect(trigger).toBeTruthy();
     expect(bubble).toBeTruthy();
 
-    // The trigger is described by the tooltip, without losing existing ids.
+    // The trigger is described from the same light-DOM tree, not a shadow id.
     const describedBy = (trigger!.getAttribute("aria-describedby") ?? "").split(/\s+/);
-    expect(describedBy).toContain(bubble!.id);
+    const description = describedBy
+      .map((id) => el.querySelector<HTMLElement>(`#${id}`))
+      .find((node) => node?.hasAttribute("data-anga-tooltip-description"));
+    expect(description?.textContent).toBe("Deletes the project");
+    expect(describedBy).not.toContain(bubble!.id);
 
     trigger!.dispatchEvent(new FocusEvent("focus"));
     await flush();
