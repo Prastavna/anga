@@ -20,6 +20,7 @@ export abstract class AngaElement extends LitElement {
    * re-enabled.
    */
   protected formDisabled = false;
+  private customValidityMessage = "";
 
   constructor() {
     super();
@@ -40,6 +41,16 @@ export abstract class AngaElement extends LitElement {
   /** Whether a fieldset (not the author) is currently disabling this control. */
   protected get disabledByForm(): boolean {
     return this.formDisabled;
+  }
+
+  /** Custom validation message that survives component updates. */
+  protected get customValidity(): string {
+    return this.customValidityMessage;
+  }
+
+  setCustomValidity(message: string): void {
+    this.customValidityMessage = message;
+    this.requestUpdate();
   }
 
   formDisabledCallback(disabled: boolean): void {

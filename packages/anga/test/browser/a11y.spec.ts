@@ -27,19 +27,52 @@ test("form-associated input submits, validates and resets", async ({ page }) => 
 
     const emptyValidity = form.checkValidity();
     const emptyMessage = input.validationMessage;
+    const emptyData = [...new FormData(form).entries()];
 
     form.reset();
     input.value = "ada@example.com";
     await input.updateComplete;
     const data = [...new FormData(form).entries()];
 
+    // Native input types still participate in constraint validation.
+    const emailForm = document.createElement("form");
+    emailForm.innerHTML = `<anga-input name="email" label="Email" type="email"></anga-input>`;
+    document.body.append(emailForm);
+    const email = emailForm.querySelector("anga-input") as HTMLElement & {
+      updateComplete: Promise<unknown>;
+    };
+    await email.updateComplete;
+    const innerEmail = email.shadowRoot!.querySelector<HTMLInputElement>("input")!;
+    innerEmail.value = "not-an-email";
+    innerEmail.dispatchEvent(new InputEvent("input", { bubbles: true, composed: true }));
+    await email.updateComplete;
+    const emailValidity = emailForm.checkValidity();
+    emailForm.remove();
+
+    // The error prop is a custom error, not just a visual state.
+    const errorForm = document.createElement("form");
+    errorForm.innerHTML = `<anga-input name="code" label="Code" error="Invalid code"></anga-input>`;
+    document.body.append(errorForm);
+    const errored = errorForm.querySelector("anga-input") as HTMLElement & {
+      updateComplete: Promise<unknown>;
+      value: string;
+    };
+    await errored.updateComplete;
+    errored.value = "abc";
+    await errored.updateComplete;
+    const errorValidity = errorForm.checkValidity();
+    errorForm.remove();
+
     form.remove();
-    return { emptyValidity, emptyMessage, data };
+    return { emptyValidity, emptyMessage, emptyData, data, emailValidity, errorValidity };
   });
 
   expect(result.emptyValidity).toBe(false);
   expect(result.emptyMessage).toContain("fill out");
+  expect(result.emptyData).toEqual([["email", ""]]);
   expect(result.data).toEqual([["email", "ada@example.com"]]);
+  expect(result.emailValidity).toBe(false);
+  expect(result.errorValidity).toBe(false);
 });
 
 test("dialog traps focus, closes on Escape and restores focus", async ({ page }) => {
