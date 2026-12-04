@@ -93,11 +93,12 @@ guarded by `core/define.ts`, `ElementInternals` attachment is optional, and no
 module touches DOM globals at import time. Two new entries use
 `@lit-labs/ssr`: `ssr` renders a Lit template to declarative shadow DOM, and
 `ssr-client` imports hydration support before registering elements. The gate has
-two layers: a Node script asserts DSD output for every element, and Chromium
-parses that output, hydrates it and exercises every widget. Known limitation:
-ARIA attributes that target _slotted light-DOM children_ cannot be set by the
-server renderer (which uses a detached element instance), so they apply at
-hydration; panels are hidden by CSS until then. Documented in `docs/ssr.md`.
+two layers: a Node script asserts DSD output for every element, and the browser
+suite parses that output, hydrates it and exercises every widget. Known
+limitation: ARIA attributes that target _slotted light-DOM children_ cannot be
+set by the server renderer (which uses a detached element instance), so they
+apply at hydration; tab panels stay visible until then. Documented in
+`docs/ssr.md`.
 
 ## Why shadow DOM everywhere
 
