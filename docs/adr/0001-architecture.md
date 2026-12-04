@@ -21,9 +21,13 @@ compiled.**
    `::part()`.
 3. Form controls are form-associated custom elements (`ElementInternals`).
 4. React and Vue adapters are generated from a per-component manifest.
-   `scripts/generate.ts` writes `src/react/index.ts` and `src/vue/index.ts`.
-5. The manifest is also the accessibility contract: docs, adapter generation and
-   the conformance tests all read it.
+   `scripts/generate.ts` writes one adapter module per component plus the
+   `src/react/index.ts` and `src/vue/index.ts` barrels, and the package exposes
+   per-component subpath exports.
+5. The manifest is also the accessibility contract: adapter generation reads it,
+   and a contract test verifies props, attributes, reflection, tokens and parts
+   against the element implementation. The keyboard map remains the documented
+   contract that the behavioural specs exercise.
 6. The default theme is the Prastavna house style — "The Morning Edition": Red Hat type,
    zero radius, ink navy, hairline rules, 3px focus rings. An opt-in
    `themes/shadcn.css` bridge lets existing shadcn apps keep their own tokens.
@@ -127,8 +131,9 @@ hydration; panels are hidden by CSS until then. Documented in `docs/ssr.md`.
   focus cycling itself (see the browser suite). This is the kind of bug that only
   a real browser finds; happy-dom cannot.
 - Lit adds ~5 kB gzip and a runtime dependency.
-- `@prastavna/anga/web` registers every element, so importing one pulls all of
-  them. Per-component entries are a follow-up.
+- Barrel imports still register every element. Per-component subpaths
+  (`@prastavna/anga/web/input`, `/react/input`, `/vue/input`, …) exist for
+  consumers that need a smaller graph.
 - React requires ≥19 for native custom-element property/event handling, or the
   `@lit/react` wrapper (which is what we use).
 
@@ -144,12 +149,13 @@ hydration; panels are hidden by CSS until then. Documented in `docs/ssr.md`.
 - **Styled surface positioning details.** The helper flips and clamps but does not
   do full collision avoidance or auto-placement; `popover` covers the top-layer
   requirement without a positioning dependency.
-- **Real-browser CI.** happy-dom does not implement `attachInternals`, form
-  participation, focus trapping or top-layer behaviour. Playwright covers form
-  submission, the dialog focus trap, tabs/combobox/menu keyboard navigation,
-  top-layer visibility and DSD hydration; axe-core and multi-browser
-  (Firefox/WebKit) coverage are still missing.
+- **Multi-browser coverage.** happy-dom does not implement `attachInternals`,
+  form participation, focus trapping or top-layer behaviour. Playwright and
+  axe-core cover Chromium: form submission, the dialog focus trap,
+  tabs/combobox/menu keyboard navigation, top-layer visibility, DSD hydration
+  and serious/critical axe violations. Firefox and WebKit are still missing.
 - **SSR completeness for slotted ARIA.** The server renderer cannot reach
   light-DOM children, so tabs/menu items are fully wired at hydration, and
-  data-driven tabs generate their tab strip on the client. Panels are hidden by
-  CSS until then to avoid flashing the wrong content. See `docs/ssr.md`.
+  data-driven tabs generate their tab strip on the client. Panels stay visible
+  until hydration; the client hides inactive panels after reconciling state.
+  See `docs/ssr.md`.

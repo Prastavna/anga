@@ -136,10 +136,12 @@ base stylesheet is optional, but the token names are the supported surface.
 |         | `--anga-color-accent`, `-accent-fg`, `--anga-color-danger`, `-danger-fg`, `--anga-color-ring` | Actions, errors and focus.        |
 | Market  | `--anga-color-gain`, `-loss`, `-pending`, `-pending-fg`, `-carbon`                            | Figures, stamps and status.       |
 | Focus   | `--anga-focus-ring-width`, `-offset`, `-color`, `-danger`                                     | Ring treatment.                   |
-| Surface | `--anga-backdrop`, `--anga-shadow-popover`, `--anga-shadow-dialog`, `--anga-z-modal`          | Overlays and stacking.            |
+| Surface | `--anga-backdrop`, `--anga-shadow-popover`, `--anga-shadow-dialog`                            | Overlays and shadows.             |
 
 Components that need a one-off structural change expose `::part()`. Use tokens
-first; parts are an escape hatch, not the design system.
+first; parts are an escape hatch, not the design system. Menus, tooltips, the
+combobox listbox and dialogs use the native top layer, so there is deliberately
+no `z-index` token to coordinate.
 
 ## Rules of the road
 
