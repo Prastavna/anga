@@ -149,11 +149,11 @@ hydration; panels are hidden by CSS until then. Documented in `docs/ssr.md`.
 - **Styled surface positioning details.** The helper flips and clamps but does not
   do full collision avoidance or auto-placement; `popover` covers the top-layer
   requirement without a positioning dependency.
-- **Multi-browser coverage.** happy-dom does not implement `attachInternals`,
-  form participation, focus trapping or top-layer behaviour. Playwright and
-  axe-core cover Chromium: form submission, the dialog focus trap,
+- **Browser coverage.** happy-dom does not implement `attachInternals`, form
+  participation, focus trapping or top-layer behaviour. Playwright and axe-core
+  cover Chromium, Firefox and WebKit: form submission, the dialog focus trap,
   tabs/combobox/menu keyboard navigation, top-layer visibility, DSD hydration
-  and serious/critical axe violations. Firefox and WebKit are still missing.
+  and serious/critical axe violations.
 - **SSR completeness for slotted ARIA.** The server renderer cannot reach
   light-DOM children, so tabs/menu items are fully wired at hydration, and
   data-driven tabs generate their tab strip on the client. Panels stay visible
