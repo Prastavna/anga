@@ -59,7 +59,7 @@
   /* Market semantics, for figures, tables and stamps. */
   --anga-color-gain: oklch(0.515 0.112 156.4);
   --anga-color-loss: var(--anga-color-danger);
-  --anga-color-pending: oklch(0.754 0.137 76.3);
+  --anga-color-pending: oklch(0.55 0.137 76.3);
   --anga-color-pending-fg: oklch(0.251 0.05 265);
   --anga-color-carbon: oklch(0.416 0.133 287.9);
 
