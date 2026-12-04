@@ -348,7 +348,7 @@ export class AngaCombobox extends AngaElement {
     }
   }
 
-  private select(index: number): void {
+  private select(index: number, focus = true): void {
     const option = this.filtered[index];
     if (!option || option.disabled) return;
     this.value = option.value;
@@ -357,7 +357,7 @@ export class AngaCombobox extends AngaElement {
     this.activeIndex = -1;
     this.sync();
     this.emit("change", { value: this.value });
-    this.inputEl?.focus();
+    if (focus) this.inputEl?.focus();
   }
 
   private onInput = (event: InputEvent): void => {
@@ -404,9 +404,18 @@ export class AngaCombobox extends AngaElement {
         return;
       }
       case "Enter":
-        if (!this.open || this.activeIndex < 0) return;
-        event.preventDefault();
-        this.select(this.activeIndex);
+        if (this.open) {
+          if (this.activeIndex < 0) return;
+          event.preventDefault();
+          this.select(this.activeIndex);
+          return;
+        }
+        {
+          const form = this.form;
+          if (!form) return;
+          event.preventDefault();
+          form.requestSubmit();
+        }
         return;
       case "Escape":
         if (!this.open) return;
@@ -444,6 +453,20 @@ export class AngaCombobox extends AngaElement {
   };
 
   private onBlur = (): void => {
+    if (this.open && this.query !== null) {
+      const query = this.query.trim().toLocaleLowerCase();
+      const match = this.items.find(
+        (option) =>
+          !option.disabled &&
+          (option.label.toLocaleLowerCase() === query ||
+            option.value.toLocaleLowerCase() === query),
+      );
+      const index = match ? this.filtered.findIndex((option) => option.value === match.value) : -1;
+      if (index >= 0) {
+        this.select(index, false);
+        return;
+      }
+    }
     this.close();
   };
 

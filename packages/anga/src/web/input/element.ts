@@ -192,6 +192,7 @@ export class AngaInput extends AngaElement {
             aria-describedby=${describedBy}
             @input=${this.onInput}
             @change=${this.onChange}
+            @keydown=${this.onKeydown}
             @focus=${this.onFocus}
             @blur=${this.onBlur}
           />
@@ -225,6 +226,25 @@ export class AngaInput extends AngaElement {
     this.value = target.value;
     this.sync();
     this.emit("change", { value: this.value });
+  };
+
+  private onKeydown = (event: KeyboardEvent): void => {
+    if (
+      event.key !== "Enter" ||
+      event.isComposing ||
+      event.defaultPrevented ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.altKey
+    ) {
+      return;
+    }
+    const form = this.form;
+    if (!form) return;
+    // The native input lives in a shadow root and has no form owner, so the
+    // browser cannot perform implicit submission itself.
+    event.preventDefault();
+    form.requestSubmit();
   };
 
   private onFocus = () => {
