@@ -23,6 +23,16 @@ pnpm check           # lint, format and type check
 pnpm build           # build the package
 ```
 
+## Releasing
+
+Versions and changelogs are managed with Changesets:
+
+```sh
+pnpm changeset          # describe the change
+pnpm version-packages   # apply the version bump and changelog
+pnpm release            # build and publish to npm
+```
+
 ## Deploying the playground
 
 `.github/workflows/deploy-pages.yml` builds `apps/playground` and publishes it
