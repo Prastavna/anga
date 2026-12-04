@@ -1,0 +1,62 @@
+/*
+ * Optional bridge: make ANGA follow an existing shadcn theme.
+ *
+ * Load this after `@prastavna/anga/styles.css` in a shadcn app
+ * when the app's own theme should win. Every mapping falls back to
+ * ANGA's baked-in Morning Edition value if the shadcn variable is missing.
+ *
+ *   import "@prastavna/anga/styles.css";
+ *   import "@prastavna/anga/themes/shadcn.css";
+ */
+:root {
+  --anga-font-family: var(
+    --font-sans,
+    "Red Hat Text Variable",
+    "Helvetica Neue",
+    Arial,
+    sans-serif
+  );
+  --anga-font-heading: var(
+    --font-heading,
+    "Red Hat Display Variable",
+    "Helvetica Neue",
+    Arial,
+    sans-serif
+  );
+  --anga-font-mono: var(--font-mono, "Red Hat Mono Variable", ui-monospace, monospace);
+
+  --anga-color-fg: var(--foreground, oklch(0.251 0.05 265));
+  --anga-color-fg-muted: var(--muted-foreground, oklch(0.475 0.048 265.2));
+  --anga-color-bg: var(--card, oklch(1 0 0));
+  --anga-color-bg-subtle: var(--muted, oklch(0.927 0.012 264.5));
+  --anga-color-border: var(--border, oklch(0.891 0.016 266.3));
+  --anga-color-border-strong: var(--input, oklch(0.829 0.025 265.6));
+  --anga-color-track: var(--input, oklch(0.829 0.025 265.6));
+  --anga-color-switch-thumb: var(--background, oklch(1 0 0));
+  --anga-color-accent: var(--primary, oklch(0.289 0.062 263.9));
+  --anga-color-accent-fg: var(--primary-foreground, oklch(1 0 0));
+  --anga-color-danger: var(--destructive, oklch(0.53 0.207 22.3));
+  --anga-color-ring: var(--ring, oklch(0.548 0.085 267.5));
+
+  --anga-color-gain: var(--gain, oklch(0.515 0.112 156.4));
+  --anga-color-loss: var(--destructive, oklch(0.53 0.207 22.3));
+  --anga-color-pending: var(--pending, oklch(0.754 0.137 76.3));
+  --anga-color-pending-fg: var(--pending-foreground, oklch(0.251 0.05 265));
+  --anga-color-carbon: var(--carbon, oklch(0.416 0.133 287.9));
+
+  /* shadcn's radius scale is derived from --radius; keep square when it is 0. */
+  --anga-radius-sm: calc(var(--radius, 0rem) * 0.6);
+  --anga-radius-md: calc(var(--radius, 0rem) * 0.8);
+  --anga-radius-lg: var(--radius, 0rem);
+
+  /* h-9 in the shadcn scale (9 * 0.25rem). */
+  --anga-control-height: calc(var(--spacing, 0.25rem) * 9);
+  --anga-control-height-sm: calc(var(--spacing, 0.25rem) * 8);
+  --anga-control-height-lg: calc(var(--spacing, 0.25rem) * 10);
+  --anga-control-padding: calc(var(--spacing, 0.25rem) * 2.5);
+}
+
+.dark,
+[data-anga-theme="dark"] {
+  --anga-color-switch-thumb: var(--foreground, oklch(0.939 0.015 264.5));
+}

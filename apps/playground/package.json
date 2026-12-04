@@ -1,0 +1,23 @@
+{
+  "name": "@prastavna/anga-playground",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vp dev",
+    "build": "vp build",
+    "preview": "vp preview",
+    "check": "vp check"
+  },
+  "dependencies": {
+    "@fontsource-variable/red-hat-display": "^5.2.5",
+    "@fontsource-variable/red-hat-mono": "^5.2.5",
+    "@fontsource-variable/red-hat-text": "^5.2.5",
+    "@prastavna/anga": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "~7.0.2",
+    "vite-plus": "catalog:"
+  }
+}

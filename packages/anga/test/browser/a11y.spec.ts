@@ -1,0 +1,141 @@
+import { expect, test } from "@playwright/test";
+
+/**
+ * Real-browser checks for the things happy-dom cannot do: form participation,
+ * the native dialog focus trap, top-layer behaviour and actual keyboard events.
+ *
+ * These run against the playground, which imports the component source.
+ */
+
+test.beforeEach(async ({ page }) => {
+  await page.goto("/");
+  await page.waitForFunction(() => customElements.get("anga-input") !== undefined);
+});
+
+test("form-associated input submits, validates and resets", async ({ page }) => {
+  const result = await page.evaluate(async () => {
+    const form = document.createElement("form");
+    form.innerHTML = `<anga-input name="email" label="Email" required></anga-input>`;
+    document.body.append(form);
+    const input = form.querySelector("anga-input") as HTMLElement & {
+      value: string;
+      updateComplete: Promise<unknown>;
+      validationMessage: string;
+      formResetCallback?: () => void;
+    };
+    await input.updateComplete;
+
+    const emptyValidity = form.checkValidity();
+    const emptyMessage = input.validationMessage;
+
+    form.reset();
+    input.value = "ada@example.com";
+    await input.updateComplete;
+    const data = [...new FormData(form).entries()];
+
+    form.remove();
+    return { emptyValidity, emptyMessage, data };
+  });
+
+  expect(result.emptyValidity).toBe(false);
+  expect(result.emptyMessage).toContain("fill out");
+  expect(result.data).toEqual([["email", "ada@example.com"]]);
+});
+
+test("dialog traps focus, closes on Escape and restores focus", async ({ page }) => {
+  await page.evaluate(async () => {
+    const trigger = document.createElement("button");
+    trigger.id = "trigger";
+    trigger.textContent = "open";
+    document.body.append(trigger);
+    trigger.focus();
+
+    const dialog = document.createElement("anga-dialog");
+    dialog.id = "test-dialog";
+    dialog.setAttribute("label", "Delete project");
+    dialog.innerHTML = '<button id="inside-a">Cancel</button><button id="inside-b">Delete</button>';
+    document.body.append(dialog);
+    (dialog as HTMLElement & { open: boolean }).open = true;
+    await (dialog as HTMLElement & { updateComplete: Promise<unknown> }).updateComplete;
+  });
+
+  const dialog = page.locator("#test-dialog dialog");
+  await expect(dialog).toBeVisible();
+
+  // Focus moved into the dialog.
+  const insideDialog = await page.evaluate(() => {
+    const active = document.activeElement;
+    const host = document.querySelector("#test-dialog");
+    return Boolean(host?.shadowRoot?.contains(active) || host?.contains(active));
+  });
+  expect(insideDialog).toBe(true);
+
+  // Tab cycles inside the modal: it must never leave the dialog.
+  for (let i = 0; i < 8; i += 1) {
+    await page.keyboard.press("Tab");
+    const inside = await page.evaluate(() => {
+      const host = document.querySelector("#test-dialog")!;
+      const active = document.activeElement;
+      return Boolean(active && (host.contains(active) || host.shadowRoot?.contains(active)));
+    });
+    expect(inside).toBe(true);
+  }
+
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(page.locator("#test-dialog")).not.toHaveAttribute("open", "");
+  expect(await page.evaluate(() => document.activeElement?.id)).toBe("trigger");
+});
+
+test("tabs implement roving tabindex and arrow keys", async ({ page }) => {
+  const tabs = page.locator("anga-tabs anga-tab");
+  await expect(tabs).toHaveCount(3);
+
+  await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true");
+  await expect(tabs.nth(1)).toHaveAttribute("tabindex", "-1");
+
+  await tabs.nth(0).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
+  await expect(tabs.nth(0)).toHaveAttribute("tabindex", "-1");
+  await expect(tabs.nth(1)).toHaveAttribute("tabindex", "0");
+
+  // Disabled tabs are skipped: from "two" the selection wraps to "one".
+  await page.keyboard.press("ArrowRight");
+  await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true");
+
+  await page.keyboard.press("Home");
+  await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true");
+
+  // Exactly one tab stop.
+  const stops = await tabs.evaluateAll((nodes) =>
+    nodes.map((node) => node.getAttribute("tabindex")),
+  );
+  expect(stops.filter((value) => value === "0")).toHaveLength(1);
+});
+
+test("switch toggles with Space and participates in the form", async ({ page }) => {
+  await page.evaluate(async () => {
+    const form = document.createElement("form");
+    form.id = "switch-test";
+    form.innerHTML = `<anga-switch name="digest" label="Digest"></anga-switch>`;
+    document.body.append(form);
+    const host = form.querySelector("anga-switch") as HTMLElement & {
+      updateComplete: Promise<unknown>;
+    };
+    await host.updateComplete;
+    host.shadowRoot!.querySelector("input")!.focus();
+  });
+
+  await page.keyboard.press("Space");
+  const state = await page.evaluate(() => {
+    const form = document.querySelector<HTMLFormElement>("#switch-test")!;
+    const control = form.querySelector("anga-switch") as HTMLElement & { checked: boolean };
+    return {
+      checked: control.checked,
+      data: [...new FormData(form).entries()],
+    };
+  });
+  expect(state.checked).toBe(true);
+  expect(state.data).toEqual([["digest", "on"]]);
+});

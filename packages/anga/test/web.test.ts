@@ -1,0 +1,82 @@
+import { afterEach, describe, it } from "vite-plus/test";
+import "../src/web/index.ts";
+import type { AngaDialog } from "../src/web/dialog/element.ts";
+import type { AngaInput } from "../src/web/input/element.ts";
+import type { AngaSwitch } from "../src/web/switch/element.ts";
+import type { AngaTabs } from "../src/web/tabs/tabs-element.ts";
+import { dialogSpec, inputSpec, switchSpec, tabsSpec } from "./specs.ts";
+
+const tick = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+
+async function settle(root: ParentNode = document): Promise<void> {
+  await tick();
+  const nodes = Array.from(root.querySelectorAll("*"));
+  await Promise.all(
+    nodes.map(async (node) => {
+      const update = (node as unknown as { updateComplete?: Promise<unknown> }).updateComplete;
+      if (update) await update;
+    }),
+  );
+  await tick();
+}
+
+async function mount(html: string): Promise<HTMLDivElement> {
+  const host = document.createElement("div");
+  host.innerHTML = html;
+  document.body.append(host);
+  await settle(host);
+  return host;
+}
+
+afterEach(() => {
+  for (const dialog of document.querySelectorAll<AngaDialog>("anga-dialog[open]")) dialog.close();
+  document.body.innerHTML = "";
+  document.documentElement.style.overflow = "";
+});
+
+describe("web components", () => {
+  it("anga-input behaves per spec", async () => {
+    const host = await mount(`
+      <anga-input
+        label="Email"
+        hint="We never share it."
+        error="Enter an email"
+        required
+      ></anga-input>
+    `);
+    const el = host.querySelector("anga-input") as AngaInput;
+    await inputSpec.run(el, () => settle(host));
+  });
+
+  it("anga-switch behaves per spec", async () => {
+    const host = await mount(`<anga-switch label="Notifications"></anga-switch>`);
+    const el = host.querySelector("anga-switch") as AngaSwitch;
+    await switchSpec.run(el, () => settle(host));
+  });
+
+  it("anga-tabs behaves per spec", async () => {
+    const host = await mount(`
+      <anga-tabs label="Sections">
+        <anga-tab slot="tab" panel="one">One</anga-tab>
+        <anga-tab slot="tab" panel="two">Two</anga-tab>
+        <anga-tab slot="tab" panel="three">Three</anga-tab>
+        <anga-tab-panel name="one">Panel one</anga-tab-panel>
+        <anga-tab-panel name="two">Panel two</anga-tab-panel>
+        <anga-tab-panel name="three">Panel three</anga-tab-panel>
+      </anga-tabs>
+    `);
+    const el = host.querySelector("anga-tabs") as AngaTabs;
+    await tabsSpec.run(el, () => settle(host));
+  });
+
+  it("anga-dialog behaves per spec", async () => {
+    const host = await mount(`
+      <anga-dialog open label="Delete project">
+        <h2 slot="title">Delete project</h2>
+        <p>This cannot be undone.</p>
+      </anga-dialog>
+    `);
+    const el = host.querySelector("anga-dialog") as AngaDialog;
+    await dialogSpec.run(el, () => settle(host));
+  });
+});

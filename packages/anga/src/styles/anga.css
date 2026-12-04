@@ -1,0 +1,144 @@
+/*
+ * ANGA theme — "The Morning Edition".
+ *
+ * The Prastavna house style: one printed sheet, ink on
+ * paper, hairline rules, stamps, mono figures, and no rounded corners.
+ *
+ * Components read these tokens with baked-in fallbacks, so this file is optional
+ * but recommended. Override any token on :root or on a subtree.
+ */
+:root {
+  color-scheme: light;
+
+  /* Type: Red Hat Display for headings, Red Hat Text for prose, Red Hat Mono
+     for figures. Install @fontsource-variable/* in the app; fallbacks are safe. */
+  --anga-font-family: "Red Hat Text Variable", "Helvetica Neue", Arial, sans-serif;
+  --anga-font-heading: "Red Hat Display Variable", "Helvetica Neue", Arial, sans-serif;
+  --anga-font-mono: "Red Hat Mono Variable", ui-monospace, SFMono-Regular, monospace;
+
+  --anga-font-size-xs: 0.75rem; /* 12px — hints, eyebrows */
+  --anga-font-size-sm: 0.875rem; /* 14px — body, controls */
+  --anga-font-size-md: 0.875rem;
+  --anga-font-size-lg: 1.125rem; /* 18px — dialog titles */
+
+  --anga-space-1: 0.25rem;
+  --anga-space-2: 0.5rem;
+  --anga-space-3: 0.75rem;
+  --anga-space-4: 1rem;
+  --anga-space-5: 1.25rem;
+  --anga-space-6: 1.5rem;
+
+  /* No radius. A printed sheet has square corners. */
+  --anga-radius-sm: 0rem;
+  --anga-radius-md: 0rem;
+  --anga-radius-lg: 0rem;
+
+  /* h-9 / h-8 / h-10, matching the shadcn input and button scale. */
+  --anga-control-height: 2.25rem;
+  --anga-control-height-sm: 2rem;
+  --anga-control-height-lg: 2.5rem;
+  --anga-control-padding: 0.625rem;
+
+  --anga-color-fg: oklch(0.251 0.05 265);
+  --anga-color-fg-muted: oklch(0.475 0.048 265.2);
+  --anga-color-bg: oklch(1 0 0);
+  --anga-color-bg-subtle: oklch(0.927 0.012 264.5);
+  --anga-color-border: oklch(0.891 0.016 266.3);
+  --anga-color-border-strong: oklch(0.829 0.025 265.6);
+  --anga-color-track: oklch(0.829 0.025 265.6);
+  --anga-color-switch-thumb: oklch(1 0 0);
+  --anga-color-accent: oklch(0.289 0.062 263.9);
+  --anga-color-accent-fg: oklch(1 0 0);
+  --anga-color-danger: oklch(0.53 0.207 22.3);
+  --anga-color-ring: oklch(0.548 0.085 267.5);
+
+  /* Market semantics, for figures, tables and stamps. */
+  --anga-color-gain: oklch(0.515 0.112 156.4);
+  --anga-color-loss: var(--anga-color-danger);
+  --anga-color-pending: oklch(0.754 0.137 76.3);
+  --anga-color-pending-fg: oklch(0.251 0.05 265);
+  --anga-color-carbon: oklch(0.416 0.133 287.9);
+
+  /* ring-3 ring-ring/50, the shadcn focus treatment. */
+  --anga-focus-ring-width: 3px;
+  --anga-focus-ring-offset: 0px;
+  --anga-focus-ring-color: color-mix(in oklab, var(--anga-color-ring) 50%, transparent);
+  --anga-focus-ring-danger: color-mix(in oklab, var(--anga-color-danger) 20%, transparent);
+
+  --anga-backdrop: oklch(0.251 0.05 265 / 0.45);
+  --anga-shadow-dialog:
+    0 1px 2px oklch(0.251 0.05 265 / 0.08), 0 18px 48px -12px oklch(0.251 0.05 265 / 0.28);
+  --anga-z-modal: 1000;
+
+  font-family: var(--anga-font-family);
+}
+
+/* Night edition. `.dark` matches shadcn apps; the data attribute is ANGA's own. */
+.dark,
+[data-anga-theme="dark"] {
+  color-scheme: dark;
+
+  --anga-color-fg: oklch(0.939 0.015 264.5);
+  --anga-color-fg-muted: oklch(0.725 0.043 267);
+  --anga-color-bg: oklch(0.234 0.045 266.2);
+  --anga-color-bg-subtle: oklch(0.281 0.052 266.3);
+  --anga-color-border: oklch(0.318 0.058 267);
+  --anga-color-border-strong: oklch(0.386 0.071 268.3);
+  --anga-color-track: oklch(0.386 0.071 268.3);
+  --anga-color-switch-thumb: oklch(0.725 0.043 267);
+  --anga-color-accent: oklch(0.939 0.015 264.5);
+  --anga-color-accent-fg: oklch(0.193 0.034 265.4);
+  --anga-color-danger: oklch(0.695 0.197 16.8);
+  --anga-color-ring: oklch(0.669 0.084 268.4);
+
+  --anga-color-gain: oklch(0.769 0.152 156.1);
+  --anga-color-pending: oklch(0.813 0.135 77.5);
+  --anga-color-pending-fg: oklch(0.193 0.034 265.4);
+  --anga-color-carbon: oklch(0.75 0.121 290.2);
+
+  --anga-backdrop: oklch(0 0 0 / 0.6);
+  --anga-shadow-dialog: 0 1px 2px oklch(0 0 0 / 0.4), 0 18px 48px -12px oklch(0 0 0 / 0.6);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light):not([data-anga-theme="light"]) {
+    color-scheme: dark;
+
+    --anga-color-fg: oklch(0.939 0.015 264.5);
+    --anga-color-fg-muted: oklch(0.725 0.043 267);
+    --anga-color-bg: oklch(0.234 0.045 266.2);
+    --anga-color-bg-subtle: oklch(0.281 0.052 266.3);
+    --anga-color-border: oklch(0.318 0.058 267);
+    --anga-color-border-strong: oklch(0.386 0.071 268.3);
+    --anga-color-track: oklch(0.386 0.071 268.3);
+    --anga-color-switch-thumb: oklch(0.725 0.043 267);
+    --anga-color-accent: oklch(0.939 0.015 264.5);
+    --anga-color-accent-fg: oklch(0.193 0.034 265.4);
+    --anga-color-danger: oklch(0.695 0.197 16.8);
+    --anga-color-ring: oklch(0.669 0.084 268.4);
+
+    --anga-color-gain: oklch(0.769 0.152 156.1);
+    --anga-color-pending: oklch(0.813 0.135 77.5);
+    --anga-color-pending-fg: oklch(0.193 0.034 265.4);
+    --anga-color-carbon: oklch(0.75 0.121 290.2);
+
+    --anga-backdrop: oklch(0 0 0 / 0.6);
+    --anga-shadow-dialog: 0 1px 2px oklch(0 0 0 / 0.4), 0 18px 48px -12px oklch(0 0 0 / 0.6);
+  }
+}
+
+/* Editorial utilities. They live outside the shadow roots on purpose. */
+.anga-eyebrow {
+  font-family: var(--anga-font-family);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--anga-color-fg-muted);
+}
+
+.anga-figure {
+  font-family: var(--anga-font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
