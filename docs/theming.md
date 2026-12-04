@@ -62,7 +62,7 @@ Night edition and the market semantics.
 
 Funky's stylesheet themes the components only. The playground adds its own
 page-level chrome for that option — the dot grid, rotated stamp and hard-shadow
-buttons — with `[data-anga-style="funky"]` selectors in `demo.css`. That is demo
+buttons — with `[data-anga-style="funky"]` selectors in `app.css`. That is demo
 code, not part of the package; copy the idea if you want the page to join in.
 
 ### Switching at runtime
@@ -171,6 +171,117 @@ The bridge maps `--anga-*` to `--foreground`, `--card`, `--primary`, `--ring`,
 market colours, with Morning Edition fallbacks when a variable is missing. A
 preset loaded afterwards overrides the bridge's geometry for the subtrees where
 its attribute is set.
+
+## Styling with Tailwind
+
+ANGA renders into shadow roots, so a Tailwind class on `<anga-input>` cannot
+reach the component's internals. What Tailwind can style is:
+
+1. **Your own markup** — page chrome, layout, and everything you slot into a
+   component. Slot content is light DOM, so it is ordinary Tailwind.
+2. **The token layer** — `--anga-*` inheritance crosses the shadow boundary.
+   Set a token on an ancestor or on the host and the component re-themes.
+3. **`::part()`** — the structural escape hatch, targetable with an arbitrary
+   variant.
+
+The package ships an optional bridge, `@prastavna/anga/tailwind.css`. Import it
+after Tailwind and after the ANGA stylesheet:
+
+```css
+@import "tailwindcss";
+@import "@prastavna/anga/styles.css";
+@import "@prastavna/anga/tailwind.css";
+```
+
+The bridge maps the token contract into Tailwind's theme, so page chrome and
+app markup follow the active design system and day/night edition:
+
+| Utility                                         | Token(s)                                         |
+| ----------------------------------------------- | ------------------------------------------------ |
+| `bg-background`, `text-foreground`              | `--anga-color-bg`, `--anga-color-fg`             |
+| `bg-muted`, `text-muted-foreground`             | `--anga-color-bg-subtle`, `-fg-muted`            |
+| `bg-primary`, `text-primary-foreground`         | `--anga-color-accent`, `-accent-fg`              |
+| `bg-destructive`, `text-destructive-foreground` | `--anga-color-danger`, `-danger-fg`              |
+| `border-border`, `border-input`, `outline-ring` | `--anga-color-border`, `-border-strong`, `-ring` |
+| `text-gain`, `text-loss`, `text-pending`        | market semantics                                 |
+| `font-sans`, `font-heading`, `font-mono`        | `--anga-font-*`                                  |
+| `text-xs` … `text-lg`                           | `--anga-font-size-*`                             |
+| `h-control`, `h-control-sm`, `h-control-lg`     | `--anga-control-height*`                         |
+| `rounded-anga-sm`, `-md`, `-lg`, `-pill`        | `--anga-radius-*`                                |
+
+The stock `rounded-*` scale is deliberately left alone; use `rounded-anga-*` or
+an arbitrary value when you want the preset geometry.
+
+### Re-theming components
+
+Set tokens on an ancestor with an arbitrary property or a token utility you
+define yourself:
+
+```css
+/* app.css — one utility per intent, reusable on any subtree or host. */
+@utility anga-brand {
+  --anga-color-accent: oklch(0.55 0.18 250);
+  --anga-color-accent-fg: oklch(1 0 0);
+  --anga-color-border-strong: oklch(0.62 0.12 250);
+}
+```
+
+```html
+<section class="anga-brand">
+  <anga-input label="Follows the brand"></anga-input>
+</section>
+```
+
+A one-off needs no CSS:
+
+```html
+<anga-input
+  class="[--anga-control-height:3rem] [--anga-radius-md:0.75rem]"
+  label="Taller and rounder"
+/>
+```
+
+Inside an arbitrary value, reference `--anga-*` directly. The bridge uses
+`@theme inline` so the utilities keep the token reference at the element, which
+is what lets a themed subtree re-theme its components.
+
+### `::part()` with Tailwind
+
+Every documented part can be targeted with an arbitrary variant:
+
+```html
+<anga-dialog class="[&::part(surface)]:rounded-2xl [&::part(surface)]:shadow-xl" />
+<anga-menu class="[&::part(panel)]:min-w-64" />
+```
+
+Parts can only set properties on the part itself — no descendant selectors —
+and browser support for pseudo-classes after `::part()` varies. Prefer tokens;
+treat parts as the exception, as in the [Rules of the road](#rules-of-the-road).
+
+### Variants for the design system
+
+The bridge adds variants for the states ANGA already exposes:
+
+```html
+<p class="anga-dark:text-muted-foreground">Night edition only.</p>
+<div class="anga-funky:border-2">Thick borders in the Funky preset.</div>
+```
+
+`anga-dark`, `anga-morning`, `anga-soft`, `anga-compact` and `anga-funky` match
+the selectors in `styles.css` and the preset files.
+
+### What not to do
+
+- Do not compile Tailwind into the shadow roots or import preflight inside them.
+  Internals stay in Lit CSS; the utility layer is for the document.
+- Do not add a class-passthrough prop to a component. Class names are not a
+  versionable API; tokens and parts are.
+- Do not style `--anga-*` internals by guessing. The table above is the whole
+  supported surface.
+
+The playground (`apps/playground`) is the reference: its page chrome is written
+with Tailwind, and Section 06 exercises token utilities, arbitrary properties,
+slotted utilities and a `::part()` override on the real components.
 
 ## Server rendering
 
