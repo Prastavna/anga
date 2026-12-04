@@ -188,3 +188,44 @@ test("server-rendered markup hydrates and stays interactive", async ({ page }) =
   const relevant = messages.filter((message) => !message.includes("Lit is in dev mode"));
   expect(relevant).toEqual([]);
 });
+
+test("an SSR open dialog is visible, then upgrades to modal", async ({ page }) => {
+  const server = await renderToString(html`
+    <anga-dialog open label="SSR dialog">
+      <button type="button">Close</button>
+    </anga-dialog>
+  `);
+
+  await page.goto("/blank.html");
+  await page.setContent(`<!doctype html><html><body>${server}</body></html>`);
+
+  const before = await page.evaluate(() => {
+    const dialog = document.querySelector("anga-dialog")?.shadowRoot?.querySelector("dialog");
+    return dialog ? { open: dialog.open, display: getComputedStyle(dialog).display } : null;
+  });
+  expect(before?.open).toBe(true);
+  expect(before?.display).not.toBe("none");
+
+  await page.addScriptTag({ type: "module", url: "/src/hydrate.ts" });
+  await page.waitForFunction(() => customElements.get("anga-dialog") !== undefined);
+  await page.waitForFunction(() =>
+    Boolean(document.querySelector("anga-dialog")?.shadowRoot?.querySelector("dialog")),
+  );
+  await page.evaluate(
+    () =>
+      (document.querySelector("anga-dialog") as HTMLElement & { updateComplete: Promise<unknown> })
+        .updateComplete,
+  );
+
+  const after = await page.evaluate(() => {
+    const dialog = document.querySelector("anga-dialog")?.shadowRoot?.querySelector("dialog");
+    return dialog
+      ? {
+          open: dialog.open,
+          modal: dialog.matches(":modal"),
+          label: dialog.getAttribute("aria-label"),
+        }
+      : null;
+  });
+  expect(after).toEqual({ open: true, modal: true, label: "SSR dialog" });
+});

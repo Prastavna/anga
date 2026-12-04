@@ -182,7 +182,8 @@
   },
   "scripts": {
     "gen": "vpx ./scripts/generate.ts",
-    "build": "vp pack && node ./scripts/copy-css.mjs",
+    "build": "vp pack && node ./scripts/copy-css.mjs && node ./scripts/check-dist.mjs",
+    "check:dist": "node ./scripts/check-dist.mjs",
     "dev": "vp pack --watch",
     "test": "vp test run && pnpm test:ssr",
     "test:ssr": "vpx ./scripts/ssr-check.ts",
