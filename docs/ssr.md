@@ -150,7 +150,8 @@ These are honest boundaries of the v0.1 design, not surprises:
   hydrated page restarts its counter at zero and would otherwise collide with
   server ids. Server and client sequences need not match numerically; hydration
   reuses the server ids because the shadow roots are not re-rendered. Do not
-  assume a specific id value across processes.
+  assume a specific id value across processes, and do not use raw SSR HTML as a
+  long-lived cache key: render per request or normalize the generated ids.
 
 The SSR gate itself runs in CI:
 

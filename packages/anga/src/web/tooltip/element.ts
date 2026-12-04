@@ -102,6 +102,7 @@ export class AngaTooltip extends AngaElement {
       this.removeDescribedBy();
     }
     this.triggerEl = el;
+    this.previousDescribedBy = "";
     if (!el) return;
     el.addEventListener("pointerenter", this.onPointerEnter);
     el.addEventListener("pointerleave", this.onPointerLeave);
