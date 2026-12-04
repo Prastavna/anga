@@ -114,6 +114,77 @@ test("tabs implement roving tabindex and arrow keys", async ({ page }) => {
   expect(stops.filter((value) => value === "0")).toHaveLength(1);
 });
 
+test("fieldset disabling does not overwrite the author disabled state", async ({ page }) => {
+  const result = await page.evaluate(async () => {
+    const form = document.createElement("form");
+    form.innerHTML = `
+      <fieldset>
+        <anga-input name="email" label="Email"></anga-input>
+        <anga-switch name="digest" label="Digest"></anga-switch>
+        <anga-combobox name="city" label="City"></anga-combobox>
+      </fieldset>
+    `;
+    document.body.append(form);
+
+    const fieldset = form.querySelector("fieldset")!;
+    const input = form.querySelector("anga-input") as HTMLElement & {
+      disabled: boolean;
+      updateComplete: Promise<unknown>;
+    };
+    const control = form.querySelector("anga-switch") as HTMLElement & {
+      disabled: boolean;
+      updateComplete: Promise<unknown>;
+    };
+    const combobox = form.querySelector("anga-combobox") as HTMLElement & {
+      disabled: boolean;
+      updateComplete: Promise<unknown>;
+    };
+    await Promise.all([input.updateComplete, control.updateComplete, combobox.updateComplete]);
+
+    const snapshot = () => ({
+      input: input.disabled,
+      inputAttr: input.hasAttribute("disabled"),
+      switch: control.disabled,
+      switchAttr: control.hasAttribute("disabled"),
+      combobox: combobox.disabled,
+      comboboxAttr: combobox.hasAttribute("disabled"),
+      controls: ["anga-input", "anga-switch", "anga-combobox"].map((tag) => {
+        const host = form.querySelector(tag) as HTMLElement;
+        return host.shadowRoot?.querySelector("input")?.disabled ?? null;
+      }),
+    });
+
+    const before = snapshot();
+    fieldset.disabled = true;
+    await Promise.all([input.updateComplete, control.updateComplete, combobox.updateComplete]);
+    const during = snapshot();
+
+    fieldset.disabled = false;
+    await Promise.all([input.updateComplete, control.updateComplete, combobox.updateComplete]);
+    const after = snapshot();
+
+    form.remove();
+    return { before, during, after };
+  });
+
+  const publicState = {
+    input: false,
+    inputAttr: false,
+    switch: false,
+    switchAttr: false,
+    combobox: false,
+    comboboxAttr: false,
+    controls: [false, false, false],
+  };
+  expect(result.before).toEqual(publicState);
+  // Form-disabled state is internal; the public `disabled` attribute is untouched.
+  expect(result.during).toEqual({
+    ...publicState,
+    controls: [true, true, true],
+  });
+  expect(result.after).toEqual(publicState);
+});
+
 test("switch toggles with Space and participates in the form", async ({ page }) => {
   await page.evaluate(async () => {
     const form = document.createElement("form");

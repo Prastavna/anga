@@ -39,7 +39,10 @@ export const controlStyles = css`
 
   :host([disabled]) .label,
   :host([disabled]) .hint,
-  :host([disabled]) .error {
+  :host([disabled]) .error,
+  :host([data-anga-form-disabled]) .label,
+  :host([data-anga-form-disabled]) .hint,
+  :host([data-anga-form-disabled]) .error {
     opacity: 0.5;
   }
 `;

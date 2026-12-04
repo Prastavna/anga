@@ -43,6 +43,10 @@ export class AngaInput extends AngaElement {
 
   private readonly ids: { control: string; hint: string; error: string };
 
+  private get isDisabled(): boolean {
+    return this.disabled || this.disabledByForm;
+  }
+
   constructor() {
     super();
     const id = nextId("anga-input");
@@ -106,7 +110,8 @@ export class AngaInput extends AngaElement {
           var(--anga-focus-ring-danger, rgb(220 38 38 / 0.2));
       }
 
-      :host([disabled]) .control {
+      :host([disabled]) .control,
+      :host([data-anga-form-disabled]) .control {
         background: color-mix(in oklab, var(--anga-color-bg-subtle, #f0f0f0) 50%, transparent);
       }
 
@@ -181,7 +186,7 @@ export class AngaInput extends AngaElement {
             name=${this.name || nothing}
             autocomplete=${this.autocomplete || nothing}
             ?required=${this.required}
-            ?disabled=${this.disabled}
+            ?disabled=${this.isDisabled}
             ?readonly=${this.readonly}
             aria-invalid=${invalid ? "true" : nothing}
             aria-describedby=${describedBy}
@@ -251,10 +256,6 @@ export class AngaInput extends AngaElement {
   formResetCallback(): void {
     this.value = this.getAttribute("value") ?? "";
     this.sync();
-  }
-
-  formDisabledCallback(disabled: boolean): void {
-    this.disabled = disabled;
   }
 
   formStateRestoreCallback(state: string | File | FormData | null): void {

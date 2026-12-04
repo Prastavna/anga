@@ -32,6 +32,10 @@ export class AngaSwitch extends AngaElement {
 
   private readonly ids: { control: string; hint: string };
 
+  private get isDisabled(): boolean {
+    return this.disabled || this.disabledByForm;
+  }
+
   constructor() {
     super();
     const id = nextId("anga-switch");
@@ -114,7 +118,8 @@ export class AngaSwitch extends AngaElement {
           var(--anga-focus-ring-color, rgb(0 0 0 / 0.18));
       }
 
-      :host([disabled]) .row {
+      :host([disabled]) .row,
+      :host([data-anga-form-disabled]) .row {
         cursor: not-allowed;
         opacity: 0.5;
       }
@@ -159,7 +164,7 @@ export class AngaSwitch extends AngaElement {
             role="switch"
             .checked=${this.checked}
             name=${this.name || nothing}
-            ?disabled=${this.disabled}
+            ?disabled=${this.isDisabled}
             ?required=${this.required}
             aria-describedby=${this.hint ? this.ids.hint : nothing}
             @change=${this.onChange}
@@ -211,10 +216,6 @@ export class AngaSwitch extends AngaElement {
   formResetCallback(): void {
     this.checked = this.hasAttribute("checked") && this.getAttribute("checked") === "true";
     this.sync();
-  }
-
-  formDisabledCallback(disabled: boolean): void {
-    this.disabled = disabled;
   }
 }
 
