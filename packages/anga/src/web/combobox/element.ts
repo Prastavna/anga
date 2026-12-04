@@ -64,6 +64,10 @@ export class AngaCombobox extends AngaElement {
 
   private readonly ids: { control: string; listbox: string; hint: string; error: string };
 
+  private get isDisabled(): boolean {
+    return this.disabled || this.disabledByForm;
+  }
+
   constructor() {
     super();
     const id = nextId("anga-combobox");
@@ -135,7 +139,8 @@ export class AngaCombobox extends AngaElement {
           var(--anga-focus-ring-danger, rgb(220 38 38 / 0.2));
       }
 
-      :host([disabled]) .control {
+      :host([disabled]) .control,
+      :host([data-anga-form-disabled]) .control {
         background: color-mix(in oklab, var(--anga-color-bg-subtle, #f0f0f0) 50%, transparent);
         cursor: not-allowed;
       }
@@ -193,7 +198,8 @@ export class AngaCombobox extends AngaElement {
         transform: rotate(180deg);
       }
 
-      :host([disabled]) .chevron {
+      :host([disabled]) .chevron,
+      :host([data-anga-form-disabled]) .chevron {
         cursor: not-allowed;
         opacity: 0.5;
       }
@@ -313,7 +319,7 @@ export class AngaCombobox extends AngaElement {
   }
 
   private openList(): void {
-    if (this.disabled || this.open) return;
+    if (this.isDisabled || this.open) return;
     this.open = true;
     this.query = null;
     const selected = this.filtered.findIndex(
@@ -427,7 +433,7 @@ export class AngaCombobox extends AngaElement {
   private onChevron = (event: MouseEvent): void => {
     event.preventDefault();
     event.stopPropagation();
-    if (this.disabled) return;
+    if (this.isDisabled) return;
     if (this.open) {
       this.close();
       this.inputEl?.focus();
@@ -531,10 +537,6 @@ export class AngaCombobox extends AngaElement {
     this.sync();
   }
 
-  formDisabledCallback(disabled: boolean): void {
-    this.disabled = disabled;
-  }
-
   formStateRestoreCallback(state: string | File | FormData | null): void {
     if (typeof state === "string") this.value = state;
   }
@@ -576,7 +578,7 @@ export class AngaCombobox extends AngaElement {
             placeholder=${this.placeholder || nothing}
             name=${this.name || nothing}
             ?required=${this.required}
-            ?disabled=${this.disabled}
+            ?disabled=${this.isDisabled}
             aria-expanded=${String(this.open)}
             aria-controls=${this.ids.listbox}
             aria-autocomplete="list"

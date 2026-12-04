@@ -13,6 +13,14 @@ export abstract class AngaElement extends LitElement {
 
   protected internals: ElementInternals | null = null;
 
+  /**
+   * Set by the browser when an ancestor `<fieldset>` is disabled. This is kept
+   * separate from the public `disabled` property: mutating the author's
+   * property here would make the control stay disabled after the fieldset is
+   * re-enabled.
+   */
+  protected formDisabled = false;
+
   constructor() {
     super();
     const ctor = this.constructor as typeof AngaElement;
@@ -27,6 +35,17 @@ export abstract class AngaElement extends LitElement {
     this.dispatchEvent(
       new CustomEvent<T>(name, { detail: detail as T, bubbles: true, composed: true }),
     );
+  }
+
+  /** Whether a fieldset (not the author) is currently disabling this control. */
+  protected get disabledByForm(): boolean {
+    return this.formDisabled;
+  }
+
+  formDisabledCallback(disabled: boolean): void {
+    this.formDisabled = disabled;
+    this.toggleAttribute("data-anga-form-disabled", disabled);
+    this.requestUpdate();
   }
 
   protected setFormValue(value: File | string | FormData | null): void {
