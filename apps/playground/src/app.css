@@ -1,0 +1,408 @@
+/*
+ * The playground is the reference for styling ANGA with Tailwind.
+ *
+ * Tailwind owns the page chrome and the app's own markup. ANGA's components
+ * keep their internals in shadow DOM; they follow the `--anga-*` tokens that
+ * the bridge maps into the Tailwind theme (`bg-background`, `text-muted-
+ * foreground`, `border-border`, `h-control`, …).
+ *
+ * The design-system presets stay plain CSS files: they are the token contract,
+ * not Tailwind, and they must work in apps that do not use Tailwind at all.
+ */
+
+@import "tailwindcss" source(none);
+@import "@prastavna/anga/styles.css";
+@import "@prastavna/anga/themes/soft.css";
+@import "@prastavna/anga/themes/compact.css";
+@import "@prastavna/anga/themes/funky.css";
+@import "@prastavna/anga/tailwind.css";
+
+@source "../index.html";
+@source "./main.ts";
+
+/* Your own token utilities. This is the ergonomic way to re-theme a subtree:
+ * the utility sets `--anga-*`, and the value inherits into every component. */
+@utility anga-tall {
+  --anga-control-height: 3rem;
+  --anga-control-height-sm: 2.75rem;
+}
+
+@utility anga-brand {
+  --anga-color-accent: oklch(0.55 0.18 250);
+  --anga-color-accent-fg: oklch(1 0 0);
+  --anga-color-border-strong: oklch(0.62 0.12 250);
+}
+
+@layer base {
+  body {
+    @apply m-0 min-h-dvh bg-background font-sans text-sm leading-[1.55] text-foreground antialiased;
+  }
+
+  code {
+    @apply rounded-[var(--anga-radius-sm)] bg-muted px-[0.35em] py-[0.1em] font-mono text-[0.92em];
+  }
+}
+
+@layer components {
+  .gain {
+    @apply text-gain;
+  }
+
+  .pending {
+    @apply text-pending;
+  }
+
+  /* Masthead -------------------------------------------------------------- */
+
+  .masthead {
+    @apply mx-auto max-w-[1100px] px-6;
+  }
+
+  .masthead__meta {
+    @apply flex items-center justify-between gap-4 border-b border-border py-[0.6rem] text-[11px] tracking-[0.12em] text-muted-foreground uppercase;
+  }
+
+  .masthead__meta-mid {
+    @apply hidden;
+  }
+
+  .masthead__meta-end {
+    @apply inline-flex items-center gap-3;
+  }
+
+  .stamp {
+    @apply inline-block rounded-[var(--anga-radius-sm)] border border-foreground px-[0.4rem] py-[0.15rem] text-[10px] font-bold tracking-[0.14em] uppercase;
+  }
+
+  .theme {
+    @apply cursor-pointer appearance-none rounded-[var(--anga-radius-sm)] border border-input bg-transparent px-[0.55rem] py-[0.3rem] text-[11px] tracking-[0.08em] text-foreground uppercase;
+  }
+
+  .theme:hover {
+    @apply bg-muted;
+  }
+
+  .theme:focus-visible {
+    outline: var(--anga-focus-ring-width) solid var(--anga-focus-ring-color);
+    outline-offset: 1px;
+  }
+
+  .masthead__title {
+    @apply grid grid-cols-1 items-center justify-items-center gap-4 border-b-2 border-foreground py-6;
+  }
+
+  .masthead__aside {
+    @apply m-0 hidden text-[11px] leading-[1.5] tracking-[0.12em] text-muted-foreground uppercase;
+  }
+
+  .wordmark {
+    @apply text-center;
+  }
+
+  .wordmark h1 {
+    @apply m-0 font-heading text-[clamp(3rem,10vw,5.5rem)] leading-[0.9] font-extrabold tracking-[-0.035em];
+  }
+
+  .wordmark__tagline {
+    @apply mt-2 mb-0 text-[11px] tracking-[0.16em] text-muted-foreground uppercase;
+  }
+
+  @media (width >= 820px) {
+    .masthead {
+      @apply px-8;
+    }
+
+    .masthead__meta-mid,
+    .masthead__aside {
+      @apply block;
+    }
+
+    .masthead__title {
+      @apply grid-cols-[1fr_auto_1fr];
+    }
+
+    .masthead__aside--right {
+      @apply justify-self-end text-right;
+    }
+  }
+
+  /* Design-system switcher ------------------------------------------------ */
+
+  .design-bar {
+    @apply mx-auto flex max-w-[1100px] flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-border bg-[color-mix(in_oklab,var(--anga-color-bg-subtle)_45%,transparent)] px-6 py-[0.85rem];
+  }
+
+  .design-bar__copy {
+    @apply flex min-w-0 flex-col gap-[0.2rem];
+  }
+
+  .design-bar__copy .anga-eyebrow {
+    @apply m-0;
+  }
+
+  .design-bar__note {
+    @apply m-0 text-xs text-muted-foreground;
+  }
+
+  .segmented {
+    @apply inline-flex gap-[0.125rem] rounded-[var(--anga-radius-md)] border border-input bg-background p-[0.1875rem];
+  }
+
+  .segmented__option {
+    @apply relative inline-flex;
+  }
+
+  /* Keep the native radio in the tab order, but draw the label instead. */
+  .segmented__input {
+    @apply absolute inset-0 m-0 size-full cursor-pointer opacity-0;
+  }
+
+  .segmented__face {
+    @apply inline-flex h-control-sm cursor-pointer items-center justify-center rounded-[var(--anga-radius-sm)] px-3 text-[11px] font-medium tracking-[0.08em] text-muted-foreground uppercase transition-[background,color] duration-[120ms] ease-in;
+  }
+
+  .segmented__option:hover .segmented__face {
+    @apply bg-muted text-foreground;
+  }
+
+  .segmented__input:checked + .segmented__face {
+    @apply bg-primary text-primary-foreground;
+  }
+
+  .segmented__input:focus-visible + .segmented__face {
+    outline: var(--anga-focus-ring-width) solid var(--anga-focus-ring-color);
+    outline-offset: 1px;
+  }
+
+  @media (width >= 820px) {
+    .design-bar {
+      @apply px-8;
+    }
+  }
+
+  /* Figures --------------------------------------------------------------- */
+
+  .figures {
+    @apply mx-auto grid max-w-[1100px] grid-cols-2 border-b border-border;
+  }
+
+  @media (width >= 700px) {
+    .figures {
+      @apply grid-cols-4;
+    }
+  }
+
+  .figures__item {
+    @apply border-t border-border px-6 py-4;
+  }
+
+  .figures__item + .figures__item {
+    @apply border-s border-border;
+  }
+
+  @media (width <= 699px) {
+    .figures__item:nth-child(odd) {
+      @apply border-s-0;
+    }
+  }
+
+  .figures dt {
+    @apply text-[11px] tracking-[0.1em] text-muted-foreground uppercase;
+  }
+
+  .figures dd {
+    @apply mt-[0.35rem] text-2xl leading-none;
+  }
+
+  /* Sections -------------------------------------------------------------- */
+
+  main {
+    @apply mx-auto max-w-[1100px] px-6;
+  }
+
+  .section {
+    @apply border-b border-border py-10;
+  }
+
+  .section__head {
+    @apply mb-4 flex items-baseline justify-between gap-4 border-b border-border pb-[0.4rem];
+  }
+
+  .section__title {
+    @apply m-0 font-heading text-lg font-bold tracking-[-0.01em];
+  }
+
+  .section__head .anga-eyebrow {
+    @apply m-0 text-[11px];
+  }
+
+  .lede {
+    @apply mt-0 mb-6 max-w-[42rem] text-muted-foreground;
+  }
+
+  .subhead {
+    @apply mt-10 mb-2 border-t border-border pt-6 font-heading text-base font-bold tracking-[-0.01em];
+  }
+
+  .subhead + .lede {
+    @apply mb-4;
+  }
+
+  .stack {
+    @apply grid max-w-[40rem] gap-5;
+  }
+
+  .row {
+    @apply flex flex-wrap items-center gap-3;
+  }
+
+  #status {
+    @apply min-h-[1.5em] text-xs text-muted-foreground;
+  }
+
+  /* Buttons, matching the h-9 shadcn scale -------------------------------- */
+
+  .button {
+    @apply inline-flex h-control cursor-pointer appearance-none items-center justify-center rounded-[var(--anga-radius-md)] border border-transparent bg-primary px-[var(--anga-control-padding)] text-sm font-medium whitespace-nowrap text-primary-foreground transition-[background,border-color] duration-[120ms] ease-in;
+  }
+
+  .button:hover {
+    @apply bg-[color-mix(in_oklab,var(--anga-color-accent)_90%,transparent)];
+  }
+
+  .button:active {
+    @apply translate-y-px;
+  }
+
+  .button:focus-visible {
+    outline: var(--anga-focus-ring-width) solid var(--anga-focus-ring-color);
+    outline-offset: 0;
+  }
+
+  .button--outline {
+    @apply border-input bg-background text-foreground;
+  }
+
+  .button--outline:hover {
+    @apply bg-muted;
+  }
+
+  .button--danger {
+    @apply bg-destructive text-destructive-foreground;
+  }
+
+  .button--danger:hover {
+    @apply bg-[color-mix(in_oklab,var(--anga-color-danger)_90%,transparent)];
+  }
+
+  /* Colophon -------------------------------------------------------------- */
+
+  .colophon {
+    @apply mx-auto max-w-[1100px] px-6 pt-10 pb-16;
+  }
+
+  .colophon__rule {
+    @apply mb-4 border-t-2 border-foreground;
+  }
+
+  .colophon p {
+    @apply m-0;
+  }
+
+  .colophon__note {
+    @apply mt-[0.35rem] text-xs text-muted-foreground;
+  }
+
+  /* Funky chrome ---------------------------------------------------------- */
+
+  [data-anga-style="funky"] body {
+    background-image: radial-gradient(
+      circle,
+      color-mix(in oklab, var(--anga-color-fg) 14%, transparent) 1px,
+      transparent 1.6px
+    );
+    background-size: 16px 16px;
+  }
+
+  [data-anga-style="funky"] .masthead__meta,
+  [data-anga-style="funky"] .design-bar,
+  [data-anga-style="funky"] .section,
+  [data-anga-style="funky"] .section__head,
+  [data-anga-style="funky"] .figures,
+  [data-anga-style="funky"] .figures__item {
+    @apply border-y-2;
+  }
+
+  [data-anga-style="funky"] .figures__item + .figures__item {
+    @apply border-s-2;
+  }
+
+  [data-anga-style="funky"] .masthead__title {
+    @apply border-b-4;
+  }
+
+  [data-anga-style="funky"] .wordmark h1 {
+    text-shadow: 0.055em 0.055em 0 var(--anga-color-accent);
+  }
+
+  [data-anga-style="funky"] .wordmark__tagline {
+    @apply tracking-[0.22em];
+  }
+
+  [data-anga-style="funky"] .design-bar {
+    @apply bg-[color-mix(in_oklab,var(--anga-color-accent)_12%,var(--anga-color-bg))];
+  }
+
+  [data-anga-style="funky"] .stamp {
+    @apply rotate-[-3deg] border-2 bg-primary text-primary-foreground shadow-[2px_2px_0_var(--anga-color-fg)];
+  }
+
+  [data-anga-style="funky"] .theme {
+    @apply border-2 shadow-[2px_2px_0_var(--anga-color-fg)];
+  }
+
+  [data-anga-style="funky"] .theme:active {
+    @apply translate-x-[2px] translate-y-[2px] shadow-none;
+  }
+
+  [data-anga-style="funky"] .segmented {
+    @apply border-2 shadow-[3px_3px_0_var(--anga-color-fg)];
+  }
+
+  [data-anga-style="funky"] .segmented__face {
+    @apply font-bold;
+  }
+
+  [data-anga-style="funky"] .section__title,
+  [data-anga-style="funky"] .subhead {
+    @apply tracking-[0.03em] uppercase;
+  }
+
+  [data-anga-style="funky"] .button {
+    @apply border-2 border-foreground shadow-[3px_3px_0_var(--anga-color-fg)] transition-[background,border-color,transform,box-shadow] duration-[120ms] ease-in;
+  }
+
+  [data-anga-style="funky"] .button:hover {
+    @apply -translate-x-px -translate-y-px shadow-[4px_4px_0_var(--anga-color-fg)];
+  }
+
+  [data-anga-style="funky"] .button:active {
+    @apply translate-x-[3px] translate-y-[3px] shadow-none;
+  }
+
+  [data-anga-style="funky"] .colophon__rule {
+    @apply border-t-4;
+  }
+
+  [data-anga-style="funky"] ::selection {
+    background: var(--anga-color-accent);
+    color: var(--anga-color-accent-fg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .segmented__face,
+    .button {
+      transition: none;
+    }
+  }
+}

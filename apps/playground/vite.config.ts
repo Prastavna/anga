@@ -1,3 +1,4 @@
+import tailwindcss from "@tailwindcss/vite";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite-plus";
 
@@ -12,6 +13,7 @@ function normalizeBase(value: string | undefined): string {
 
 export default defineConfig({
   base: normalizeBase(process.env.ANGA_BASE_PATH),
+  plugins: [tailwindcss()],
   resolve: {
     // The hydration fixture loads Lit's SSR client support from the
     // playground, while the elements resolve Lit from the package. Force one
@@ -25,6 +27,10 @@ export default defineConfig({
       {
         find: /^@prastavna\/anga\/styles\.css$/,
         replacement: `${root}../../packages/anga/src/styles/anga.css`,
+      },
+      {
+        find: /^@prastavna\/anga\/tailwind\.css$/,
+        replacement: `${root}../../packages/anga/src/styles/tailwind.css`,
       },
       {
         find: /^@prastavna\/anga\/themes\/soft\.css$/,
