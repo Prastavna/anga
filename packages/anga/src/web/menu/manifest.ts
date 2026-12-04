@@ -1,0 +1,116 @@
+import { defineManifest } from "../../core/manifest.ts";
+
+export const menuManifest = defineManifest({
+  tag: "anga-menu",
+  name: "Menu",
+  summary: "A menu button and its top-layer menu, with roving focus and typeahead.",
+  status: "experimental",
+  props: [
+    {
+      name: "open",
+      type: "boolean",
+      attribute: false,
+      default: false,
+      description: "Whether the menu is open. Attribute-free; set it as a property.",
+    },
+    { name: "label", type: "string", description: "Accessible name for the menu." },
+    {
+      name: "placement",
+      type: "string",
+      reflect: true,
+      default: "bottom-start",
+      description: "Preferred placement; flips when it would overflow.",
+    },
+    {
+      name: "closeOnSelect",
+      type: "boolean",
+      attribute: "close-on-select",
+      default: true,
+      description: "Close the menu and restore focus after an item is chosen.",
+    },
+  ],
+  events: [
+    {
+      name: "select",
+      react: "onSelect",
+      detail: "{ value: string }",
+      description: "Fired when an enabled item is chosen.",
+    },
+  ],
+  slots: [
+    { name: "trigger", description: "The button that opens the menu. Required." },
+    { name: "", description: "(default) <anga-menu-item> and <anga-menu-separator> children." },
+  ],
+  parts: [
+    { name: "trigger", description: "Wrapper around the trigger slot." },
+    { name: "panel", description: "The top-layer role=menu surface." },
+  ],
+  tokens: [
+    { name: "--anga-color-bg", description: "Menu surface." },
+    { name: "--anga-color-border", description: "Menu border." },
+    { name: "--anga-color-bg-subtle", description: "Focused item background." },
+  ],
+  a11y: {
+    role: "menu / menuitem",
+    aria: ["aria-haspopup", "aria-expanded", "aria-disabled"],
+    keyboard: [
+      { keys: "Enter / Space / ArrowDown", action: "Open the menu and focus the first item." },
+      { keys: "ArrowUp", action: "Open the menu and focus the last item." },
+      { keys: "ArrowDown / ArrowUp", action: "Move between items, wrapping." },
+      { keys: "Home / End", action: "Move to the first/last enabled item." },
+      { keys: "Enter / Space", action: "Choose the focused item." },
+      { keys: "Escape", action: "Close the menu and return focus to the trigger." },
+      { keys: "Printable keys", action: "Typeahead within the menu." },
+      { keys: "Tab", action: "Close the menu and leave it." },
+    ],
+    notes: [
+      "The panel is a top-layer popover so it is never clipped by a dialog or scroll container.",
+      "The trigger receives aria-haspopup=menu and aria-expanded; aria-controls is intentionally omitted because the panel is inside the shadow root and cross-root id references do not resolve.",
+    ],
+  },
+});
+
+export const menuItemManifest = defineManifest({
+  tag: "anga-menu-item",
+  name: "MenuItem",
+  summary: "A single command in an <anga-menu>.",
+  status: "experimental",
+  props: [
+    { name: "value", type: "string", description: "Value reported by the menu's select event." },
+    {
+      name: "disabled",
+      type: "boolean",
+      reflect: true,
+      default: false,
+      description: "Skips the item in keyboard navigation and ignores clicks.",
+    },
+  ],
+  events: [],
+  slots: [{ name: "", description: "(default) Item label and any inline content." }],
+  parts: [],
+  tokens: [],
+  a11y: {
+    role: "menuitem",
+    aria: ["aria-disabled"],
+    keyboard: [{ keys: "Managed by parent", action: "See <anga-menu>." }],
+    notes: ["Do not add tabindex yourself; the menu owns roving focus."],
+  },
+});
+
+export const menuSeparatorManifest = defineManifest({
+  tag: "anga-menu-separator",
+  name: "MenuSeparator",
+  summary: "A divider between groups of menu items.",
+  status: "experimental",
+  props: [],
+  events: [],
+  slots: [],
+  parts: [],
+  tokens: [{ name: "--anga-color-border", description: "Divider colour." }],
+  a11y: {
+    role: "separator",
+    aria: [],
+    keyboard: [{ keys: "None", action: "Not focusable." }],
+    notes: [],
+  },
+});

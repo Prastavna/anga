@@ -1,9 +1,16 @@
+export { AngaCombobox } from "./combobox/element.ts";
+export type { ComboboxOption } from "./combobox/element.ts";
 export { AngaDialog } from "./dialog/element.ts";
 export { AngaInput } from "./input/element.ts";
+export { AngaMenu } from "./menu/element.ts";
+export { AngaMenuItem } from "./menu/item-element.ts";
+export { AngaMenuSeparator } from "./menu/separator-element.ts";
 export { AngaSwitch } from "./switch/element.ts";
 export { AngaTab } from "./tabs/tab-element.ts";
-export { AngaTabPanel } from "./tabs/panel-element.ts";
 export { AngaTabs } from "./tabs/tabs-element.ts";
+export type { TabItem } from "./tabs/tabs-element.ts";
+export { AngaTabPanel } from "./tabs/panel-element.ts";
+export { AngaTooltip } from "./tooltip/element.ts";
 export { manifests } from "../manifests.ts";
 export type { ComponentManifest } from "../core/manifest.ts";
 export { AngaElement } from "../core/base.ts";

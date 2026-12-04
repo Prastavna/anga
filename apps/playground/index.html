@@ -30,11 +30,11 @@
     <dl class="figures">
       <div class="figures__item">
         <dt>Bundle</dt>
-        <dd class="anga-figure">10.4 kB</dd>
+        <dd class="anga-figure">21 kB</dd>
       </div>
       <div class="figures__item">
         <dt>Elements</dt>
-        <dd class="anga-figure">6</dd>
+        <dd class="anga-figure">11</dd>
       </div>
       <div class="figures__item">
         <dt>Keyboard specs</dt>
@@ -118,12 +118,65 @@
             <p>You should never reach this panel; its tab is disabled.</p>
           </anga-tab-panel>
         </anga-tabs>
+
+        <h3 class="subhead">Data-driven tabs</h3>
+        <p class="lede">
+          The same component with <code>tabs</code> set as data. Wrapper frameworks cannot forward a
+          native <code>slot</code> attribute, so this is the Vue-friendly form.
+        </p>
+        <anga-tabs id="data-tabs" label="Data-driven sections"></anga-tabs>
+      </section>
+
+      <section class="section" aria-labelledby="combobox-title">
+        <div class="section__head">
+          <h2 id="combobox-title" class="section__title">Combobox</h2>
+          <p class="anga-eyebrow">Section 03 · filtered listbox</p>
+        </div>
+        <p class="lede">
+          Options are data, rendered inside the component's own root so
+          <code>aria-activedescendant</code> resolves. The listbox is a popover, so a dialog cannot
+          clip it.
+        </p>
+        <div class="stack">
+          <anga-combobox
+            id="city"
+            name="city"
+            label="City"
+            hint="Type to filter. Arrow keys move the active option."
+            placeholder="Start typing a city"
+          ></anga-combobox>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="menu-title">
+        <div class="section__head">
+          <h2 id="menu-title" class="section__title">Menu &amp; tooltip</h2>
+          <p class="anga-eyebrow">Section 04 · top layer</p>
+        </div>
+        <p class="lede">
+          The panel is a popover in the top layer, so neither a scrolling pane nor a dialog can clip
+          it. The trigger keeps its own markup.
+        </p>
+        <div class="row">
+          <anga-menu id="actions" label="Project actions">
+            <button slot="trigger" class="button button--outline" type="button">Actions</button>
+            <anga-menu-item value="rename">Rename project</anga-menu-item>
+            <anga-menu-item value="duplicate">Duplicate</anga-menu-item>
+            <anga-menu-separator></anga-menu-separator>
+            <anga-menu-item value="archive">Archive</anga-menu-item>
+            <anga-menu-item value="delete" disabled>Delete (locked)</anga-menu-item>
+          </anga-menu>
+
+          <anga-tooltip content="Archived projects can be restored for 30 days.">
+            <button class="button button--outline" type="button">Archive rules</button>
+          </anga-tooltip>
+        </div>
       </section>
 
       <section class="section" aria-labelledby="dialog-title">
         <div class="section__head">
           <h2 id="dialog-title" class="section__title">Dialog</h2>
-          <p class="anga-eyebrow">Section 03 · top layer</p>
+          <p class="anga-eyebrow">Section 05 · modal</p>
         </div>
         <p class="lede">
           Native <code>&lt;dialog&gt;</code> for the top layer and Escape. ANGA cycles focus itself,

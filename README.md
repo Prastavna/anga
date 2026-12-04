@@ -7,6 +7,7 @@ generated React and Vue adapters.
 packages/anga/       @prastavna/anga — components, adapters, tests
 apps/playground/     vanilla demo + manual accessibility surface
 docs/adr/            architecture decisions
+docs/ssr.md          Nuxt/Astro rendering recipe and limits
 ```
 
 ## Commands
@@ -15,7 +16,8 @@ docs/adr/            architecture decisions
 pnpm install
 pnpm gen             # regenerate React/Vue adapters from manifests
 pnpm dev             # playground at http://localhost:5173
-pnpm test            # web + React + Vue conformance suites
+pnpm test            # web/React/Vue conformance + the Node SSR gate
+pnpm test:e2e        # Chromium: a11y, top layer, hydration
 pnpm check           # lint, format and type check
 pnpm build           # build the package
 ```

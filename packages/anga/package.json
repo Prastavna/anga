@@ -10,8 +10,10 @@
   "type": "module",
   "sideEffects": [
     "./dist/web.mjs",
+    "./dist/ssr-client.mjs",
     "./dist/*.css",
     "./src/web/**",
+    "./src/ssr-client/**",
     "./src/styles/**"
   ],
   "exports": {
@@ -27,6 +29,14 @@
       "types": "./dist/vue.d.mts",
       "default": "./dist/vue.mjs"
     },
+    "./ssr": {
+      "types": "./dist/ssr.d.mts",
+      "default": "./dist/ssr.mjs"
+    },
+    "./ssr-client": {
+      "types": "./dist/ssr-client.d.mts",
+      "default": "./dist/ssr-client.mjs"
+    },
     "./styles.css": "./dist/anga.css",
     "./themes/shadcn.css": "./dist/shadcn.css",
     "./package.json": "./package.json"
@@ -38,12 +48,15 @@
     "gen": "vpx ./scripts/generate.ts",
     "build": "vp pack && node ./scripts/copy-css.mjs",
     "dev": "vp pack --watch",
-    "test": "vp test run",
+    "test": "vp test run && pnpm test:ssr",
+    "test:ssr": "vpx ./scripts/ssr-check.ts",
     "test:e2e": "playwright test",
     "check": "vp check",
     "prepublishOnly": "pnpm build"
   },
   "dependencies": {
+    "@lit-labs/ssr": "^4.1.0",
+    "@lit-labs/ssr-client": "^1.1.8",
     "@lit/react": "^1.0.8",
     "lit": "^3.3.1"
   },

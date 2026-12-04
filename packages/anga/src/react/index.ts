@@ -5,10 +5,15 @@ import * as React from "react";
 
 import { AngaInput } from "../web/input/element.ts";
 import { AngaSwitch } from "../web/switch/element.ts";
+import { AngaCombobox } from "../web/combobox/element.ts";
 import { AngaTabs } from "../web/tabs/tabs-element.ts";
 import { AngaTab } from "../web/tabs/tab-element.ts";
 import { AngaTabPanel } from "../web/tabs/panel-element.ts";
 import { AngaDialog } from "../web/dialog/element.ts";
+import { AngaMenu } from "../web/menu/element.ts";
+import { AngaMenuItem } from "../web/menu/item-element.ts";
+import { AngaMenuSeparator } from "../web/menu/separator-element.ts";
+import { AngaTooltip } from "../web/tooltip/element.ts";
 
 export const Input = createComponent({
   tagName: "anga-input",
@@ -30,6 +35,17 @@ export const Switch = createComponent({
   displayName: "Switch",
   events: {
     onChange: "change",
+  },
+});
+
+export const Combobox = createComponent({
+  tagName: "anga-combobox",
+  elementClass: AngaCombobox,
+  react: React,
+  displayName: "Combobox",
+  events: {
+    onChange: "change",
+    onInput: "input",
   },
 });
 
@@ -67,4 +83,38 @@ export const Dialog = createComponent({
   events: {
     onClose: "close",
   },
+});
+
+export const Menu = createComponent({
+  tagName: "anga-menu",
+  elementClass: AngaMenu,
+  react: React,
+  displayName: "Menu",
+  events: {
+    onSelect: "select",
+  },
+});
+
+export const MenuItem = createComponent({
+  tagName: "anga-menu-item",
+  elementClass: AngaMenuItem,
+  react: React,
+  displayName: "MenuItem",
+  events: {},
+});
+
+export const MenuSeparator = createComponent({
+  tagName: "anga-menu-separator",
+  elementClass: AngaMenuSeparator,
+  react: React,
+  displayName: "MenuSeparator",
+  events: {},
+});
+
+export const Tooltip = createComponent({
+  tagName: "anga-tooltip",
+  elementClass: AngaTooltip,
+  react: React,
+  displayName: "Tooltip",
+  events: {},
 });

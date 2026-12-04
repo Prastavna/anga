@@ -1,5 +1,6 @@
 import { css, html, nothing } from "lit";
 import { AngaElement } from "../../core/base.ts";
+import { defineElement } from "../../core/define.ts";
 import { nextId } from "../../core/ids.ts";
 import { baseStyles } from "../../core/styles.ts";
 import { dialogManifest } from "./manifest.ts";
@@ -446,6 +447,4 @@ function isMeaningful(node: Node): boolean {
   return node.nodeType === Node.ELEMENT_NODE;
 }
 
-if (!customElements.get("anga-dialog")) {
-  customElements.define("anga-dialog", AngaDialog);
-}
+defineElement("anga-dialog", AngaDialog);

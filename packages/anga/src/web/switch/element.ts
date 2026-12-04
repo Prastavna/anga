@@ -1,5 +1,6 @@
 import { css, html, nothing } from "lit";
 import { AngaElement } from "../../core/base.ts";
+import { defineElement } from "../../core/define.ts";
 import { nextId } from "../../core/ids.ts";
 import { baseStyles } from "../../core/styles.ts";
 import { controlStyles } from "../shared/control-styles.ts";
@@ -35,6 +36,14 @@ export class AngaSwitch extends AngaElement {
     super();
     const id = nextId("anga-switch");
     this.ids = { control: id, hint: `${id}-hint` };
+    this.checked = false;
+    this.name = "";
+    this.value = "";
+    this.label = "";
+    this.hint = "";
+    this.disabled = false;
+    this.required = false;
+    this.size = "md";
   }
 
   static override styles = [
@@ -209,6 +218,4 @@ export class AngaSwitch extends AngaElement {
   }
 }
 
-if (!customElements.get("anga-switch")) {
-  customElements.define("anga-switch", AngaSwitch);
-}
+defineElement("anga-switch", AngaSwitch);

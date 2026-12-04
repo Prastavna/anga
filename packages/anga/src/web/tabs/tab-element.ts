@@ -1,4 +1,5 @@
 import { css, html, LitElement } from "lit";
+import { defineElement } from "../../core/define.ts";
 import { tabManifest } from "./manifest.ts";
 
 /**
@@ -11,10 +12,23 @@ export class AngaTab extends LitElement {
   static override properties = {
     panel: { type: String, reflect: true },
     disabled: { type: Boolean, reflect: true },
+    /**
+     * Reflected so the role is present in server-rendered markup, where
+     * `connectedCallback` is not called.
+     */
+    role: { type: String, reflect: true },
   };
 
   declare panel: string;
   declare disabled: boolean;
+  declare role: string;
+
+  constructor() {
+    super();
+    this.panel = "";
+    this.disabled = false;
+    this.role = "tab";
+  }
 
   static override styles = css`
     :host {
@@ -73,6 +87,4 @@ export class AngaTab extends LitElement {
   }
 }
 
-if (!customElements.get("anga-tab")) {
-  customElements.define("anga-tab", AngaTab);
-}
+defineElement("anga-tab", AngaTab);

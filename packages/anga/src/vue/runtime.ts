@@ -1,6 +1,6 @@
 import { cloneVNode, defineComponent, h, ref, type VNode } from "vue";
 
-type PropCtor = StringConstructor | NumberConstructor | BooleanConstructor;
+type PropCtor = StringConstructor | NumberConstructor | BooleanConstructor | ObjectConstructor;
 
 export type PropSchema = Record<string, PropCtor>;
 

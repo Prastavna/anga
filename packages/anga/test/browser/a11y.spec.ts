@@ -88,7 +88,7 @@ test("dialog traps focus, closes on Escape and restores focus", async ({ page })
 });
 
 test("tabs implement roving tabindex and arrow keys", async ({ page }) => {
-  const tabs = page.locator("anga-tabs anga-tab");
+  const tabs = page.locator("anga-tabs").first().locator("anga-tab");
   await expect(tabs).toHaveCount(3);
 
   await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true");

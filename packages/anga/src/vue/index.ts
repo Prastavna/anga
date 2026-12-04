@@ -42,6 +42,27 @@ export const Switch = defineVueElement({
   events: ["change"],
 });
 
+export const Combobox = defineVueElement({
+  tag: "anga-combobox",
+  name: "AngaCombobox",
+  model: { prop: "value", event: "change" },
+  props: {
+    value: String,
+    options: Object, // property only
+    name: String,
+    label: String,
+    hint: String,
+    error: String,
+    placeholder: String,
+    emptyText: String,
+    required: Boolean,
+    disabled: Boolean,
+    invalid: Boolean,
+    size: String,
+  },
+  events: ["change", "input"],
+});
+
 export const Tabs = defineVueElement({
   tag: "anga-tabs",
   name: "AngaTabs",
@@ -50,6 +71,7 @@ export const Tabs = defineVueElement({
     value: String,
     label: String,
     activation: String,
+    tabs: Object, // property only
   },
   events: ["change"],
 });
@@ -85,4 +107,45 @@ export const Dialog = defineVueElement({
     size: String,
   },
   events: ["close"],
+});
+
+export const Menu = defineVueElement({
+  tag: "anga-menu",
+  name: "AngaMenu",
+  props: {
+    open: Boolean, // property only
+    label: String,
+    placement: String,
+    closeOnSelect: Boolean,
+  },
+  events: ["select"],
+});
+
+export const MenuItem = defineVueElement({
+  tag: "anga-menu-item",
+  name: "AngaMenuItem",
+  props: {
+    value: String,
+    disabled: Boolean,
+  },
+  events: [],
+});
+
+export const MenuSeparator = defineVueElement({
+  tag: "anga-menu-separator",
+  name: "AngaMenuSeparator",
+  props: {},
+  events: [],
+});
+
+export const Tooltip = defineVueElement({
+  tag: "anga-tooltip",
+  name: "AngaTooltip",
+  props: {
+    content: String,
+    placement: String,
+    delay: Number,
+    disabled: Boolean,
+  },
+  events: [],
 });

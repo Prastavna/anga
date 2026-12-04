@@ -16,6 +16,7 @@
     "@prastavna/anga": "workspace:*"
   },
   "devDependencies": {
+    "@lit-labs/ssr-client": "^1.1.8",
     "@types/node": "^24.0.0",
     "typescript": "~7.0.2",
     "vite-plus": "catalog:"

@@ -21,6 +21,13 @@ export const tabsManifest = defineManifest({
       default: "automatic",
       description: "automatic | manual",
     },
+    {
+      name: "tabs",
+      type: "array",
+      attribute: false,
+      description:
+        "Tab descriptors ({ value, label, disabled? }). The element renders the <anga-tab> elements itself, for wrapper frameworks that cannot forward the slot attribute. Use instead of the tab slot.",
+    },
   ],
   events: [
     {
@@ -31,7 +38,10 @@ export const tabsManifest = defineManifest({
     },
   ],
   slots: [
-    { name: "tab", description: "One <anga-tab> per tab. Required slot." },
+    {
+      name: "tab",
+      description: "One <anga-tab> per tab, or use the `tabs` property instead. Required slot.",
+    },
     { name: "", description: "(default) The <anga-tab-panel> elements." },
   ],
   parts: [
