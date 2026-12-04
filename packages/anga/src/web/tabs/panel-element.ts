@@ -27,15 +27,6 @@ export class AngaTabPanel extends LitElement {
       padding-block-start: var(--anga-space-4, 1rem);
     }
 
-    /*
-     * Hidden until the parent marks it active. This matters on the server,
-     * where light-DOM children are serialised before the tabs element can
-     * reconcile them: showing every panel would flash the wrong content.
-     */
-    :host(:not([data-anga-active])) {
-      display: none;
-    }
-
     :host([hidden]) {
       display: none !important;
     }
