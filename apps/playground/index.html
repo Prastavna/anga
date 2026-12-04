@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ANGA · the component desk</title>
+    <link rel="stylesheet" href="/src/demo.css" />
+  </head>
+  <body>
+    <header class="masthead">
+      <div class="masthead__meta">
+        <span>Friday · organs for the web</span>
+        <span class="masthead__meta-mid">Accessible · framework-agnostic · web components</span>
+        <span class="masthead__meta-end">
+          <span class="stamp">Beta</span>
+          <button id="theme" class="theme" type="button" aria-pressed="false">Night edition</button>
+        </span>
+      </div>
+
+      <div class="masthead__title">
+        <p class="masthead__aside">Accessible<br />by default</p>
+        <div class="wordmark">
+          <h1>ANGA</h1>
+          <p class="wordmark__tagline">The component desk</p>
+        </div>
+        <p class="masthead__aside masthead__aside--right">Web components<br />React · Vue</p>
+      </div>
+    </header>
+
+    <dl class="figures">
+      <div class="figures__item">
+        <dt>Bundle</dt>
+        <dd class="anga-figure">10.4 kB</dd>
+      </div>
+      <div class="figures__item">
+        <dt>Elements</dt>
+        <dd class="anga-figure">6</dd>
+      </div>
+      <div class="figures__item">
+        <dt>Keyboard specs</dt>
+        <dd class="anga-figure gain">Passing</dd>
+      </div>
+      <div class="figures__item">
+        <dt>Axe coverage</dt>
+        <dd class="anga-figure pending">Pending</dd>
+      </div>
+    </dl>
+
+    <main>
+      <section class="section" aria-labelledby="forms-title">
+        <div class="section__head">
+          <h2 id="forms-title" class="section__title">Settings</h2>
+          <p class="anga-eyebrow">Section 01 · controls</p>
+        </div>
+        <p class="lede">
+          Everything below is a custom element. No framework is installed. Tab through it with a
+          screen reader on.
+        </p>
+
+        <form id="settings" class="stack">
+          <anga-input
+            name="email"
+            type="email"
+            label="Email"
+            hint="We only use it for receipts."
+            placeholder="you@example.com"
+            autocomplete="email"
+            required
+          ></anga-input>
+
+          <anga-input
+            name="name"
+            label="Display name"
+            size="sm"
+            placeholder="Ada Lovelace"
+          ></anga-input>
+
+          <anga-input
+            name="pan"
+            label="PAN"
+            hint="Ten characters, as printed on the card."
+            error="That does not look like a PAN."
+            invalid
+            value="ABCDE1234"
+          ></anga-input>
+
+          <anga-switch
+            name="digest"
+            label="Weekly digest"
+            hint="One email, every Monday."
+          ></anga-switch>
+
+          <div class="row">
+            <button type="submit" class="button">Save</button>
+            <button type="reset" class="button button--outline">Reset</button>
+            <output id="status" role="status" aria-live="polite"></output>
+          </div>
+        </form>
+      </section>
+
+      <section class="section" aria-labelledby="tabs-title">
+        <div class="section__head">
+          <h2 id="tabs-title" class="section__title">Tabs</h2>
+          <p class="anga-eyebrow">Section 02 · roving focus</p>
+        </div>
+
+        <anga-tabs label="Account sections" value="profile">
+          <anga-tab slot="tab" panel="profile">Profile</anga-tab>
+          <anga-tab slot="tab" panel="billing">Billing</anga-tab>
+          <anga-tab slot="tab" panel="disabled" disabled>Disabled</anga-tab>
+          <anga-tab-panel name="profile">
+            <p>Use the arrow keys. Home and End work too. Exactly one tab is in the tab order.</p>
+          </anga-tab-panel>
+          <anga-tab-panel name="billing">
+            <p>Panels are focusable, so keyboard users can scroll long content.</p>
+          </anga-tab-panel>
+          <anga-tab-panel name="disabled">
+            <p>You should never reach this panel; its tab is disabled.</p>
+          </anga-tab-panel>
+        </anga-tabs>
+      </section>
+
+      <section class="section" aria-labelledby="dialog-title">
+        <div class="section__head">
+          <h2 id="dialog-title" class="section__title">Dialog</h2>
+          <p class="anga-eyebrow">Section 03 · top layer</p>
+        </div>
+        <p class="lede">
+          Native <code>&lt;dialog&gt;</code> for the top layer and Escape. ANGA cycles focus itself,
+          because slotted content sits outside the dialog's DOM subtree.
+        </p>
+        <button id="open-dialog" class="button" type="button">Delete project</button>
+      </section>
+    </main>
+
+    <footer class="colophon">
+      <div class="colophon__rule"></div>
+      <p class="anga-eyebrow">ANGA · the component desk · not advice</p>
+      <p class="colophon__note">
+        Type set in Red Hat Display, Text and Mono. Square corners, one sheet, hairline rules.
+      </p>
+    </footer>
+
+    <anga-dialog id="dialog" size="sm">
+      <h2 slot="title">Delete project</h2>
+      <p>This removes the project and its history. You cannot undo it.</p>
+      <div slot="footer">
+        <button class="button button--outline" type="button" data-close>Cancel</button>
+        <button class="button button--danger" type="button" data-close>Delete</button>
+      </div>
+    </anga-dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

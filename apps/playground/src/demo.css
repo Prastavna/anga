@@ -1,0 +1,339 @@
+/*
+ * The playground wears the Prastavna house style: one printed sheet, ink,
+ * hairline rules, mono figures, square corners. Tokens come from
+ * `@prastavna/anga/styles.css`.
+ */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-block-size: 100dvh;
+  background: var(--anga-color-bg);
+  color: var(--anga-color-fg);
+  font-family: var(--anga-font-family);
+  font-size: var(--anga-font-size-sm);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+code {
+  font-family: var(--anga-font-mono);
+  font-size: 0.92em;
+  background: var(--anga-color-bg-subtle);
+  padding: 0.1em 0.35em;
+}
+
+.gain {
+  color: var(--anga-color-gain);
+}
+
+.pending {
+  color: var(--anga-color-pending);
+}
+
+/* Masthead ---------------------------------------------------------------- */
+
+.masthead {
+  max-inline-size: 1100px;
+  margin: 0 auto;
+  padding-inline: 1.5rem;
+}
+
+.masthead__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.6rem;
+  border-block-end: 1px solid var(--anga-color-border);
+  color: var(--anga-color-fg-muted);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.masthead__meta-mid {
+  display: none;
+}
+
+.masthead__meta-end {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.stamp {
+  display: inline-block;
+  padding: 0.15rem 0.4rem;
+  border: 1px solid var(--anga-color-fg);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.theme {
+  appearance: none;
+  padding: 0.3rem 0.55rem;
+  border: 1px solid var(--anga-color-border-strong);
+  background: transparent;
+  color: var(--anga-color-fg);
+  font: inherit;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.theme:hover {
+  background: var(--anga-color-bg-subtle);
+}
+
+.theme:focus-visible {
+  outline: var(--anga-focus-ring-width) solid var(--anga-focus-ring-color);
+  outline-offset: 1px;
+}
+
+.masthead__title {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: center;
+  justify-items: center;
+  gap: 1rem;
+  padding-block: 1.5rem;
+  border-block-end: 2px solid var(--anga-color-fg);
+}
+
+.masthead__aside {
+  display: none;
+  margin: 0;
+  color: var(--anga-color-fg-muted);
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.wordmark {
+  text-align: center;
+}
+
+.wordmark h1 {
+  margin: 0;
+  font-family: var(--anga-font-heading);
+  font-size: clamp(3rem, 10vw, 5.5rem);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.035em;
+}
+
+.wordmark__tagline {
+  margin: 0.5rem 0 0;
+  color: var(--anga-color-fg-muted);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+@media (min-width: 820px) {
+  .masthead {
+    padding-inline: 2rem;
+  }
+  .masthead__meta-mid,
+  .masthead__aside {
+    display: block;
+  }
+  .masthead__title {
+    grid-template-columns: 1fr auto 1fr;
+  }
+  .masthead__aside--right {
+    text-align: right;
+    justify-self: end;
+  }
+}
+
+/* Figures ---------------------------------------------------------------- */
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  max-inline-size: 1100px;
+  margin: 0 auto;
+  border-block-end: 1px solid var(--anga-color-border);
+}
+
+@media (min-width: 700px) {
+  .figures {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.figures__item {
+  padding: 1rem 1.5rem;
+  border-block-start: 1px solid var(--anga-color-border);
+}
+
+.figures__item + .figures__item {
+  border-inline-start: 1px solid var(--anga-color-border);
+}
+
+@media (max-width: 699px) {
+  .figures__item:nth-child(odd) {
+    border-inline-start: 0;
+  }
+}
+
+.figures dt {
+  color: var(--anga-color-fg-muted);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.figures dd {
+  margin: 0.35rem 0 0;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+/* Sections --------------------------------------------------------------- */
+
+main {
+  max-inline-size: 1100px;
+  margin: 0 auto;
+  padding-inline: 1.5rem;
+}
+
+.section {
+  padding-block: 2.5rem;
+  border-block-end: 1px solid var(--anga-color-border);
+}
+
+.section__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block-end: 0.4rem;
+  border-block-end: 1px solid var(--anga-color-border);
+  margin-block-end: 1rem;
+}
+
+.section__title {
+  margin: 0;
+  font-family: var(--anga-font-heading);
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.section__head .anga-eyebrow {
+  margin: 0;
+  font-size: 11px;
+}
+
+.lede {
+  max-inline-size: 42rem;
+  margin: 0 0 1.5rem;
+  color: var(--anga-color-fg-muted);
+}
+
+.stack {
+  display: grid;
+  gap: 1.25rem;
+  max-inline-size: 40rem;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+#status {
+  color: var(--anga-color-fg-muted);
+  font-size: var(--anga-font-size-xs);
+  min-block-size: 1.5em;
+}
+
+/* Buttons, matching the h-9 shadcn scale ---------------------------------- */
+
+.button {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  block-size: 2.25rem;
+  padding-inline: 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 0;
+  background: var(--anga-color-accent);
+  color: var(--anga-color-accent-fg);
+  font: inherit;
+  font-size: var(--anga-font-size-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 120ms ease,
+    border-color 120ms ease;
+}
+
+.button:hover {
+  background: color-mix(in oklab, var(--anga-color-accent) 90%, transparent);
+}
+
+.button:active {
+  transform: translateY(1px);
+}
+
+.button:focus-visible {
+  outline: var(--anga-focus-ring-width) solid var(--anga-focus-ring-color);
+  outline-offset: 0;
+}
+
+.button--outline {
+  background: var(--anga-color-bg);
+  border-color: var(--anga-color-border-strong);
+  color: var(--anga-color-fg);
+}
+
+.button--outline:hover {
+  background: var(--anga-color-bg-subtle);
+}
+
+.button--danger {
+  background: var(--anga-color-danger);
+  color: #fff;
+}
+
+.button--danger:hover {
+  background: color-mix(in oklab, var(--anga-color-danger) 90%, transparent);
+}
+
+/* Colophon --------------------------------------------------------------- */
+
+.colophon {
+  max-inline-size: 1100px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 4rem;
+}
+
+.colophon__rule {
+  border-block-start: 2px solid var(--anga-color-fg);
+  margin-block-end: 1rem;
+}
+
+.colophon p {
+  margin: 0;
+}
+
+.colophon__note {
+  margin-block-start: 0.35rem !important;
+  color: var(--anga-color-fg-muted);
+  font-size: var(--anga-font-size-xs);
+}

@@ -1,20 +1,18 @@
 {
-  "name": "anga-ui",
+  "name": "anga",
   "version": "0.0.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vp dev",
-    "build": "tsc && vp build",
-    "preview": "vp preview",
-    "prepare": "vp config"
+    "gen": "pnpm --filter @prastavna/anga gen",
+    "build": "pnpm gen && pnpm -r --filter=./packages/* build",
+    "test": "pnpm -r test",
+    "test:e2e": "pnpm --filter @prastavna/anga test:e2e",
+    "check": "pnpm -r check",
+    "dev": "pnpm --filter @prastavna/anga-playground dev"
   },
   "devDependencies": {
-    "@vitejs/devtools": "^0.8.3",
-    "@vitejs/devtools-rolldown": "^0.8.3",
-    "@vitejs/devtools-vite": "^0.8.3",
     "typescript": "~7.0.2",
-    "vite": "catalog:",
     "vite-plus": "catalog:"
   },
   "devEngines": {
@@ -23,5 +21,9 @@
       "version": "12.25.1",
       "onFail": "download"
     }
-  }
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@12.25.1"
 }

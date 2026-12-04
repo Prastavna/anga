@@ -1,0 +1,77 @@
+{
+  "name": "@prastavna/anga",
+  "version": "0.0.0",
+  "description": "Accessible, framework-agnostic UI components. Write once as web components, consume from vanilla, Vue or React.",
+  "license": "MIT",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "./dist/web.mjs",
+    "./dist/*.css",
+    "./src/web/**",
+    "./src/styles/**"
+  ],
+  "exports": {
+    "./web": {
+      "types": "./dist/web.d.mts",
+      "default": "./dist/web.mjs"
+    },
+    "./react": {
+      "types": "./dist/react.d.mts",
+      "default": "./dist/react.mjs"
+    },
+    "./vue": {
+      "types": "./dist/vue.d.mts",
+      "default": "./dist/vue.mjs"
+    },
+    "./styles.css": "./dist/anga.css",
+    "./themes/shadcn.css": "./dist/shadcn.css",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "gen": "vpx ./scripts/generate.ts",
+    "build": "vp pack && node ./scripts/copy-css.mjs",
+    "dev": "vp pack --watch",
+    "test": "vp test run",
+    "test:e2e": "playwright test",
+    "check": "vp check",
+    "prepublishOnly": "pnpm build"
+  },
+  "dependencies": {
+    "@lit/react": "^1.0.8",
+    "lit": "^3.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@testing-library/dom": "^10.4.1",
+    "@testing-library/react": "^16.3.0",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vue/test-utils": "^2.4.6",
+    "happy-dom": "^20.0.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "typescript": "~7.0.2",
+    "vite-plus": "catalog:",
+    "vue": "^3.5.40"
+  },
+  "peerDependencies": {
+    "react": ">=18.0.0",
+    "vue": ">=3.3.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    }
+  }
+}
