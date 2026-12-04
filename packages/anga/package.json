@@ -9,8 +9,7 @@
   ],
   "type": "module",
   "sideEffects": [
-    "./dist/web.mjs",
-    "./dist/ssr-client.mjs",
+    "./dist/*.mjs",
     "./dist/*.css",
     "./src/web/**",
     "./src/ssr-client/**",
@@ -21,13 +20,145 @@
       "types": "./dist/web.d.mts",
       "default": "./dist/web.mjs"
     },
+    "./web/input": {
+      "types": "./dist/web-input.d.mts",
+      "default": "./dist/web-input.mjs"
+    },
+    "./web/switch": {
+      "types": "./dist/web-switch.d.mts",
+      "default": "./dist/web-switch.mjs"
+    },
+    "./web/combobox": {
+      "types": "./dist/web-combobox.d.mts",
+      "default": "./dist/web-combobox.mjs"
+    },
+    "./web/tabs": {
+      "types": "./dist/web-tabs.d.mts",
+      "default": "./dist/web-tabs.mjs"
+    },
+    "./web/tab": {
+      "types": "./dist/web-tab.d.mts",
+      "default": "./dist/web-tab.mjs"
+    },
+    "./web/tab-panel": {
+      "types": "./dist/web-tab-panel.d.mts",
+      "default": "./dist/web-tab-panel.mjs"
+    },
+    "./web/dialog": {
+      "types": "./dist/web-dialog.d.mts",
+      "default": "./dist/web-dialog.mjs"
+    },
+    "./web/menu": {
+      "types": "./dist/web-menu.d.mts",
+      "default": "./dist/web-menu.mjs"
+    },
+    "./web/menu-item": {
+      "types": "./dist/web-menu-item.d.mts",
+      "default": "./dist/web-menu-item.mjs"
+    },
+    "./web/menu-separator": {
+      "types": "./dist/web-menu-separator.d.mts",
+      "default": "./dist/web-menu-separator.mjs"
+    },
+    "./web/tooltip": {
+      "types": "./dist/web-tooltip.d.mts",
+      "default": "./dist/web-tooltip.mjs"
+    },
     "./react": {
       "types": "./dist/react.d.mts",
       "default": "./dist/react.mjs"
     },
+    "./react/input": {
+      "types": "./dist/react-input.d.mts",
+      "default": "./dist/react-input.mjs"
+    },
+    "./react/switch": {
+      "types": "./dist/react-switch.d.mts",
+      "default": "./dist/react-switch.mjs"
+    },
+    "./react/combobox": {
+      "types": "./dist/react-combobox.d.mts",
+      "default": "./dist/react-combobox.mjs"
+    },
+    "./react/tabs": {
+      "types": "./dist/react-tabs.d.mts",
+      "default": "./dist/react-tabs.mjs"
+    },
+    "./react/tab": {
+      "types": "./dist/react-tab.d.mts",
+      "default": "./dist/react-tab.mjs"
+    },
+    "./react/tab-panel": {
+      "types": "./dist/react-tab-panel.d.mts",
+      "default": "./dist/react-tab-panel.mjs"
+    },
+    "./react/dialog": {
+      "types": "./dist/react-dialog.d.mts",
+      "default": "./dist/react-dialog.mjs"
+    },
+    "./react/menu": {
+      "types": "./dist/react-menu.d.mts",
+      "default": "./dist/react-menu.mjs"
+    },
+    "./react/menu-item": {
+      "types": "./dist/react-menu-item.d.mts",
+      "default": "./dist/react-menu-item.mjs"
+    },
+    "./react/menu-separator": {
+      "types": "./dist/react-menu-separator.d.mts",
+      "default": "./dist/react-menu-separator.mjs"
+    },
+    "./react/tooltip": {
+      "types": "./dist/react-tooltip.d.mts",
+      "default": "./dist/react-tooltip.mjs"
+    },
     "./vue": {
       "types": "./dist/vue.d.mts",
       "default": "./dist/vue.mjs"
+    },
+    "./vue/input": {
+      "types": "./dist/vue-input.d.mts",
+      "default": "./dist/vue-input.mjs"
+    },
+    "./vue/switch": {
+      "types": "./dist/vue-switch.d.mts",
+      "default": "./dist/vue-switch.mjs"
+    },
+    "./vue/combobox": {
+      "types": "./dist/vue-combobox.d.mts",
+      "default": "./dist/vue-combobox.mjs"
+    },
+    "./vue/tabs": {
+      "types": "./dist/vue-tabs.d.mts",
+      "default": "./dist/vue-tabs.mjs"
+    },
+    "./vue/tab": {
+      "types": "./dist/vue-tab.d.mts",
+      "default": "./dist/vue-tab.mjs"
+    },
+    "./vue/tab-panel": {
+      "types": "./dist/vue-tab-panel.d.mts",
+      "default": "./dist/vue-tab-panel.mjs"
+    },
+    "./vue/dialog": {
+      "types": "./dist/vue-dialog.d.mts",
+      "default": "./dist/vue-dialog.mjs"
+    },
+    "./vue/menu": {
+      "types": "./dist/vue-menu.d.mts",
+      "default": "./dist/vue-menu.mjs"
+    },
+    "./vue/menu-item": {
+      "types": "./dist/vue-menu-item.d.mts",
+      "default": "./dist/vue-menu-item.mjs"
+    },
+    "./vue/menu-separator": {
+      "types": "./dist/vue-menu-separator.d.mts",
+      "default": "./dist/vue-menu-separator.mjs"
+    },
+    "./vue/tooltip": {
+      "types": "./dist/vue-tooltip.d.mts",
+      "default": "./dist/vue-tooltip.mjs"
     },
     "./ssr": {
       "types": "./dist/ssr.d.mts",

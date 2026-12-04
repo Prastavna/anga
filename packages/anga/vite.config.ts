@@ -1,4 +1,16 @@
 import { defineConfig } from "vite-plus";
+import { adapters } from "./src/registry.ts";
+
+const componentEntries = Object.fromEntries(
+  adapters.flatMap(({ manifest, entry }) => {
+    const slug = manifest.tag.replace(/^anga-/, "");
+    return [
+      [`web-${slug}`, `src/web/${entry}`],
+      [`react-${slug}`, `src/react/${slug}.ts`],
+      [`vue-${slug}`, `src/vue/${slug}.ts`],
+    ];
+  }),
+);
 
 export default defineConfig({
   // @lit/react ships a node condition that skips property assignment (it is
@@ -19,6 +31,7 @@ export default defineConfig({
       vue: "src/vue/index.ts",
       ssr: "src/ssr/index.ts",
       "ssr-client": "src/ssr-client/index.ts",
+      ...componentEntries,
     },
     dts: true,
     deps: {
