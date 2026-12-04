@@ -58,7 +58,8 @@ export class AngaTabs extends AngaElement {
         display: flex;
         align-items: stretch;
         gap: var(--anga-space-6, 1.5rem);
-        border-block-end: 1px solid var(--anga-color-border, oklch(0.891 0.016 266.3));
+        border-block-end: var(--anga-border-width, 1px) solid
+          var(--anga-color-border, oklch(0.891 0.016 266.3));
         overflow-x: auto;
         scrollbar-width: none;
       }

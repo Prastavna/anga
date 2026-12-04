@@ -226,34 +226,37 @@ Override any token on `:root` or on a subtree:
 | `--anga-color-bg` / `-bg-subtle`                       | paper / muted    | surfaces                        |
 | `--anga-color-border` / `-strong`                      | rule / input     | hairlines                       |
 | `--anga-color-accent` / `-fg`                          | ink navy / white | primary actions, checked states |
-| `--anga-color-danger`                                  | red              | invalid, destructive            |
+| `--anga-color-danger` / `-danger-fg`                   | red / white      | invalid, destructive            |
 | `--anga-color-ring`                                    | blue-slate       | focus ring                      |
 | `--anga-color-gain` / `-loss` / `-pending` / `-carbon` | market colours   | figures, stamps                 |
 | `--anga-radius-sm` / `-md` / `-lg` / `-pill`           | `0`              | corners and pills               |
+| `--anga-border-width`                                  | `1px`            | control and surface borders     |
 | `--anga-control-height`                                | `2.25rem`        | h-9 control scale               |
 | `--anga-focus-ring-width` / `-color`                   | `3px` / ring@50% | focus treatment                 |
 
 ### Presets
 
-Two complete design systems ship as token files. Load them and pick one with the
-`data-anga-style` attribute:
+Three complete design systems ship as token files. Load them and pick one with
+the `data-anga-style` attribute:
 
 ```ts
 import "@prastavna/anga/styles.css";
 import "@prastavna/anga/themes/soft.css";
 import "@prastavna/anga/themes/compact.css";
+import "@prastavna/anga/themes/funky.css";
 ```
 
 ```html
-<html data-anga-style="soft">
+<html data-anga-style="funky">
 ```
 
 - `soft` — 12px corners, pill switches, taller controls, softer shadows.
 - `compact` — 4px corners, 32px controls, tighter type and spacing.
+- `funky` — riso-print colour, 2px ink borders, 20px corners, hard shadows.
 
-The attribute also works on a subtree. Both presets change geometry and type
-only, so the Night edition and market colours continue to work. To write your
-own, copy a preset's selector block and set the tokens you care about; see
+The attribute also works on a subtree. Soft and Compact change geometry and type
+only; Funky also ships a matching dark palette. To write your own, copy a
+preset's selector block and set the tokens you care about; see
 [`docs/theming.md`](../../docs/theming.md) for the contract and a worked example.
 
 Two editorial utilities live outside the shadow roots:

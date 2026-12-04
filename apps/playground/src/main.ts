@@ -4,6 +4,7 @@ import "@fontsource-variable/red-hat-mono";
 import "@prastavna/anga/styles.css";
 import "@prastavna/anga/themes/soft.css";
 import "@prastavna/anga/themes/compact.css";
+import "@prastavna/anga/themes/funky.css";
 import "@prastavna/anga/web";
 
 const status = document.querySelector<HTMLOutputElement>("#status")!;
@@ -22,6 +23,7 @@ const designs: Record<string, { note: string }> = {
   morning: { note: "Morning Edition — square corners, hairline rules, Red Hat." },
   soft: { note: "Soft — 12px corners, pill switches, roomier controls." },
   compact: { note: "Compact — smaller controls, tighter spacing, 4px corners." },
+  funky: { note: "Funky — fluorescent ink, thick borders, misregistered shadows." },
 };
 
 const designRadios = document.querySelectorAll<HTMLInputElement>('input[name="design-system"]');

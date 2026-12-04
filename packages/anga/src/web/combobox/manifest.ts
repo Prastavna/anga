@@ -78,6 +78,7 @@ export const comboboxManifest = defineManifest({
   tokens: [
     { name: "--anga-color-bg", description: "Control and listbox surface." },
     { name: "--anga-color-border-strong", description: "Control border." },
+    { name: "--anga-border-width", description: "Control and listbox border weight." },
     { name: "--anga-color-bg-subtle", description: "Active option background." },
     { name: "--anga-control-height", description: "Control height." },
   ],

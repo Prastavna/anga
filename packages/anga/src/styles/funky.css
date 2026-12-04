@@ -1,0 +1,145 @@
+/*
+ * Funky — ANGA's loud design system.
+ *
+ * A riso-print inspired preset: fluorescent ink on warm paper, thick borders,
+ * misregistered shadows and display headings set in mono. It exists to prove a
+ * point: a design system is tokens, not a fork. Every component below is the
+ * same element, manifest and keyboard map as the Morning Edition.
+ *
+ *   import "@prastavna/anga/styles.css";
+ *   import "@prastavna/anga/themes/funky.css";
+ *
+ *   <html data-anga-style="funky">
+ *
+ * Load it after the base stylesheet. Night mode is a separate set of colour
+ * tokens below, so the day/night switch keeps working.
+ */
+:root[data-anga-style="funky"],
+[data-anga-style="funky"] {
+  color-scheme: light;
+
+  /* Paper, ink and fluorescent accents. */
+  --anga-color-fg: oklch(0.19 0.06 320);
+  --anga-color-fg-muted: oklch(0.42 0.08 320);
+  --anga-color-bg: oklch(0.975 0.02 90);
+  --anga-color-bg-subtle: oklch(0.93 0.06 90);
+  --anga-color-border: oklch(0.78 0.08 340);
+  --anga-color-border-strong: oklch(0.19 0.06 320);
+  --anga-color-track: oklch(0.78 0.08 340);
+  --anga-color-switch-thumb: oklch(0.975 0.02 90);
+  --anga-color-accent: oklch(0.68 0.23 350);
+  --anga-color-accent-fg: oklch(0.17 0.05 320);
+  --anga-color-danger: oklch(0.55 0.22 25);
+  --anga-color-danger-fg: oklch(1 0 0);
+  --anga-color-ring: oklch(0.6 0.24 350);
+
+  --anga-color-gain: oklch(0.5 0.15 155);
+  --anga-color-pending: oklch(0.55 0.15 75);
+  --anga-color-pending-fg: oklch(1 0 0);
+  --anga-color-carbon: oklch(0.5 0.18 290);
+
+  /* Chunky geometry. */
+  --anga-radius-sm: 0.75rem;
+  --anga-radius-md: 1.25rem;
+  --anga-radius-lg: 2rem;
+  --anga-radius-pill: 999px;
+  --anga-border-width: 2px;
+
+  --anga-control-height: 3rem;
+  --anga-control-height-sm: 2.5rem;
+  --anga-control-height-lg: 3.5rem;
+  --anga-control-padding: 1rem;
+
+  /* Display type is mono; prose stays Red Hat Text. */
+  --anga-font-heading: "Red Hat Mono Variable", ui-monospace, SFMono-Regular, monospace;
+  --anga-font-size-xs: 0.8125rem;
+  --anga-font-size-sm: 0.9375rem;
+  --anga-font-size-md: 0.9375rem;
+  --anga-font-size-lg: 1.375rem;
+
+  --anga-space-1: 0.3rem;
+  --anga-space-2: 0.6rem;
+  --anga-space-3: 0.9rem;
+  --anga-space-4: 1.2rem;
+  --anga-space-5: 1.5rem;
+  --anga-space-6: 1.8rem;
+
+  --anga-focus-ring-width: 4px;
+  --anga-focus-ring-offset: 2px;
+  --anga-focus-ring-color: oklch(0.68 0.23 350 / 0.5);
+  --anga-focus-ring-danger: oklch(0.55 0.22 25 / 0.3);
+
+  --anga-backdrop: oklch(0.19 0.06 320 / 0.55);
+  --anga-shadow-popover: 0.5rem 0.5rem 0 oklch(0.19 0.06 320 / 0.9);
+  --anga-shadow-dialog: 0.75rem 0.75rem 0 oklch(0.19 0.06 320 / 0.9);
+}
+
+/* Night edition, explicit or inherited from an ancestor. Keep the geometry
+   from the light block and swap only the ink and shadows. */
+:root[data-anga-style="funky"][data-anga-theme="dark"],
+:root.dark[data-anga-style="funky"],
+[data-anga-style="funky"][data-anga-theme="dark"],
+.dark [data-anga-style="funky"],
+[data-anga-theme="dark"] [data-anga-style="funky"] {
+  color-scheme: dark;
+
+  --anga-color-fg: oklch(0.96 0.02 90);
+  --anga-color-fg-muted: oklch(0.78 0.04 90);
+  --anga-color-bg: oklch(0.2 0.05 310);
+  --anga-color-bg-subtle: oklch(0.27 0.07 310);
+  --anga-color-border: oklch(0.4 0.08 320);
+  --anga-color-border-strong: oklch(0.93 0.06 90);
+  --anga-color-track: oklch(0.45 0.1 320);
+  --anga-color-switch-thumb: oklch(0.96 0.02 90);
+  --anga-color-accent: oklch(0.86 0.22 120);
+  --anga-color-accent-fg: oklch(0.18 0.05 310);
+  --anga-color-danger: oklch(0.7 0.2 20);
+  --anga-color-danger-fg: oklch(0.18 0.05 310);
+  --anga-color-ring: oklch(0.86 0.22 120);
+
+  --anga-color-gain: oklch(0.82 0.2 150);
+  --anga-color-pending: oklch(0.86 0.16 85);
+  --anga-color-pending-fg: oklch(0.18 0.05 310);
+  --anga-color-carbon: oklch(0.8 0.15 290);
+
+  --anga-focus-ring-color: oklch(0.86 0.22 120 / 0.5);
+  --anga-focus-ring-danger: oklch(0.7 0.2 20 / 0.3);
+
+  --anga-backdrop: oklch(0 0 0 / 0.65);
+  --anga-shadow-popover: 0.5rem 0.5rem 0 oklch(0 0 0 / 0.65);
+  --anga-shadow-dialog: 0.75rem 0.75rem 0 oklch(0 0 0 / 0.65);
+}
+
+/* Automatic dark mode, matching the base stylesheet's contract: only when the
+   page has not opted into light explicitly. */
+@media (prefers-color-scheme: dark) {
+  :root[data-anga-style="funky"]:not(.light):not([data-anga-theme="light"]),
+  :root:not(.light):not([data-anga-theme="light"]) [data-anga-style="funky"] {
+    color-scheme: dark;
+
+    --anga-color-fg: oklch(0.96 0.02 90);
+    --anga-color-fg-muted: oklch(0.78 0.04 90);
+    --anga-color-bg: oklch(0.2 0.05 310);
+    --anga-color-bg-subtle: oklch(0.27 0.07 310);
+    --anga-color-border: oklch(0.4 0.08 320);
+    --anga-color-border-strong: oklch(0.93 0.06 90);
+    --anga-color-track: oklch(0.45 0.1 320);
+    --anga-color-switch-thumb: oklch(0.96 0.02 90);
+    --anga-color-accent: oklch(0.86 0.22 120);
+    --anga-color-accent-fg: oklch(0.18 0.05 310);
+    --anga-color-danger: oklch(0.7 0.2 20);
+    --anga-color-ring: oklch(0.86 0.22 120);
+
+    --anga-color-gain: oklch(0.82 0.2 150);
+    --anga-color-pending: oklch(0.86 0.16 85);
+    --anga-color-pending-fg: oklch(0.18 0.05 310);
+    --anga-color-carbon: oklch(0.8 0.15 290);
+
+    --anga-focus-ring-color: oklch(0.86 0.22 120 / 0.5);
+    --anga-focus-ring-danger: oklch(0.7 0.2 20 / 0.3);
+
+    --anga-backdrop: oklch(0 0 0 / 0.65);
+    --anga-shadow-popover: 0.5rem 0.5rem 0 oklch(0 0 0 / 0.65);
+    --anga-shadow-dialog: 0.75rem 0.75rem 0 oklch(0 0 0 / 0.65);
+  }
+}

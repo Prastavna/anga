@@ -19,6 +19,7 @@
   --anga-radius-md: 0.75rem;
   --anga-radius-lg: 1rem;
   --anga-radius-pill: 999px;
+  --anga-border-width: 1px;
 
   /* Controls sit a little taller and breathe a little more. */
   --anga-control-height: 2.5rem;
