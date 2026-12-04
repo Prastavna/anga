@@ -120,6 +120,28 @@ test("dialog traps focus, closes on Escape and restores focus", async ({ page })
   expect(await page.evaluate(() => document.activeElement?.id)).toBe("trigger");
 });
 
+test("dialog uses its slotted title as the accessible name", async ({ page }) => {
+  const name = await page.evaluate(async () => {
+    const dialog = document.createElement("anga-dialog") as HTMLElement & {
+      open: boolean;
+      updateComplete: Promise<unknown>;
+    };
+    dialog.setAttribute("label", "Fallback label");
+    dialog.innerHTML = '<h2 slot="title">Slotted title</h2><p>Body</p>';
+    document.body.append(dialog);
+    dialog.open = true;
+    await dialog.updateComplete;
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const name = dialog.shadowRoot!.querySelector("dialog")!.getAttribute("aria-label");
+    dialog.open = false;
+    await dialog.updateComplete;
+    dialog.remove();
+    return name;
+  });
+
+  expect(name).toBe("Slotted title");
+});
+
 test("tabs implement roving tabindex and arrow keys", async ({ page }) => {
   const tabs = page.locator("anga-tabs").first().locator("anga-tab");
   await expect(tabs).toHaveCount(3);
