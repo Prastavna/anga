@@ -1,10 +1,22 @@
 import { afterEach, describe, it } from "vite-plus/test";
 import "../src/web/index.ts";
+import type { AngaCombobox } from "../src/web/combobox/element.ts";
 import type { AngaDialog } from "../src/web/dialog/element.ts";
 import type { AngaInput } from "../src/web/input/element.ts";
+import type { AngaMenu } from "../src/web/menu/element.ts";
 import type { AngaSwitch } from "../src/web/switch/element.ts";
 import type { AngaTabs } from "../src/web/tabs/tabs-element.ts";
-import { dialogSpec, inputSpec, switchSpec, tabsSpec } from "./specs.ts";
+import type { AngaTooltip } from "../src/web/tooltip/element.ts";
+import {
+  comboboxSpec,
+  dialogSpec,
+  inputSpec,
+  menuSpec,
+  switchSpec,
+  tabsDataSpec,
+  tabsSpec,
+  tooltipSpec,
+} from "./specs.ts";
 
 const tick = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
@@ -78,5 +90,46 @@ describe("web components", () => {
     `);
     const el = host.querySelector("anga-dialog") as AngaDialog;
     await dialogSpec.run(el, () => settle(host));
+  });
+
+  it("anga-tabs accepts data-driven tabs", async () => {
+    const host = await mount(`
+      <anga-tabs label="Sections">
+        <anga-tab-panel name="one">Panel one</anga-tab-panel>
+        <anga-tab-panel name="two">Panel two</anga-tab-panel>
+        <anga-tab-panel name="three">Panel three</anga-tab-panel>
+      </anga-tabs>
+    `);
+    const el = host.querySelector("anga-tabs") as AngaTabs;
+    await tabsDataSpec.run(el, () => settle(host));
+  });
+
+  it("anga-combobox behaves per spec", async () => {
+    const host = await mount(`<anga-combobox label="City"></anga-combobox>`);
+    const el = host.querySelector("anga-combobox") as AngaCombobox;
+    await comboboxSpec.run(el, () => settle(host));
+  });
+
+  it("anga-menu behaves per spec", async () => {
+    const host = await mount(`
+      <anga-menu label="Actions">
+        <button slot="trigger" type="button">Open</button>
+        <anga-menu-item value="a">Alpha</anga-menu-item>
+        <anga-menu-item value="b">Beta</anga-menu-item>
+        <anga-menu-item value="c" disabled>Gamma</anga-menu-item>
+      </anga-menu>
+    `);
+    const el = host.querySelector("anga-menu") as AngaMenu;
+    await menuSpec.run(el, () => settle(host));
+  });
+
+  it("anga-tooltip behaves per spec", async () => {
+    const host = await mount(`
+      <anga-tooltip content="Deletes the project">
+        <button type="button">Delete</button>
+      </anga-tooltip>
+    `);
+    const el = host.querySelector("anga-tooltip") as AngaTooltip;
+    await tooltipSpec.run(el, () => settle(host));
   });
 });

@@ -22,6 +22,7 @@ const ctors: Record<PropSpec["type"], string> = {
   string: "String",
   number: "Number",
   boolean: "Boolean",
+  array: "Object",
 };
 
 function modelProp(manifest: ComponentManifest): PropSpec | undefined {
@@ -59,10 +60,11 @@ function vueAdapter(entry: AdapterEntry): string {
   const { manifest } = entry;
   const props = manifest.props
     .map((prop) => {
-      const attributeNote = prop.attribute === false ? "  // property only" : "";
+      const attributeNote = prop.attribute === false ? " // property only" : "";
       return `    ${prop.name}: ${ctors[prop.type]},${attributeNote}`;
     })
     .join("\n");
+  const propsBlock = props ? `  props: {\n${props}\n  },` : "  props: {},";
   const events = manifest.events.map((event) => `"${event.name}"`).join(", ");
   const model = modelProp(manifest);
   const modelEventName = modelEvent(manifest);
@@ -77,9 +79,7 @@ function vueAdapter(entry: AdapterEntry): string {
     .split("-")
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join("")}",
-${modelLine}  props: {
-${props}
-  },
+${modelLine}${propsBlock}
   events: [${events}],
 });
 `;

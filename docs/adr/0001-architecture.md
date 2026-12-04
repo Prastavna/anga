@@ -51,10 +51,49 @@ benefit without owning a compiler.
 ## Why this package layout
 
 One publishable package, `@prastavna/anga`, with subpath exports
-(`/web`, `/react`, `/vue`, `/styles.css`), plus a private playground app and an
-ADR directory. A multi-package monorepo was considered and deferred: at four
-components the build and release cost outweighs the benefit, and the export map
-makes a later split mechanical.
+(`/web`, `/react`, `/vue`, `/ssr`, `/ssr-client`, `/styles.css`,
+`/themes/shadcn.css`), plus a private playground app and an ADR directory. A
+multi-package monorepo was considered and deferred: at eleven elements the build
+and release cost outweighs the benefit, and the export map makes a later split
+mechanical. Confirmed as a v0.1 decision.
+
+## Update — v0.1 scope decisions (2026-12-04)
+
+The first slice shipped input, switch, tabs and dialog. The remaining named
+components and SSR were then scoped in. The decisions, in order:
+
+**Tabs get a data-driven form.** `<anga-tabs tabs={[...]}>` is an alternative to
+`<anga-tab slot="tab">`. Vue cannot forward a native `slot` attribute through a
+component, so the slotted form forced raw custom elements in Vue templates. The
+element reconciles the array into real light-DOM `<anga-tab>` children, so ids,
+`aria-controls` and roving focus are unchanged. `tabs` is an array property
+(`attribute: false`), which is why `PropType` grew an `array` variant.
+
+**Combobox options are data.** The ARIA 1.2 pattern keeps focus in the input and
+uses `aria-activedescendant`, an IDREF. IDREFs do not cross a shadow boundary, so
+the input, listbox and options are rendered in one shadow root. That rules out
+author-provided option markup for v0.1, but it is the only option that is correct
+without cloning arbitrary content. The listbox is a `popover` so it is not
+clipped by a dialog or scroll container.
+
+**Top layer: native popover plus a small positioning helper.** Menu and tooltip
+panels are `popover="manual"` surfaces in the shadow root; the trigger stays in
+the light DOM so it remains the app's own button. `core/position.ts` measures the
+anchor in viewport coordinates, flips on overflow and clamps to the viewport. This
+avoided adding Floating UI as a dependency. `aria-controls` from a light-DOM
+trigger to a shadow-DOM panel is deliberately omitted (it would be a cross-root
+IDREF that browsers ignore); `aria-haspopup` and `aria-expanded` carry the state.
+
+**SSR is a gate.** Element modules are import-safe on the server: registration is
+guarded by `core/define.ts`, `ElementInternals` attachment is optional, and no
+module touches DOM globals at import time. Two new entries use
+`@lit-labs/ssr`: `ssr` renders a Lit template to declarative shadow DOM, and
+`ssr-client` imports hydration support before registering elements. The gate has
+two layers: a Node script asserts DSD output for every element, and Chromium
+parses that output, hydrates it and exercises every widget. Known limitation:
+ARIA attributes that target _slotted light-DOM children_ cannot be set by the
+server renderer (which uses a detached element instance), so they apply at
+hydration; panels are hidden by CSS until then. Documented in `docs/ssr.md`.
 
 ## Why shadow DOM everywhere
 
@@ -95,17 +134,22 @@ makes a later split mechanical.
 
 ## Deliberately deferred
 
-- **Combobox.** The ARIA combobox pattern wants focus to stay in the input and
-  use `aria-activedescendant`. IDREFs do not cross a shadow boundary, so options
-  must live in the same tree as the input. That forces a decision between
-  light-DOM rendering (styling and Lit templating trade-offs) and cloning option
-  content into the shadow root. Not worth guessing; it needs its own ADR.
-- **Menu, tooltip, select.** They need a top-layer/positioning strategy: native
-  `popover` + CSS anchor positioning vs a positioning library such as Floating UI.
-  Decide before writing the first one; retrofitting positioning is a rewrite.
-- **SSR.** Declarative shadow DOM, stable ids across server and client, and
-  hydration for Nuxt/Astro.
-- **Real-browser CI.** happy-dom does not implement `attachInternals`,
-  form participation, focus trapping or top-layer behaviour. Playwright now covers
-  form submission, the dialog focus trap, tabs keyboard navigation and the switch;
-  axe-core and multi-browser (Firefox/WebKit) coverage are still missing.
+- **Combobox breadth.** Single-select only. Multi-select chips, option grouping,
+  async loading (`aria-busy`), and author-provided option renderers are follow-ups.
+  Each needs a design pass on how it interacts with the data-only options rule.
+- **Menu richness.** Commands only. Checkbox/radio items, submenus and a
+  `role="group"` label convention are deferred.
+- **Rich tooltips.** Text only; no slotted interactive content. (Interactive
+  content belongs in a popover/dialog, not a tooltip.)
+- **Styled surface positioning details.** The helper flips and clamps but does not
+  do full collision avoidance or auto-placement; `popover` covers the top-layer
+  requirement without a positioning dependency.
+- **Real-browser CI.** happy-dom does not implement `attachInternals`, form
+  participation, focus trapping or top-layer behaviour. Playwright covers form
+  submission, the dialog focus trap, tabs/combobox/menu keyboard navigation,
+  top-layer visibility and DSD hydration; axe-core and multi-browser
+  (Firefox/WebKit) coverage are still missing.
+- **SSR completeness for slotted ARIA.** The server renderer cannot reach
+  light-DOM children, so tabs/menu items are fully wired at hydration, and
+  data-driven tabs generate their tab strip on the client. Panels are hidden by
+  CSS until then to avoid flashing the wrong content. See `docs/ssr.md`.

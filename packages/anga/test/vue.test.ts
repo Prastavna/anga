@@ -1,12 +1,26 @@
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { h } from "vue";
 import { afterEach, describe, expect, it } from "vite-plus/test";
-import { Dialog, Input, Switch, Tabs } from "../src/vue/index.ts";
+import { Combobox, Dialog, Input, Menu, Switch, Tabs, Tooltip } from "../src/vue/index.ts";
+import type { AngaCombobox } from "../src/web/combobox/element.ts";
 import type { AngaDialog } from "../src/web/dialog/element.ts";
 import type { AngaInput } from "../src/web/input/element.ts";
+import type { AngaMenu } from "../src/web/menu/element.ts";
 import type { AngaSwitch } from "../src/web/switch/element.ts";
 import type { AngaTabs } from "../src/web/tabs/tabs-element.ts";
-import { dialogSpec, inputSpec, switchSpec, tabsSpec, type Flush, type Spec } from "./specs.ts";
+import type { AngaTooltip } from "../src/web/tooltip/element.ts";
+import {
+  comboboxSpec,
+  dialogSpec,
+  inputSpec,
+  menuSpec,
+  switchSpec,
+  tabsDataSpec,
+  tabsSpec,
+  tooltipSpec,
+  type Flush,
+  type Spec,
+} from "./specs.ts";
 
 const tick = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
@@ -140,5 +154,91 @@ describe("vue adapters", () => {
     expect(element.shadowRoot!.querySelector("dialog")!.getAttribute("aria-label")).toBe(
       "Delete project",
     );
+  });
+
+  it("anga-tabs accepts data-driven tabs without a tab slot", async () => {
+    await conform<AngaTabs>(tabsDataSpec, "anga-tabs", Tabs, {
+      props: {
+        label: "Sections",
+        tabs: [
+          { value: "one", label: "One" },
+          { value: "two", label: "Two" },
+          { value: "three", label: "Three" },
+        ],
+      },
+      slots: {
+        default: () => [
+          h("anga-tab-panel", { name: "one" }, () => "Panel one"),
+          h("anga-tab-panel", { name: "two" }, () => "Panel two"),
+          h("anga-tab-panel", { name: "three" }, () => "Panel three"),
+        ],
+      },
+    });
+  });
+
+  it("anga-combobox behaves per spec", async () => {
+    await conform<AngaCombobox>(comboboxSpec, "anga-combobox", Combobox, {
+      props: { label: "City" },
+    });
+  });
+
+  it("supports v-model on anga-combobox", async () => {
+    const wrapper = mount(Combobox, {
+      attachTo: document.body,
+      props: {
+        label: "City",
+        options: [
+          { value: "bei", label: "Beijing" },
+          { value: "sha", label: "Shanghai" },
+        ],
+      },
+    });
+    active = wrapper;
+    const element = wrapper.element as AngaCombobox;
+    await flush(element)();
+
+    const input = element.shadowRoot!.querySelector("input")!;
+    input.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "ArrowDown",
+        bubbles: true,
+        composed: true,
+        cancelable: true,
+      }),
+    );
+    await flush(element)();
+    input.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "Enter",
+        bubbles: true,
+        composed: true,
+        cancelable: true,
+      }),
+    );
+    await flush(element)();
+
+    expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual(["bei"]);
+    expect(wrapper.emitted("change")).toBeTruthy();
+  });
+
+  it("anga-menu behaves per spec", async () => {
+    await conform<AngaMenu>(menuSpec, "anga-menu", Menu, {
+      props: { label: "Actions" },
+      slots: {
+        trigger: () => h("button", { type: "button" }, "Open"),
+        default: () => [
+          h("anga-menu-item", { value: "a" }, () => "Alpha"),
+          h("anga-menu-item", { value: "b" }, () => "Beta"),
+          h("anga-menu-item", { value: "c", disabled: true }, () => "Gamma"),
+        ],
+      },
+    });
+  });
+
+  it("anga-tooltip behaves per spec", async () => {
+    await conform<AngaTooltip>(tooltipSpec, "anga-tooltip", Tooltip, {
+      props: { content: "Deletes the project" },
+      slots: { default: () => h("button", { type: "button" }, "Delete") },
+    });
   });
 });

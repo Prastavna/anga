@@ -1,5 +1,6 @@
 import { css, html, nothing } from "lit";
 import { AngaElement } from "../../core/base.ts";
+import { defineElement } from "../../core/define.ts";
 import { nextId } from "../../core/ids.ts";
 import { baseStyles } from "../../core/styles.ts";
 import { controlStyles } from "../shared/control-styles.ts";
@@ -46,6 +47,19 @@ export class AngaInput extends AngaElement {
     super();
     const id = nextId("anga-input");
     this.ids = { control: id, hint: `${id}-hint`, error: `${id}-error` };
+    this.value = "";
+    this.name = "";
+    this.type = "text";
+    this.label = "";
+    this.hint = "";
+    this.error = "";
+    this.placeholder = "";
+    this.autocomplete = "";
+    this.required = false;
+    this.disabled = false;
+    this.readonly = false;
+    this.invalid = false;
+    this.size = "md";
   }
 
   static override styles = [
@@ -247,6 +261,4 @@ export class AngaInput extends AngaElement {
   }
 }
 
-if (!customElements.get("anga-input")) {
-  customElements.define("anga-input", AngaInput);
-}
+defineElement("anga-input", AngaInput);

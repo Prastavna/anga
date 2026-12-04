@@ -1,10 +1,14 @@
 import { expect } from "vite-plus/test";
+import type { AngaCombobox } from "../src/web/combobox/element.ts";
 import type { AngaDialog } from "../src/web/dialog/element.ts";
 import type { AngaInput } from "../src/web/input/element.ts";
+import type { AngaMenu } from "../src/web/menu/element.ts";
+import type { AngaMenuItem } from "../src/web/menu/item-element.ts";
 import type { AngaSwitch } from "../src/web/switch/element.ts";
 import type { AngaTab } from "../src/web/tabs/tab-element.ts";
 import type { AngaTabPanel } from "../src/web/tabs/panel-element.ts";
 import type { AngaTabs } from "../src/web/tabs/tabs-element.ts";
+import type { AngaTooltip } from "../src/web/tooltip/element.ts";
 
 export type Flush = () => Promise<void>;
 
@@ -126,6 +130,7 @@ export const tabsSpec: Spec<AngaTabs> = {
       expect(tab.getAttribute("aria-controls")).toBe(panels[index]!.id);
       expect(panels[index]!.getAttribute("aria-labelledby")).toBe(tab.id);
       expect(panels[index]!.hidden).toBe(index !== 0);
+      expect(panels[index]!.hasAttribute("data-anga-active")).toBe(index === 0);
     });
 
     const changes: Array<{ value: string }> = [];
@@ -175,6 +180,132 @@ export const tabsSpec: Spec<AngaTabs> = {
 };
 
 /* -------------------------------------------------------------------------- */
+/* Combobox                                                                    */
+/* -------------------------------------------------------------------------- */
+
+export const comboboxSpec: Spec<AngaCombobox> = {
+  name: "anga-combobox",
+  async run(el, flush) {
+    el.options = [
+      { value: "bei", label: "Beijing" },
+      { value: "sha", label: "Shanghai" },
+      { value: "shen", label: "Shenzhen", disabled: true },
+    ];
+    await flush();
+
+    const shadow = shadowOf(el);
+    const input = shadow.querySelector("input");
+    expect(input).toBeTruthy();
+    expect(input!.getAttribute("role")).toBe("combobox");
+    expect(input!.getAttribute("aria-expanded")).toBe("false");
+    expect(input!.getAttribute("aria-autocomplete")).toBe("list");
+
+    const listbox = shadow.querySelector('[role="listbox"]');
+    expect(listbox).toBeTruthy();
+    expect(input!.getAttribute("aria-controls")).toBe(listbox!.id);
+
+    // Opening with ArrowDown highlights the first enabled option, and the id
+    // resolves inside the same shadow root (the reason options are data).
+    keydown(input!, "ArrowDown");
+    await flush();
+    expect(el.open).toBe(true);
+    expect(input!.getAttribute("aria-expanded")).toBe("true");
+
+    const activeOption = (): Element | null => {
+      const id = input!.getAttribute("aria-activedescendant");
+      return id ? shadow.querySelector(`[id="${id}"]`) : null;
+    };
+    expect(activeOption()?.textContent).toContain("Beijing");
+
+    // Disabled options are skipped, with wrap-around.
+    keydown(input!, "ArrowDown");
+    await flush();
+    expect(activeOption()?.textContent).toContain("Shanghai");
+    keydown(input!, "ArrowDown");
+    await flush();
+    expect(activeOption()?.textContent).toContain("Beijing");
+
+    // Typing filters by label.
+    input!.value = "sha";
+    input!.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
+    await flush();
+    const options = shadow.querySelectorAll('[role="option"]');
+    expect(options).toHaveLength(1);
+    expect(options[0]!.textContent).toContain("Shanghai");
+
+    // Enter selects, closes and shows the selected label.
+    const changes: Array<{ value: string }> = [];
+    el.addEventListener("change", (event) =>
+      changes.push((event as unknown as CustomEvent<{ value: string }>).detail),
+    );
+    keydown(input!, "Enter");
+    await flush();
+    expect(el.value).toBe("sha");
+    expect(changes.at(-1)).toEqual({ value: "sha" });
+    expect(el.open).toBe(false);
+    expect(input!.value).toBe("Shanghai");
+
+    // No matches is announced, and Escape restores the selected label.
+    input!.value = "zzz";
+    input!.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
+    await flush();
+    expect(shadow.querySelector(".empty")?.textContent).toContain("No matches");
+    keydown(input!, "Escape");
+    await flush();
+    expect(el.open).toBe(false);
+    expect(input!.value).toBe("Shanghai");
+
+    // Required + empty is invalid through ElementInternals.
+    el.value = "";
+    el.required = true;
+    await flush();
+    expect(el.validity?.valueMissing).toBe(true);
+    expect(el.checkValidity()).toBe(false);
+
+    // The native change on blur must not leak as a detail-less duplicate.
+    const detailLess: unknown[] = [];
+    el.addEventListener("change", (event) => {
+      if (!(event as CustomEvent).detail) detailLess.push(true);
+    });
+    input!.blur();
+    await flush();
+    expect(detailLess).toEqual([]);
+  },
+};
+
+/* -------------------------------------------------------------------------- */
+/* Tabs, data-driven                                                           */
+/* -------------------------------------------------------------------------- */
+
+export const tabsDataSpec: Spec<AngaTabs> = {
+  name: "anga-tabs (data-driven)",
+  async run(el, flush) {
+    el.tabs = [
+      { value: "one", label: "One" },
+      { value: "two", label: "Two" },
+      { value: "three", label: "Three" },
+    ];
+    await flush();
+
+    const rendered = Array.from(el.querySelectorAll<AngaTab>("anga-tab"));
+    expect(rendered).toHaveLength(3);
+    expect(rendered.map((tab) => tab.textContent?.trim())).toEqual(["One", "Two", "Three"]);
+    expect(rendered.map((tab) => tab.panel)).toEqual(["one", "two", "three"]);
+
+    // Shrinking the array removes the extra tab; growing it adds one back.
+    el.tabs = el.tabs.slice(0, 2);
+    await flush();
+    expect(el.querySelectorAll("anga-tab")).toHaveLength(2);
+    el.tabs = [...el.tabs, { value: "three", label: "Three" }];
+    await flush();
+    expect(el.querySelectorAll("anga-tab")).toHaveLength(3);
+
+    // Everything else is the same component contract.
+    await tabsSpec.run(el, flush);
+  },
+};
+
+/* -------------------------------------------------------------------------- */
 /* Dialog                                                                      */
 /* -------------------------------------------------------------------------- */
 
@@ -214,5 +345,130 @@ export const dialogSpec: Spec<AngaDialog> = {
     el.closable = true;
     el.close();
     await flush();
+  },
+};
+
+/* -------------------------------------------------------------------------- */
+/* Menu                                                                        */
+/* -------------------------------------------------------------------------- */
+
+export const menuSpec: Spec<AngaMenu> = {
+  name: "anga-menu",
+  async run(el, flush) {
+    const trigger = el.querySelector<HTMLButtonElement>('[slot="trigger"]');
+    const items = Array.from(el.querySelectorAll<AngaMenuItem>("anga-menu-item"));
+    expect(trigger).toBeTruthy();
+    expect(items).toHaveLength(3);
+
+    // The trigger is wired, and the panel is modal-free.
+    expect(trigger!.getAttribute("aria-haspopup")).toBe("menu");
+    expect(trigger!.getAttribute("aria-expanded")).toBe("false");
+
+    const selected: Array<{ value: string }> = [];
+    el.addEventListener("select", (event) =>
+      selected.push((event as unknown as CustomEvent<{ value: string }>).detail),
+    );
+
+    trigger!.click();
+    await flush();
+    expect(el.open).toBe(true);
+    expect(trigger!.getAttribute("aria-expanded")).toBe("true");
+    expect(document.activeElement).toBe(items[0]);
+
+    // Roving focus skips the disabled third item and wraps.
+    keydown(items[0]!, "ArrowDown");
+    await flush();
+    expect(document.activeElement).toBe(items[1]);
+    keydown(items[1]!, "ArrowDown");
+    await flush();
+    expect(document.activeElement).toBe(items[0]);
+    keydown(items[0]!, "ArrowUp");
+    await flush();
+    expect(document.activeElement).toBe(items[1]);
+
+    keydown(items[1]!, "Enter");
+    await flush();
+    expect(selected.at(-1)).toEqual({ value: "b" });
+    expect(el.open).toBe(false);
+    expect(trigger!.getAttribute("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(trigger);
+
+    // ArrowDown on the trigger opens and focuses the first item.
+    keydown(trigger!, "ArrowDown");
+    await flush();
+    expect(el.open).toBe(true);
+    expect(document.activeElement).toBe(items[0]);
+
+    // Escape closes and restores focus.
+    keydown(items[0]!, "Escape");
+    await flush();
+    expect(el.open).toBe(false);
+    expect(document.activeElement).toBe(trigger);
+
+    // A disabled item is inert.
+    trigger!.click();
+    await flush();
+    items[2]!.click();
+    await flush();
+    expect(el.open).toBe(true);
+    expect(selected).toHaveLength(1);
+
+    // Clicking an enabled item selects and closes.
+    items[0]!.click();
+    await flush();
+    expect(selected.at(-1)).toEqual({ value: "a" });
+    expect(el.open).toBe(false);
+
+    // A pointerdown outside closes the menu.
+    trigger!.click();
+    await flush();
+    document.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true }));
+    await flush();
+    expect(el.open).toBe(false);
+  },
+};
+
+/* -------------------------------------------------------------------------- */
+/* Tooltip                                                                     */
+/* -------------------------------------------------------------------------- */
+
+export const tooltipSpec: Spec<AngaTooltip> = {
+  name: "anga-tooltip",
+  async run(el, flush) {
+    el.delay = 0;
+    await flush();
+
+    const trigger = el.querySelector("button");
+    const bubble = shadowOf(el).querySelector('[role="tooltip"]');
+    expect(trigger).toBeTruthy();
+    expect(bubble).toBeTruthy();
+
+    // The trigger is described by the tooltip, without losing existing ids.
+    const describedBy = (trigger!.getAttribute("aria-describedby") ?? "").split(/\s+/);
+    expect(describedBy).toContain(bubble!.id);
+
+    trigger!.dispatchEvent(new FocusEvent("focus"));
+    await flush();
+    expect(el.open).toBe(true);
+
+    keydown(trigger!, "Escape");
+    await flush();
+    expect(el.open).toBe(false);
+
+    // Hover (delay 0) shows, leaving hides.
+    trigger!.dispatchEvent(new Event("pointerenter"));
+    await flush();
+    expect(el.open).toBe(true);
+    trigger!.dispatchEvent(new Event("pointerleave"));
+    await flush();
+    expect(el.open).toBe(false);
+
+    // Disabled tooltips never show and do not describe the trigger.
+    el.disabled = true;
+    await flush();
+    trigger!.dispatchEvent(new FocusEvent("focus"));
+    await flush();
+    expect(el.open).toBe(false);
+    expect(trigger!.getAttribute("aria-describedby")).toBeNull();
   },
 };

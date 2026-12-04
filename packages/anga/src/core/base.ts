@@ -16,7 +16,10 @@ export abstract class AngaElement extends LitElement {
   constructor() {
     super();
     const ctor = this.constructor as typeof AngaElement;
-    if (ctor.formAssociated) this.internals = this.attachInternals();
+    // ElementInternals is absent in server DOM shims and in older browsers.
+    if (ctor.formAssociated && typeof this.attachInternals === "function") {
+      this.internals = this.attachInternals();
+    }
   }
 
   /** Dispatch a composed, bubbling event from the host. */

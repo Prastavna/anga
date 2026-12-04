@@ -1,10 +1,35 @@
 import { cleanup, render } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it } from "vite-plus/test";
-import { Dialog, Input, Switch, Tab, TabPanel, Tabs } from "../src/react/index.ts";
+import {
+  Combobox,
+  Dialog,
+  Input,
+  Menu,
+  MenuItem,
+  Switch,
+  Tab,
+  TabPanel,
+  Tabs,
+  Tooltip,
+} from "../src/react/index.ts";
+import type { AngaCombobox } from "../src/web/combobox/element.ts";
 import type { AngaDialog } from "../src/web/dialog/element.ts";
 import type { AngaInput } from "../src/web/input/element.ts";
-import { dialogSpec, inputSpec, switchSpec, tabsSpec, type Flush, type Spec } from "./specs.ts";
+import type { AngaMenu } from "../src/web/menu/element.ts";
+import type { AngaTooltip } from "../src/web/tooltip/element.ts";
+import {
+  comboboxSpec,
+  dialogSpec,
+  inputSpec,
+  menuSpec,
+  switchSpec,
+  tabsDataSpec,
+  tabsSpec,
+  tooltipSpec,
+  type Flush,
+  type Spec,
+} from "./specs.ts";
 
 const tick = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
@@ -115,5 +140,55 @@ describe("react adapters", () => {
     element.close();
     await flush(element)();
     expect(closes).toHaveLength(1);
+  });
+
+  it("anga-tabs accepts data-driven tabs", async () => {
+    await conform(
+      tabsDataSpec,
+      "anga-tabs",
+      <Tabs
+        label="Sections"
+        tabs={[
+          { value: "one", label: "One" },
+          { value: "two", label: "Two" },
+          { value: "three", label: "Three" },
+        ]}
+      >
+        <TabPanel name="one">Panel one</TabPanel>
+        <TabPanel name="two">Panel two</TabPanel>
+        <TabPanel name="three">Panel three</TabPanel>
+      </Tabs>,
+    );
+  });
+
+  it("anga-combobox behaves per spec", async () => {
+    await conform<AngaCombobox>(comboboxSpec, "anga-combobox", <Combobox label="City" />);
+  });
+
+  it("anga-menu behaves per spec", async () => {
+    await conform<AngaMenu>(
+      menuSpec,
+      "anga-menu",
+      <Menu label="Actions">
+        <button slot="trigger" type="button">
+          Open
+        </button>
+        <MenuItem value="a">Alpha</MenuItem>
+        <MenuItem value="b">Beta</MenuItem>
+        <MenuItem value="c" disabled>
+          Gamma
+        </MenuItem>
+      </Menu>,
+    );
+  });
+
+  it("anga-tooltip behaves per spec", async () => {
+    await conform<AngaTooltip>(
+      tooltipSpec,
+      "anga-tooltip",
+      <Tooltip content="Deletes the project">
+        <button type="button">Delete</button>
+      </Tooltip>,
+    );
   });
 });

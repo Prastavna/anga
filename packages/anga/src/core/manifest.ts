@@ -1,4 +1,4 @@
-export type PropType = "string" | "number" | "boolean";
+export type PropType = "string" | "number" | "boolean" | "array";
 
 export interface PropSpec {
   /** Property name on the custom element. */

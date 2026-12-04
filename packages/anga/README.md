@@ -9,8 +9,10 @@ behaviour is tested once and asserted from every framework.
 
 - **One implementation.** `@prastavna/anga/web` is the product. React and Vue are adapters.
 - **Real semantics.** Form controls use `ElementInternals` and participate in native `<form>`s.
-- **Native where possible.** `<dialog>` owns the focus trap; `<input>` owns typing and Space.
+- **Native where possible.** `<dialog>` owns the top layer; `<input>` owns typing and Space.
 - **The keyboard map is the contract.** It lives in each component manifest and the tests assert it.
+- **SSR is a gate, not an afterthought.** Elements import safely on the server and
+  render to declarative shadow DOM (see [Server rendering](#server-rendering)).
 
 ## Install
 
@@ -30,22 +32,92 @@ import "@prastavna/anga/web";
 </anga-input>
 
 <anga-switch name="digest" label="Weekly digest"></anga-switch>
+
+<anga-combobox name="city" label="City"></anga-combobox>
+
+<anga-menu label="Project actions">
+  <button slot="trigger" type="button">Actions</button>
+  <anga-menu-item value="rename">Rename project</anga-menu-item>
+  <anga-menu-item value="duplicate">Duplicate</anga-menu-item>
+  <anga-menu-separator></anga-menu-separator>
+  <anga-menu-item value="delete" disabled>Delete (locked)</anga-menu-item>
+</anga-menu>
+
+<anga-tooltip content="Archived projects can be restored for 30 days.">
+  <button type="button">Archive rules</button>
+</anga-tooltip>
 ```
+
+The combobox listbox is configured as data, not markup:
+
+```ts
+const city = document.querySelector("anga-combobox");
+city.options = [
+  { value: "mumbai", label: "Mumbai", description: "Maharashtra" },
+  { value: "kochi", label: "Kochi", description: "Kerala" },
+];
+```
+
+Options must be data because `aria-activedescendant` cannot cross a shadow
+boundary: the input and listbox have to share one tree. The listbox is a
+top-layer popover, so a dialog or scroll container cannot clip it.
+
+## Data-driven tabs
+
+`<anga-tabs>` accepts tabs as markup **or** as data. The data form exists for
+wrapper frameworks: Vue cannot forward a native `slot` attribute through a
+component, so `Tabs` children would never reach the tab strip.
+
+```html
+<anga-tabs label="Account sections">
+  <anga-tab-panel name="profile">…</anga-tab-panel>
+  <anga-tab-panel name="billing">…</anga-tab-panel>
+</anga-tabs>
+```
+
+```ts
+tabs.tabs = [
+  { value: "profile", label: "Profile" },
+  { value: "billing", label: "Billing" },
+  { value: "settings", label: "Settings", disabled: true },
+];
+```
+
+The element still generates real `<anga-tab>` light-DOM children, so roving
+focus, `aria-controls` and everything else stay the same.
 
 ## React
 
 ```tsx
 import "@prastavna/anga/styles.css";
-import { Input, Switch, Tabs, Tab, TabPanel, Dialog } from "@prastavna/anga/react";
+import { Combobox, Dialog, Input, Menu, MenuItem, Switch, TabPanel, Tabs, Tooltip } from "@prastavna/anga/react";
 
 <Input label="Email" required onInput={(event) => console.log(event.detail.value)} />
 
-<Tabs label="Account" onChange={(event) => console.log(event.detail.value)}>
-  <Tab slot="tab" panel="profile">Profile</Tab>
-  <Tab slot="tab" panel="billing">Billing</Tab>
+<Tabs
+  label="Account"
+  value={tab}
+  onChange={(event) => setTab(event.detail.value)}
+  tabs={[
+    { value: "profile", label: "Profile" },
+    { value: "billing", label: "Billing" },
+  ]}
+>
   <TabPanel name="profile">…</TabPanel>
   <TabPanel name="billing">…</TabPanel>
 </Tabs>
+
+<Combobox label="City" options={cities} onChange={(event) => setCity(event.detail.value)} />
+
+<Menu label="Actions" onSelect={(event) => run(event.detail.value)}>
+  <button slot="trigger" type="button">Actions</button>
+  <MenuItem value="rename">Rename</MenuItem>
+  <MenuItem value="delete" disabled>Delete</MenuItem>
+</Menu>
+
+<Tooltip content="Restorable for 30 days">
+  <button type="button">Archive rules</button>
+</Tooltip>
 ```
 
 ## Vue
@@ -53,20 +125,28 @@ import { Input, Switch, Tabs, Tab, TabPanel, Dialog } from "@prastavna/anga/reac
 ```vue
 <script setup lang="ts">
 import "@prastavna/anga/styles.css";
-import { Input, Tabs, TabPanel } from "@prastavna/anga/vue";
+import { Combobox, Input, TabPanel, Tabs } from "@prastavna/anga/vue";
 import { ref } from "vue";
 
 const email = ref("");
+const city = ref("");
+const tab = ref("profile");
+const tabs = [
+  { value: "profile", label: "Profile" },
+  { value: "billing", label: "Billing" },
+];
+const cities = [
+  { value: "mumbai", label: "Mumbai" },
+  { value: "kochi", label: "Kochi" },
+];
 </script>
 
 <template>
   <Input v-model="email" label="Email" required />
+  <Combobox v-model="city" label="City" :options="cities" />
 
-  <Tabs v-model="tab" label="Account">
-    <!-- Use the raw elements for slotted composition; the wrappers do not
-         forward the native slot attribute. -->
-    <anga-tab slot="tab" panel="profile">Profile</anga-tab>
-    <anga-tab slot="tab" panel="billing">Billing</anga-tab>
+  <!-- No raw <anga-tab slot="tab"> workaround: tabs are data. -->
+  <Tabs v-model="tab" label="Account" :tabs="tabs">
     <TabPanel name="profile">…</TabPanel>
     <TabPanel name="billing">…</TabPanel>
   </Tabs>
@@ -75,15 +155,41 @@ const email = ref("");
 
 ## Components
 
-| Element                                           | Adapters                    | Status |
-| ------------------------------------------------- | --------------------------- | ------ |
-| `<anga-input>`                                    | `Input`                     | stable |
-| `<anga-switch>`                                   | `Switch`                    | stable |
-| `<anga-tabs>` / `<anga-tab>` / `<anga-tab-panel>` | `Tabs` / `Tab` / `TabPanel` | stable |
-| `<anga-dialog>`                                   | `Dialog`                    | stable |
+| Element                                                      | Adapters                              | Status       |
+| ------------------------------------------------------------ | ------------------------------------- | ------------ |
+| `<anga-input>`                                               | `Input`                               | stable       |
+| `<anga-switch>`                                              | `Switch`                              | stable       |
+| `<anga-combobox>`                                            | `Combobox`                            | experimental |
+| `<anga-tabs>` / `<anga-tab>` / `<anga-tab-panel>`            | `Tabs` / `Tab` / `TabPanel`           | stable       |
+| `<anga-dialog>`                                              | `Dialog`                              | stable       |
+| `<anga-menu>` / `<anga-menu-item>` / `<anga-menu-separator>` | `Menu` / `MenuItem` / `MenuSeparator` | experimental |
+| `<anga-tooltip>`                                             | `Tooltip`                             | experimental |
 
 Every component's manifest (props, events, slots, parts, tokens, keyboard map)
-is exported from `@prastavna/anga/web` as `manifests`.
+is exported from `@prastavna/anga/web` as `manifests`. The generator reads the
+same source, so the adapters cannot drift.
+
+## Server rendering
+
+Import element modules on the server without a DOM. For declarative shadow DOM,
+render with the Lit SSR entry and hydrate with the client entry:
+
+```ts
+// server
+import { html } from "lit";
+import { renderToString } from "@prastavna/anga/ssr";
+
+const markup = await renderToString(html`<anga-input label="Email" required></anga-input>`);
+```
+
+```ts
+// browser, before the elements are used
+import "@prastavna/anga/ssr-client";
+```
+
+`ssr-client` imports Lit's hydration support before the elements, so the server
+shadow roots are reused instead of re-rendered. Nuxt and Astro recipes, plus the
+current limits, are in [`docs/ssr.md`](../../docs/ssr.md).
 
 ## Theming — The Morning Edition
 
@@ -150,26 +256,39 @@ market colours, with Morning Edition fallbacks when a variable is missing.
 
 ## Accessibility notes
 
-- Form controls are form-associated custom elements: they submit, reset and
-  validate inside a real `<form>`.
+- Form controls (`input`, `switch`, `combobox`) are form-associated custom
+  elements: they submit, reset and validate inside a real `<form>`.
 - Dialog uses native `<dialog>.showModal()` for the top layer, inert background
   and Escape. Focus cycling is implemented by ANGA, because a native modal dialog
   only traps focus inside its DOM subtree and slotted content lives in the light
   DOM. Focus returns to the trigger on close.
 - Tabs implement roving tabindex, arrow keys, Home/End, RTL-aware direction and
   both automatic and manual activation.
+- Combobox follows the ARIA 1.2 pattern: focus stays in the input,
+  `aria-activedescendant` tracks the active option, Escape restores the selected
+  label, and a disabled option is skipped. The options and listbox intentionally
+  live in one shadow root.
+- Menu moves real focus across light-DOM items, skips disabled items, supports
+  Home/End, typeahead, Escape and outside-click dismissal. Tooltip opens on hover
+  (with delay) and focus (immediately), extends the trigger's `aria-describedby`,
+  and Escape dismisses it even while focus is elsewhere.
 - `prefers-reduced-motion` and forced-colors are handled.
 - Automated tests cover roles, state, ids and keyboard behaviour. **They do not
-  prove screen-reader quality.** Manual NVDA + VoiceOver passes are a release
-  gate for anything marked stable.
+  prove screen-reader quality.** Manual NVDA + VoiceOver passes are a release gate
+  for anything marked stable.
 - Playwright runs the parts happy-dom cannot: form submission, the dialog focus
-  trap and real keyboard events. `pnpm test:e2e`.
+  trap, top-layer visibility/positioning, real keyboard events and hydration of
+  server-rendered markup.
 
-## Not in this slice
+## Deferred / known limits
 
-- Combobox, menu and tooltip: they need a positioning and top-layer decision
-  first (see `docs/adr/0001-architecture.md`).
-- Declarative shadow DOM / SSR serialisation.
-- Per-component code splitting; `@prastavna/anga/web` registers all elements.
-- Automated axe-core checks; the browser suite currently asserts behaviour, not
-  contrast or rule coverage.
+- Combobox is single-select; `multiple`, grouping and `aria-busy` loading are not
+  implemented.
+- Menu items are commands only: no checkbox/radio items or submenus yet.
+- Tooltips take text, not rich slotted content.
+- On the server, ARIA wiring that targets _slotted light-DOM children_ (tabs'
+  `aria-selected`, menu-item roles before upgrade, tooltip `aria-describedby`) is
+  applied on hydration. The declarative shadow DOM shell is valid, but the page
+  is not fully wired until JS runs. See `docs/ssr.md`.
+- Automated axe-core checks and Firefox/WebKit runs are still missing.
+- Per-component code splitting: `@prastavna/anga/web` registers all elements.

@@ -17,10 +17,20 @@ export default defineConfig({
       web: "src/web/index.ts",
       react: "src/react/index.ts",
       vue: "src/vue/index.ts",
+      ssr: "src/ssr/index.ts",
+      "ssr-client": "src/ssr-client/index.ts",
     },
     dts: true,
     deps: {
-      neverBundle: ["react", "react-dom", "vue", "@lit/react", "lit", "@floating-ui/dom"],
+      neverBundle: [
+        "react",
+        "react-dom",
+        "vue",
+        "@lit/react",
+        "lit",
+        "@lit-labs/ssr",
+        "@lit-labs/ssr-client",
+      ],
     },
   },
   test: {
