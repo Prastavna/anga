@@ -46,7 +46,7 @@ import "@prastavna/anga/web";
 ```
 
 Hydration reuses the server shadow roots. Server-generated ids stay stable; the
-test suite asserts this in Chromium.
+test suite asserts this in Chromium, Firefox and WebKit.
 
 ## Astro
 
@@ -157,5 +157,5 @@ The SSR gate itself runs in CI:
 
 ```sh
 pnpm test        # includes scripts/ssr-check.ts (Node, DSD assertion per element)
-pnpm test:e2e    # Chromium parses the DSD, hydrates it, then exercises it
+pnpm test:e2e    # browsers parse the DSD, hydrate it, then exercise it
 ```

@@ -18,7 +18,7 @@ pnpm install
 pnpm gen             # regenerate React/Vue adapters from manifests
 pnpm dev             # playground at http://localhost:5173
 pnpm test            # web/React/Vue conformance + the Node SSR gate
-pnpm test:e2e        # Chromium: a11y, top layer, hydration
+pnpm test:e2e        # Chromium, Firefox and WebKit: a11y, top layer, hydration
 pnpm check           # lint, format and type check
 pnpm build           # build the package
 ```
