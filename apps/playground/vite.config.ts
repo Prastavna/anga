@@ -26,6 +26,14 @@ export default defineConfig({
         find: /^@prastavna\/anga\/styles\.css$/,
         replacement: `${root}../../packages/anga/src/styles/anga.css`,
       },
+      {
+        find: /^@prastavna\/anga\/themes\/soft\.css$/,
+        replacement: `${root}../../packages/anga/src/styles/soft.css`,
+      },
+      {
+        find: /^@prastavna\/anga\/themes\/compact\.css$/,
+        replacement: `${root}../../packages/anga/src/styles/compact.css`,
+      },
     ],
   },
   optimizeDeps: {
