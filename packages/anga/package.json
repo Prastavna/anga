@@ -38,6 +38,7 @@
       "default": "./dist/ssr-client.mjs"
     },
     "./styles.css": "./dist/anga.css",
+    "./tailwind.css": "./dist/tailwind.css",
     "./themes/shadcn.css": "./dist/shadcn.css",
     "./themes/soft.css": "./dist/soft.css",
     "./themes/compact.css": "./dist/compact.css",
