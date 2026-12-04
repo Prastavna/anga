@@ -169,6 +169,16 @@ Every component's manifest (props, events, slots, parts, tokens, keyboard map)
 is exported from `@prastavna/anga/web` as `manifests`. The generator reads the
 same source, so the adapters cannot drift.
 
+For smaller bundles, import a single component:
+
+```ts
+import { Input } from "@prastavna/anga/react/input";
+import "@prastavna/anga/web/input";
+```
+
+Subpaths exist for `/vue/<component>` and `/web/<component>` as well; the
+barrels (`/react`, `/vue`, `/web`) still register every element.
+
 ## Server rendering
 
 Import element modules on the server without a DOM. For declarative shadow DOM,

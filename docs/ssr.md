@@ -129,14 +129,23 @@ These are honest boundaries of the v0.1 design, not surprises:
 - **Light-DOM ARIA wiring happens on hydration.** Tabs and menu items are slotted
   light-DOM children; the server renderer creates a detached element instance
   without those children, so it cannot set `aria-selected`, `role="tab"` on
-  authored tabs, or a tooltip's `aria-describedby` in the first response. Panels
-  are hidden by CSS until hydration, so the server never flashes the wrong panel.
+  authored tabs, or a tooltip's `aria-describedby` in the first response.
+  Tab panels stay visible in server markup and the client hides inactive panels
+  only after reconciling state, so content remains available without JavaScript.
 - **Form values need hydration.** `ElementInternals` exists in the server shim
   but submitted values are a client concern. A form containing ANGA controls
   submits correctly once the elements are hydrated.
+- **Open dialogs render with the `open` attribute.** That makes the content
+  visible without JavaScript; on hydration the client upgrades it to
+  `showModal()` so it joins the top layer and gets the focus trap.
 - **Data-driven tabs generate their `<anga-tab>` elements on the client.** The
   panels (and therefore the content) are server-rendered; the tab strip appears
   at hydration.
+- **Styles are repeated per shadow root.** Lit's SSR output includes each
+  element's CSS inside its declarative shadow root. The repetition compresses
+  extremely well (ten `<anga-input>` instances are ~56 kB raw but ~2 kB gzip),
+  so serve SSR HTML compressed; the SSR gate guards the raw and compressed
+  payload against regressions.
 - **Ids are per-process.** `nextId` includes a per-realm suffix, because a
   hydrated page restarts its counter at zero and would otherwise collide with
   server ids. Server and client sequences need not match numerically; hydration

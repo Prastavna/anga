@@ -42,7 +42,8 @@ A component is a custom element plus a manifest. The manifest declares props,
 events, slots, parts, tokens and the keyboard contract. The generator turns the
 manifest into React and Vue wrappers; the conformance suite runs the same
 behavioural specs against all three. Adding a component means writing the element,
-the manifest, and one spec — the adapters and docs follow.
+the manifest, one spec and one registry entry — the adapters, per-component
+exports and contract checks follow.
 
 A design system is the same idea applied to styling: a file of `--anga-*` custom
 properties plus one attribute. Morning Edition is the default; `soft`, `compact`
@@ -50,6 +51,16 @@ and the riso-print `funky` ship as presets, and the playground can switch betwee
 them live. Tailwind apps can load `@prastavna/anga/tailwind.css` to map the same
 tokens into utilities, token-setting utilities and `::part()` variants. See
 `docs/theming.md`.
+
+Per-component subpaths keep bundles small:
+
+```ts
+import { Input } from "@prastavna/anga/react/input";
+import "@prastavna/anga/web/input";
+```
+
+The same pattern exists for `/vue/<component>` and `/web/<component>`; the
+barrels (`/react`, `/vue`, `/web`) still register every element.
 
 Start with `docs/adr/0001-architecture.md`, then
 `packages/anga/src/web/input/element.ts` for the shape of a form control and
