@@ -32,9 +32,12 @@ export class AngaTooltip extends AngaElement {
   declare open: boolean;
 
   private readonly bubbleId = nextId("anga-tooltip");
+  private readonly descriptionId = nextId("anga-tooltip-description");
   private triggerEl: HTMLElement | null = null;
+  private descriptionEl: HTMLElement | null = null;
   private timer: number | undefined;
   private previousDescribedBy = "";
+  private pointerDown = false;
 
   constructor() {
     super();
@@ -75,6 +78,17 @@ export class AngaTooltip extends AngaElement {
     return this.renderRoot.querySelector(".bubble");
   }
 
+  private ensureDescription(): HTMLElement {
+    if (this.descriptionEl?.isConnected) return this.descriptionEl;
+    const el = document.createElement("span");
+    el.id = this.descriptionId;
+    el.hidden = true;
+    el.dataset.angaTooltipDescription = "";
+    this.append(el);
+    this.descriptionEl = el;
+    return el;
+  }
+
   private bindTrigger(el: HTMLElement | null): void {
     if (this.triggerEl === el) return;
     if (this.triggerEl) {
@@ -83,6 +97,8 @@ export class AngaTooltip extends AngaElement {
       this.triggerEl.removeEventListener("focus", this.onFocus);
       this.triggerEl.removeEventListener("blur", this.onBlur);
       this.triggerEl.removeEventListener("pointerdown", this.onPointerDown);
+      this.triggerEl.removeEventListener("pointerup", this.onPointerUp);
+      this.triggerEl.removeEventListener("pointercancel", this.onPointerUp);
       this.removeDescribedBy();
     }
     this.triggerEl = el;
@@ -92,12 +108,19 @@ export class AngaTooltip extends AngaElement {
     el.addEventListener("focus", this.onFocus);
     el.addEventListener("blur", this.onBlur);
     el.addEventListener("pointerdown", this.onPointerDown);
+    el.addEventListener("pointerup", this.onPointerUp);
+    el.addEventListener("pointercancel", this.onPointerUp);
     this.syncDescribedBy();
   }
 
   private bindTriggerFromSlot = (): void => {
     const slot = this.renderRoot.querySelector<HTMLSlotElement>("slot");
-    const el = slot?.assignedElements({ flatten: true })[0];
+    const el = slot
+      ?.assignedElements({ flatten: true })
+      .find(
+        (node) =>
+          !(node instanceof HTMLElement && node.hasAttribute("data-anga-tooltip-description")),
+      );
     this.bindTrigger(el instanceof HTMLElement ? el : null);
   };
 
@@ -108,11 +131,14 @@ export class AngaTooltip extends AngaElement {
       this.removeDescribedBy();
       return;
     }
+    // The trigger is light DOM, so the description must live in the same tree.
+    // An id inside the shadow root would be ignored by the accessibility tree.
+    this.ensureDescription().textContent = this.content;
     if (!this.previousDescribedBy) {
       this.previousDescribedBy = trigger.getAttribute("aria-describedby") ?? "";
     }
     const ids = new Set(this.previousDescribedBy.split(/\s+/).filter(Boolean));
-    ids.add(this.bubbleId);
+    ids.add(this.descriptionId);
     trigger.setAttribute("aria-describedby", [...ids].join(" "));
   }
 
@@ -154,6 +180,12 @@ export class AngaTooltip extends AngaElement {
   };
 
   private onFocus = (): void => {
+    // A click focuses the trigger after pointerdown. Do not turn that into a
+    // tooltip: APG tooltips are for hover and keyboard focus, not activation.
+    if (this.pointerDown) {
+      this.pointerDown = false;
+      return;
+    }
     this.show();
   };
 
@@ -162,23 +194,29 @@ export class AngaTooltip extends AngaElement {
   };
 
   private onPointerDown = (): void => {
+    this.pointerDown = true;
     this.hide();
+  };
+
+  private onPointerUp = (): void => {
+    this.pointerDown = false;
   };
 
   private clearTimer(): void {
     if (typeof window !== "undefined") window.clearTimeout(this.timer);
   }
 
-  private reposition(): void {
+  private reposition = (): void => {
     const bubble = this.bubbleEl;
     if (!bubble || !this.triggerEl) return;
     positionFloating(bubble, this.triggerEl, this.placement as Placement, 8);
-  }
+  };
 
   protected override updated(changed: Map<string, unknown>): void {
     if (changed.has("content")) {
       if (!this.content) this.hide();
       this.syncDescribedBy();
+      if (this.open) this.reposition();
     }
     if (changed.has("disabled")) {
       if (this.disabled) this.hide();
@@ -193,11 +231,15 @@ export class AngaTooltip extends AngaElement {
           this.reposition();
           if (typeof document !== "undefined") {
             document.addEventListener("keydown", this.onDocumentKeydown, true);
+            window.addEventListener("resize", this.reposition);
+            document.addEventListener("scroll", this.reposition, true);
           }
         } else {
           hidePopover(bubble);
           if (typeof document !== "undefined") {
             document.removeEventListener("keydown", this.onDocumentKeydown, true);
+            window.removeEventListener("resize", this.reposition);
+            document.removeEventListener("scroll", this.reposition, true);
           }
         }
       }
@@ -218,6 +260,8 @@ export class AngaTooltip extends AngaElement {
     this.removeEventListener("keydown", this.onKeydown);
     if (typeof document !== "undefined") {
       document.removeEventListener("keydown", this.onDocumentKeydown, true);
+      window.removeEventListener("resize", this.reposition);
+      document.removeEventListener("scroll", this.reposition, true);
     }
     this.clearTimer();
     this.bindTrigger(null);

@@ -70,6 +70,11 @@ test("tooltip shows above the trigger on focus and dismisses with Escape", async
   const trigger = page.locator("anga-tooltip button");
   const bubble = page.locator("anga-tooltip [role='tooltip']");
 
+  // The description is a light-DOM node, so the accessible tree can resolve it.
+  await expect(trigger).toHaveAccessibleDescription(
+    "Archived projects can be restored for 30 days.",
+  );
+
   await trigger.focus();
   await expect(bubble).toBeVisible();
 
@@ -78,4 +83,13 @@ test("tooltip shows above the trigger on focus and dismisses with Escape", async
 
   await page.keyboard.press("Escape");
   await expect(bubble).toBeHidden();
+
+  // Clicking focuses the trigger but must not open a tooltip.
+  await trigger.click();
+  await expect(bubble).toBeHidden();
+  expect(
+    await page.evaluate(
+      () => (document.querySelector("anga-tooltip") as HTMLElement & { open: boolean }).open,
+    ),
+  ).toBe(false);
 });
