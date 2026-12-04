@@ -23,6 +23,8 @@ test("combobox listbox is a visible top-layer surface under the control", async 
     popup.boundingBox(),
   ]);
   expect(popupBox!.y).toBeGreaterThanOrEqual(controlBox!.y + controlBox!.height - 1);
+  // The listbox is start-aligned with the control, not pinned to the viewport.
+  expect(Math.abs(popupBox!.x - controlBox!.x)).toBeLessThanOrEqual(1);
 
   await expect(page.locator("anga-combobox [role='option']")).toHaveCount(5);
   await page.keyboard.press("ArrowDown");
