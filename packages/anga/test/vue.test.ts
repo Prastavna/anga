@@ -7,6 +7,7 @@ import {
   Bubble,
   Checkbox,
   CheckboxGroup,
+  CodeBlock,
   Combobox,
   Dialog,
   Disclosure,
@@ -33,6 +34,7 @@ import type { AngaButton } from "../src/web/button/element.ts";
 import type { AngaBubble } from "../src/web/bubble/element.ts";
 import type { AngaCheckbox } from "../src/web/checkbox/element.ts";
 import type { AngaCheckboxGroup } from "../src/web/checkbox-group/element.ts";
+import type { AngaCodeBlock } from "../src/web/code-block/element.ts";
 import type { AngaCombobox } from "../src/web/combobox/element.ts";
 import type { AngaDialog } from "../src/web/dialog/element.ts";
 import type { AngaDisclosure } from "../src/web/disclosure/element.ts";
@@ -58,6 +60,7 @@ import {
   bubbleSpec,
   checkboxGroupSpec,
   checkboxSpec,
+  codeBlockSpec,
   comboboxSpec,
   dialogSpec,
   disclosureSpec,
@@ -482,5 +485,9 @@ describe("vue adapters", () => {
         default: () => h("p", "Source"),
       },
     });
+  });
+
+  it("anga-code-block behaves per spec", async () => {
+    await conform<AngaCodeBlock>(codeBlockSpec, "anga-code-block", CodeBlock, {});
   });
 });

@@ -4,6 +4,7 @@ import type { AngaButton } from "../src/web/button/element.ts";
 import type { AngaBubble } from "../src/web/bubble/element.ts";
 import type { AngaCheckbox } from "../src/web/checkbox/element.ts";
 import type { AngaCheckboxGroup } from "../src/web/checkbox-group/element.ts";
+import type { AngaCodeBlock } from "../src/web/code-block/element.ts";
 import type { AngaCombobox } from "../src/web/combobox/element.ts";
 import type { AngaDialog } from "../src/web/dialog/element.ts";
 import type { AngaDisclosure } from "../src/web/disclosure/element.ts";
@@ -1515,5 +1516,76 @@ export const popoverSpec: Spec<AngaPopover> = {
     await flush();
     expect(document.activeElement).toBe(action);
     el.open = false;
+  },
+};
+
+/* -------------------------------------------------------------------------- */
+/* Code block                                                                  */
+/* -------------------------------------------------------------------------- */
+
+export const codeBlockSpec: Spec<AngaCodeBlock> = {
+  name: "anga-code-block",
+  async run(el, flush) {
+    el.code = "const answer = 42;\nconsole.log(answer);";
+    el.language = "ts";
+    el.filename = "answer.ts";
+    el.label = "";
+    el.copyable = true;
+    await flush();
+
+    const shadow = shadowOf(el);
+    const root = shadow.querySelector('[part~="root"]');
+    const pre = shadow.querySelector<HTMLPreElement>("pre");
+    const copy = shadow.querySelector<HTMLButtonElement>('[part~="copy"]');
+    expect(root?.getAttribute("role")).toBe("group");
+    expect(root?.getAttribute("aria-label")).toBe("answer.ts");
+    expect(shadow.querySelector('[part~="filename"]')?.textContent).toContain("answer.ts");
+    expect(shadow.querySelector('[part~="language"]')?.textContent).toContain("ts");
+    expect(pre?.textContent).toContain("const answer = 42;");
+    expect(pre?.getAttribute("tabindex")).toBe("0");
+    expect(copy).toBeTruthy();
+    expect(copy!.getAttribute("aria-label")).toBe("Copy code from answer.ts");
+
+    const copies: Array<{ code: string; copied: boolean }> = [];
+    el.addEventListener("copy", (event) =>
+      copies.push((event as unknown as CustomEvent<{ code: string; copied: boolean }>).detail),
+    );
+    copy!.click();
+    await flush();
+    expect(copies.at(-1)?.code).toBe(el.code);
+    expect(typeof copies.at(-1)?.copied).toBe("boolean");
+
+    // The code prop wins over the slot.
+    const slotted = document.createElement("span");
+    slotted.textContent = "slotted";
+    el.append(slotted);
+    await flush();
+    expect(pre?.textContent).toContain("const answer");
+    expect(pre?.textContent).not.toContain("slotted");
+
+    // Without a prop, the default slot supplies the code.
+    el.code = "";
+    await flush();
+    const slot = shadow.querySelector<HTMLSlotElement>("slot:not([name])");
+    expect(slot?.assignedElements({ flatten: true }).map((node) => node.textContent)).toEqual([
+      "slotted",
+    ]);
+    copy!.click();
+    await flush();
+    expect(copies.at(-1)?.code).toBe("slotted");
+
+    // The accessible name falls back through filename and language.
+    el.filename = "";
+    el.label = "";
+    el.language = "css";
+    await flush();
+    expect(root?.getAttribute("aria-label")).toBe("css");
+
+    // Copy and wrap are opt-outs.
+    el.copyable = false;
+    el.wrap = true;
+    await flush();
+    expect(shadow.querySelector('[part~="copy"]')).toBeNull();
+    expect(el.hasAttribute("wrap")).toBe(true);
   },
 };

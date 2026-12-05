@@ -92,6 +92,7 @@ const fixture: Record<string, Record<string, unknown>> = {
   "anga-disclosure": { summary: "Details", open: true, variant: "bordered" },
   "anga-progress": { label: "Uploading", value: 25, max: 50, showValue: true },
   "anga-popover": { label: "Citation", panelRole: "dialog" },
+  "anga-code-block": { code: "const answer = 42;", language: "ts", filename: "answer.ts" },
 };
 
 const modules = (

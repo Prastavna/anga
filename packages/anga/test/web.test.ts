@@ -5,6 +5,7 @@ import type { AngaButton } from "../src/web/button/element.ts";
 import type { AngaBubble } from "../src/web/bubble/element.ts";
 import type { AngaCheckbox } from "../src/web/checkbox/element.ts";
 import type { AngaCheckboxGroup } from "../src/web/checkbox-group/element.ts";
+import type { AngaCodeBlock } from "../src/web/code-block/element.ts";
 import type { AngaCombobox } from "../src/web/combobox/element.ts";
 import type { AngaDialog } from "../src/web/dialog/element.ts";
 import type { AngaDisclosure } from "../src/web/disclosure/element.ts";
@@ -30,6 +31,7 @@ import {
   bubbleSpec,
   checkboxGroupSpec,
   checkboxSpec,
+  codeBlockSpec,
   comboboxSpec,
   dialogSpec,
   disclosureSpec,
@@ -296,5 +298,11 @@ describe("web components", () => {
     `);
     const el = host.querySelector("anga-popover") as AngaPopover;
     await popoverSpec.run(el, () => settle(host));
+  });
+
+  it("anga-code-block behaves per spec", async () => {
+    const host = await mount(`<anga-code-block></anga-code-block>`);
+    const el = host.querySelector("anga-code-block") as AngaCodeBlock;
+    await codeBlockSpec.run(el, () => settle(host));
   });
 });

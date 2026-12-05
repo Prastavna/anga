@@ -1526,6 +1526,124 @@ const open = ref(false);
     },
   },
   {
+    slug: "code-block",
+    title: "Code block",
+    lede: "A code surface with a filename, language label and a copy action. Highlighting stays app-side.",
+    intro: [
+      "`anga-code-block` owns the frame, the header, the scrollable code region and the copy attempt. It does not parse or highlight code; pass plain text with `code` or slot highlighted markup.",
+      "The copy button tries the Clipboard API and reports whether it succeeded. When it is unavailable, the `copy` event still carries the code so the app can fall back.",
+    ],
+    manifests: ["anga-code-block"],
+    demo: `<div class="docs-demo__grid" id="docs-code-block">
+  <anga-code-block
+    id="demo-code"
+    filename="answer.ts"
+    language="ts"
+    code="const answer = 42;&#10;console.log(answer);"
+  ></anga-code-block>
+
+  <anga-code-block
+    id="demo-code-wrap"
+    language="css"
+    wrap
+    code=".transcript { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.75rem; }"
+  ></anga-code-block>
+
+  <output id="demo-code-status" class="docs-demo__status" aria-live="polite"></output>
+</div>`,
+    setup: (root) => {
+      const report = statusFor(root, "#demo-code-status");
+      for (const block of root.querySelectorAll("anga-code-block")) {
+        block.addEventListener("copy", (event) => {
+          const { code, copied } = (
+            event as unknown as CustomEvent<{ code: string; copied: boolean }>
+          ).detail;
+          const lines = code.split("\n").length;
+          report(
+            copied
+              ? `Copied ${lines} line${lines === 1 ? "" : "s"}.`
+              : "Clipboard unavailable; use the copy event.",
+          );
+        });
+      }
+    },
+    examples: [
+      {
+        framework: "Vanilla",
+        language: "html",
+        code: `<anga-code-block filename="answer.ts" language="ts">const answer = 42;
+console.log(answer);</anga-code-block>`,
+      },
+      {
+        framework: "React",
+        language: "tsx",
+        code: `import { CodeBlock } from "@prastavna/anga/react/code-block";
+
+const code = "const answer = 42;\\nconsole.log(answer);";
+
+export function Answer() {
+  return (
+    <CodeBlock
+      filename="answer.ts"
+      language="ts"
+      code={code}
+      onCopy={(event) => console.log(event.detail.copied)}
+    />
+  );
+}`,
+      },
+      {
+        framework: "Vue",
+        language: "vue",
+        code: `<script setup lang="ts">
+import { CodeBlock } from "@prastavna/anga/vue/code-block";
+
+const code = "const answer = 42;\\nconsole.log(answer);";
+</script>
+
+<template>
+  <CodeBlock
+    filename="answer.ts"
+    language="ts"
+    :code="code"
+    @copy="($event) => console.log($event.copied)"
+  />
+</template>`,
+      },
+    ],
+    notes: [
+      {
+        title: "No highlighting",
+        body: "The element renders plain text. Keep the highlighter in the app: pass highlighted markup through the default slot, or keep the plain `code` prop.",
+      },
+      {
+        title: "Copy is a report, not a promise",
+        body: "The button attempts the Clipboard API and emits `copy` with `{ code, copied }`. If the browser rejects the write, `copied` is false and the app can use its own fallback.",
+      },
+      {
+        title: "Keyboard scrolling",
+        body: "The code region is focusable, so arrow keys can scroll a long line when the block overflows. `wrap` switches to wrapping instead of horizontal scrolling.",
+      },
+      {
+        title: "Prop or slot",
+        body: "The `code` prop wins when it is non-empty; otherwise the default slot supplies the code. The copy action reads from the same source.",
+      },
+    ],
+    tailwind: {
+      demo: `<anga-code-block
+  language="ts"
+  code="const answer = 42;"
+  class="[--anga-code-radius:0.75rem] [&::part(pre)]:p-4"
+></anga-code-block>`,
+      code: `<anga-code-block
+  language="ts"
+  code="const answer = 42;"
+  class="[--anga-code-radius:0.75rem] [&::part(pre)]:p-4"
+></anga-code-block>`,
+      note: "`--anga-code-radius` crosses the shadow boundary; `::part(pre)` reaches the scroll region padding.",
+    },
+  },
+  {
     slug: "combobox",
     title: "Combobox",
     lede: "A text input with a filtered listbox, keyboard-first and form-associated.",

@@ -387,3 +387,19 @@ The third supporting primitive landed:
   positioning, light dismiss, focus and the no-role case.
 
 Next: `trace` + `trace-item` and `code-block`.
+
+## Update — code block (2026-12-06)
+
+The read-side primitives are complete:
+
+- `anga-code-block` owns the frame, filename and language header, the focusable
+  code region and the copy action. It does not highlight; the `code` prop takes
+  plain text and the default slot takes highlighted markup.
+- Copy attempts the Clipboard API and emits `{ code, copied }`. When the write is
+  rejected or unavailable, the event still carries the code for an app-side
+  fallback.
+- `wrap`, `copy-label` and `copied-label` cover the common variations without a
+  second component.
+
+Next: `trace` + `trace-item`, then `anga-trace` compositions on top of
+`disclosure`, `progress` and `marker`.

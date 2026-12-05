@@ -4,6 +4,7 @@ import { buttonManifest } from "./web/button/manifest.ts";
 import { bubbleManifest } from "./web/bubble/manifest.ts";
 import { checkboxManifest } from "./web/checkbox/manifest.ts";
 import { checkboxGroupManifest } from "./web/checkbox-group/manifest.ts";
+import { codeBlockManifest } from "./web/code-block/manifest.ts";
 import { comboboxManifest } from "./web/combobox/manifest.ts";
 import { dialogManifest } from "./web/dialog/manifest.ts";
 import { disclosureManifest } from "./web/disclosure/manifest.ts";
@@ -90,4 +91,5 @@ export const adapters: AdapterEntry[] = [
   { manifest: disclosureManifest, entry: "disclosure/element.ts", className: "AngaDisclosure" },
   { manifest: progressManifest, entry: "progress/element.ts", className: "AngaProgress" },
   { manifest: popoverManifest, entry: "popover/element.ts", className: "AngaPopover" },
+  { manifest: codeBlockManifest, entry: "code-block/element.ts", className: "AngaCodeBlock" },
 ];

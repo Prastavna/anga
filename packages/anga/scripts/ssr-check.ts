@@ -320,6 +320,28 @@ const cases: Case[] = [
     ],
   },
   {
+    tag: "anga-code-block",
+    template: html`<anga-code-block
+      language="ts"
+      filename="answer.ts"
+      .code=${"const answer = 42;\nconsole.log(answer);"}
+    ></anga-code-block>`,
+    contains: [
+      'part="root"',
+      'part="header"',
+      'part="filename"',
+      'part="language"',
+      'part="actions"',
+      'part="copy"',
+      'part="pre"',
+      'part="code"',
+      'role="group"',
+      "answer.ts",
+      "const answer = 42;",
+      "console.log(answer);",
+    ],
+  },
+  {
     tag: "anga-tab",
     template: html`<anga-tab panel="one">One</anga-tab>`,
     contains: ['role="tab"', "One"],

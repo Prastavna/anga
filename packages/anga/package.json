@@ -158,6 +158,10 @@
       "types": "./dist/web-popover.d.mts",
       "default": "./dist/web-popover.mjs"
     },
+    "./web/code-block": {
+      "types": "./dist/web-code-block.d.mts",
+      "default": "./dist/web-code-block.mjs"
+    },
     "./react": {
       "types": "./dist/react.d.mts",
       "default": "./dist/react.mjs"
@@ -278,6 +282,10 @@
       "types": "./dist/react-popover.d.mts",
       "default": "./dist/react-popover.mjs"
     },
+    "./react/code-block": {
+      "types": "./dist/react-code-block.d.mts",
+      "default": "./dist/react-code-block.mjs"
+    },
     "./vue": {
       "types": "./dist/vue.d.mts",
       "default": "./dist/vue.mjs"
@@ -397,6 +405,10 @@
     "./vue/popover": {
       "types": "./dist/vue-popover.d.mts",
       "default": "./dist/vue-popover.mjs"
+    },
+    "./vue/code-block": {
+      "types": "./dist/vue-code-block.d.mts",
+      "default": "./dist/vue-code-block.mjs"
     },
     "./ssr": {
       "types": "./dist/ssr.d.mts",
