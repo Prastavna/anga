@@ -2,7 +2,28 @@
   "name": "@prastavna/anga",
   "version": "0.0.0",
   "description": "Accessible, framework-agnostic UI components. Write once as web components, consume from vanilla, Vue or React.",
+  "keywords": [
+    "accessibility",
+    "component-library",
+    "custom-elements",
+    "lit",
+    "react",
+    "ssr",
+    "ui",
+    "vue",
+    "web-components"
+  ],
+  "homepage": "https://prastavna.github.io/anga/",
+  "bugs": {
+    "url": "https://github.com/Prastavna/anga/issues"
+  },
   "license": "MIT",
+  "author": "Prastavna",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Prastavna/anga.git",
+    "directory": "packages/anga"
+  },
   "files": [
     "dist",
     "README.md",
@@ -178,7 +199,8 @@
     "./package.json": "./package.json"
   },
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "registry": "https://npm.pkg.github.com"
   },
   "scripts": {
     "gen": "vpx ./scripts/generate.ts",
