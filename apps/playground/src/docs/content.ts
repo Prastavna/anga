@@ -1266,6 +1266,126 @@ const open = ref(false);
     },
   },
   {
+    slug: "progress",
+    title: "Progress",
+    lede: "A determinate or indeterminate bar for uploads, context meters and long tasks.",
+    intro: [
+      "`anga-progress` is a presentational bar. The app owns the work; the element owns the track, the accessible value and the indeterminate stripe.",
+      "Pass `label` for a real progressbar. Without a label the bar is decorative and `aria-hidden`, which is what you want when the surrounding text already says “Uploading 3 of 8 files”.",
+    ],
+    manifests: ["anga-progress"],
+    demo: `<div class="docs-demo__grid" id="docs-progress">
+  <anga-progress id="demo-progress" label="Uploading report" value="40" show-value></anga-progress>
+  <anga-progress label="Preparing the transcript" indeterminate value-text="Working"></anga-progress>
+
+  <div class="docs-demo__row">
+    <anga-progress label="Accent" value="60"></anga-progress>
+    <anga-progress label="Success" value="100" tone="success"></anga-progress>
+    <anga-progress label="Warning" value="75" tone="warning"></anga-progress>
+    <anga-progress label="Danger" value="20" tone="danger"></anga-progress>
+  </div>
+
+  <div class="docs-demo__row">
+    <anga-progress label="Small" value="50" size="sm"></anga-progress>
+    <anga-progress label="Medium" value="50"></anga-progress>
+    <anga-progress label="Large" value="50" size="lg"></anga-progress>
+  </div>
+
+  <div class="docs-demo__row">
+    <anga-button id="demo-progress-advance" size="sm">Advance</anga-button>
+    <output id="demo-progress-status" class="docs-demo__status" aria-live="polite"></output>
+  </div>
+</div>`,
+    setup: (root) => {
+      const progress = root.querySelector<HTMLElement & { value: number }>("#demo-progress");
+      const advance = root.querySelector<HTMLButtonElement>("#demo-progress-advance");
+      const report = statusFor(root, "#demo-progress-status");
+      advance?.addEventListener("click", () => {
+        if (!progress) return;
+        const next = progress.value >= 100 ? 0 : Math.min(100, progress.value + 20);
+        progress.value = next;
+        report(next === 100 ? "Complete." : `${next}%`);
+      });
+    },
+    examples: [
+      {
+        framework: "Vanilla",
+        language: "html",
+        code: `<anga-progress
+  label="Uploading report"
+  value="40"
+  max="100"
+  show-value
+></anga-progress>
+
+<anga-progress
+  label="Preparing the transcript"
+  indeterminate
+  value-text="Working"
+></anga-progress>`,
+      },
+      {
+        framework: "React",
+        language: "tsx",
+        code: `import { Progress } from "@prastavna/anga/react/progress";
+
+export function Upload({ percent }: { percent: number }) {
+  return (
+    <>
+      <Progress label="Uploading report" value={percent} max={100} showValue />
+      <Progress label="Preparing the transcript" indeterminate valueText="Working" />
+    </>
+  );
+}`,
+      },
+      {
+        framework: "Vue",
+        language: "vue",
+        code: `<script setup lang="ts">
+import { Progress } from "@prastavna/anga/vue/progress";
+</script>
+
+<template>
+  <Progress label="Uploading report" :value="40" :max="100" show-value />
+  <Progress label="Preparing the transcript" indeterminate value-text="Working" />
+</template>`,
+      },
+    ],
+    notes: [
+      {
+        title: "Label or decorate",
+        body: "A labelled bar is a `progressbar` with `aria-valuenow`, `aria-valuemax` and an optional `value-text`. An unlabelled bar is `aria-hidden`; use that when the text beside it already carries the state.",
+      },
+      {
+        title: "Indeterminate",
+        body: "Set `indeterminate` when there is no useful percentage. The stripe slides, `aria-valuenow` disappears and the bar stays a progressbar for assistive technology.",
+      },
+      {
+        title: "Tones and sizes",
+        body: "`tone` covers accent, success, warning and danger; `size` scales the track from sm to lg. Both are tokens, so a theme can override them.",
+      },
+      {
+        title: "Reduced motion",
+        body: "With prefers-reduced-motion the stripe becomes a still, half-opacity bar instead of sliding. The track shape and value stay readable.",
+      },
+    ],
+    tailwind: {
+      demo: `<anga-progress
+  label="Tailwind progress"
+  value="65"
+  show-value
+  class="[--anga-progress-height:0.75rem] [--anga-progress-color:oklch(0.6_0.15_160)]"
+></anga-progress>`,
+      code: `<anga-progress
+  label="Tailwind progress"
+  value="65"
+  show-value
+  class="[--anga-progress-height:0.75rem] [--anga-progress-color:oklch(0.6_0.15_160)]"
+></anga-progress>`,
+      note: "The height and fill colour are tokens; the visible percentage stays outside the track as a real text node.",
+    },
+  },
+  {
     slug: "combobox",
     title: "Combobox",
     lede: "A text input with a filtered listbox, keyboard-first and form-associated.",

@@ -14,6 +14,7 @@ import { menuItemManifest, menuManifest, menuSeparatorManifest } from "./web/men
 import { messageManifest } from "./web/message/manifest.ts";
 import { messageItemManifest, messageScrollerManifest } from "./web/message-scroller/manifest.ts";
 import { promptInputManifest } from "./web/prompt-input/manifest.ts";
+import { progressManifest } from "./web/progress/manifest.ts";
 import { radioGroupManifest } from "./web/radio-group/manifest.ts";
 import { selectManifest } from "./web/select/manifest.ts";
 import { spinnerManifest } from "./web/spinner/manifest.ts";
@@ -86,4 +87,5 @@ export const adapters: AdapterEntry[] = [
   },
   { manifest: attachmentManifest, entry: "attachment/element.ts", className: "AngaAttachment" },
   { manifest: disclosureManifest, entry: "disclosure/element.ts", className: "AngaDisclosure" },
+  { manifest: progressManifest, entry: "progress/element.ts", className: "AngaProgress" },
 ];

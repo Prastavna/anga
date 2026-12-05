@@ -18,6 +18,7 @@ import {
   Message,
   MessageItem,
   MessageScroller,
+  Progress,
   PromptInput,
   RadioGroup,
   Select,
@@ -43,6 +44,7 @@ import type { AngaMenu } from "../src/web/menu/element.ts";
 import type { AngaMarker } from "../src/web/marker/element.ts";
 import type { AngaMessage } from "../src/web/message/element.ts";
 import type { AngaMessageScroller } from "../src/web/message-scroller/element.ts";
+import type { AngaProgress } from "../src/web/progress/element.ts";
 import type { AngaPromptInput } from "../src/web/prompt-input/element.ts";
 import type { AngaRadioGroup } from "../src/web/radio-group/element.ts";
 import type { AngaSelect } from "../src/web/select/element.ts";
@@ -64,6 +66,7 @@ import {
   menuSpec,
   messageScrollerSpec,
   messageSpec,
+  progressSpec,
   promptInputSpec,
   radioGroupSpec,
   selectSpec,
@@ -359,5 +362,9 @@ describe("react adapters", () => {
       "anga-disclosure",
       <Disclosure summary="Details" />,
     );
+  });
+
+  it("anga-progress behaves per spec", async () => {
+    await conform<AngaProgress>(progressSpec, "anga-progress", <Progress label="Uploading" />);
   });
 });

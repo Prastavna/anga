@@ -90,6 +90,7 @@ const fixture: Record<string, Record<string, unknown>> = {
     removable: true,
   },
   "anga-disclosure": { summary: "Details", open: true, variant: "bordered" },
+  "anga-progress": { label: "Uploading", value: 25, max: 50, showValue: true },
 };
 
 const modules = (

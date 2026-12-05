@@ -352,3 +352,19 @@ The first supporting primitive landed:
   toggle, the controlled-open behaviour, the disabled guard and the slot.
 
 Next: `progress` and `popover`, then `trace` + `trace-item` and `code-block`.
+
+## Update — progress primitive (2026-12-06)
+
+The second supporting primitive landed:
+
+- `anga-progress` is determinate by default. `value` and `max` are clamped and a
+  labelled track is a real `progressbar`; `value-text` covers phrases such as
+  "3 of 8 files".
+- An unlabelled bar is decorative and `aria-hidden`, so an app that already
+  writes the state in text does not cause a duplicate announcement.
+- `indeterminate` drops `aria-valuenow` and animates a stripe. Under reduced
+  motion the stripe becomes a still, half-opacity bar.
+- `show-value`, `tone` and `size` cover the common upload and context-meter
+  presentations without a second component.
+
+Next: `popover`, then `trace` + `trace-item` and `code-block`.

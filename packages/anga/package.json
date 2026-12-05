@@ -150,6 +150,10 @@
       "types": "./dist/web-disclosure.d.mts",
       "default": "./dist/web-disclosure.mjs"
     },
+    "./web/progress": {
+      "types": "./dist/web-progress.d.mts",
+      "default": "./dist/web-progress.mjs"
+    },
     "./react": {
       "types": "./dist/react.d.mts",
       "default": "./dist/react.mjs"
@@ -262,6 +266,10 @@
       "types": "./dist/react-disclosure.d.mts",
       "default": "./dist/react-disclosure.mjs"
     },
+    "./react/progress": {
+      "types": "./dist/react-progress.d.mts",
+      "default": "./dist/react-progress.mjs"
+    },
     "./vue": {
       "types": "./dist/vue.d.mts",
       "default": "./dist/vue.mjs"
@@ -373,6 +381,10 @@
     "./vue/disclosure": {
       "types": "./dist/vue-disclosure.d.mts",
       "default": "./dist/vue-disclosure.mjs"
+    },
+    "./vue/progress": {
+      "types": "./dist/vue-progress.d.mts",
+      "default": "./dist/vue-progress.mjs"
     },
     "./ssr": {
       "types": "./dist/ssr.d.mts",

@@ -15,6 +15,7 @@ import type { AngaMenuItem } from "../src/web/menu/item-element.ts";
 import type { AngaMessage } from "../src/web/message/element.ts";
 import type { AngaMessageItem } from "../src/web/message-scroller/item-element.ts";
 import type { AngaMessageScroller } from "../src/web/message-scroller/element.ts";
+import type { AngaProgress } from "../src/web/progress/element.ts";
 import type { AngaPromptInput } from "../src/web/prompt-input/element.ts";
 import type { AngaRadioGroup } from "../src/web/radio-group/element.ts";
 import type { AngaSelect } from "../src/web/select/element.ts";
@@ -1356,5 +1357,65 @@ export const disclosureSpec: Spec<AngaDisclosure> = {
     await flush();
     expect(el.querySelector('[slot="summary"]')?.textContent).toBe("Custom trigger");
     expect(shadow.querySelector('[part~="label"]')?.textContent).not.toContain("Reasoning");
+  },
+};
+
+/* -------------------------------------------------------------------------- */
+/* Progress                                                                    */
+/* -------------------------------------------------------------------------- */
+
+export const progressSpec: Spec<AngaProgress> = {
+  name: "anga-progress",
+  async run(el, flush) {
+    el.label = "Uploading";
+    el.value = 25;
+    el.max = 50;
+    el.valueText = "1 of 2 files";
+    el.showValue = true;
+    el.tone = "success";
+    el.size = "lg";
+    await flush();
+
+    const shadow = shadowOf(el);
+    const track = shadow.querySelector('[part~="track"]');
+    const fill = shadow.querySelector<HTMLElement>('[part~="fill"]');
+    expect(track).toBeTruthy();
+    expect(fill).toBeTruthy();
+    expect(track!.getAttribute("role")).toBe("progressbar");
+    expect(track!.getAttribute("aria-label")).toBe("Uploading");
+    expect(track!.getAttribute("aria-valuemin")).toBe("0");
+    expect(track!.getAttribute("aria-valuemax")).toBe("50");
+    expect(track!.getAttribute("aria-valuenow")).toBe("25");
+    expect(track!.getAttribute("aria-valuetext")).toBe("1 of 2 files");
+    expect(fill!.style.inlineSize).toBe("50%");
+    expect(shadow.querySelector('[part~="value"]')?.textContent).toContain("50%");
+    expect(el.getAttribute("tone")).toBe("success");
+    expect(el.getAttribute("size")).toBe("lg");
+
+    // Values clamp to the track.
+    el.value = -10;
+    await flush();
+    expect(track!.getAttribute("aria-valuenow")).toBe("0");
+    expect(fill!.style.inlineSize).toBe("0%");
+
+    el.value = 100;
+    await flush();
+    expect(track!.getAttribute("aria-valuenow")).toBe("50");
+    expect(fill!.style.inlineSize).toBe("100%");
+
+    // Indeterminate omits the value and shows the sliding stripe.
+    el.indeterminate = true;
+    await flush();
+    expect(track!.hasAttribute("aria-valuenow")).toBe(false);
+    expect(track!.hasAttribute("aria-valuemax")).toBe(false);
+    expect(fill!.hasAttribute("style")).toBe(false);
+    expect(shadow.querySelector('[part~="value"]')?.textContent).toContain("…");
+
+    // An unlabelled bar is decorative.
+    el.indeterminate = false;
+    el.label = "";
+    await flush();
+    expect(track!.hasAttribute("role")).toBe(false);
+    expect(track!.getAttribute("aria-hidden")).toBe("true");
   },
 };

@@ -15,6 +15,7 @@ import type { AngaMarker } from "../src/web/marker/element.ts";
 import type { AngaMessage } from "../src/web/message/element.ts";
 import type { AngaRadioGroup } from "../src/web/radio-group/element.ts";
 import type { AngaMessageScroller } from "../src/web/message-scroller/element.ts";
+import type { AngaProgress } from "../src/web/progress/element.ts";
 import type { AngaPromptInput } from "../src/web/prompt-input/element.ts";
 import type { AngaSelect } from "../src/web/select/element.ts";
 import type { AngaSpinner } from "../src/web/spinner/element.ts";
@@ -37,6 +38,7 @@ import {
   menuSpec,
   messageScrollerSpec,
   messageSpec,
+  progressSpec,
   promptInputSpec,
   radioGroupSpec,
   selectSpec,
@@ -275,5 +277,11 @@ describe("web components", () => {
     const host = await mount(`<anga-disclosure summary="Details"></anga-disclosure>`);
     const el = host.querySelector("anga-disclosure") as AngaDisclosure;
     await disclosureSpec.run(el, () => settle(host));
+  });
+
+  it("anga-progress behaves per spec", async () => {
+    const host = await mount(`<anga-progress label="Uploading"></anga-progress>`);
+    const el = host.querySelector("anga-progress") as AngaProgress;
+    await progressSpec.run(el, () => settle(host));
   });
 });

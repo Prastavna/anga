@@ -284,6 +284,26 @@ const cases: Case[] = [
     ],
   },
   {
+    tag: "anga-progress",
+    template: html`<anga-progress
+      label="Uploading"
+      value="40"
+      max="100"
+      show-value
+      size="lg"
+    ></anga-progress>`,
+    contains: [
+      'part="track"',
+      'part="fill"',
+      'part="value"',
+      'role="progressbar"',
+      'aria-label="Uploading"',
+      'aria-valuenow="40"',
+      'aria-valuemax="100"',
+      "40%",
+    ],
+  },
+  {
     tag: "anga-tab",
     template: html`<anga-tab panel="one">One</anga-tab>`,
     contains: ['role="tab"', "One"],
