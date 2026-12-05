@@ -1,6 +1,6 @@
 {
   "name": "@prastavna/anga",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Accessible, framework-agnostic UI components. Write once as web components, consume from vanilla, Vue or React.",
   "keywords": [
     "accessibility",
