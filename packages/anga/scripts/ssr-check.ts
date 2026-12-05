@@ -304,6 +304,22 @@ const cases: Case[] = [
     ],
   },
   {
+    tag: "anga-popover",
+    template: html`<anga-popover label="Citation">
+      <button slot="trigger" type="button">Open</button>
+      <p>Source</p>
+    </anga-popover>`,
+    contains: [
+      'part="trigger"',
+      'part="panel"',
+      'popover="manual"',
+      'role="dialog"',
+      'aria-label="Citation"',
+      'name="trigger"',
+      "Source",
+    ],
+  },
+  {
     tag: "anga-tab",
     template: html`<anga-tab panel="one">One</anga-tab>`,
     contains: ['role="tab"', "One"],

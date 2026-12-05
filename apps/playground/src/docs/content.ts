@@ -1386,6 +1386,146 @@ import { Progress } from "@prastavna/anga/vue/progress";
     },
   },
   {
+    slug: "popover",
+    title: "Popover",
+    lede: "A non-modal top-layer surface anchored to a trigger, for citations, context cards and pickers.",
+    intro: [
+      "`anga-popover` keeps the trigger in your markup and renders the panel in the top layer. It owns open/close, positioning, light dismiss and Escape; the app owns the content and any focus trap.",
+      "Use it for a citation card, a small picker or a context panel. When the content is a command list, use `anga-menu`; when it is a short hover hint, use `anga-tooltip`; when it is modal, use `anga-dialog`.",
+    ],
+    manifests: ["anga-popover"],
+    demo: `<div class="docs-demo__grid" id="docs-popover">
+  <div class="docs-demo__row">
+    <anga-popover id="demo-popover" label="Citation details">
+      <button slot="trigger" type="button" class="button button--outline">Show citation</button>
+      <p><strong>Q3 cohort report</strong></p>
+      <p>Compared template-first, blank-workspace and skip-invite accounts.</p>
+      <button id="demo-popover-close" type="button" class="button">Close</button>
+    </anga-popover>
+
+    <anga-popover id="demo-popover-focus" label="Model picker" placement="top-start" focus-on-open>
+      <button slot="trigger" type="button" class="button button--outline">Choose model</button>
+      <div class="docs-demo__row">
+        <button type="button" class="button button--outline">Fast</button>
+        <button type="button" class="button button--outline">Balanced</button>
+        <button type="button" class="button button--outline">Deep</button>
+      </div>
+    </anga-popover>
+  </div>
+  <output id="demo-popover-status" class="docs-demo__status" aria-live="polite"></output>
+</div>`,
+    setup: (root) => {
+      const report = statusFor(root, "#demo-popover-status");
+      for (const popover of root.querySelectorAll("anga-popover")) {
+        popover.addEventListener("change", (event) => {
+          const { open } = (event as unknown as CustomEvent<{ open: boolean }>).detail;
+          const label = popover.getAttribute("label") || "Popover";
+          report(`${label} ${open ? "opened" : "closed"}.`);
+        });
+      }
+
+      root.querySelector("#demo-popover-close")?.addEventListener("click", () => {
+        const popover = root.querySelector<HTMLElement & { open: boolean }>("#demo-popover");
+        if (popover) {
+          popover.open = false;
+          report("Citation details closed.");
+        }
+      });
+    },
+    examples: [
+      {
+        framework: "Vanilla",
+        language: "html",
+        code: `<anga-popover label="Citation details">
+  <button slot="trigger" type="button">Show citation</button>
+  <p><strong>Q3 cohort report</strong></p>
+  <p>Compared template-first, blank-workspace and skip-invite accounts.</p>
+</anga-popover>`,
+      },
+      {
+        framework: "React",
+        language: "tsx",
+        code: `import { useState } from "react";
+import { Popover } from "@prastavna/anga/react/popover";
+
+export function Citation() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Popover
+      label="Citation details"
+      open={open}
+      onChange={(event) => setOpen(event.detail.open)}
+    >
+      <button slot="trigger" type="button">
+        Show citation
+      </button>
+      <p>Compared template-first, blank-workspace and skip-invite accounts.</p>
+    </Popover>
+  );
+}`,
+      },
+      {
+        framework: "Vue",
+        language: "vue",
+        code: `<script setup lang="ts">
+import { ref } from "vue";
+import { Popover } from "@prastavna/anga/vue/popover";
+
+const open = ref(false);
+</script>
+
+<template>
+  <Popover
+    label="Citation details"
+    :open="open"
+    @change="open = $event.open"
+  >
+    <template #trigger>
+      <button type="button">Show citation</button>
+    </template>
+    <p>Compared template-first, blank-workspace and skip-invite accounts.</p>
+  </Popover>
+</template>`,
+      },
+    ],
+    notes: [
+      {
+        title: "Non-modal by design",
+        body: "The panel is a manual top-layer popover. Focus is not trapped and the background stays active. Use `anga-dialog` when the app needs a modal.",
+      },
+      {
+        title: "Trigger wiring",
+        body: "The slotted trigger gets `aria-haspopup` and `aria-expanded`. The panel is in a shadow root, so `aria-controls` is intentionally omitted rather than pointing at an id the browser cannot resolve.",
+      },
+      {
+        title: "Focus",
+        body: "`focus-on-open` moves focus to the first focusable content element, or to the panel itself. ArrowDown on the trigger opens and focuses the first item. Escape closes and returns focus to the trigger.",
+      },
+      {
+        title: "Content semantics",
+        body: "The panel defaults to `role=dialog` with `label` as its name. Set `panel-role=region` for a named region or `panel-role=none` when the content already carries its own list, menu or region semantics.",
+      },
+    ],
+    tailwind: {
+      demo: `<anga-popover
+  label="Tailwind popover"
+  class="[--anga-popover-max-width:20rem] [&::part(panel)]:rounded-xl"
+>
+  <button slot="trigger" type="button" class="button">Open</button>
+  <p>The width token reaches the panel; the part handles the corner.</p>
+</anga-popover>`,
+      code: `<anga-popover
+  label="Tailwind popover"
+  class="[--anga-popover-max-width:20rem] [&::part(panel)]:rounded-xl"
+>
+  <button slot="trigger" type="button" class="button">Open</button>
+  <p>The width token reaches the panel; the part handles the corner.</p>
+</anga-popover>`,
+      note: "`--anga-popover-max-width` crosses the shadow boundary; `::part(panel)` styles the top-layer surface.",
+    },
+  },
+  {
     slug: "combobox",
     title: "Combobox",
     lede: "A text input with a filtered listbox, keyboard-first and form-associated.",

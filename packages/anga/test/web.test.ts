@@ -15,6 +15,7 @@ import type { AngaMarker } from "../src/web/marker/element.ts";
 import type { AngaMessage } from "../src/web/message/element.ts";
 import type { AngaRadioGroup } from "../src/web/radio-group/element.ts";
 import type { AngaMessageScroller } from "../src/web/message-scroller/element.ts";
+import type { AngaPopover } from "../src/web/popover/element.ts";
 import type { AngaProgress } from "../src/web/progress/element.ts";
 import type { AngaPromptInput } from "../src/web/prompt-input/element.ts";
 import type { AngaSelect } from "../src/web/select/element.ts";
@@ -38,6 +39,7 @@ import {
   menuSpec,
   messageScrollerSpec,
   messageSpec,
+  popoverSpec,
   progressSpec,
   promptInputSpec,
   radioGroupSpec,
@@ -283,5 +285,16 @@ describe("web components", () => {
     const host = await mount(`<anga-progress label="Uploading"></anga-progress>`);
     const el = host.querySelector("anga-progress") as AngaProgress;
     await progressSpec.run(el, () => settle(host));
+  });
+
+  it("anga-popover behaves per spec", async () => {
+    const host = await mount(`
+      <anga-popover label="Citation">
+        <button slot="trigger" type="button">Open</button>
+        <p>Source</p>
+      </anga-popover>
+    `);
+    const el = host.querySelector("anga-popover") as AngaPopover;
+    await popoverSpec.run(el, () => settle(host));
   });
 });

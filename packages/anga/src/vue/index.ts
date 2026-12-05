@@ -28,3 +28,4 @@ export { PromptInput } from "./prompt-input.ts";
 export { Attachment } from "./attachment.ts";
 export { Disclosure } from "./disclosure.ts";
 export { Progress } from "./progress.ts";
+export { Popover } from "./popover.ts";

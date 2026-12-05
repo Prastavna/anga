@@ -368,3 +368,22 @@ The second supporting primitive landed:
   presentations without a second component.
 
 Next: `popover`, then `trace` + `trace-item` and `code-block`.
+
+## Update — popover primitive (2026-12-06)
+
+The third supporting primitive landed:
+
+- `anga-popover` is a non-modal surface in the top layer. It reuses the same
+  popover and placement helpers as the menu and tooltip, so it is never clipped
+  and flips at the viewport edge.
+- The trigger is app markup. The element adds `aria-haspopup` and
+  `aria-expanded`, light dismiss on outside pointerdown, Escape with focus
+  restoration, and an opt-out for persistent panels.
+- `focus-on-open` and ArrowDown move focus to the first focusable content item,
+  or to the panel itself. There is no focus trap; that remains the dialog's job.
+- `label` plus `panel-role` cover dialog, region and `none`, so a citation card,
+  a named region and a list with its own semantics all fit the same primitive.
+- Web, React and Vue conformance, SSR, and Playwright cover the top layer,
+  positioning, light dismiss, focus and the no-role case.
+
+Next: `trace` + `trace-item` and `code-block`.

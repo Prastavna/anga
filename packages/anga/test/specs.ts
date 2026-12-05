@@ -15,6 +15,7 @@ import type { AngaMenuItem } from "../src/web/menu/item-element.ts";
 import type { AngaMessage } from "../src/web/message/element.ts";
 import type { AngaMessageItem } from "../src/web/message-scroller/item-element.ts";
 import type { AngaMessageScroller } from "../src/web/message-scroller/element.ts";
+import type { AngaPopover } from "../src/web/popover/element.ts";
 import type { AngaProgress } from "../src/web/progress/element.ts";
 import type { AngaPromptInput } from "../src/web/prompt-input/element.ts";
 import type { AngaRadioGroup } from "../src/web/radio-group/element.ts";
@@ -1417,5 +1418,102 @@ export const progressSpec: Spec<AngaProgress> = {
     await flush();
     expect(track!.hasAttribute("role")).toBe(false);
     expect(track!.getAttribute("aria-hidden")).toBe("true");
+  },
+};
+
+/* -------------------------------------------------------------------------- */
+/* Popover                                                                     */
+/* -------------------------------------------------------------------------- */
+
+export const popoverSpec: Spec<AngaPopover> = {
+  name: "anga-popover",
+  async run(el, flush) {
+    el.label = "Citation";
+    el.panelRole = "dialog";
+    await flush();
+
+    const shadow = shadowOf(el);
+    const trigger = el.querySelector<HTMLButtonElement>('[slot="trigger"]')!;
+    const panel = shadow.querySelector<HTMLElement>('[part~="panel"]')!;
+    expect(trigger).toBeTruthy();
+    expect(panel).toBeTruthy();
+    expect(trigger.getAttribute("aria-haspopup")).toBe("dialog");
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    expect(panel.getAttribute("role")).toBe("dialog");
+    expect(panel.getAttribute("aria-label")).toBe("Citation");
+    expect(panel.getAttribute("popover")).toBe("manual");
+    expect(panel.getAttribute("tabindex")).toBe("-1");
+
+    const changes: Array<{ open: boolean }> = [];
+    el.addEventListener("change", (event) =>
+      changes.push((event as unknown as CustomEvent<{ open: boolean }>).detail),
+    );
+
+    trigger.click();
+    await flush();
+    expect(el.open).toBe(true);
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    expect(changes.at(-1)).toEqual({ open: true });
+
+    // Escape closes and returns focus to the trigger.
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }),
+    );
+    await flush();
+    expect(el.open).toBe(false);
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    expect(changes.at(-1)).toEqual({ open: false });
+    expect(document.activeElement).toBe(trigger);
+
+    // Programmatic open and close do not emit change.
+    const before = changes.length;
+    el.open = true;
+    await flush();
+    expect(el.open).toBe(true);
+    el.open = false;
+    await flush();
+    expect(changes).toHaveLength(before);
+
+    // An outside pointerdown dismisses.
+    trigger.click();
+    await flush();
+    document.body.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, composed: true }));
+    await flush();
+    expect(el.open).toBe(false);
+
+    // A non-dismissible popover ignores outside pointers and Escape.
+    el.dismissible = false;
+    await flush();
+    trigger.click();
+    await flush();
+    expect(el.open).toBe(true);
+    document.body.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, composed: true }));
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }),
+    );
+    await flush();
+    expect(el.open).toBe(true);
+    el.dismissible = true;
+    el.open = false;
+    await flush();
+
+    // panel-role=none leaves the content semantics alone.
+    el.panelRole = "none";
+    await flush();
+    expect(panel.hasAttribute("role")).toBe(false);
+    expect(panel.hasAttribute("aria-label")).toBe(false);
+    expect(trigger.hasAttribute("aria-haspopup")).toBe(false);
+
+    // Focus can move to the first focusable content element.
+    const action = document.createElement("button");
+    action.type = "button";
+    action.textContent = "Use this source";
+    el.append(action);
+    el.panelRole = "dialog";
+    el.focusOnOpen = true;
+    el.open = true;
+    await flush();
+    expect(document.activeElement).toBe(action);
+    el.open = false;
   },
 };

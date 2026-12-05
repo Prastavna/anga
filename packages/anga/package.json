@@ -154,6 +154,10 @@
       "types": "./dist/web-progress.d.mts",
       "default": "./dist/web-progress.mjs"
     },
+    "./web/popover": {
+      "types": "./dist/web-popover.d.mts",
+      "default": "./dist/web-popover.mjs"
+    },
     "./react": {
       "types": "./dist/react.d.mts",
       "default": "./dist/react.mjs"
@@ -270,6 +274,10 @@
       "types": "./dist/react-progress.d.mts",
       "default": "./dist/react-progress.mjs"
     },
+    "./react/popover": {
+      "types": "./dist/react-popover.d.mts",
+      "default": "./dist/react-popover.mjs"
+    },
     "./vue": {
       "types": "./dist/vue.d.mts",
       "default": "./dist/vue.mjs"
@@ -385,6 +393,10 @@
     "./vue/progress": {
       "types": "./dist/vue-progress.d.mts",
       "default": "./dist/vue-progress.mjs"
+    },
+    "./vue/popover": {
+      "types": "./dist/vue-popover.d.mts",
+      "default": "./dist/vue-popover.mjs"
     },
     "./ssr": {
       "types": "./dist/ssr.d.mts",

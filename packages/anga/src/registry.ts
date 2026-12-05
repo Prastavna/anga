@@ -13,6 +13,7 @@ import { markerManifest } from "./web/marker/manifest.ts";
 import { menuItemManifest, menuManifest, menuSeparatorManifest } from "./web/menu/manifest.ts";
 import { messageManifest } from "./web/message/manifest.ts";
 import { messageItemManifest, messageScrollerManifest } from "./web/message-scroller/manifest.ts";
+import { popoverManifest } from "./web/popover/manifest.ts";
 import { promptInputManifest } from "./web/prompt-input/manifest.ts";
 import { progressManifest } from "./web/progress/manifest.ts";
 import { radioGroupManifest } from "./web/radio-group/manifest.ts";
@@ -88,4 +89,5 @@ export const adapters: AdapterEntry[] = [
   { manifest: attachmentManifest, entry: "attachment/element.ts", className: "AngaAttachment" },
   { manifest: disclosureManifest, entry: "disclosure/element.ts", className: "AngaDisclosure" },
   { manifest: progressManifest, entry: "progress/element.ts", className: "AngaProgress" },
+  { manifest: popoverManifest, entry: "popover/element.ts", className: "AngaPopover" },
 ];
