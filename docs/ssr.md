@@ -48,6 +48,34 @@ import "@prastavna/anga/web";
 Hydration reuses the server shadow roots. Server-generated ids stay stable; the
 test suite asserts this in Chromium, Firefox and WebKit.
 
+## Tabs in the first response
+
+`<anga-tabs>` cannot hide its own panels while server rendering: the renderer
+instantiates a detached element, so it never sees the slotted
+`<anga-tab-panel>` children. Without help the first paint would show every
+panel until hydration.
+
+`renderToString` therefore fixes the markup it returns: it reads `value` (or the
+first enabled tab) and adds `hidden` to the panels the client would hide. The
+first paint matches the hydrated state, and no-JavaScript readers still see the
+selected panel.
+
+If you render through `@lit-labs/ssr` directly rather than `renderToString`, add
+the attribute yourself — `hidden` on every inactive panel, never on the active
+one:
+
+```html
+<anga-tabs value="profile">
+  <anga-tab slot="tab" panel="profile">Profile</anga-tab>
+  <anga-tab slot="tab" panel="billing">Billing</anga-tab>
+  <anga-tab-panel name="profile">Profile settings</anga-tab-panel>
+  <anga-tab-panel name="billing" hidden>Invoices</anga-tab-panel>
+</anga-tabs>
+```
+
+Authored `hidden` attributes are left untouched, so you can always control the
+first paint by hand.
+
 ## Astro
 
 Astro can call the renderer in frontmatter and inject the markup:
@@ -130,8 +158,8 @@ These are honest boundaries of the v0.1 design, not surprises:
   light-DOM children; the server renderer creates a detached element instance
   without those children, so it cannot set `aria-selected`, `role="tab"` on
   authored tabs, or a tooltip's `aria-describedby` in the first response.
-  Tab panels stay visible in server markup and the client hides inactive panels
-  only after reconciling state, so content remains available without JavaScript.
+  Panel visibility is the exception: `renderToString` marks inactive panels
+  `hidden`, so content does not flash (see "Tabs in the first response").
 - **Form values need hydration.** `ElementInternals` exists in the server shim
   but submitted values are a client concern. A form containing ANGA controls
   submits correctly once the elements are hydrated.

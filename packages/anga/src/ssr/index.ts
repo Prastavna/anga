@@ -17,11 +17,18 @@
 import { renderThunked } from "@lit-labs/ssr";
 import { collectResult } from "@lit-labs/ssr/lib/render-result.js";
 import type { TemplateResult } from "lit";
+import { markInactivePanels } from "./panels.ts";
 
 export * from "../web/index.ts";
 export { manifests } from "../manifests.ts";
 
-/** Render a Lit template to a string of declarative-shadow-DOM markup. */
-export function renderToString(template: TemplateResult): Promise<string> {
-  return collectResult(renderThunked(template));
+/**
+ * Render a Lit template to a string of declarative-shadow-DOM markup.
+ *
+ * Inactive tab panels are marked `hidden` in the output. The server cannot see
+ * slotted children while rendering, so without this the browser would show
+ * every panel until hydration. See `docs/ssr.md`.
+ */
+export async function renderToString(template: TemplateResult): Promise<string> {
+  return markInactivePanels(await collectResult(renderThunked(template)));
 }

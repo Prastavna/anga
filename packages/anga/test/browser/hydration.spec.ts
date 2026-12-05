@@ -59,14 +59,16 @@ test("server-rendered markup hydrates and stays interactive", async ({ page }) =
   expect(hasServerShadowRoot).toBe(true);
   expect(await page.evaluate(() => customElements.get("anga-input"))).toBeUndefined();
 
-  // Without hydration, tab content must remain visible rather than hidden.
-  expect(
-    await page.evaluate(() =>
-      [...document.querySelectorAll("anga-tab-panel")].every(
-        (panel) => getComputedStyle(panel).display !== "none",
-      ),
+  // Inactive panels are hidden in the first response, before any element is
+  // defined, so the server markup paints the same state the client settles on
+  // instead of showing every panel for a frame.
+  const beforeHydration = await page.evaluate(() =>
+    [...document.querySelectorAll("anga-tab-panel")].map(
+      (panel) => getComputedStyle(panel).display,
     ),
-  ).toBe(true);
+  );
+  expect(beforeHydration[0]).not.toBe("none");
+  expect(beforeHydration[1]).toBe("none");
 
   await page.addScriptTag({ type: "module", url: "/src/hydrate.ts" });
   await page.waitForFunction(() => customElements.get("anga-input") !== undefined);

@@ -41,6 +41,7 @@ export default defineConfig({
         "vue",
         "@lit/react",
         "lit",
+        "parse5",
         "@lit-labs/ssr",
         "@lit-labs/ssr-client",
       ],

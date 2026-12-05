@@ -127,6 +127,85 @@ assert.ok(
   `SSR payload regressed: 10 inputs are ${repeatedGzip} bytes gzipped`,
 );
 console.log(`ok  SSR payload: 10 inputs, ${repeatedGzip} bytes gzipped`);
+
+/** The start tag of a rendered panel, for asserting the `hidden` marker. */
+const panelTag = (markup: string, name: string): string =>
+  new RegExp(`<anga-tab-panel[^>]*name="${name}"[^>]*>`).exec(markup)?.[0] ??
+  assert.fail(`no <anga-tab-panel name="${name}"> in ${markup}`);
+
+const panelMarkup = (value: string, firstDisabled = false) =>
+  renderToString(html`
+    <anga-tabs label="Sections" value=${value}>
+      <anga-tab slot="tab" panel="one" ?disabled=${firstDisabled}>One</anga-tab>
+      <anga-tab slot="tab" panel="two">Two</anga-tab>
+      <anga-tab-panel name="one">Panel one</anga-tab-panel>
+      <anga-tab-panel name="two">Panel two</anga-tab-panel>
+    </anga-tabs>
+  `);
+
+// The panel the client selects is the only one visible in the first response.
+const twoSelected = await panelMarkup("two");
+assert.ok(panelTag(twoSelected, "one").includes(" hidden"), "unselected first panel is hidden");
+assert.ok(!panelTag(twoSelected, "two").includes(" hidden"), "selected second panel is visible");
+
+const firstSelected = await panelMarkup("");
+assert.ok(
+  !panelTag(firstSelected, "one").includes(" hidden"),
+  "first panel is selected by default",
+);
+assert.ok(panelTag(firstSelected, "two").includes(" hidden"), "default selection hides the rest");
+
+const firstDisabled = await panelMarkup("", true);
+assert.ok(panelTag(firstDisabled, "one").includes(" hidden"), "disabled first tab is skipped");
+assert.ok(!panelTag(firstDisabled, "two").includes(" hidden"), "next enabled tab is selected");
+
+// A value that names a disabled tab falls back to the first enabled tab.
+const disabledTarget = await panelMarkup("one", true);
+assert.ok(panelTag(disabledTarget, "one").includes(" hidden"), "disabled value target is skipped");
+assert.ok(!panelTag(disabledTarget, "two").includes(" hidden"), "enabled tab takes over");
+
+// A value that matches no tab falls back to the first enabled tab, as it does
+// on the client.
+const unknownValue = await panelMarkup("missing");
+assert.ok(!panelTag(unknownValue, "one").includes(" hidden"), "unknown value falls back");
+assert.ok(panelTag(unknownValue, "two").includes(" hidden"), "fallback hides the rest");
+
+// Nested tab groups are handled independently.
+const nested = await renderToString(html`
+  <anga-tabs value="outer-b">
+    <anga-tab slot="tab" panel="outer-a">A</anga-tab>
+    <anga-tab slot="tab" panel="outer-b">B</anga-tab>
+    <anga-tab-panel name="outer-a">
+      <anga-tabs value="inner-b">
+        <anga-tab slot="tab" panel="inner-a">IA</anga-tab>
+        <anga-tab slot="tab" panel="inner-b">IB</anga-tab>
+        <anga-tab-panel name="inner-a">Inner one</anga-tab-panel>
+        <anga-tab-panel name="inner-b">Inner two</anga-tab-panel>
+      </anga-tabs>
+    </anga-tab-panel>
+    <anga-tab-panel name="outer-b">Outer two</anga-tab-panel>
+  </anga-tabs>
+`);
+assert.ok(panelTag(nested, "outer-a").includes(" hidden"), "outer unselected panel is hidden");
+assert.ok(!panelTag(nested, "outer-b").includes(" hidden"), "outer selected panel is visible");
+assert.ok(panelTag(nested, "inner-a").includes(" hidden"), "inner unselected panel is hidden");
+assert.ok(!panelTag(nested, "inner-b").includes(" hidden"), "inner selected panel is visible");
+
+// Authored markup is left alone: the author already controls visibility.
+const authored = await renderToString(html`
+  <anga-tabs value="two">
+    <anga-tab slot="tab" panel="one">One</anga-tab>
+    <anga-tab slot="tab" panel="two">Two</anga-tab>
+    <anga-tab-panel name="one" hidden>Panel one</anga-tab-panel>
+    <anga-tab-panel name="two">Panel two</anga-tab-panel>
+  </anga-tabs>
+`);
+const authoredHidden = [...authored.matchAll(/<anga-tab-panel[^>]*>/g)].filter((match) =>
+  /\shidden[\s/>]/.test(match[0]),
+);
+assert.equal(authoredHidden.length, 1, "authored hidden is not duplicated");
+console.log("ok  SSR tab panels");
+
 const missingCases = adapters.filter(
   (adapter) => !cases.some((testCase) => testCase.tag === adapter.manifest.tag),
 );
