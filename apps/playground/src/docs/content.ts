@@ -1,3 +1,5 @@
+import { validateForm, type FormError } from "@prastavna/anga/web";
+
 export interface DocsExample {
   framework: string;
   language: string;
@@ -61,6 +63,18 @@ const planOptions = [
   { value: "annual", label: "Annual", description: "Two months free" },
   { value: "lifetime", label: "Lifetime", description: "One payment", disabled: true },
 ];
+
+const topicOptions = [
+  { value: "email", label: "Email", description: "Product news and release notes." },
+  { value: "security", label: "Security", description: "Sign-in alerts and advisories." },
+  { value: "research", label: "Research", description: "Occasional user interviews." },
+];
+
+type SummaryElement = HTMLElement & {
+  errors: FormError[];
+  updateComplete: Promise<unknown>;
+  focus(): void;
+};
 
 /** A tiny helper for demos that report what the reader just did. */
 function statusFor(root: HTMLElement, selector: string): (message: string) => void {
@@ -136,6 +150,121 @@ document.documentElement.dataset.angaStyle = "funky";`,
 };
 
 export const pages: DocsPage[] = [
+  {
+    slug: "button",
+    title: "Button",
+    lede: "A native button with the house variants, a loading state and real form submission.",
+    intro: [
+      '`anga-button` keeps a native `<button>` inside its shadow root, so Enter, Space, the disabled state and screen-reader semantics are the platform\'s. The element is form-associated, so `type="submit"` and `type="reset"` reach the form even though the native button sits in a shadow tree.',
+      "Use `variant` for the four house styles and `size` for the control scale. An icon-only button needs `aria-label`; the host forwards it, along with `aria-pressed`, `aria-expanded` and `aria-haspopup`, to the button assistive technology actually sees.",
+    ],
+    manifests: ["anga-button"],
+    demo: `<div class="docs-demo__grid">
+  <div class="docs-demo__row">
+    <anga-button>Save changes</anga-button>
+    <anga-button variant="secondary">Preview</anga-button>
+    <anga-button variant="outline">Cancel</anga-button>
+    <anga-button variant="danger">Delete</anga-button>
+  </div>
+  <div class="docs-demo__row">
+    <anga-button size="sm">Small</anga-button>
+    <anga-button>Medium</anga-button>
+    <anga-button size="lg">Large</anga-button>
+    <anga-button loading>Uploading</anga-button>
+    <anga-button disabled>Disabled</anga-button>
+  </div>
+  <output id="demo-button-status" class="docs-demo__status" aria-live="polite"></output>
+</div>`,
+    setup: (root) => {
+      const report = statusFor(root, "#demo-button-status");
+      for (const button of root.querySelectorAll<HTMLElement>("anga-button")) {
+        button.addEventListener("click", () => {
+          report(`Clicked ${button.textContent?.trim() || "the button"}.`);
+        });
+      }
+    },
+    examples: [
+      {
+        framework: "Vanilla",
+        language: "html",
+        code: `<anga-button type="submit" name="intent" value="save">
+  Save changes
+</anga-button>
+
+<anga-button variant="outline" type="reset">
+  Reset
+</anga-button>`,
+      },
+      {
+        framework: "React",
+        language: "tsx",
+        code: `import { Button } from "@prastavna/anga/react/button";
+
+export function SaveBar({ pending }: { pending: boolean }) {
+  return (
+    <div>
+      <Button type="submit" loading={pending}>
+        Save changes
+      </Button>
+      <Button variant="outline" type="reset">
+        Reset
+      </Button>
+    </div>
+  );
+}`,
+      },
+      {
+        framework: "Vue",
+        language: "vue",
+        code: `<script setup lang="ts">
+import { ref } from "vue";
+import { Button } from "@prastavna/anga/vue/button";
+
+const pending = ref(false);
+</script>
+
+<template>
+  <Button type="submit" :loading="pending">Save changes</Button>
+  <Button variant="outline" type="reset">Reset</Button>
+</template>`,
+      },
+    ],
+    notes: [
+      {
+        title: "Form buttons",
+        body: '`type` defaults to `button`, so a stray click cannot submit a form. Set `type="submit"` to call `form.requestSubmit()` or `type="reset"` to call `form.reset()`. A `name`/`value` pair is present in FormData for the duration of the submit event.',
+      },
+      {
+        title: "Icon-only buttons",
+        body: "The visible slot is the accessible name. When there is no visible text, put `aria-label` on the host; it is forwarded to the native button. `title`-only labelling is not a substitute.",
+      },
+      {
+        title: "Loading",
+        body: "`loading` renders a spinner, disables activation and sets `aria-busy`. The native disabled state is what prevents a second submit; the spinner is the visible affordance.",
+      },
+    ],
+    tailwind: {
+      demo: `<anga-button
+  class="
+    [--anga-control-height:2.75rem]
+    [--anga-radius-md:0.75rem]
+    [&::part(button)]:tracking-[0.08em]
+  "
+>
+  Tailwind button
+</anga-button>`,
+      code: `<anga-button
+  class="
+    [--anga-control-height:2.75rem]
+    [--anga-radius-md:0.75rem]
+    [&::part(button)]:tracking-[0.08em]
+  "
+>
+  Tailwind button
+</anga-button>`,
+      note: "The height and radius come from tokens; `::part(button)` reaches a structural detail such as letter-spacing.",
+    },
+  },
   {
     slug: "input",
     title: "Input",
@@ -634,6 +763,156 @@ const alerts = ref(false);
   checked
 ></anga-checkbox>`,
       note: "`--anga-checkbox-size` scales the box; the accent token fills it when checked, and the radius token rounds it.",
+    },
+  },
+  {
+    slug: "checkbox-group",
+    title: "Checkbox group",
+    lede: "A data-driven set of checkboxes with one label, hint, error and form value.",
+    intro: [
+      "Use `anga-checkbox-group` when several independent choices belong to one question. The group owns the label, hint and error that separate `anga-checkbox` elements cannot share, and every checkbox is rendered in one shadow root.",
+      "`value` is an array of checked option values. `required` means at least one option must be checked, which native HTML cannot express for a group; the element reports it through `ElementInternals`. Checked values submit as repeated FormData entries under `name`.",
+    ],
+    manifests: ["anga-checkbox-group"],
+    demo: `<div class="docs-demo__grid">
+  <anga-checkbox-group
+    id="demo-topics"
+    name="demo-topics"
+    label="Topics"
+    hint="Choose at least one."
+    required
+  ></anga-checkbox-group>
+  <output id="demo-topics-status" class="docs-demo__status" aria-live="polite"></output>
+</div>`,
+    setup: (root) => {
+      const group = root.querySelector<HTMLElement & { options: typeof topicOptions }>(
+        "#demo-topics",
+      );
+      if (!group) return;
+      const report = statusFor(root, "#demo-topics-status");
+      group.options = topicOptions;
+      group.addEventListener("change", (event) => {
+        const { value } = (event as CustomEvent<{ value: string[] }>).detail;
+        report(value.length ? `Selected: ${value.join(", ")}.` : "Nothing selected.");
+      });
+    },
+    examples: [
+      {
+        framework: "Vanilla",
+        language: "html",
+        code: `<anga-checkbox-group id="topics" name="topics" label="Topics" required></anga-checkbox-group>
+
+<script type="module">
+  const group = document.querySelector("#topics");
+  group.options = [
+    { value: "email", label: "Email", description: "Product news and release notes." },
+    { value: "security", label: "Security", description: "Sign-in alerts and advisories." },
+    { value: "research", label: "Research", description: "Occasional user interviews." },
+  ];
+  group.addEventListener("change", (event) => {
+    console.log(event.detail.value);
+  });
+</script>`,
+      },
+      {
+        framework: "React",
+        language: "tsx",
+        code: `import { useState } from "react";
+import { CheckboxGroup } from "@prastavna/anga/react/checkbox-group";
+import type { CheckboxGroupOption } from "@prastavna/anga/web/checkbox-group";
+
+const topics: CheckboxGroupOption[] = [
+  { value: "email", label: "Email", description: "Product news and release notes." },
+  { value: "security", label: "Security", description: "Sign-in alerts and advisories." },
+  { value: "research", label: "Research", description: "Occasional user interviews." },
+];
+
+export function TopicPicker() {
+  const [selected, setSelected] = useState<string[]>(["email"]);
+
+  return (
+    <CheckboxGroup
+      name="topics"
+      label="Topics"
+      hint="Choose at least one."
+      options={topics}
+      value={selected}
+      required
+      onChange={(event) => setSelected(event.detail.value)}
+    />
+  );
+}`,
+      },
+      {
+        framework: "Vue",
+        language: "vue",
+        code: `<script setup lang="ts">
+import { ref } from "vue";
+import { CheckboxGroup } from "@prastavna/anga/vue/checkbox-group";
+
+const selected = ref<string[]>(["email"]);
+const topics = [
+  { value: "email", label: "Email", description: "Product news and release notes." },
+  { value: "security", label: "Security", description: "Sign-in alerts and advisories." },
+  { value: "research", label: "Research", description: "Occasional user interviews." },
+];
+</script>
+
+<template>
+  <CheckboxGroup
+    v-model="selected"
+    name="topics"
+    label="Topics"
+    hint="Choose at least one."
+    :options="topics"
+    required
+  />
+</template>`,
+      },
+    ],
+    notes: [
+      {
+        title: "Group, not single checkbox",
+        body: "Use `anga-checkbox` for one independent opt-in and `anga-checkbox-group` when choices answer one question. The group supplies the shared legend-like label, hint and error, plus array-valued `v-model`.",
+      },
+      {
+        title: "Required means at least one",
+        body: "Each option is an independent native checkbox, so HTML `required` would demand all of them. The group implements the useful rule: zero checked options is invalid, one or more is valid.",
+      },
+      {
+        title: "Form data",
+        body: "Every checked value becomes its own FormData entry under `name`, matching same-named native checkboxes. Options are data so every checkbox stays in one tree; descriptions are wired with `aria-describedby`.",
+      },
+    ],
+    tailwind: {
+      demo: `<anga-checkbox-group
+  id="demo-topics-tw"
+  class="
+    [--anga-checkbox-size:1.375rem]
+    [--anga-color-accent:oklch(0.6_0.15_160)]
+    [--anga-space-3:1rem]
+  "
+  label="Tailwind checkbox group"
+  hint="A larger, emerald box with roomier rows."
+  orientation="vertical"
+></anga-checkbox-group>`,
+      setup: (root) => {
+        const group = root.querySelector<HTMLElement & { options: typeof topicOptions }>(
+          "#demo-topics-tw",
+        );
+        if (group) group.options = topicOptions;
+      },
+      code: `<anga-checkbox-group
+  class="
+    [--anga-checkbox-size:1.375rem]
+    [--anga-color-accent:oklch(0.6_0.15_160)]
+    [--anga-space-3:1rem]
+  "
+  label="Tailwind checkbox group"
+  hint="A larger, emerald box with roomier rows."
+  orientation="vertical"
+></anga-checkbox-group>`,
+      note: "Size and accent tokens theme the box; the spacing token controls the gap between the box and its label.",
     },
   },
   {
@@ -1512,6 +1791,215 @@ import { Tooltip } from "@prastavna/anga/vue/tooltip";
 </anga-tooltip>`,
       note: "Both tooltip tokens are set on the host. `::part(bubble)` is available for radius, padding and type.",
     },
+  },
+  {
+    slug: "forms",
+    title: "Forms & validation",
+    lede: "One submit handler, one error summary, and the same contract in three frameworks.",
+    intro: [
+      "Every ANGA form control participates in native forms through `ElementInternals`. `anga-button` submits and resets; the input family and both choice groups expose labels, hints, errors and constraint validation. The missing piece is the form-level story: collect the invalid fields, announce them, then move focus.",
+      "`validateForm(form)` calls `form.checkValidity()` and returns `{ valid, errors }`. Each error carries a label, the control's own validation message and the element to focus. Feed that array to `anga-error-summary`; it renders an alert only while there is something to fix.",
+      "Put `novalidate` on the form so the submit handler runs even when a control is invalid. Without it the browser blocks submission before your handler and the summary never appears.",
+    ],
+    manifests: ["anga-error-summary"],
+    demo: `<form class="stack" data-demo-form novalidate>
+  <anga-input
+    name="work-email"
+    type="email"
+    label="Work email"
+    hint="Receipts only."
+    placeholder="you@example.com"
+    autocomplete="email"
+    required
+  ></anga-input>
+
+  <anga-checkbox-group
+    id="demo-form-topics"
+    name="topics"
+    label="Topics"
+    hint="Choose at least one."
+    required
+  ></anga-checkbox-group>
+
+  <anga-error-summary heading="Check these fields"></anga-error-summary>
+
+  <div class="docs-demo__row">
+    <anga-button type="submit">Save settings</anga-button>
+    <anga-button type="reset" variant="outline">Reset</anga-button>
+    <output id="demo-form-status" class="docs-demo__status" aria-live="polite"></output>
+  </div>
+</form>`,
+    setup: (root) => {
+      const form = root.querySelector<HTMLFormElement>("form[data-demo-form]");
+      const group = root.querySelector<HTMLElement & { options: typeof topicOptions }>(
+        "#demo-form-topics",
+      );
+      const summary = root.querySelector<SummaryElement>("anga-error-summary");
+      const report = statusFor(root, "#demo-form-status");
+      if (!form || !summary) return;
+      if (group) group.options = topicOptions;
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const result = validateForm(form);
+        summary.errors = result.errors;
+        if (!result.valid) {
+          await summary.updateComplete;
+          summary.focus();
+          report("");
+          return;
+        }
+        const data = new FormData(form);
+        const email = data.get("work-email");
+        report(`Saved ${typeof email === "string" ? email : "the form"}.`);
+      });
+
+      form.addEventListener("reset", () => {
+        summary.errors = [];
+        report("");
+      });
+    },
+    examples: [
+      {
+        framework: "Vanilla",
+        language: "html",
+        code: `<form id="settings" novalidate>
+  <anga-input name="email" type="email" label="Work email" required></anga-input>
+  <anga-checkbox-group id="topics" name="topics" label="Topics" required></anga-checkbox-group>
+  <anga-error-summary id="summary" heading="Check these fields"></anga-error-summary>
+  <anga-button type="submit">Save settings</anga-button>
+</form>
+
+<script type="module">
+  import { validateForm } from "@prastavna/anga/web";
+
+  const form = document.querySelector("#settings");
+  const summary = document.querySelector("#summary");
+  const topics = document.querySelector("#topics");
+  topics.options = [
+    { value: "email", label: "Email" },
+    { value: "security", label: "Security" },
+  ];
+
+  form.addEventListener("submit", async (event) => {
+    const result = validateForm(form);
+    summary.errors = result.errors;
+    if (!result.valid) {
+      event.preventDefault();
+      await summary.updateComplete;
+      summary.focus();
+    }
+  });
+
+  form.addEventListener("reset", () => {
+    summary.errors = [];
+  });
+</script>`,
+      },
+      {
+        framework: "React",
+        language: "tsx",
+        code: `import { useRef, useState } from "react";
+import { Button } from "@prastavna/anga/react/button";
+import { CheckboxGroup } from "@prastavna/anga/react/checkbox-group";
+import { ErrorSummary } from "@prastavna/anga/react/error-summary";
+import { Input } from "@prastavna/anga/react/input";
+import type { AngaErrorSummary } from "@prastavna/anga/web/error-summary";
+import { validateForm, type FormError } from "@prastavna/anga/web";
+
+const topics = [
+  { value: "email", label: "Email" },
+  { value: "security", label: "Security" },
+];
+
+export function SettingsForm() {
+  const summary = useRef<AngaErrorSummary>(null);
+  const [errors, setErrors] = useState<FormError[]>([]);
+
+  return (
+    <form
+      noValidate
+      onSubmit={(event) => {
+        const result = validateForm(event.currentTarget);
+        setErrors(result.errors);
+        if (!result.valid) {
+          event.preventDefault();
+          const element = summary.current;
+          element?.updateComplete.then(() => element.focus());
+        }
+      }}
+      onReset={() => setErrors([])}
+    >
+      <Input name="email" type="email" label="Work email" required />
+      <CheckboxGroup name="topics" label="Topics" options={topics} required />
+      <ErrorSummary ref={summary} errors={errors} heading="Check these fields" />
+      <Button type="submit">Save settings</Button>
+      <Button type="reset" variant="outline">Reset</Button>
+    </form>
+  );
+}`,
+      },
+      {
+        framework: "Vue",
+        language: "vue",
+        code: `<script setup lang="ts">
+import { ref } from "vue";
+import { Button } from "@prastavna/anga/vue/button";
+import { CheckboxGroup } from "@prastavna/anga/vue/checkbox-group";
+import { ErrorSummary } from "@prastavna/anga/vue/error-summary";
+import { Input } from "@prastavna/anga/vue/input";
+import { validateForm, type FormError } from "@prastavna/anga/web";
+
+const form = ref<HTMLFormElement | null>(null);
+const errors = ref<FormError[]>([]);
+const topics = [
+  { value: "email", label: "Email" },
+  { value: "security", label: "Security" },
+];
+
+async function onSubmit(event: SubmitEvent) {
+  const result = validateForm(form.value!);
+  errors.value = result.errors;
+  if (result.valid) return;
+
+  event.preventDefault();
+  const summary = form.value?.querySelector<
+    HTMLElement & { updateComplete: Promise<unknown>; focus(): void }
+  >("anga-error-summary");
+  await summary?.updateComplete;
+  summary?.focus();
+}
+</script>
+
+<template>
+  <form ref="form" novalidate @submit="onSubmit" @reset="errors = []">
+    <Input name="email" type="email" label="Work email" required />
+    <CheckboxGroup name="topics" label="Topics" :options="topics" required />
+    <ErrorSummary :errors="errors" heading="Check these fields" />
+    <Button type="submit">Save settings</Button>
+    <Button type="reset" variant="outline">Reset</Button>
+  </form>
+</template>`,
+      },
+    ],
+    notes: [
+      {
+        title: "Why novalidate",
+        body: "With native validation left on, the browser prevents the submit event when a field is invalid, so your handler never runs. `novalidate` hands control to `validateForm`, which still uses the same constraint validation and messages.",
+      },
+      {
+        title: "Announce, then move focus",
+        body: "Populating `errors` turns the summary into an alert. Focus it after the failed submit so keyboard users land on the list; activating an entry focuses the field that needs attention. The element exposes `focus()` for exactly this.",
+      },
+      {
+        title: "Clear on reset",
+        body: "A successful reset restores each control's default and should empty the summary. Listen for the native `reset` event and set `summary.errors = []`.",
+      },
+      {
+        title: "Server rendering",
+        body: "Tags render on the server, but submitted values are a hydrated concern. A form works once its controls are upgraded; see the SSR guide for the declarative-shadow-DOM recipe.",
+      },
+    ],
   },
 ];
 

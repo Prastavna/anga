@@ -165,17 +165,59 @@ const cities = [
 </template>
 ```
 
+## Forms
+
+Every control is form-associated, and `anga-button` is a real submit/reset
+button. For a form-level error summary, validate with the exported helper:
+
+```html
+<form id="settings" novalidate>
+  <anga-input name="email" type="email" label="Work email" required></anga-input>
+  <anga-checkbox-group id="topics" name="topics" label="Topics" required></anga-checkbox-group>
+  <anga-error-summary id="summary" heading="Check these fields"></anga-error-summary>
+  <anga-button type="submit">Save</anga-button>
+</form>
+
+<script type="module">
+  import { validateForm } from "@prastavna/anga/web";
+
+  const form = document.querySelector("#settings");
+  const summary = document.querySelector("#summary");
+
+  form.addEventListener("submit", async (event) => {
+    const result = validateForm(form);
+    summary.errors = result.errors;
+    if (!result.valid) {
+      event.preventDefault();
+      await summary.updateComplete;
+      summary.focus();
+    }
+  });
+</script>
+```
+
+`novalidate` is deliberate: without it the browser blocks submission before the
+handler can render the summary. The summary is an alert only while `errors` is
+non-empty, and activating an entry focuses the control that failed.
+
 ## Components
 
 | Element                                                      | Adapters                              | Status       |
 | ------------------------------------------------------------ | ------------------------------------- | ------------ |
+| `<anga-button>`                                              | `Button`                              | stable       |
 | `<anga-input>`                                               | `Input`                               | stable       |
+| `<anga-textarea>`                                            | `Textarea`                            | stable       |
+| `<anga-select>`                                              | `Select`                              | stable       |
+| `<anga-checkbox>`                                            | `Checkbox`                            | stable       |
+| `<anga-checkbox-group>`                                      | `CheckboxGroup`                       | stable       |
+| `<anga-radio-group>`                                         | `RadioGroup`                          | stable       |
 | `<anga-switch>`                                              | `Switch`                              | stable       |
 | `<anga-combobox>`                                            | `Combobox`                            | experimental |
 | `<anga-tabs>` / `<anga-tab>` / `<anga-tab-panel>`            | `Tabs` / `Tab` / `TabPanel`           | stable       |
 | `<anga-dialog>`                                              | `Dialog`                              | stable       |
 | `<anga-menu>` / `<anga-menu-item>` / `<anga-menu-separator>` | `Menu` / `MenuItem` / `MenuSeparator` | experimental |
 | `<anga-tooltip>`                                             | `Tooltip`                             | experimental |
+| `<anga-error-summary>`                                       | `ErrorSummary`                        | stable       |
 
 Every component's manifest (props, events, slots, parts, tokens, keyboard map)
 is exported from `@prastavna/anga/web` as `manifests`. The generator reads the

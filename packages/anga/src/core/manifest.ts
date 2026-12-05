@@ -25,6 +25,12 @@ export interface EventSpec {
   description: string;
   /** Shape of `event.detail`. */
   detail?: string;
+  /**
+   * The event is a native DOM event rather than a host CustomEvent. React needs
+   * a listener for it; Vue binds native events itself, so the Vue adapter must
+   * not add a second one.
+   */
+  native?: boolean;
 }
 
 export interface SlotSpec {

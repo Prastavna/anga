@@ -21,6 +21,13 @@ interface Case {
 
 const cases: Case[] = [
   {
+    tag: "anga-button",
+    template: html`<anga-button type="submit" name="intent" value="save" variant="primary">
+      Save
+    </anga-button>`,
+    contains: ['part="button"', 'type="button"', "Save"],
+  },
+  {
     tag: "anga-input",
     template: html`<anga-input
       name="email"
@@ -63,6 +70,20 @@ const cases: Case[] = [
       value="email"
     ></anga-checkbox>`,
     contains: ['type="checkbox"', 'part="box"', "Email alerts"],
+  },
+  {
+    tag: "anga-checkbox-group",
+    template: html`<anga-checkbox-group
+      name="topics"
+      label="Topics"
+      hint="Pick any"
+      required
+      .options=${[
+        { value: "email", label: "Email" },
+        { value: "product", label: "Product" },
+      ]}
+    ></anga-checkbox-group>`,
+    contains: ['role="group"', 'type="checkbox"', "aria-required", "Email", "Product"],
   },
   {
     tag: "anga-radio-group",
@@ -123,6 +144,36 @@ const cases: Case[] = [
       <button type="button">Delete</button>
     </anga-tooltip>`,
     contains: ['role="tooltip"', "Deletes the project"],
+  },
+  {
+    tag: "anga-error-summary",
+    template: html`<anga-error-summary
+      heading="Check these fields"
+      .errors=${[{ label: "Email", message: "Enter an email" }]}
+    ></anga-error-summary>`,
+    contains: ['role="alert"', "Check these fields", "Email", "Enter an email"],
+  },
+  {
+    tag: "anga-message-scroller",
+    template: html`<anga-message-scroller label="Conversation">
+      <anga-message-item message-id="m1" scroll-anchor>Hello</anga-message-item>
+    </anga-message-scroller>`,
+    contains: [
+      'part="viewport"',
+      'part="content"',
+      'part="button"',
+      'role="region"',
+      'role="log"',
+      "data-pending-scroll",
+      'message-id="m1"',
+      "scroll-anchor",
+      "Hello",
+    ],
+  },
+  {
+    tag: "anga-message-item",
+    template: html`<anga-message-item message-id="m1" scroll-anchor>Hello</anga-message-item>`,
+    contains: ['part="item"', 'message-id="m1"', "scroll-anchor", "Hello"],
   },
   {
     tag: "anga-tab",

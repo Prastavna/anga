@@ -19,6 +19,7 @@ const INTERNAL_PROPS = new Set([
 ]);
 
 const fixture: Record<string, Record<string, unknown>> = {
+  "anga-button": { loading: true, name: "intent", value: "save" },
   "anga-input": { label: "Label", hint: "Hint", error: "Error" },
   "anga-textarea": { label: "Label", hint: "Hint", error: "Error" },
   "anga-select": {
@@ -29,6 +30,12 @@ const fixture: Record<string, Record<string, unknown>> = {
     options: [{ value: "one", label: "One" }],
   },
   "anga-checkbox": { label: "Label", hint: "Hint" },
+  "anga-checkbox-group": {
+    label: "Label",
+    hint: "Hint",
+    error: "Error",
+    options: [{ value: "one", label: "One", description: "First" }],
+  },
   "anga-radio-group": {
     label: "Label",
     hint: "Hint",
@@ -53,6 +60,10 @@ const fixture: Record<string, Record<string, unknown>> = {
   "anga-menu-item": { value: "one" },
   "anga-menu-separator": {},
   "anga-tooltip": { content: "Helpful text" },
+  "anga-error-summary": {
+    heading: "Check these fields",
+    errors: [{ label: "Email", message: "Required" }],
+  },
 };
 
 const modules = (

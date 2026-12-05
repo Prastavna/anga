@@ -1,22 +1,30 @@
 import { afterEach, describe, it } from "vite-plus/test";
 import "../src/web/index.ts";
+import type { AngaButton } from "../src/web/button/element.ts";
 import type { AngaCheckbox } from "../src/web/checkbox/element.ts";
+import type { AngaCheckboxGroup } from "../src/web/checkbox-group/element.ts";
 import type { AngaCombobox } from "../src/web/combobox/element.ts";
 import type { AngaDialog } from "../src/web/dialog/element.ts";
+import type { AngaErrorSummary } from "../src/web/error-summary/element.ts";
 import type { AngaInput } from "../src/web/input/element.ts";
 import type { AngaMenu } from "../src/web/menu/element.ts";
 import type { AngaRadioGroup } from "../src/web/radio-group/element.ts";
+import type { AngaMessageScroller } from "../src/web/message-scroller/element.ts";
 import type { AngaSelect } from "../src/web/select/element.ts";
 import type { AngaSwitch } from "../src/web/switch/element.ts";
 import type { AngaTabs } from "../src/web/tabs/tabs-element.ts";
 import type { AngaTextarea } from "../src/web/textarea/element.ts";
 import type { AngaTooltip } from "../src/web/tooltip/element.ts";
 import {
+  buttonSpec,
+  checkboxGroupSpec,
   checkboxSpec,
   comboboxSpec,
   dialogSpec,
+  errorSummarySpec,
   inputSpec,
   menuSpec,
+  messageScrollerSpec,
   radioGroupSpec,
   selectSpec,
   switchSpec,
@@ -55,6 +63,12 @@ afterEach(() => {
 });
 
 describe("web components", () => {
+  it("anga-button behaves per spec", async () => {
+    const host = await mount(`<anga-button>Save</anga-button>`);
+    const el = host.querySelector("anga-button") as AngaButton;
+    await buttonSpec.run(el, () => settle(host));
+  });
+
   it("anga-input behaves per spec", async () => {
     const host = await mount(`
       <anga-input
@@ -95,6 +109,14 @@ describe("web components", () => {
     `);
     const el = host.querySelector("anga-checkbox") as AngaCheckbox;
     await checkboxSpec.run(el, () => settle(host));
+  });
+
+  it("anga-checkbox-group behaves per spec", async () => {
+    const host = await mount(`
+      <anga-checkbox-group label="Topics" hint="Pick any" error="Pick one"></anga-checkbox-group>
+    `);
+    const el = host.querySelector("anga-checkbox-group") as AngaCheckboxGroup;
+    await checkboxGroupSpec.run(el, () => settle(host));
   });
 
   it("anga-radio-group behaves per spec", async () => {
@@ -176,5 +198,22 @@ describe("web components", () => {
     `);
     const el = host.querySelector("anga-tooltip") as AngaTooltip;
     await tooltipSpec.run(el, () => settle(host));
+  });
+
+  it("anga-error-summary behaves per spec", async () => {
+    const host = await mount(`<anga-error-summary></anga-error-summary>`);
+    const el = host.querySelector("anga-error-summary") as AngaErrorSummary;
+    await errorSummarySpec.run(el, () => settle(host));
+  });
+
+  it("anga-message-scroller behaves per spec", async () => {
+    const host = await mount(`
+      <anga-message-scroller label="Conversation">
+        <anga-message-item message-id="m1" scroll-anchor>Hello</anga-message-item>
+        <anga-message-item message-id="m2">World</anga-message-item>
+      </anga-message-scroller>
+    `);
+    const el = host.querySelector("anga-message-scroller") as AngaMessageScroller;
+    await messageScrollerSpec.run(el, () => settle(host));
   });
 });

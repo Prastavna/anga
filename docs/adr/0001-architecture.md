@@ -100,6 +100,42 @@ set by the server renderer (which uses a detached element instance), so they
 apply at hydration; tab panels stay visible until then. Documented in
 `docs/ssr.md`.
 
+## Update — form completion (2026-12-05)
+
+The form controls landed first; the next slice completed the form story rather
+than adding a new component category.
+
+**Button is form-associated.** A native `<button>` inside a shadow root cannot
+submit its ancestor form, and a form-associated custom element is not a native
+submitter either. `anga-button` therefore calls `form.requestSubmit()` for
+`type=submit` and `form.reset()` for `type=reset`. A temporary hidden input
+carries `name`/`value` into the submit event and is removed afterwards. The
+resting `type` is `button`, so an accidental click cannot submit. Host
+`aria-label`, `aria-pressed`, `aria-expanded` and `aria-haspopup` are forwarded
+to the native button, because that is the element assistive technology sees.
+
+**Checkbox group mirrors radio group.** Options are data, `value` is an array,
+and `required` means "at least one", which native HTML cannot express for a
+group. Checked values are submitted as repeated `FormData` entries under one
+name. Single checkboxes stay independent; the group owns the shared label, hint
+and error.
+
+**Form-level validation is a helper plus a summary, not a form wrapper.** A
+`<form>` rendered inside a shadow root would not own light-DOM controls, and a
+light-DOM wrapper would either clobber authored children or need an awkward
+slot-as-form design. Instead `validateForm(form)` returns labelled errors in
+document order, and `anga-error-summary` renders them as an alert, takes focus
+after a failed submit and focuses the failing control when an entry is
+activated. Forms use `novalidate` so the submit handler runs before the browser
+blocks submission.
+
+**Native click is part of the manifest.** `@lit/react` only adds listeners
+listed in its event map, so `onClick` passed as an ordinary React prop did not
+reach the host. `EventSpec` can now mark an event as `native`: the React
+adapter attaches it, while the Vue adapter leaves native events to Vue's own
+bindings. `anga-button` declares `click`; custom events keep the existing
+detail-typed path.
+
 ## Why shadow DOM everywhere
 
 - Style isolation matters when 20+ apps share components and most use Tailwind.

@@ -1,10 +1,15 @@
 import { expect } from "vite-plus/test";
+import type { AngaButton } from "../src/web/button/element.ts";
 import type { AngaCheckbox } from "../src/web/checkbox/element.ts";
+import type { AngaCheckboxGroup } from "../src/web/checkbox-group/element.ts";
 import type { AngaCombobox } from "../src/web/combobox/element.ts";
 import type { AngaDialog } from "../src/web/dialog/element.ts";
+import type { AngaErrorSummary } from "../src/web/error-summary/element.ts";
 import type { AngaInput } from "../src/web/input/element.ts";
 import type { AngaMenu } from "../src/web/menu/element.ts";
 import type { AngaMenuItem } from "../src/web/menu/item-element.ts";
+import type { AngaMessageItem } from "../src/web/message-scroller/item-element.ts";
+import type { AngaMessageScroller } from "../src/web/message-scroller/element.ts";
 import type { AngaRadioGroup } from "../src/web/radio-group/element.ts";
 import type { AngaSelect } from "../src/web/select/element.ts";
 import type { AngaSwitch } from "../src/web/switch/element.ts";
@@ -32,6 +37,72 @@ const keydown = (target: Element, key: string): void => {
   target.dispatchEvent(
     new KeyboardEvent("keydown", { key, bubbles: true, composed: true, cancelable: true }),
   );
+};
+
+/* -------------------------------------------------------------------------- */
+/* Button                                                                      */
+/* -------------------------------------------------------------------------- */
+
+export const buttonSpec: Spec<AngaButton> = {
+  name: "anga-button",
+  async run(el, flush) {
+    const shadow = shadowOf(el);
+    const button = shadow.querySelector<HTMLButtonElement>("button");
+    expect(button).toBeTruthy();
+    expect(button!.type).toBe("button");
+    expect(button!.disabled).toBe(false);
+    expect(el.variant).toBe("primary");
+    expect(el.size).toBe("md");
+
+    // Host ARIA reaches the native button, which is what AT sees.
+    el.setAttribute("aria-label", "Save project");
+    el.setAttribute("aria-expanded", "false");
+    await flush();
+    expect(button!.getAttribute("aria-label")).toBe("Save project");
+    expect(button!.getAttribute("aria-expanded")).toBe("false");
+
+    // The native click bubbles out of the shadow root.
+    let clicks = 0;
+    el.addEventListener("click", () => {
+      clicks += 1;
+    });
+    let focuses = 0;
+    el.addEventListener("focus", () => {
+      focuses += 1;
+    });
+    button!.click();
+    await flush();
+    expect(clicks).toBe(1);
+
+    // Focus and blur are re-dispatched from the host so consumers can listen.
+    button!.focus();
+    await flush();
+    expect(focuses).toBe(1);
+    button!.blur();
+    await flush();
+
+    el.disabled = true;
+    await flush();
+    expect(button!.disabled).toBe(true);
+    button!.click();
+    await flush();
+    expect(clicks).toBe(1);
+
+    el.disabled = false;
+    el.loading = true;
+    await flush();
+    expect(button!.disabled).toBe(true);
+    expect(button!.getAttribute("aria-busy")).toBe("true");
+    expect(shadow.querySelector('[part="spinner"]')).toBeTruthy();
+    button!.click();
+    await flush();
+    expect(clicks).toBe(1);
+
+    el.loading = false;
+    await flush();
+    expect(button!.getAttribute("aria-busy")).toBeNull();
+    expect(button!.disabled).toBe(false);
+  },
 };
 
 /* -------------------------------------------------------------------------- */
@@ -230,6 +301,64 @@ export const checkboxSpec: Spec<AngaCheckbox> = {
 };
 
 /* -------------------------------------------------------------------------- */
+/* Checkbox group                                                              */
+/* -------------------------------------------------------------------------- */
+
+export const checkboxGroupSpec: Spec<AngaCheckboxGroup> = {
+  name: "anga-checkbox-group",
+  async run(el, flush) {
+    el.options = [
+      { value: "email", label: "Email", description: "At most one per day" },
+      { value: "sms", label: "SMS" },
+      { value: "post", label: "Post", disabled: true },
+    ];
+    el.value = [];
+    await flush();
+
+    const shadow = shadowOf(el);
+    const group = shadow.querySelector('[role="group"]');
+    expect(group).toBeTruthy();
+    const boxes = Array.from(shadow.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'));
+    expect(boxes).toHaveLength(3);
+    expect(boxes.map((box) => box.checked)).toEqual([false, false, false]);
+    expect(boxes[2]!.disabled).toBe(true);
+
+    const changes: Array<{ value: string[] }> = [];
+    el.addEventListener("change", (event) =>
+      changes.push((event as unknown as CustomEvent<{ value: string[] }>).detail),
+    );
+
+    boxes[1]!.click();
+    await flush();
+    expect(el.value).toEqual(["sms"]);
+    expect(boxes[1]!.checked).toBe(true);
+    expect(changes.at(-1)).toEqual({ value: ["sms"] });
+
+    boxes[0]!.click();
+    await flush();
+    expect(el.value).toEqual(["email", "sms"]);
+    expect(changes.at(-1)).toEqual({ value: ["email", "sms"] });
+
+    boxes[1]!.click();
+    await flush();
+    expect(el.value).toEqual(["email"]);
+
+    // A programmatic value checks the matching box and clears the rest.
+    el.value = ["sms"];
+    await flush();
+    expect(boxes[0]!.checked).toBe(false);
+    expect(boxes[1]!.checked).toBe(true);
+
+    // Required means at least one, which a native checkbox cannot express.
+    el.value = [];
+    el.required = true;
+    await flush();
+    expect(el.validity?.valueMissing).toBe(true);
+    expect(el.checkValidity()).toBe(false);
+  },
+};
+
+/* -------------------------------------------------------------------------- */
 /* Radio group                                                                 */
 /* -------------------------------------------------------------------------- */
 
@@ -310,6 +439,50 @@ export const switchSpec: Spec<AngaSwitch> = {
     await flush();
     expect(el.checked).toBe(false);
     expect(changes.at(-1)).toEqual({ checked: false });
+  },
+};
+
+/* -------------------------------------------------------------------------- */
+/* Error summary                                                               */
+/* -------------------------------------------------------------------------- */
+
+export const errorSummarySpec: Spec<AngaErrorSummary> = {
+  name: "anga-error-summary",
+  async run(el, flush) {
+    const shadow = shadowOf(el);
+    expect(shadow.querySelector('[role="alert"]')).toBeNull();
+
+    const target = document.createElement("button");
+    target.textContent = "Email field";
+    document.body.append(target);
+
+    el.heading = "Check these fields";
+    el.errors = [{ label: "Email", message: "Enter an email", element: target }];
+    await flush();
+
+    const alert = shadow.querySelector('[role="alert"]');
+    expect(alert).toBeTruthy();
+    expect(alert!.getAttribute("tabindex")).toBe("-1");
+    expect(alert!.textContent).toContain("Check these fields");
+    expect(alert!.textContent).toContain("Email");
+    expect(alert!.textContent).toContain("Enter an email");
+
+    // The summary itself can be focused after a failed submit. Focus lands on
+    // the host from the document's point of view; the inner panel is what the
+    // shadow root marks as active.
+    el.focus();
+    expect(document.activeElement).toBe(el);
+    expect(shadow.activeElement).toBe(alert);
+
+    // Activating an entry moves focus to the control that failed.
+    shadow.querySelector<HTMLButtonElement>('[part="link"]')!.click();
+    await flush();
+    expect(document.activeElement).toBe(target);
+
+    el.errors = [];
+    await flush();
+    expect(shadow.querySelector('[role="alert"]')).toBeNull();
+    target.remove();
   },
 };
 
@@ -694,5 +867,66 @@ export const tooltipSpec: Spec<AngaTooltip> = {
     await flush();
     expect(el.open).toBe(false);
     expect(trigger!.getAttribute("aria-describedby")).toBeNull();
+  },
+};
+
+/* -------------------------------------------------------------------------- */
+/* Message scroller                                                            */
+/* -------------------------------------------------------------------------- */
+
+export const messageScrollerSpec: Spec<AngaMessageScroller> = {
+  name: "anga-message-scroller",
+  async run(el, flush) {
+    const shadow = shadowOf(el);
+    const viewport = shadow.querySelector<HTMLElement>('[part~="viewport"]');
+    const content = shadow.querySelector<HTMLElement>('[part~="content"]');
+    const button = shadow.querySelector<HTMLButtonElement>('[part~="button"]');
+    expect(viewport).toBeTruthy();
+    expect(content).toBeTruthy();
+    expect(button).toBeTruthy();
+
+    // The viewport is a labelled, keyboard-focusable region; the transcript is
+    // a log so new rows are announced without reading every streamed token.
+    expect(viewport!.getAttribute("role")).toBe("region");
+    expect(viewport!.getAttribute("aria-label")).toBe("Conversation");
+    expect(viewport!.getAttribute("tabindex")).toBe("0");
+    expect(content!.getAttribute("role")).toBe("log");
+    expect(content!.getAttribute("aria-relevant")).toBe("additions");
+
+    const items = Array.from(el.querySelectorAll<AngaMessageItem>("anga-message-item"));
+    expect(items).toHaveLength(2);
+    expect(items[0]!.messageId).toBe("m1");
+    expect(items[0]!.scrollAnchor).toBe(true);
+    expect(items[1]!.scrollAnchor).toBe(false);
+
+    // The opening position has been applied, so the pending marker is gone.
+    await flush();
+    expect(el.hasAttribute("data-pending-scroll")).toBe(false);
+    expect(viewport!.hasAttribute("data-pending-scroll")).toBe(false);
+
+    // busy is forwarded to the live region.
+    el.busy = true;
+    await flush();
+    expect(content!.getAttribute("aria-busy")).toBe("true");
+    el.busy = false;
+    await flush();
+    expect(content!.getAttribute("aria-busy")).toBeNull();
+
+    // The public commands are present; an unknown id is reported rather than
+    // guessed at, and the scroll state is a pair of booleans.
+    expect(el.scrollToMessage("m2")).toBe(true);
+    expect(el.scrollToMessage("missing")).toBe(false);
+    expect(el.getScrollable()).toEqual({ start: expect.any(Boolean), end: expect.any(Boolean) });
+    el.scrollToStart();
+    el.scrollToEnd();
+    await flush();
+
+    // A custom button replaces the built-in control.
+    const custom = document.createElement("button");
+    custom.slot = "button";
+    custom.textContent = "Jump";
+    el.append(custom);
+    await flush();
+    expect(shadow.querySelector('[part~="button"]')).toBeNull();
   },
 };

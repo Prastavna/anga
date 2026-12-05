@@ -2,11 +2,16 @@ import { mount, type VueWrapper } from "@vue/test-utils";
 import { h } from "vue";
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import {
+  Button,
   Checkbox,
+  CheckboxGroup,
   Combobox,
   Dialog,
+  ErrorSummary,
   Input,
   Menu,
+  MessageItem,
+  MessageScroller,
   RadioGroup,
   Select,
   Switch,
@@ -14,11 +19,15 @@ import {
   Textarea,
   Tooltip,
 } from "../src/vue/index.ts";
+import type { AngaButton } from "../src/web/button/element.ts";
 import type { AngaCheckbox } from "../src/web/checkbox/element.ts";
+import type { AngaCheckboxGroup } from "../src/web/checkbox-group/element.ts";
 import type { AngaCombobox } from "../src/web/combobox/element.ts";
 import type { AngaDialog } from "../src/web/dialog/element.ts";
+import type { AngaErrorSummary } from "../src/web/error-summary/element.ts";
 import type { AngaInput } from "../src/web/input/element.ts";
 import type { AngaMenu } from "../src/web/menu/element.ts";
+import type { AngaMessageScroller } from "../src/web/message-scroller/element.ts";
 import type { AngaRadioGroup } from "../src/web/radio-group/element.ts";
 import type { AngaSelect } from "../src/web/select/element.ts";
 import type { AngaSwitch } from "../src/web/switch/element.ts";
@@ -26,11 +35,15 @@ import type { AngaTabs } from "../src/web/tabs/tabs-element.ts";
 import type { AngaTextarea } from "../src/web/textarea/element.ts";
 import type { AngaTooltip } from "../src/web/tooltip/element.ts";
 import {
+  buttonSpec,
+  checkboxGroupSpec,
   checkboxSpec,
   comboboxSpec,
   dialogSpec,
+  errorSummarySpec,
   inputSpec,
   menuSpec,
+  messageScrollerSpec,
   radioGroupSpec,
   selectSpec,
   switchSpec,
@@ -118,6 +131,12 @@ describe("vue adapters", () => {
     expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual(["b"]);
   });
 
+  it("anga-button behaves per spec", async () => {
+    await conform<AngaButton>(buttonSpec, "anga-button", Button, {
+      slots: { default: () => "Save" },
+    });
+  });
+
   it("anga-textarea behaves per spec", async () => {
     await conform<AngaTextarea>(textareaSpec, "anga-textarea", Textarea, {
       props: { label: "Notes", hint: "Markdown is fine.", error: "Too short", required: true },
@@ -140,6 +159,35 @@ describe("vue adapters", () => {
     await conform<AngaRadioGroup>(radioGroupSpec, "anga-radio-group", RadioGroup, {
       props: { label: "Plan", hint: "Change any time", error: "Pick a plan" },
     });
+  });
+
+  it("anga-checkbox-group behaves per spec", async () => {
+    await conform<AngaCheckboxGroup>(checkboxGroupSpec, "anga-checkbox-group", CheckboxGroup, {
+      props: { label: "Topics", hint: "Pick any", error: "Pick one" },
+    });
+  });
+
+  it("supports v-model on anga-checkbox-group", async () => {
+    const wrapper = mount(CheckboxGroup, {
+      attachTo: document.body,
+      props: {
+        label: "Topics",
+        options: [
+          { value: "email", label: "Email" },
+          { value: "sms", label: "SMS" },
+        ],
+        modelValue: ["sms"],
+      },
+    });
+    active = wrapper;
+    const element = wrapper.element as AngaCheckboxGroup;
+    await flush(element)();
+    expect(element.value).toEqual(["sms"]);
+
+    element.shadowRoot!.querySelector<HTMLInputElement>('input[value="email"]')!.click();
+    await flush(element)();
+
+    expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual([["email", "sms"]]);
   });
 
   it("supports v-model on anga-select", async () => {
@@ -326,5 +374,28 @@ describe("vue adapters", () => {
       props: { content: "Deletes the project" },
       slots: { default: () => h("button", { type: "button" }, "Delete") },
     });
+  });
+
+  it("anga-error-summary behaves per spec", async () => {
+    await conform<AngaErrorSummary>(errorSummarySpec, "anga-error-summary", ErrorSummary, {
+      props: { heading: "Check these fields" },
+    });
+  });
+
+  it("anga-message-scroller behaves per spec", async () => {
+    await conform<AngaMessageScroller>(
+      messageScrollerSpec,
+      "anga-message-scroller",
+      MessageScroller,
+      {
+        props: { label: "Conversation" },
+        slots: {
+          default: () => [
+            h(MessageItem, { messageId: "m1", scrollAnchor: true }, () => "Hello"),
+            h(MessageItem, { messageId: "m2" }, () => "World"),
+          ],
+        },
+      },
+    );
   });
 });

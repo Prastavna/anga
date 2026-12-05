@@ -472,6 +472,68 @@ test("switch toggles with Space and participates in the form", async ({ page }) 
   expect(state.data).toEqual([["digest", "on"]]);
 });
 
+test("checkbox group and button participate in form submission and reset", async ({ page }) => {
+  const result = await page.evaluate(async () => {
+    type Control = HTMLElement & {
+      value?: string[] | string;
+      options?: Array<{ value: string; label: string }>;
+      updateComplete: Promise<unknown>;
+    };
+
+    const form = document.createElement("form");
+    form.innerHTML = `
+      <anga-checkbox-group name="topics" label="Topics" required></anga-checkbox-group>
+      <anga-button type="reset" variant="outline">Reset</anga-button>
+      <anga-button type="submit" name="intent" value="save">Save</anga-button>
+    `;
+    document.body.append(form);
+
+    const group = form.querySelector("anga-checkbox-group") as Control;
+    group.options = [
+      { value: "email", label: "Email" },
+      { value: "product", label: "Product" },
+    ];
+    const reset = form.querySelector('anga-button[type="reset"]') as Control;
+    const submit = form.querySelector('anga-button[type="submit"]') as Control;
+    await Promise.all([group.updateComplete, reset.updateComplete, submit.updateComplete]);
+
+    const events: Array<Array<[string, FormDataEntryValue]>> = [];
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      events.push([...new FormData(form).entries()]);
+    });
+
+    group.value = ["email", "product"];
+    await group.updateComplete;
+    submit.shadowRoot!.querySelector<HTMLButtonElement>("button")!.click();
+    await submit.updateComplete;
+
+    const afterSubmit = [...new FormData(form).entries()];
+
+    reset.shadowRoot!.querySelector<HTMLButtonElement>("button")!.click();
+    await Promise.all([group.updateComplete, reset.updateComplete]);
+    const afterReset = [...new FormData(form).entries()];
+
+    form.remove();
+    return { events, afterSubmit, afterReset, resetValue: group.value };
+  });
+
+  expect(result.events).toEqual([
+    [
+      ["topics", "email"],
+      ["topics", "product"],
+      ["intent", "save"],
+    ],
+  ]);
+  // The temporary submitter input is gone once the submit event has run.
+  expect(result.afterSubmit).toEqual([
+    ["topics", "email"],
+    ["topics", "product"],
+  ]);
+  expect(result.afterReset).toEqual([]);
+  expect(result.resetValue).toEqual([]);
+});
+
 test("the component playground has no serious axe violations", async ({ page }) => {
   const results = await new AxeBuilder({ page }).analyze();
   const serious = results.violations.filter(

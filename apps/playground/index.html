@@ -83,7 +83,7 @@
       </div>
       <div class="figures__item">
         <dt>Elements</dt>
-        <dd class="anga-figure">15</dd>
+        <dd class="anga-figure">20</dd>
       </div>
       <div class="figures__item">
         <dt>Keyboard specs</dt>
@@ -156,6 +156,13 @@
             hint="At most one per day."
           ></anga-checkbox>
 
+          <anga-checkbox-group
+            id="topics"
+            name="topics"
+            label="Topics"
+            hint="Pick the updates you want."
+          ></anga-checkbox-group>
+
           <anga-radio-group
             id="plan"
             name="plan"
@@ -171,8 +178,8 @@
           ></anga-switch>
 
           <div class="row">
-            <button type="submit" class="button">Save</button>
-            <button type="reset" class="button button--outline">Reset</button>
+            <anga-button type="submit">Save</anga-button>
+            <anga-button type="reset" variant="outline">Reset</anga-button>
             <output id="status" role="status" aria-live="polite"></output>
           </div>
         </form>

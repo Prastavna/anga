@@ -78,7 +78,7 @@ function renderEvents(manifest: ComponentManifest): string {
   if (manifest.events.length === 0) return "";
 
   const rows = manifest.events.map((event) => [
-    code(event.name),
+    `${code(event.name)}${event.native ? ` <span class="docs-tag">native</span>` : ""}`,
     code(event.react),
     event.detail ? code(event.detail) : muted("—"),
     inline(event.description),

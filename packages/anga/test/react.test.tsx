@@ -2,12 +2,17 @@ import { cleanup, render } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import {
+  Button,
   Checkbox,
+  CheckboxGroup,
   Combobox,
   Dialog,
+  ErrorSummary,
   Input,
   Menu,
   MenuItem,
+  MessageItem,
+  MessageScroller,
   RadioGroup,
   Select,
   Switch,
@@ -17,21 +22,29 @@ import {
   Textarea,
   Tooltip,
 } from "../src/react/index.ts";
+import type { AngaButton } from "../src/web/button/element.ts";
 import type { AngaCheckbox } from "../src/web/checkbox/element.ts";
+import type { AngaCheckboxGroup } from "../src/web/checkbox-group/element.ts";
 import type { AngaCombobox } from "../src/web/combobox/element.ts";
 import type { AngaDialog } from "../src/web/dialog/element.ts";
+import type { AngaErrorSummary } from "../src/web/error-summary/element.ts";
 import type { AngaInput } from "../src/web/input/element.ts";
 import type { AngaMenu } from "../src/web/menu/element.ts";
+import type { AngaMessageScroller } from "../src/web/message-scroller/element.ts";
 import type { AngaRadioGroup } from "../src/web/radio-group/element.ts";
 import type { AngaSelect } from "../src/web/select/element.ts";
 import type { AngaTextarea } from "../src/web/textarea/element.ts";
 import type { AngaTooltip } from "../src/web/tooltip/element.ts";
 import {
+  buttonSpec,
+  checkboxGroupSpec,
   checkboxSpec,
   comboboxSpec,
   dialogSpec,
+  errorSummarySpec,
   inputSpec,
   menuSpec,
+  messageScrollerSpec,
   radioGroupSpec,
   selectSpec,
   switchSpec,
@@ -99,6 +112,19 @@ describe("react adapters", () => {
     );
   });
 
+  it("anga-button behaves per spec", async () => {
+    await conform<AngaButton>(buttonSpec, "anga-button", <Button>Save</Button>);
+  });
+
+  it("forwards onClick from the React adapter to the native button", async () => {
+    let clicks = 0;
+    const { container } = render(<Button onClick={() => (clicks += 1)}>Save</Button>);
+    const element = container.querySelector("anga-button") as AngaButton;
+    await flush(element)();
+    element.shadowRoot!.querySelector("button")!.click();
+    expect(clicks).toBe(1);
+  });
+
   it("anga-textarea behaves per spec", async () => {
     await conform<AngaTextarea>(
       textareaSpec,
@@ -128,6 +154,14 @@ describe("react adapters", () => {
       radioGroupSpec,
       "anga-radio-group",
       <RadioGroup label="Plan" hint="Change any time" error="Pick a plan" />,
+    );
+  });
+
+  it("anga-checkbox-group behaves per spec", async () => {
+    await conform<AngaCheckboxGroup>(
+      checkboxGroupSpec,
+      "anga-checkbox-group",
+      <CheckboxGroup label="Topics" hint="Pick any" error="Pick one" />,
     );
   });
 
@@ -228,6 +262,27 @@ describe("react adapters", () => {
       <Tooltip content="Deletes the project">
         <button type="button">Delete</button>
       </Tooltip>,
+    );
+  });
+
+  it("anga-error-summary behaves per spec", async () => {
+    await conform<AngaErrorSummary>(
+      errorSummarySpec,
+      "anga-error-summary",
+      <ErrorSummary heading="Check these fields" />,
+    );
+  });
+
+  it("anga-message-scroller behaves per spec", async () => {
+    await conform<AngaMessageScroller>(
+      messageScrollerSpec,
+      "anga-message-scroller",
+      <MessageScroller label="Conversation">
+        <MessageItem messageId="m1" scrollAnchor>
+          Hello
+        </MessageItem>
+        <MessageItem messageId="m2">World</MessageItem>
+      </MessageScroller>,
     );
   });
 });

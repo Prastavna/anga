@@ -72,6 +72,7 @@
   --anga-backdrop: oklch(0.19 0.06 320 / 0.55);
   --anga-shadow-popover: 0.5rem 0.5rem 0 oklch(0.19 0.06 320 / 0.9);
   --anga-shadow-dialog: 0.75rem 0.75rem 0 oklch(0.19 0.06 320 / 0.9);
+  --anga-button-shadow: 3px 3px 0 var(--anga-color-fg);
 }
 
 /* Night edition, explicit or inherited from an ancestor. Keep the geometry

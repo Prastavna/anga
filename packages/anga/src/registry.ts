@@ -1,9 +1,13 @@
 import type { ComponentManifest } from "./core/manifest.ts";
+import { buttonManifest } from "./web/button/manifest.ts";
 import { checkboxManifest } from "./web/checkbox/manifest.ts";
+import { checkboxGroupManifest } from "./web/checkbox-group/manifest.ts";
 import { comboboxManifest } from "./web/combobox/manifest.ts";
 import { dialogManifest } from "./web/dialog/manifest.ts";
+import { errorSummaryManifest } from "./web/error-summary/manifest.ts";
 import { inputManifest } from "./web/input/manifest.ts";
 import { menuItemManifest, menuManifest, menuSeparatorManifest } from "./web/menu/manifest.ts";
+import { messageItemManifest, messageScrollerManifest } from "./web/message-scroller/manifest.ts";
 import { radioGroupManifest } from "./web/radio-group/manifest.ts";
 import { selectManifest } from "./web/select/manifest.ts";
 import { switchManifest } from "./web/switch/manifest.ts";
@@ -24,10 +28,16 @@ export interface AdapterEntry {
  * runs in Node, where customElements does not exist.
  */
 export const adapters: AdapterEntry[] = [
+  { manifest: buttonManifest, entry: "button/element.ts", className: "AngaButton" },
   { manifest: inputManifest, entry: "input/element.ts", className: "AngaInput" },
   { manifest: textareaManifest, entry: "textarea/element.ts", className: "AngaTextarea" },
   { manifest: selectManifest, entry: "select/element.ts", className: "AngaSelect" },
   { manifest: checkboxManifest, entry: "checkbox/element.ts", className: "AngaCheckbox" },
+  {
+    manifest: checkboxGroupManifest,
+    entry: "checkbox-group/element.ts",
+    className: "AngaCheckboxGroup",
+  },
   { manifest: radioGroupManifest, entry: "radio-group/element.ts", className: "AngaRadioGroup" },
   { manifest: switchManifest, entry: "switch/element.ts", className: "AngaSwitch" },
   { manifest: comboboxManifest, entry: "combobox/element.ts", className: "AngaCombobox" },
@@ -43,4 +53,19 @@ export const adapters: AdapterEntry[] = [
     className: "AngaMenuSeparator",
   },
   { manifest: tooltipManifest, entry: "tooltip/element.ts", className: "AngaTooltip" },
+  {
+    manifest: errorSummaryManifest,
+    entry: "error-summary/element.ts",
+    className: "AngaErrorSummary",
+  },
+  {
+    manifest: messageScrollerManifest,
+    entry: "message-scroller/element.ts",
+    className: "AngaMessageScroller",
+  },
+  {
+    manifest: messageItemManifest,
+    entry: "message-scroller/item-element.ts",
+    className: "AngaMessageItem",
+  },
 ];

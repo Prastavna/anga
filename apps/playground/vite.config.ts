@@ -19,6 +19,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(root, "index.html"),
+        chat: resolve(root, "chat.html"),
         docs: resolve(root, "docs/index.html"),
       },
     },

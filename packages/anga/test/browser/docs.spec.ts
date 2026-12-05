@@ -33,9 +33,11 @@ test("the Tailwind example reaches the shadow root", async ({ page }) => {
 
 test("new form primitives have reference pages", async ({ page }) => {
   const primitives = [
+    ["button", "anga-button"],
     ["textarea", "anga-textarea"],
     ["select", "anga-select"],
     ["checkbox", "anga-checkbox"],
+    ["checkbox-group", "anga-checkbox-group"],
     ["radio-group", "anga-radio-group"],
   ] as const;
 
@@ -46,6 +48,33 @@ test("new form primitives have reference pages", async ({ page }) => {
     await expect(page.getByRole("heading", { name: "Properties" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Accessibility" })).toBeVisible();
   }
+});
+
+test("the form guide validates, announces and focuses the summary", async ({ page }) => {
+  await page.goto("/docs/#/forms");
+
+  await expect(page.getByRole("heading", { name: "Forms & validation", level: 1 })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /ErrorSummary.*anga-error-summary/, level: 3 }),
+  ).toBeVisible();
+
+  const form = page.locator("form[data-demo-form]");
+  await form.getByRole("button", { name: "Save settings" }).click();
+
+  const alert = page.getByRole("alert");
+  await expect(alert).toContainText("Work email");
+  await expect(alert).toContainText("Topics");
+
+  // The host is the active element when focus lands inside its shadow root.
+  await expect
+    .poll(() => page.evaluate(() => document.activeElement?.localName))
+    .toBe("anga-error-summary");
+
+  // Activating an entry focuses the control that failed.
+  await alert.getByRole("button").first().click();
+  await expect
+    .poll(() => page.evaluate(() => document.activeElement?.localName))
+    .toBe("anga-input");
 });
 
 test("docs navigation routes between pages and groups subcomponents", async ({ page }) => {

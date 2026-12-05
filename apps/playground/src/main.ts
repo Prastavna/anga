@@ -52,6 +52,13 @@ plan.options = [
   { value: "lifetime", label: "Lifetime", description: "One payment", disabled: true },
 ];
 
+const topics = document.querySelector<HTMLElement & { options: Option[] }>("#topics")!;
+topics.options = [
+  { value: "product", label: "Product", description: "Release notes and changes." },
+  { value: "security", label: "Security", description: "Sign-in alerts and advisories." },
+  { value: "research", label: "Research", description: "Occasional user interviews." },
+];
+
 city.addEventListener("change", (event) => {
   const { value } = (event as CustomEvent<{ value: string }>).detail;
   const label = city.options.find((option) => option.value === value)?.label ?? value;

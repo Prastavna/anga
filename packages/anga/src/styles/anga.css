@@ -93,6 +93,7 @@
   --anga-color-accent: oklch(0.939 0.015 264.5);
   --anga-color-accent-fg: oklch(0.193 0.034 265.4);
   --anga-color-danger: oklch(0.695 0.197 16.8);
+  --anga-color-danger-fg: oklch(0.193 0.034 265.4);
   --anga-color-ring: oklch(0.669 0.084 268.4);
 
   --anga-color-gain: oklch(0.769 0.152 156.1);
@@ -119,6 +120,7 @@
     --anga-color-accent: oklch(0.939 0.015 264.5);
     --anga-color-accent-fg: oklch(0.193 0.034 265.4);
     --anga-color-danger: oklch(0.695 0.197 16.8);
+    --anga-color-danger-fg: oklch(0.193 0.034 265.4);
     --anga-color-ring: oklch(0.669 0.084 268.4);
 
     --anga-color-gain: oklch(0.769 0.152 156.1);

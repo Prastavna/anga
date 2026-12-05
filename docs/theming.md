@@ -60,10 +60,11 @@ tokens and carries a matching dark palette, so it demonstrates the full range:
 same components, different design language. Every preset still works with the
 Night edition and the market semantics.
 
-Funky's stylesheet themes the components only. The playground adds its own
-page-level chrome for that option — the dot grid, rotated stamp and hard-shadow
-buttons — with `[data-anga-style="funky"]` selectors in `app.css`. That is demo
-code, not part of the package; copy the idea if you want the page to join in.
+Funky's stylesheet themes the components, including the hard offset shadow on
+`anga-button` through `--anga-button-shadow`. The playground adds its own
+page-level chrome for that option — the dot grid, rotated stamp and page-level
+hard shadows — with `[data-anga-style="funky"]` selectors in `app.css`. That is
+demo code, not part of the package; copy the idea if you want the page to join in.
 
 ### Switching at runtime
 
@@ -124,19 +125,19 @@ That is the whole API. A design system is a CSS file plus one attribute.
 These are the stable knobs. Components read them with baked-in fallbacks, so the
 base stylesheet is optional, but the token names are the supported surface.
 
-| Group   | Tokens                                                                                        | Role                              |
-| ------- | --------------------------------------------------------------------------------------------- | --------------------------------- |
-| Type    | `--anga-font-family`, `--anga-font-heading`, `--anga-font-mono`                               | Prose, headings and figures.      |
-|         | `--anga-font-size-xs`, `-sm`, `-md`, `-lg`                                                    | 12 / 14 / 14 / 18px type scale.   |
-| Space   | `--anga-space-1` … `--anga-space-6`                                                           | Internal gaps and padding.        |
-| Shape   | `--anga-radius-sm`, `-md`, `-lg`, `-pill`, `--anga-border-width`                              | Corners, pills and border weight. |
-| Control | `--anga-control-height`, `-sm`, `-lg`, `--anga-control-padding`                               | h-9 / h-8 / h-10 scale.           |
-| Colour  | `--anga-color-fg`, `-fg-muted`, `--anga-color-bg`, `-bg-subtle`                               | Text and surfaces.                |
-|         | `--anga-color-border`, `-border-strong`, `--anga-color-track`, `--anga-color-switch-thumb`    | Rules, inputs and the switch.     |
-|         | `--anga-color-accent`, `-accent-fg`, `--anga-color-danger`, `-danger-fg`, `--anga-color-ring` | Actions, errors and focus.        |
-| Market  | `--anga-color-gain`, `-loss`, `-pending`, `-pending-fg`, `-carbon`                            | Figures, stamps and status.       |
-| Focus   | `--anga-focus-ring-width`, `-offset`, `-color`, `-danger`                                     | Ring treatment.                   |
-| Surface | `--anga-backdrop`, `--anga-shadow-popover`, `--anga-shadow-dialog`                            | Overlays and shadows.             |
+| Group   | Tokens                                                                                        | Role                                    |
+| ------- | --------------------------------------------------------------------------------------------- | --------------------------------------- |
+| Type    | `--anga-font-family`, `--anga-font-heading`, `--anga-font-mono`                               | Prose, headings and figures.            |
+|         | `--anga-font-size-xs`, `-sm`, `-md`, `-lg`                                                    | 12 / 14 / 14 / 18px type scale.         |
+| Space   | `--anga-space-1` … `--anga-space-6`                                                           | Internal gaps and padding.              |
+| Shape   | `--anga-radius-sm`, `-md`, `-lg`, `-pill`, `--anga-border-width`                              | Corners, pills and border weight.       |
+| Control | `--anga-control-height`, `-sm`, `-lg`, `--anga-control-padding`                               | h-9 / h-8 / h-10 scale.                 |
+| Colour  | `--anga-color-fg`, `-fg-muted`, `--anga-color-bg`, `-bg-subtle`                               | Text and surfaces.                      |
+|         | `--anga-color-border`, `-border-strong`, `--anga-color-track`, `--anga-color-switch-thumb`    | Rules, inputs and the switch.           |
+|         | `--anga-color-accent`, `-accent-fg`, `--anga-color-danger`, `-danger-fg`, `--anga-color-ring` | Actions, errors and focus.              |
+| Market  | `--anga-color-gain`, `-loss`, `-pending`, `-pending-fg`, `-carbon`                            | Figures, stamps and status.             |
+| Focus   | `--anga-focus-ring-width`, `-offset`, `-color`, `-danger`                                     | Ring treatment.                         |
+| Surface | `--anga-backdrop`, `--anga-shadow-popover`, `--anga-shadow-dialog`, `--anga-button-shadow`    | Overlays, shadows and the Funky button. |
 
 Components that need a one-off structural change expose `::part()`. Use tokens
 first; parts are an escape hatch, not the design system. Menus, tooltips, the

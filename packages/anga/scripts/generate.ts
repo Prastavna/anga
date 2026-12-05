@@ -51,8 +51,15 @@ function reactAdapter(entry: AdapterEntry): string {
   const reactEvents = manifest.events.filter((event) => event.react);
   const events = reactEvents
     .map((event) => {
-      const eventType = event.detail ? `CustomEvent<${event.detail}>` : "Event";
-      return `    ${event.react}: "${event.name}" as EventName<${eventType}>,`;
+      const eventType = event.native
+        ? (event.detail ?? "Event")
+        : event.detail
+          ? `CustomEvent<${event.detail}>`
+          : "Event";
+      const line = `    ${event.react}: "${event.name}" as EventName<${eventType}>,`;
+      // Keep generated output stable under the formatter's print width.
+      if (line.length <= 100) return line;
+      return `    ${event.react}: "${event.name}" as EventName<\n      ${eventType}\n    >,`;
     })
     .join("\n");
   const eventsBlock = events ? `  events: {\n${events}\n  },` : "  events: {},";
@@ -84,7 +91,10 @@ function vueAdapter(entry: AdapterEntry): string {
     })
     .join("\n");
   const propsBlock = props ? `  props: {\n${props}\n  },` : "  props: {},";
-  const events = manifest.events.map((event) => `"${event.name}"`).join(", ");
+  const events = manifest.events
+    .filter((event) => !event.native)
+    .map((event) => `"${event.name}"`)
+    .join(", ");
   const model = modelProp(manifest);
   const modelEventName = modelEvent(manifest);
   const modelLine =

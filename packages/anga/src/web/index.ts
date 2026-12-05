@@ -1,3 +1,4 @@
+export { AngaButton } from "./button/element.ts";
 export { AngaCombobox } from "./combobox/element.ts";
 export type { ComboboxOption } from "./combobox/element.ts";
 export { AngaDialog } from "./dialog/element.ts";
@@ -6,6 +7,8 @@ export { AngaTextarea } from "./textarea/element.ts";
 export { AngaSelect } from "./select/element.ts";
 export type { SelectOption } from "./select/element.ts";
 export { AngaCheckbox } from "./checkbox/element.ts";
+export { AngaCheckboxGroup } from "./checkbox-group/element.ts";
+export type { CheckboxGroupOption } from "./checkbox-group/element.ts";
 export { AngaRadioGroup } from "./radio-group/element.ts";
 export type { RadioOption } from "./radio-group/element.ts";
 export { AngaMenu } from "./menu/element.ts";
@@ -17,6 +20,14 @@ export { AngaTabs } from "./tabs/tabs-element.ts";
 export type { TabItem } from "./tabs/tabs-element.ts";
 export { AngaTabPanel } from "./tabs/panel-element.ts";
 export { AngaTooltip } from "./tooltip/element.ts";
+export { AngaErrorSummary, validateForm } from "./error-summary/element.ts";
+export type { FormError, FormValidation } from "./error-summary/element.ts";
+export {
+  AngaMessageScroller,
+  type MessageScrollerScrollState,
+  type MessageScrollerVisibility,
+} from "./message-scroller/element.ts";
+export { AngaMessageItem } from "./message-scroller/item-element.ts";
 export { manifests } from "../manifests.ts";
 export type { ComponentManifest } from "../core/manifest.ts";
 export { AngaElement } from "../core/base.ts";
