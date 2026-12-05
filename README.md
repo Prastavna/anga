@@ -35,10 +35,22 @@ pnpm version-packages   # apply the version bump and changelog
 pnpm release            # build and publish
 ```
 
-Push the changeset; the workflow opens (or updates) a **Version Packages** pull
-request. Merging it runs the release and publishes the package. Publishing in CI
-uses the workflow's `GITHUB_TOKEN` (`packages: write`), so there is no token
-secret to configure.
+Push the changeset; `.github/workflows/version.yml` opens (or updates) a
+**Version Packages** pull request. Merging it bumps the version and changelog on
+`main`, but does not publish.
+
+Publishing is tag-driven: create a `v*` tag on the merge commit and push it. The
+tag must match `packages/*/package.json`; `.github/workflows/release.yml` checks
+that, runs the suite and publishes to GitHub Packages.
+
+```sh
+git tag v0.2.0
+git push origin v0.2.0
+```
+
+A mismatched tag fails before anything is published. Publishing in CI uses the
+workflow's `GITHUB_TOKEN` (`packages: write`), so there is no token secret to
+configure.
 
 To publish from your machine instead, export a GitHub token with
 `write:packages` as `NODE_AUTH_TOKEN` and point npm at the registry once:

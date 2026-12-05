@@ -1,13 +1,23 @@
 name: Release
 
+# Publishes only when a release tag is pushed, e.g.:
+#
+#   git tag v0.2.0
+#   git push origin v0.2.0
+#
+# The tag must match the version in the published package's package.json.
 on:
   push:
-    branches: [main]
+    tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing release tag to publish (for example v0.2.0)"
+        required: true
+        type: string
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
   packages: write
 
 # One release at a time; never cancel a publish mid-flight.
@@ -18,13 +28,51 @@ concurrency:
 jobs:
   release:
     runs-on: ubuntu-latest
-    # Never publish from a manually dispatched side branch.
-    if: github.ref == 'refs/heads/main'
     steps:
+      - name: Resolve release tag
+        id: tag
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          tag="${INPUT_TAG:-${GITHUB_REF_NAME}}"
+          if ! printf '%s' "$tag" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$'; then
+            echo "::error::Release tag must look like v1.2.3, got: $tag"
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+
       - name: Checkout
         uses: actions/checkout@v7.0.1
         with:
+          ref: ${{ steps.tag.outputs.tag }}
           fetch-depth: 0
+
+      # Refuse to publish when the tag and the package version disagree.
+      - name: Verify tag matches package versions
+        env:
+          EXPECTED_VERSION: ${{ steps.tag.outputs.version }}
+        run: |
+          set -euo pipefail
+          expected="$EXPECTED_VERSION"
+          status=0
+          for manifest in packages/*/package.json; do
+            name=$(node -p "require('./$manifest').name")
+            version=$(node -p "require('./$manifest').version")
+            is_private=$(node -p "require('./$manifest').private === true")
+            if [ "$is_private" = "true" ]; then
+              echo "Skipping $name (private)"
+              continue
+            fi
+            if [ "$version" != "$expected" ]; then
+              echo "::error file=$manifest::$name is at $version, but tag is v$expected"
+              status=1
+            else
+              echo "$name@$version matches v$expected"
+            fi
+          done
+          exit "$status"
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v6.1.1
@@ -47,14 +95,7 @@ jobs:
       - name: Test
         run: pnpm test
 
-      # With pending changesets this opens/updates the "Version Packages" PR.
-      # With none, it publishes the versioned packages to GitHub Packages.
-      - name: Version or publish
-        uses: changesets/action@v2.1.2
-        with:
-          version-script: pnpm version-packages
-          publish-script: pnpm release
-          commit-message: "chore: version packages"
-          pr-title: "chore: version packages"
+      - name: Publish
+        run: pnpm release
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
