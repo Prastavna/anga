@@ -6,6 +6,7 @@ import { checkboxManifest } from "./web/checkbox/manifest.ts";
 import { checkboxGroupManifest } from "./web/checkbox-group/manifest.ts";
 import { comboboxManifest } from "./web/combobox/manifest.ts";
 import { dialogManifest } from "./web/dialog/manifest.ts";
+import { disclosureManifest } from "./web/disclosure/manifest.ts";
 import { errorSummaryManifest } from "./web/error-summary/manifest.ts";
 import { inputManifest } from "./web/input/manifest.ts";
 import { markerManifest } from "./web/marker/manifest.ts";
@@ -84,4 +85,5 @@ export const adapters: AdapterEntry[] = [
     className: "AngaPromptInput",
   },
   { manifest: attachmentManifest, entry: "attachment/element.ts", className: "AngaAttachment" },
+  { manifest: disclosureManifest, entry: "disclosure/element.ts", className: "AngaDisclosure" },
 ];

@@ -89,6 +89,7 @@ const fixture: Record<string, Record<string, unknown>> = {
     progress: 40,
     removable: true,
   },
+  "anga-disclosure": { summary: "Details", open: true, variant: "bordered" },
 };
 
 const modules = (

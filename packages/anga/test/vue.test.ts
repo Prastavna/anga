@@ -9,6 +9,7 @@ import {
   CheckboxGroup,
   Combobox,
   Dialog,
+  Disclosure,
   ErrorSummary,
   Input,
   Marker,
@@ -32,6 +33,7 @@ import type { AngaCheckbox } from "../src/web/checkbox/element.ts";
 import type { AngaCheckboxGroup } from "../src/web/checkbox-group/element.ts";
 import type { AngaCombobox } from "../src/web/combobox/element.ts";
 import type { AngaDialog } from "../src/web/dialog/element.ts";
+import type { AngaDisclosure } from "../src/web/disclosure/element.ts";
 import type { AngaErrorSummary } from "../src/web/error-summary/element.ts";
 import type { AngaInput } from "../src/web/input/element.ts";
 import type { AngaMenu } from "../src/web/menu/element.ts";
@@ -54,6 +56,7 @@ import {
   checkboxSpec,
   comboboxSpec,
   dialogSpec,
+  disclosureSpec,
   errorSummarySpec,
   inputSpec,
   markerSpec,
@@ -450,6 +453,12 @@ describe("vue adapters", () => {
   it("anga-attachment behaves per spec", async () => {
     await conform<AngaAttachment>(attachmentSpec, "anga-attachment", Attachment, {
       props: { name: "brief.pdf" },
+    });
+  });
+
+  it("anga-disclosure behaves per spec", async () => {
+    await conform<AngaDisclosure>(disclosureSpec, "anga-disclosure", Disclosure, {
+      props: { summary: "Details" },
     });
   });
 });

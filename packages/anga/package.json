@@ -146,6 +146,10 @@
       "types": "./dist/web-attachment.d.mts",
       "default": "./dist/web-attachment.mjs"
     },
+    "./web/disclosure": {
+      "types": "./dist/web-disclosure.d.mts",
+      "default": "./dist/web-disclosure.mjs"
+    },
     "./react": {
       "types": "./dist/react.d.mts",
       "default": "./dist/react.mjs"
@@ -254,6 +258,10 @@
       "types": "./dist/react-attachment.d.mts",
       "default": "./dist/react-attachment.mjs"
     },
+    "./react/disclosure": {
+      "types": "./dist/react-disclosure.d.mts",
+      "default": "./dist/react-disclosure.mjs"
+    },
     "./vue": {
       "types": "./dist/vue.d.mts",
       "default": "./dist/vue.mjs"
@@ -361,6 +369,10 @@
     "./vue/attachment": {
       "types": "./dist/vue-attachment.d.mts",
       "default": "./dist/vue-attachment.mjs"
+    },
+    "./vue/disclosure": {
+      "types": "./dist/vue-disclosure.d.mts",
+      "default": "./dist/vue-disclosure.mjs"
     },
     "./ssr": {
       "types": "./dist/ssr.d.mts",

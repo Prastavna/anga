@@ -6,6 +6,7 @@ import type { AngaCheckbox } from "../src/web/checkbox/element.ts";
 import type { AngaCheckboxGroup } from "../src/web/checkbox-group/element.ts";
 import type { AngaCombobox } from "../src/web/combobox/element.ts";
 import type { AngaDialog } from "../src/web/dialog/element.ts";
+import type { AngaDisclosure } from "../src/web/disclosure/element.ts";
 import type { AngaErrorSummary } from "../src/web/error-summary/element.ts";
 import type { AngaInput } from "../src/web/input/element.ts";
 import type { AngaMenu } from "../src/web/menu/element.ts";
@@ -1273,5 +1274,87 @@ export const promptInputSpec: Spec<AngaPromptInput> = {
     expect(shadow.querySelector<HTMLButtonElement>('[part~="attach"]')!.disabled).toBe(true);
     expect(shadow.querySelector<HTMLButtonElement>('[part~="button"]')!.disabled).toBe(true);
     el.disabled = false;
+  },
+};
+
+/* -------------------------------------------------------------------------- */
+/* Disclosure                                                                  */
+/* -------------------------------------------------------------------------- */
+
+export const disclosureSpec: Spec<AngaDisclosure> = {
+  name: "anga-disclosure",
+  async run(el, flush) {
+    el.summary = "Reasoning";
+    el.variant = "bordered";
+    await flush();
+
+    const shadow = shadowOf(el);
+    const details = shadow.querySelector<HTMLDetailsElement>("details");
+    const summary = shadow.querySelector<HTMLElement>("summary");
+    expect(details).toBeTruthy();
+    expect(summary).toBeTruthy();
+    expect(el.hasAttribute("open")).toBe(false);
+    expect(details!.open).toBe(false);
+    expect(shadow.querySelector('[part~="label"]')?.textContent).toContain("Reasoning");
+    expect(shadow.querySelector('[part~="icon"]')).toBeTruthy();
+    expect(shadow.querySelector('[part~="content"]')).toBeTruthy();
+
+    const changes: Array<{ open: boolean }> = [];
+    el.addEventListener("change", (event) =>
+      changes.push((event as unknown as CustomEvent<{ open: boolean }>).detail),
+    );
+
+    // A reader toggle arrives through the native toggle event.
+    details!.open = true;
+    details!.dispatchEvent(new Event("toggle"));
+    await flush();
+    expect(el.open).toBe(true);
+    expect(el.hasAttribute("open")).toBe(true);
+    expect(changes.at(-1)).toEqual({ open: true });
+
+    details!.open = false;
+    details!.dispatchEvent(new Event("toggle"));
+    await flush();
+    expect(el.open).toBe(false);
+    expect(changes.at(-1)).toEqual({ open: false });
+
+    // Programmatic open changes do not emit change.
+    const before = changes.length;
+    el.open = true;
+    await flush();
+    details!.dispatchEvent(new Event("toggle"));
+    await flush();
+    expect(changes).toHaveLength(before);
+
+    // Disabled leaves the tab order and blocks both activation paths.
+    el.disabled = true;
+    await flush();
+    expect(summary!.getAttribute("aria-disabled")).toBe("true");
+    expect(summary!.getAttribute("tabindex")).toBe("-1");
+    const click = new MouseEvent("click", { bubbles: true, cancelable: true, composed: true });
+    summary!.dispatchEvent(click);
+    expect(click.defaultPrevented).toBe(true);
+    const enter = new KeyboardEvent("keydown", {
+      key: "Enter",
+      bubbles: true,
+      cancelable: true,
+      composed: true,
+    });
+    summary!.dispatchEvent(enter);
+    expect(enter.defaultPrevented).toBe(true);
+
+    el.disabled = false;
+    await flush();
+    expect(summary!.hasAttribute("aria-disabled")).toBe(false);
+    expect(summary!.hasAttribute("tabindex")).toBe(false);
+
+    // A summary slot replaces the prop text.
+    const custom = document.createElement("strong");
+    custom.slot = "summary";
+    custom.textContent = "Custom trigger";
+    el.append(custom);
+    await flush();
+    expect(el.querySelector('[slot="summary"]')?.textContent).toBe("Custom trigger");
+    expect(shadow.querySelector('[part~="label"]')?.textContent).not.toContain("Reasoning");
   },
 };

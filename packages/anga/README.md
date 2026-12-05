@@ -225,6 +225,7 @@ non-empty, and activating an entry focuses the control that failed.
 | `<anga-spinner>`                                             | `Spinner`                             | stable       |
 | `<anga-prompt-input>`                                        | `PromptInput`                         | experimental |
 | `<anga-attachment>`                                          | `Attachment`                          | experimental |
+| `<anga-disclosure>`                                          | `Disclosure`                          | experimental |
 
 Every component's manifest (props, events, slots, parts, tokens, keyboard map)
 is exported from `@prastavna/anga/web` as `manifests`. The generator reads the

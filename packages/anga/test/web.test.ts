@@ -7,6 +7,7 @@ import type { AngaCheckbox } from "../src/web/checkbox/element.ts";
 import type { AngaCheckboxGroup } from "../src/web/checkbox-group/element.ts";
 import type { AngaCombobox } from "../src/web/combobox/element.ts";
 import type { AngaDialog } from "../src/web/dialog/element.ts";
+import type { AngaDisclosure } from "../src/web/disclosure/element.ts";
 import type { AngaErrorSummary } from "../src/web/error-summary/element.ts";
 import type { AngaInput } from "../src/web/input/element.ts";
 import type { AngaMenu } from "../src/web/menu/element.ts";
@@ -29,6 +30,7 @@ import {
   checkboxSpec,
   comboboxSpec,
   dialogSpec,
+  disclosureSpec,
   errorSummarySpec,
   inputSpec,
   markerSpec,
@@ -267,5 +269,11 @@ describe("web components", () => {
     const host = await mount(`<anga-attachment name="brief.pdf"></anga-attachment>`);
     const el = host.querySelector("anga-attachment") as AngaAttachment;
     await attachmentSpec.run(el, () => settle(host));
+  });
+
+  it("anga-disclosure behaves per spec", async () => {
+    const host = await mount(`<anga-disclosure summary="Details"></anga-disclosure>`);
+    const el = host.querySelector("anga-disclosure") as AngaDisclosure;
+    await disclosureSpec.run(el, () => settle(host));
   });
 });

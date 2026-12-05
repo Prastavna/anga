@@ -267,6 +267,23 @@ const cases: Case[] = [
     ],
   },
   {
+    tag: "anga-disclosure",
+    template: html`<anga-disclosure summary="Reasoning" open variant="bordered">
+      <p>Compared three cohorts.</p>
+    </anga-disclosure>`,
+    contains: [
+      'part="root"',
+      "<details",
+      'part="trigger"',
+      'part="icon"',
+      'part="label"',
+      'part="content"',
+      "Reasoning",
+      "Compared three cohorts.",
+      "open",
+    ],
+  },
+  {
     tag: "anga-tab",
     template: html`<anga-tab panel="one">One</anga-tab>`,
     contains: ['role="tab"', "One"],

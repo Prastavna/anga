@@ -1141,6 +1141,131 @@ const digest = ref(false);
     },
   },
   {
+    slug: "disclosure",
+    title: "Disclosure",
+    lede: "A native collapsible section for reasoning steps, trace details and advanced settings.",
+    intro: [
+      "`anga-disclosure` is a native `<details>` with a native `<summary>` trigger. The platform owns the expanded state, Enter/Space activation and hiding the content, so there is no custom keyboard code to drift.",
+      "The element adds a controlled `open` prop, a `change` event, a disabled guard and two house variants. Content stays in the light DOM, which keeps links, code and nested disclosures ordinary.",
+    ],
+    manifests: ["anga-disclosure"],
+    demo: `<div class="docs-demo__grid" id="docs-disclosure">
+  <anga-disclosure id="demo-disclosure" summary="Reasoning" variant="bordered">
+    <p>Compared three cohorts and kept the fourth for a follow-up.</p>
+    <anga-disclosure summary="Show the query" variant="plain">
+      <p><code>cohort = template-first, blank-workspace, skip-invite</code></p>
+    </anga-disclosure>
+  </anga-disclosure>
+
+  <anga-disclosure summary="Advanced settings" variant="bordered">
+    <p>Changes apply immediately. Disable the section to lock it while saving.</p>
+  </anga-disclosure>
+
+  <output id="demo-disclosure-status" class="docs-demo__status" aria-live="polite"></output>
+</div>`,
+    setup: (root) => {
+      const report = statusFor(root, "#demo-disclosure-status");
+      for (const disclosure of root.querySelectorAll("anga-disclosure")) {
+        disclosure.addEventListener("change", (event) => {
+          if (event.target !== disclosure) return;
+          const { open } = (event as unknown as CustomEvent<{ open: boolean }>).detail;
+          const name = disclosure.getAttribute("summary") || "Section";
+          report(`${name} ${open ? "opened" : "closed"}.`);
+        });
+      }
+    },
+    examples: [
+      {
+        framework: "Vanilla",
+        language: "html",
+        code: `<anga-disclosure summary="Reasoning" variant="bordered">
+  <p>Compared three cohorts and kept the fourth for a follow-up.</p>
+
+  <anga-disclosure summary="Show the query">
+    <p><code>cohort = template-first, blank-workspace, skip-invite</code></p>
+  </anga-disclosure>
+</anga-disclosure>`,
+      },
+      {
+        framework: "React",
+        language: "tsx",
+        code: `import { useState } from "react";
+import { Disclosure } from "@prastavna/anga/react/disclosure";
+
+export function Reasoning() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Disclosure
+      summary="Reasoning"
+      variant="bordered"
+      open={open}
+      onChange={(event) => setOpen(event.detail.open)}
+    >
+      <p>Compared three cohorts and kept the fourth for a follow-up.</p>
+    </Disclosure>
+  );
+}`,
+      },
+      {
+        framework: "Vue",
+        language: "vue",
+        code: `<script setup lang="ts">
+import { ref } from "vue";
+import { Disclosure } from "@prastavna/anga/vue/disclosure";
+
+const open = ref(false);
+</script>
+
+<template>
+  <Disclosure
+    summary="Reasoning"
+    variant="bordered"
+    :open="open"
+    @change="open = $event.open"
+  >
+    <p>Compared three cohorts and kept the fourth for a follow-up.</p>
+  </Disclosure>
+</template>`,
+      },
+    ],
+    notes: [
+      {
+        title: "Native details, native keyboard",
+        body: "The trigger is a real summary element, so Enter and Space toggle, Tab focuses it and the browser hides collapsed content. `aria-expanded` comes from the platform.",
+      },
+      {
+        title: "Controlled open",
+        body: "`change` fires for reader toggles only. Setting `open` from the app updates the section without echoing a second change, which keeps a React or Vue controlled value from fighting the element.",
+      },
+      {
+        title: "Disabled is a user guard",
+        body: "`disabled` removes the trigger from the tab order, sets `aria-disabled` and blocks pointer and keyboard activation. The app can still set `open` programmatically.",
+      },
+      {
+        title: "No height animation",
+        body: "The content is hidden by the browser rather than animated. That keeps measurements stable for the message scroller and respects reduced motion without a special case.",
+      },
+    ],
+    tailwind: {
+      demo: `<anga-disclosure
+  summary="Tailwind disclosure"
+  variant="bordered"
+  class="[--anga-color-border:oklch(0.7_0.1_250)] [--anga-radius-md:0.75rem] [&::part(trigger)]:tracking-wide"
+>
+  <p>The border and radius are tokens; the trigger reaches through a part.</p>
+</anga-disclosure>`,
+      code: `<anga-disclosure
+  summary="Tailwind disclosure"
+  variant="bordered"
+  class="[--anga-color-border:oklch(0.7_0.1_250)] [--anga-radius-md:0.75rem] [&::part(trigger)]:tracking-wide"
+>
+  <p>The border and radius are tokens; the trigger reaches through a part.</p>
+</anga-disclosure>`,
+      note: "`--anga-color-border` and `--anga-radius-md` cross the shadow boundary; `::part(trigger)` styles the summary.",
+    },
+  },
+  {
     slug: "combobox",
     title: "Combobox",
     lede: "A text input with a filtered listbox, keyboard-first and form-associated.",

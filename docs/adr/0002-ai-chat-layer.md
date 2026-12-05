@@ -331,3 +331,24 @@ The conversation layer is complete:
 Next: `trace` + `trace-item` and `code-block`, after the supporting disclosure,
 popover and progress primitives. Everything else stays a documented
 composition for now.
+
+## Update — disclosure primitive (2026-12-06)
+
+The first supporting primitive landed:
+
+- `anga-disclosure` wraps a native `<details>` and `<summary>`. The platform
+  owns the expanded state, Enter/Space activation and hiding the content, so
+  there is no custom keyboard contract to maintain.
+- `open` is controlled and reflected. `change` fires only for reader toggles;
+  a programmatic update does not echo back, which keeps React and Vue
+  controlled values stable.
+- `summary` covers the common label and a `summary` slot replaces it for custom
+  trigger markup. `disabled` removes the trigger from the tab order, sets
+  `aria-disabled` and blocks both pointer and keyboard activation.
+- `plain` and `bordered` variants use the house tokens, and the chevron rotates
+  without animating height. The element therefore stays cheap inside a
+  transcript and respects reduced motion.
+- Web, React and Vue conformance, the SSR gate and Playwright cover the native
+  toggle, the controlled-open behaviour, the disabled guard and the slot.
+
+Next: `progress` and `popover`, then `trace` + `trace-item` and `code-block`.
