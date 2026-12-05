@@ -28,6 +28,8 @@ import type { AngaTabPanel } from "../src/web/tabs/panel-element.ts";
 import type { AngaTabs } from "../src/web/tabs/tabs-element.ts";
 import type { AngaTextarea } from "../src/web/textarea/element.ts";
 import type { AngaTooltip } from "../src/web/tooltip/element.ts";
+import type { AngaTrace } from "../src/web/trace/element.ts";
+import type { AngaTraceItem } from "../src/web/trace-item/element.ts";
 
 export type Flush = () => Promise<void>;
 
@@ -1587,5 +1589,103 @@ export const codeBlockSpec: Spec<AngaCodeBlock> = {
     await flush();
     expect(shadow.querySelector('[part~="copy"]')).toBeNull();
     expect(el.hasAttribute("wrap")).toBe(true);
+  },
+};
+
+/* -------------------------------------------------------------------------- */
+/* Trace                                                                       */
+/* -------------------------------------------------------------------------- */
+
+export const traceSpec: Spec<AngaTrace> = {
+  name: "anga-trace",
+  async run(el, flush) {
+    el.label = "Agent trace";
+    await flush();
+
+    const shadow = shadowOf(el);
+    const list = shadow.querySelector('[part~="list"]');
+    expect(list).toBeTruthy();
+    expect(list!.getAttribute("role")).toBe("list");
+    expect(list!.getAttribute("aria-label")).toBe("Agent trace");
+    expect(shadow.querySelector("slot")).toBeTruthy();
+
+    el.label = "";
+    await flush();
+    expect(list!.getAttribute("aria-label")).toBe("Agent trace");
+  },
+};
+
+export const traceItemSpec: Spec<AngaTraceItem> = {
+  name: "anga-trace-item",
+  async run(el, flush) {
+    el.title = "Search";
+    el.status = "running";
+    el.duration = "1.2s";
+    el.collapsible = true;
+    el.open = false;
+    await flush();
+
+    const shadow = shadowOf(el);
+    const row = shadow.querySelector('[part~="item"]');
+    const status = shadow.querySelector('[part~="status"]');
+    const disclosure = shadow.querySelector<AngaDisclosure>("anga-disclosure");
+    expect(row).toBeTruthy();
+    expect(row!.textContent).toContain("Search");
+    expect(row!.textContent).toContain("1.2s");
+    expect(status!.textContent).toContain("Running");
+    expect(disclosure).toBeTruthy();
+    expect(disclosure!.open).toBe(false);
+    expect(el.getAttribute("role")).toBe("listitem");
+
+    // The inner disclosure forwards a reader toggle.
+    const changes: Array<{ open: boolean }> = [];
+    el.addEventListener("change", (event) =>
+      changes.push((event as unknown as CustomEvent<{ open: boolean }>).detail),
+    );
+    disclosure!.dispatchEvent(
+      new CustomEvent("change", {
+        detail: { open: true },
+        bubbles: true,
+        composed: true,
+      }),
+    );
+    await flush();
+    expect(el.open).toBe(true);
+    expect(el.hasAttribute("open")).toBe(true);
+    expect(changes.at(-1)).toEqual({ open: true });
+
+    // Programmatic open updates the disclosure without echoing change.
+    const before = changes.length;
+    el.open = false;
+    await flush();
+    expect(disclosure!.open).toBe(false);
+    expect(changes).toHaveLength(before);
+
+    // Status words follow the prop.
+    el.status = "error";
+    await flush();
+    expect(status!.textContent).toContain("Error");
+    el.status = "done";
+    await flush();
+    expect(status!.textContent).toContain("Done");
+    el.status = "pending";
+    await flush();
+    expect(status!.textContent).toContain("Pending");
+
+    // A title slot replaces the title prop.
+    const custom = document.createElement("strong");
+    custom.slot = "title";
+    custom.textContent = "Custom step";
+    el.append(custom);
+    await flush();
+    expect(el.querySelector('[slot="title"]')?.textContent).toBe("Custom step");
+    expect(shadow.querySelector('[part~="title"]')?.textContent).not.toContain("Search");
+
+    // A static row keeps the content part but drops the disclosure.
+    el.collapsible = false;
+    await flush();
+    expect(shadow.querySelector("anga-disclosure")).toBeNull();
+    expect(shadow.querySelector('[part~="content"]')).toBeTruthy();
+    expect(shadow.querySelector('[part~="content"]')!.hasAttribute("hidden")).toBe(true);
   },
 };

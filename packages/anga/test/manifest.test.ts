@@ -93,6 +93,8 @@ const fixture: Record<string, Record<string, unknown>> = {
   "anga-progress": { label: "Uploading", value: 25, max: 50, showValue: true },
   "anga-popover": { label: "Citation", panelRole: "dialog" },
   "anga-code-block": { code: "const answer = 42;", language: "ts", filename: "answer.ts" },
+  "anga-trace": { label: "Agent trace" },
+  "anga-trace-item": { title: "Search", status: "running", duration: "1.2s" },
 };
 
 const modules = (

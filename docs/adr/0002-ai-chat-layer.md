@@ -403,3 +403,22 @@ The read-side primitives are complete:
 
 Next: `trace` + `trace-item`, then `anga-trace` compositions on top of
 `disclosure`, `progress` and `marker`.
+
+## Update — trace composition (2026-12-06)
+
+The trace landed as the first agentic composition:
+
+- `anga-trace` is the labelled list; `anga-trace-item` is one step with a
+  status, title, duration and optional detail.
+- Collapsible items reuse `anga-disclosure`, so the toggle keeps the native
+  summary keyboard and `aria-expanded`. The item stops the inner change event
+  and re-emits one `change`, so consumers do not see the same toggle twice.
+- Status is a decorative icon plus a visually hidden word. Running uses the
+  shared spinner; pending, done and error have their own marks.
+- `collapsible=false` renders a static row for a step with no detail, and the
+  `title` slot covers custom titles.
+- Web, React and Vue conformance, SSR and Playwright cover the list semantics,
+  status words, the composed toggle and the static row.
+
+Next: Reasoning, Tool, Plan, Sources and the remaining agentic patterns as
+documented compositions of the primitives, not new elements.

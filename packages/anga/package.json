@@ -162,6 +162,14 @@
       "types": "./dist/web-code-block.d.mts",
       "default": "./dist/web-code-block.mjs"
     },
+    "./web/trace": {
+      "types": "./dist/web-trace.d.mts",
+      "default": "./dist/web-trace.mjs"
+    },
+    "./web/trace-item": {
+      "types": "./dist/web-trace-item.d.mts",
+      "default": "./dist/web-trace-item.mjs"
+    },
     "./react": {
       "types": "./dist/react.d.mts",
       "default": "./dist/react.mjs"
@@ -286,6 +294,14 @@
       "types": "./dist/react-code-block.d.mts",
       "default": "./dist/react-code-block.mjs"
     },
+    "./react/trace": {
+      "types": "./dist/react-trace.d.mts",
+      "default": "./dist/react-trace.mjs"
+    },
+    "./react/trace-item": {
+      "types": "./dist/react-trace-item.d.mts",
+      "default": "./dist/react-trace-item.mjs"
+    },
     "./vue": {
       "types": "./dist/vue.d.mts",
       "default": "./dist/vue.mjs"
@@ -409,6 +425,14 @@
     "./vue/code-block": {
       "types": "./dist/vue-code-block.d.mts",
       "default": "./dist/vue-code-block.mjs"
+    },
+    "./vue/trace": {
+      "types": "./dist/vue-trace.d.mts",
+      "default": "./dist/vue-trace.mjs"
+    },
+    "./vue/trace-item": {
+      "types": "./dist/vue-trace-item.d.mts",
+      "default": "./dist/vue-trace-item.mjs"
     },
     "./ssr": {
       "types": "./dist/ssr.d.mts",

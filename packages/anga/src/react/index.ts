@@ -30,3 +30,5 @@ export { Disclosure } from "./disclosure.ts";
 export { Progress } from "./progress.ts";
 export { Popover } from "./popover.ts";
 export { CodeBlock } from "./code-block.ts";
+export { Trace } from "./trace.ts";
+export { TraceItem } from "./trace-item.ts";

@@ -25,6 +25,8 @@ import type { AngaSwitch } from "../src/web/switch/element.ts";
 import type { AngaTabs } from "../src/web/tabs/tabs-element.ts";
 import type { AngaTextarea } from "../src/web/textarea/element.ts";
 import type { AngaTooltip } from "../src/web/tooltip/element.ts";
+import type { AngaTrace } from "../src/web/trace/element.ts";
+import type { AngaTraceItem } from "../src/web/trace-item/element.ts";
 import {
   attachmentSpec,
   buttonSpec,
@@ -52,6 +54,8 @@ import {
   tabsSpec,
   textareaSpec,
   tooltipSpec,
+  traceItemSpec,
+  traceSpec,
 } from "./specs.ts";
 
 const tick = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
@@ -304,5 +308,23 @@ describe("web components", () => {
     const host = await mount(`<anga-code-block></anga-code-block>`);
     const el = host.querySelector("anga-code-block") as AngaCodeBlock;
     await codeBlockSpec.run(el, () => settle(host));
+  });
+
+  it("anga-trace behaves per spec", async () => {
+    const host = await mount(`
+      <anga-trace label="Agent trace">
+        <anga-trace-item title="Search" status="running" duration="1.2s">Read three files</anga-trace-item>
+      </anga-trace>
+    `);
+    const el = host.querySelector("anga-trace") as AngaTrace;
+    await traceSpec.run(el, () => settle(host));
+  });
+
+  it("anga-trace-item behaves per spec", async () => {
+    const host = await mount(`
+      <anga-trace-item title="Search" status="running" duration="1.2s">Read three files</anga-trace-item>
+    `);
+    const el = host.querySelector("anga-trace-item") as AngaTraceItem;
+    await traceItemSpec.run(el, () => settle(host));
   });
 });

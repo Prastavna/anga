@@ -38,6 +38,8 @@ export { AngaDisclosure } from "./disclosure/element.ts";
 export { AngaProgress } from "./progress/element.ts";
 export { AngaPopover } from "./popover/element.ts";
 export { AngaCodeBlock } from "./code-block/element.ts";
+export { AngaTrace } from "./trace/element.ts";
+export { AngaTraceItem } from "./trace-item/element.ts";
 export { manifests } from "../manifests.ts";
 export type { ComponentManifest } from "../core/manifest.ts";
 export { AngaElement } from "../core/base.ts";

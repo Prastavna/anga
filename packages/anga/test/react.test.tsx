@@ -31,6 +31,8 @@ import {
   Tabs,
   Textarea,
   Tooltip,
+  Trace,
+  TraceItem,
 } from "../src/react/index.ts";
 import type { AngaAttachment } from "../src/web/attachment/element.ts";
 import type { AngaButton } from "../src/web/button/element.ts";
@@ -55,6 +57,8 @@ import type { AngaSelect } from "../src/web/select/element.ts";
 import type { AngaSpinner } from "../src/web/spinner/element.ts";
 import type { AngaTextarea } from "../src/web/textarea/element.ts";
 import type { AngaTooltip } from "../src/web/tooltip/element.ts";
+import type { AngaTrace } from "../src/web/trace/element.ts";
+import type { AngaTraceItem } from "../src/web/trace-item/element.ts";
 import {
   attachmentSpec,
   buttonSpec,
@@ -82,6 +86,8 @@ import {
   tabsSpec,
   textareaSpec,
   tooltipSpec,
+  traceItemSpec,
+  traceSpec,
   type Flush,
   type Spec,
 } from "./specs.ts";
@@ -389,5 +395,27 @@ describe("react adapters", () => {
 
   it("anga-code-block behaves per spec", async () => {
     await conform<AngaCodeBlock>(codeBlockSpec, "anga-code-block", <CodeBlock />);
+  });
+
+  it("anga-trace behaves per spec", async () => {
+    await conform<AngaTrace>(
+      traceSpec,
+      "anga-trace",
+      <Trace label="Agent trace">
+        <TraceItem title="Search" status="running" duration="1.2s">
+          Read three files
+        </TraceItem>
+      </Trace>,
+    );
+  });
+
+  it("anga-trace-item behaves per spec", async () => {
+    await conform<AngaTraceItem>(
+      traceItemSpec,
+      "anga-trace-item",
+      <TraceItem title="Search" status="running" duration="1.2s">
+        Read three files
+      </TraceItem>,
+    );
   });
 });

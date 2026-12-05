@@ -24,6 +24,8 @@ import { switchManifest } from "./web/switch/manifest.ts";
 import { tabManifest, tabPanelManifest, tabsManifest } from "./web/tabs/manifest.ts";
 import { textareaManifest } from "./web/textarea/manifest.ts";
 import { tooltipManifest } from "./web/tooltip/manifest.ts";
+import { traceManifest } from "./web/trace/manifest.ts";
+import { traceItemManifest } from "./web/trace-item/manifest.ts";
 
 export interface AdapterEntry {
   manifest: ComponentManifest;
@@ -92,4 +94,6 @@ export const adapters: AdapterEntry[] = [
   { manifest: progressManifest, entry: "progress/element.ts", className: "AngaProgress" },
   { manifest: popoverManifest, entry: "popover/element.ts", className: "AngaPopover" },
   { manifest: codeBlockManifest, entry: "code-block/element.ts", className: "AngaCodeBlock" },
+  { manifest: traceManifest, entry: "trace/element.ts", className: "AngaTrace" },
+  { manifest: traceItemManifest, entry: "trace-item/element.ts", className: "AngaTraceItem" },
 ];

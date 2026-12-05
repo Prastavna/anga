@@ -229,6 +229,7 @@ non-empty, and activating an entry focuses the control that failed.
 | `<anga-progress>`                                            | `Progress`                            | experimental |
 | `<anga-popover>`                                             | `Popover`                             | experimental |
 | `<anga-code-block>`                                          | `CodeBlock`                           | experimental |
+| `<anga-trace>` / `<anga-trace-item>`                         | `Trace` / `TraceItem`                 | experimental |
 
 Every component's manifest (props, events, slots, parts, tokens, keyboard map)
 is exported from `@prastavna/anga/web` as `manifests`. The generator reads the

@@ -28,6 +28,8 @@ import {
   Tabs,
   Textarea,
   Tooltip,
+  Trace,
+  TraceItem,
 } from "../src/vue/index.ts";
 import type { AngaAttachment } from "../src/web/attachment/element.ts";
 import type { AngaButton } from "../src/web/button/element.ts";
@@ -54,6 +56,8 @@ import type { AngaSwitch } from "../src/web/switch/element.ts";
 import type { AngaTabs } from "../src/web/tabs/tabs-element.ts";
 import type { AngaTextarea } from "../src/web/textarea/element.ts";
 import type { AngaTooltip } from "../src/web/tooltip/element.ts";
+import type { AngaTrace } from "../src/web/trace/element.ts";
+import type { AngaTraceItem } from "../src/web/trace-item/element.ts";
 import {
   attachmentSpec,
   buttonSpec,
@@ -81,6 +85,8 @@ import {
   tabsSpec,
   textareaSpec,
   tooltipSpec,
+  traceItemSpec,
+  traceSpec,
   type Flush,
   type Spec,
 } from "./specs.ts";
@@ -489,5 +495,26 @@ describe("vue adapters", () => {
 
   it("anga-code-block behaves per spec", async () => {
     await conform<AngaCodeBlock>(codeBlockSpec, "anga-code-block", CodeBlock, {});
+  });
+
+  it("anga-trace behaves per spec", async () => {
+    await conform<AngaTrace>(traceSpec, "anga-trace", Trace, {
+      props: { label: "Agent trace" },
+      slots: {
+        default: () =>
+          h(
+            TraceItem,
+            { title: "Search", status: "running", duration: "1.2s" },
+            () => "Read three files",
+          ),
+      },
+    });
+  });
+
+  it("anga-trace-item behaves per spec", async () => {
+    await conform<AngaTraceItem>(traceItemSpec, "anga-trace-item", TraceItem, {
+      props: { title: "Search", status: "running", duration: "1.2s" },
+      slots: { default: () => "Read three files" },
+    });
   });
 });

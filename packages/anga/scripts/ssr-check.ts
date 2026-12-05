@@ -342,6 +342,39 @@ const cases: Case[] = [
     ],
   },
   {
+    tag: "anga-trace",
+    template: html`<anga-trace label="Agent trace">
+      <anga-trace-item title="Search" status="running" duration="1.2s"
+        >Read three files</anga-trace-item
+      >
+    </anga-trace>`,
+    contains: [
+      'part="list"',
+      'role="list"',
+      'aria-label="Agent trace"',
+      'part="item"',
+      "Search",
+      "1.2s",
+      "Read three files",
+    ],
+  },
+  {
+    tag: "anga-trace-item",
+    template: html`<anga-trace-item title="Search" status="running" duration="1.2s"
+      >Read three files</anga-trace-item
+    >`,
+    contains: [
+      'part="item"',
+      'part="status"',
+      'part="title"',
+      'part="duration"',
+      'part="content"',
+      "Search",
+      "1.2s",
+      "Read three files",
+    ],
+  },
+  {
     tag: "anga-tab",
     template: html`<anga-tab panel="one">One</anga-tab>`,
     contains: ['role="tab"', "One"],

@@ -1644,6 +1644,151 @@ const code = "const answer = 42;\\nconsole.log(answer);";
     },
   },
   {
+    slug: "trace",
+    title: "Trace",
+    lede: "A list of agent steps with status, duration and an expandable detail for each step.",
+    intro: [
+      "A trace is a composition, not a new interaction model. `anga-trace` is the labelled list; `anga-trace-item` is one step, and its detail is an `anga-disclosure` when the step is collapsible.",
+      "Status is a small icon plus a visually hidden word: pending, running, done or error. Running uses the same spinner as the rest of the library. Use `collapsible=false` for a step that has no detail.",
+    ],
+    manifests: ["anga-trace", "anga-trace-item"],
+    demo: `<div class="docs-demo__grid" id="docs-trace">
+  <anga-trace id="demo-trace" label="Agent trace">
+    <anga-trace-item title="Search the workspace" status="done" duration="0.8s">
+      <p>Matched three files in the onboarding folder.</p>
+    </anga-trace-item>
+
+    <anga-trace-item title="Read onboarding notes" status="running" duration="1.2s" open>
+      <p>Reading the notes and keeping the last visible row steady.</p>
+    </anga-trace-item>
+
+    <anga-trace-item title="Compare cohorts" status="pending">
+      <p>Waiting for the previous step to finish.</p>
+    </anga-trace-item>
+
+    <anga-trace-item title="Query the warehouse" status="error" duration="0.3s">
+      <p>The warehouse timed out. Retry after the next scheduled run.</p>
+    </anga-trace-item>
+  </anga-trace>
+
+  <output id="demo-trace-status" class="docs-demo__status" aria-live="polite"></output>
+</div>`,
+    setup: (root) => {
+      const report = statusFor(root, "#demo-trace-status");
+      for (const item of root.querySelectorAll("anga-trace-item")) {
+        item.addEventListener("change", (event) => {
+          if (event.target !== item) return;
+          const { open } = (event as unknown as CustomEvent<{ open: boolean }>).detail;
+          const title = item.getAttribute("title") || "Step";
+          report(`${title} ${open ? "opened" : "closed"}.`);
+        });
+      }
+    },
+    examples: [
+      {
+        framework: "Vanilla",
+        language: "html",
+        code: `<anga-trace label="Agent trace">
+  <anga-trace-item title="Search the workspace" status="done" duration="0.8s">
+    <p>Matched three files in the onboarding folder.</p>
+  </anga-trace-item>
+
+  <anga-trace-item title="Read onboarding notes" status="running" duration="1.2s">
+    <p>Reading the notes and keeping the last visible row steady.</p>
+  </anga-trace-item>
+
+  <anga-trace-item id="static-step" title="Compare cohorts" status="pending"></anga-trace-item>
+
+<script>
+  // A boolean attribute cannot express false; use the property.
+  document.querySelector("#static-step").collapsible = false;
+</script>
+</anga-trace>`,
+      },
+      {
+        framework: "React",
+        language: "tsx",
+        code: `import { Trace } from "@prastavna/anga/react/trace";
+import { TraceItem } from "@prastavna/anga/react/trace-item";
+
+export function AgentTrace() {
+  return (
+    <Trace label="Agent trace">
+      <TraceItem title="Search the workspace" status="done" duration="0.8s">
+        <p>Matched three files in the onboarding folder.</p>
+      </TraceItem>
+      <TraceItem title="Read onboarding notes" status="running" duration="1.2s" open>
+        <p>Reading the notes.</p>
+      </TraceItem>
+      <TraceItem title="Compare cohorts" status="pending" collapsible={false} />
+    </Trace>
+  );
+}`,
+      },
+      {
+        framework: "Vue",
+        language: "vue",
+        code: `<script setup lang="ts">
+import { Trace } from "@prastavna/anga/vue/trace";
+import { TraceItem } from "@prastavna/anga/vue/trace-item";
+</script>
+
+<template>
+  <Trace label="Agent trace">
+    <TraceItem title="Search the workspace" status="done" duration="0.8s">
+      <p>Matched three files in the onboarding folder.</p>
+    </TraceItem>
+    <TraceItem title="Read onboarding notes" status="running" duration="1.2s" open>
+      <p>Reading the notes.</p>
+    </TraceItem>
+    <TraceItem title="Compare cohorts" status="pending" :collapsible="false" />
+  </Trace>
+</template>`,
+      },
+    ],
+    notes: [
+      {
+        title: "A composition, not a new widget",
+        body: "The trace is a `role=list`; each item is a `role=listitem`. When a step is collapsible, the item uses `anga-disclosure`, so the toggle keeps the native summary keyboard and expanded state.",
+      },
+      {
+        title: "Status is announced",
+        body: "The icon is decorative. A visually hidden word (Pending, Running, Done, Error) sits in the row, so screen readers hear the state without relying on colour.",
+      },
+      {
+        title: "Static steps",
+        body: "Set the `collapsible` property to `false` when a step has no detail. A boolean attribute cannot express false, so in vanilla HTML set `el.collapsible = false`; React and Vue bind the property directly. The row stays in the list but is not a button, and the detail slot is not shown.",
+      },
+      {
+        title: "Custom titles",
+        body: "The `title` slot replaces the title prop. Use it for a link, a code span or a nested badge; the status and duration stay in the row.",
+      },
+    ],
+    tailwind: {
+      demo: `<anga-trace label="Tailwind trace" class="[--anga-trace-gap:0.75rem]">
+  <anga-trace-item
+    title="Search the workspace"
+    status="done"
+    duration="0.8s"
+    class="[&::part(title)]:font-semibold"
+  >
+    <p>Matched three files.</p>
+  </anga-trace-item>
+</anga-trace>`,
+      code: `<anga-trace label="Tailwind trace" class="[--anga-trace-gap:0.75rem]">
+  <anga-trace-item
+    title="Search the workspace"
+    status="done"
+    duration="0.8s"
+    class="[&::part(title)]:font-semibold"
+  >
+    <p>Matched three files.</p>
+  </anga-trace-item>
+</anga-trace>`,
+      note: "`--anga-trace-gap` crosses the shadow boundary; `::part(title)` reaches the step title.",
+    },
+  },
+  {
     slug: "combobox",
     title: "Combobox",
     lede: "A text input with a filtered listbox, keyboard-first and form-associated.",
