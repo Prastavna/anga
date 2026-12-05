@@ -68,6 +68,7 @@ function render({ focus = true }: { focus?: boolean } = {}): void {
   first = false;
 
   page?.setup?.(main);
+  page?.tailwind?.setup?.(main);
 }
 
 window.addEventListener("hashchange", () => render());

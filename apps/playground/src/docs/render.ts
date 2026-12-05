@@ -234,6 +234,20 @@ export function renderPage(page: DocsPage): string {
     <div class="docs-examples">${examples}</div>
   </section>
 
+  ${
+    page.tailwind
+      ? `<section class="docs-section">
+    <h2>Tailwind</h2>
+    <p>Set <code>--anga-*</code> tokens on the host with arbitrary properties; they inherit into the shadow root. Structural changes use <code>::part()</code> through an arbitrary variant.</p>
+    <div class="docs-tailwind">
+      ${page.tailwind.demo ? `<div class="docs-demo">${page.tailwind.demo}</div>` : ""}
+      <pre class="docs-code"><code>${escapeHtml(page.tailwind.code)}</code></pre>
+      ${page.tailwind.note ? `<p class="docs-muted">${inline(page.tailwind.note)}</p>` : ""}
+    </div>
+  </section>`
+      : ""
+  }
+
   <section class="docs-section">
     <h2>Reference</h2>
     <p class="docs-muted">Generated from the component manifests — the same data the adapters and conformance suite use.</p>
@@ -281,6 +295,12 @@ export function renderOverview(overview: Overview): string {
     <h2>Theming</h2>
     <p>${inline(overview.themingNote)}</p>
     <pre class="docs-code"><code>${escapeHtml(overview.theming)}</code></pre>
+  </section>
+
+  <section class="docs-section">
+    <h2>Tailwind</h2>
+    <p>${inline(overview.tailwindNote)}</p>
+    <pre class="docs-code"><code>${escapeHtml(overview.tailwind)}</code></pre>
   </section>
 
   <section class="docs-section">

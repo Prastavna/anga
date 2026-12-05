@@ -9,6 +9,15 @@ export interface DocsNote {
   body: string;
 }
 
+export interface DocsTailwind {
+  /** Live demo markup using Tailwind utilities and arbitrary properties. */
+  demo?: string;
+  /** The snippet shown under the demo. */
+  code: string;
+  note?: string;
+  setup?: (root: HTMLElement) => void;
+}
+
 export interface DocsPage {
   slug: string;
   title: string;
@@ -20,6 +29,7 @@ export interface DocsPage {
   demo?: string;
   setup?: (root: HTMLElement) => void;
   notes?: DocsNote[];
+  tailwind?: DocsTailwind;
 }
 
 export interface Overview {
@@ -28,6 +38,8 @@ export interface Overview {
   starts: DocsExample[];
   theming: string;
   themingNote: string;
+  tailwind: string;
+  tailwindNote: string;
 }
 
 const cityOptions = [
@@ -104,6 +116,11 @@ import "@prastavna/anga/themes/funky.css";
 document.documentElement.dataset.angaStyle = "funky";`,
   themingNote:
     "A design system is a block of `--anga-*` custom properties. Components inherit the tokens across the shadow boundary, so the markup, ARIA and keyboard behaviour never change. Morning Edition is the default; Soft, Compact and Funky ship as presets.",
+  tailwind: `@import "tailwindcss";
+@import "@prastavna/anga/styles.css";
+@import "@prastavna/anga/tailwind.css";`,
+  tailwindNote:
+    "The optional bridge maps the token layer to utilities (`bg-background`, `text-muted-foreground`, `h-control`) and gives each preset a custom variant such as `anga-funky`. Components still live in shadow DOM, so there are two moves: set `--anga-*` tokens on the host, or target a `::part()`. Every component page below has a worked example.",
 };
 
 export const pages: DocsPage[] = [
@@ -201,6 +218,28 @@ const email = ref("");
         body: "The element implements the form-associated custom element callbacks, so `required` and `invalid` participate in browser validation and submission like a native field.",
       },
     ],
+    tailwind: {
+      demo: `<anga-input
+  class="
+    [--anga-control-height:3.25rem]
+    [--anga-color-border-strong:oklch(0.62_0.12_250)]
+    [&::part(control)]:rounded-xl
+  "
+  label="Tailwind input"
+  hint="Tokens on the host inherit into the shadow root."
+  placeholder="Taller, rounder, blue"
+></anga-input>`,
+      code: `<anga-input
+  class="
+    [--anga-control-height:3.25rem]
+    [--anga-color-border-strong:oklch(0.62_0.12_250)]
+    [&::part(control)]:rounded-xl
+  "
+  label="Tailwind input"
+  hint="Tokens on the host inherit into the shadow root."
+></anga-input>`,
+      note: "The height and border come from tokens; `::part(control)` rounds the control surface itself. `::part(input)` reaches the native input.",
+    },
   },
   {
     slug: "switch",
@@ -272,6 +311,19 @@ const digest = ref(false);
         body: "The APG switch pattern uses Space. Enter deliberately does not toggle, matching the spec rather than a checkbox's form-submit behaviour.",
       },
     ],
+    tailwind: {
+      demo: `<anga-switch
+  class="[--anga-switch-width:3.75rem] [--anga-color-accent:oklch(0.6_0.15_160)]"
+  label="Tailwind switch"
+  hint="A wider track and an emerald thumb when on."
+></anga-switch>`,
+      code: `<anga-switch
+  class="[--anga-switch-width:3.75rem] [--anga-color-accent:oklch(0.6_0.15_160)]"
+  label="Tailwind switch"
+  hint="A wider track and an emerald thumb when on."
+></anga-switch>`,
+      note: "`[--anga-switch-width:3.75rem]` widens the track; the accent token colours it when checked. `::part(track)` and `::part(thumb)` handle shape.",
+    },
   },
   {
     slug: "combobox",
@@ -378,6 +430,35 @@ const cities = [
         body: "v0.1 filters synchronously and selects one option. Async loading, groups and multi-select chips are follow-ups.",
       },
     ],
+    tailwind: {
+      demo: `<anga-combobox
+  id="demo-city-tw"
+  class="
+    [--anga-border-width:2px]
+    [--anga-radius-md:0.75rem]
+    [&::part(listbox)]:shadow-2xl
+  "
+  label="Tailwind combobox"
+  hint="A thicker border and a deeper listbox shadow."
+  placeholder="Start typing a city"
+></anga-combobox>`,
+      setup: (root) => {
+        const city = root.querySelector<HTMLElement & { options: typeof cityOptions }>(
+          "#demo-city-tw",
+        );
+        if (city) city.options = cityOptions;
+      },
+      code: `<anga-combobox
+  class="
+    [--anga-border-width:2px]
+    [--anga-radius-md:0.75rem]
+    [&::part(listbox)]:shadow-2xl
+  "
+  label="Tailwind combobox"
+  hint="A thicker border and a deeper listbox shadow."
+></anga-combobox>`,
+      note: "`::part(listbox)` styles the top-layer popover; `::part(option)` and `::part(empty)` are available too.",
+    },
   },
   {
     slug: "tabs",
@@ -485,6 +566,32 @@ const tabs = [
         body: "`activation` is `automatic` by default. Set it to `manual` when panels are expensive to render; Enter or Space then activates the focused tab.",
       },
     ],
+    tailwind: {
+      demo: `<anga-tabs class="[--anga-space-6:1.5rem]" label="Tailwind tabs" value="one">
+  <anga-tab slot="tab" panel="one">One</anga-tab>
+  <anga-tab slot="tab" panel="two">Two</anga-tab>
+  <anga-tab-panel name="one">
+    <p class="rounded-[var(--anga-radius-md)] bg-muted p-4 text-muted-foreground">
+      Slotted panels are light DOM, so every utility works.
+    </p>
+  </anga-tab-panel>
+  <anga-tab-panel name="two">
+    <p class="rounded-[var(--anga-radius-md)] bg-muted p-4 text-muted-foreground">
+      The host token widens the gap between tabs.
+    </p>
+  </anga-tab-panel>
+</anga-tabs>`,
+      code: `<anga-tabs class="[--anga-space-6:1.5rem]" label="Tailwind tabs" value="one">
+  <anga-tab slot="tab" panel="one">One</anga-tab>
+  <anga-tab slot="tab" panel="two">Two</anga-tab>
+  <anga-tab-panel name="one">
+    <p class="rounded-[var(--anga-radius-md)] bg-muted p-4 text-muted-foreground">
+      Slotted panels are light DOM, so every utility works.
+    </p>
+  </anga-tab-panel>
+</anga-tabs>`,
+      note: "The gap token reaches the tab list. Panel content is ordinary light DOM, so `bg-muted` and friends work without a part.",
+    },
   },
   {
     slug: "dialog",
@@ -613,6 +720,58 @@ const open = ref(false);
         body: "Set `modal` to `false` to use `show()` instead of `showModal()`. Focus cycling and the inert background are modal-only.",
       },
     ],
+    tailwind: {
+      demo: `<div class="docs-demo__grid">
+  <div class="docs-demo__row">
+    <button class="button" type="button" data-demo-tw-open>Open styled dialog</button>
+    <output id="demo-dialog-tw-status" class="docs-demo__status" aria-live="polite"></output>
+  </div>
+
+  <anga-dialog
+    id="demo-dialog-tw"
+    class="[&::part(surface)]:rounded-2xl [&::part(surface)]:shadow-2xl"
+    size="sm"
+  >
+    <h2 slot="title">Tailwind dialog</h2>
+    <p class="text-muted-foreground">
+      The surface radius and shadow come from <code>::part(surface)</code>.
+    </p>
+    <div slot="footer" class="docs-demo__row">
+      <button class="button button--outline" type="button" data-demo-tw-close>Close</button>
+    </div>
+  </anga-dialog>
+</div>`,
+      setup: (root) => {
+        const dialog = root.querySelector<HTMLElement & { open: boolean; close?: () => void }>(
+          "#demo-dialog-tw",
+        );
+        const open = root.querySelector<HTMLButtonElement>("[data-demo-tw-open]");
+        if (!dialog || !open) return;
+        const report = statusFor(root, "#demo-dialog-tw-status");
+        const close = () => {
+          if (typeof dialog.close === "function") dialog.close();
+          else dialog.open = false;
+        };
+        open.addEventListener("click", () => {
+          dialog.open = true;
+        });
+        for (const button of dialog.querySelectorAll("[data-demo-tw-close]")) {
+          button.addEventListener("click", close);
+        }
+        dialog.addEventListener("close", () => report("Dialog closed."));
+      },
+      code: `<anga-dialog
+  class="[&::part(surface)]:rounded-2xl [&::part(surface)]:shadow-2xl"
+  size="sm"
+>
+  <h2 slot="title">Tailwind dialog</h2>
+  <p class="text-muted-foreground">Slotted content is light DOM.</p>
+  <div slot="footer" class="docs-demo__row">
+    <button class="button button--outline" type="button">Close</button>
+  </div>
+</anga-dialog>`,
+      note: "The slotted body accepts utilities because it stays in the light DOM. `::part(surface)` changes the visual panel inside the shadow root.",
+    },
   },
   {
     slug: "menu",
@@ -714,6 +873,37 @@ const choose = (value: string) => console.log(value);
         body: "Checkbox/radio items, submenus and group labels are deferred. Use a dialog or a listbox when the content is not a command.",
       },
     ],
+    tailwind: {
+      demo: `<div class="docs-demo__grid">
+  <anga-menu
+    id="demo-menu-tw"
+    class="[&::part(panel)]:rounded-xl [&::part(panel)]:shadow-xl"
+    label="Tailwind menu"
+  >
+    <button slot="trigger" class="button button--outline" type="button">Styled menu</button>
+    <anga-menu-item value="one">Rounded, shadowed panel</anga-menu-item>
+    <anga-menu-item value="two">Still a top-layer popover</anga-menu-item>
+  </anga-menu>
+  <output id="demo-menu-tw-status" class="docs-demo__status" aria-live="polite"></output>
+</div>`,
+      setup: (root) => {
+        const menu = root.querySelector("#demo-menu-tw");
+        if (!menu) return;
+        const report = statusFor(root, "#demo-menu-tw-status");
+        menu.addEventListener("select", (event) => {
+          const { value } = (event as CustomEvent<{ value: string }>).detail;
+          report(`Chose ${value}.`);
+        });
+      },
+      code: `<anga-menu
+  class="[&::part(panel)]:rounded-xl [&::part(panel)]:shadow-xl"
+  label="Tailwind menu"
+>
+  <button slot="trigger" type="button">Styled menu</button>
+  <anga-menu-item value="one">Rounded, shadowed panel</anga-menu-item>
+</anga-menu>`,
+      note: "The panel stays in the top layer; `::part(panel)` still reaches it. The trigger is your own light-DOM button.",
+    },
   },
   {
     slug: "tooltip",
@@ -771,6 +961,21 @@ import { Tooltip } from "@prastavna/anga/vue/tooltip";
         body: "Do not put interactive content in a tooltip. Use a popover or dialog when the reader needs to act on it.",
       },
     ],
+    tailwind: {
+      demo: `<anga-tooltip
+  class="[--anga-color-tooltip-bg:oklch(0.3_0.08_250)] [--anga-color-tooltip-fg:white]"
+  content="Tokens theme the bubble; the trigger stays your own markup."
+>
+  <button class="button button--outline" type="button">Styled tooltip</button>
+</anga-tooltip>`,
+      code: `<anga-tooltip
+  class="[--anga-color-tooltip-bg:oklch(0.3_0.08_250)] [--anga-color-tooltip-fg:white]"
+  content="Tokens theme the bubble; the trigger stays your own markup."
+>
+  <button class="button button--outline" type="button">Styled tooltip</button>
+</anga-tooltip>`,
+      note: "Both tooltip tokens are set on the host. `::part(bubble)` is available for radius, padding and type.",
+    },
   },
 ];
 

@@ -11,10 +11,24 @@ test("docs render a component page and its reference tables", async ({ page }) =
   await expect(page.getByRole("heading", { name: "Input", level: 1 })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Properties" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Accessibility" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Tailwind" })).toBeVisible();
 
   // Generated rows come from the manifest, not hand-written HTML.
   await expect(page.locator(".docs-table").first()).toContainText("autocomplete");
   await expect(page.locator(".docs-table").first()).toContainText("Requires a value");
+});
+
+test("the Tailwind example reaches the shadow root", async ({ page }) => {
+  await page.goto("/docs/#/input");
+
+  const radius = await page.evaluate(() => {
+    const host = document.querySelector<HTMLElement>('anga-input[class*="control-height"]')!;
+    const control = host.shadowRoot!.querySelector<HTMLElement>('[part="control"]')!;
+    return getComputedStyle(control).borderRadius;
+  });
+
+  // `[&::part(control)]:rounded-xl` is 0.75rem in the default scale.
+  expect(radius).toBe("12px");
 });
 
 test("docs navigation routes between pages and groups subcomponents", async ({ page }) => {

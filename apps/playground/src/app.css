@@ -470,6 +470,10 @@
     @apply mt-4;
   }
 
+  .docs-tailwind {
+    @apply mt-4 grid gap-3;
+  }
+
   .docs-details {
     @apply border-b border-border;
   }
