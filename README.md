@@ -66,11 +66,11 @@ Packages registry.
 ## Deploying the playground
 
 `.github/workflows/deploy-pages.yml` builds `apps/playground` and publishes it
-to GitHub Pages on every push to `main` (and on manual dispatch).
+to GitHub Pages on every push to `dev` (and on manual dispatch).
 
 1. In the repository, open **Settings → Pages** and set **Source** to
    **GitHub Actions**.
-2. Push to `main`, or run the workflow manually.
+2. Push to `dev`, or run the workflow manually.
 
 The workflow asks `actions/configure-pages` for the site's `base_path` and
 passes it to Vite, so it works for both project sites (`/<repo>/`) and
