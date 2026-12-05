@@ -18,7 +18,10 @@
 @import "@prastavna/anga/tailwind.css";
 
 @source "../index.html";
+@source "../docs/index.html";
 @source "./main.ts";
+@source "./theme.ts";
+@source "./docs/**/*.ts";
 
 /* Your own token utilities. This is the ergonomic way to re-theme a subtree:
  * the utility sets `--anga-*`, and the value inherits into every component. */
@@ -75,7 +78,7 @@
   }
 
   .theme {
-    @apply cursor-pointer appearance-none rounded-[var(--anga-radius-sm)] border border-input bg-transparent px-[0.55rem] py-[0.3rem] text-[11px] tracking-[0.08em] text-foreground uppercase;
+    @apply cursor-pointer appearance-none rounded-[var(--anga-radius-sm)] border border-input bg-transparent px-[0.55rem] py-[0.3rem] text-[11px] tracking-[0.08em] text-foreground uppercase no-underline;
   }
 
   .theme:hover {
@@ -216,7 +219,7 @@
 
   /* Sections -------------------------------------------------------------- */
 
-  main {
+  body > main {
     @apply mx-auto max-w-[1100px] px-6;
   }
 
@@ -311,6 +314,378 @@
 
   .colophon__note {
     @apply mt-[0.35rem] text-xs text-muted-foreground;
+  }
+
+  /* Documentation --------------------------------------------------------- */
+
+  .docs-skip {
+    @apply sr-only;
+  }
+
+  .docs-skip:focus {
+    @apply not-sr-only fixed start-3 top-3 z-50 rounded-[var(--anga-radius-md)] bg-primary px-3 py-2 text-sm text-primary-foreground no-underline;
+  }
+
+  .docs-header {
+    @apply mx-auto flex max-w-[1180px] flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-border px-6 py-3;
+  }
+
+  .docs-brand {
+    @apply inline-flex items-baseline gap-2 no-underline;
+  }
+
+  .docs-brand__mark {
+    @apply font-heading text-2xl font-extrabold tracking-[-0.025em] text-foreground;
+  }
+
+  .docs-brand__tag {
+    @apply rounded-[var(--anga-radius-sm)] border border-foreground px-[0.35rem] py-[0.05rem] text-[10px] font-bold tracking-[0.14em] text-muted-foreground uppercase;
+  }
+
+  .docs-toolbar {
+    @apply flex flex-wrap items-center gap-2;
+  }
+
+  .docs-link {
+    @apply text-[11px] tracking-[0.08em] text-muted-foreground uppercase no-underline;
+  }
+
+  .docs-link:hover {
+    @apply text-foreground underline;
+  }
+
+  .docs-shell {
+    @apply mx-auto grid max-w-[1180px] grid-cols-1 px-6;
+  }
+
+  .docs-sidebar {
+    @apply border-b border-border py-6;
+  }
+
+  .docs-nav {
+    @apply grid gap-px;
+  }
+
+  .docs-nav .anga-eyebrow {
+    @apply mt-5 mb-2 text-[10px];
+  }
+
+  .docs-nav .anga-eyebrow:first-child {
+    @apply mt-0;
+  }
+
+  .docs-nav a {
+    @apply rounded-[var(--anga-radius-sm)] px-2 py-[0.3rem] text-sm text-muted-foreground no-underline;
+  }
+
+  .docs-nav a:hover {
+    @apply bg-muted text-foreground;
+  }
+
+  .docs-nav a[aria-current="page"] {
+    @apply bg-muted font-semibold text-foreground;
+  }
+
+  .docs-sidebar__foot {
+    @apply mt-8 border-t border-border pt-3 text-[11px] text-muted-foreground;
+  }
+
+  .docs-sidebar__foot a {
+    @apply text-muted-foreground underline-offset-4 hover:text-foreground hover:underline;
+  }
+
+  .docs-main {
+    @apply min-w-0 py-8 pb-20 outline-none;
+  }
+
+  .docs-page {
+    @apply max-w-[52rem];
+  }
+
+  .docs-page h1 {
+    @apply mt-1 mb-3 font-heading text-[clamp(2rem,5vw,3rem)] leading-[1.05] font-extrabold tracking-[-0.03em] outline-none;
+  }
+
+  .docs-page h2 {
+    @apply m-0 mb-4 font-heading text-xl font-bold tracking-[-0.01em];
+  }
+
+  .docs-page a {
+    @apply underline decoration-border underline-offset-4 hover:decoration-foreground;
+  }
+
+  .docs-lede {
+    @apply max-w-[44rem] text-lg text-muted-foreground;
+  }
+
+  .docs-meta {
+    @apply mt-4 flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground;
+  }
+
+  .docs-meta__item {
+    @apply inline-flex items-center gap-1;
+  }
+
+  .docs-intro p {
+    @apply mt-4 max-w-[44rem];
+  }
+
+  .docs-muted {
+    @apply text-muted-foreground;
+  }
+
+  .docs-section {
+    @apply mt-10 border-t border-border pt-6;
+  }
+
+  .docs-note {
+    @apply mt-4 rounded-[var(--anga-radius-md)] border-s-2 border-foreground bg-muted px-4 py-3 text-sm;
+  }
+
+  .docs-note strong {
+    @apply block text-[10px] font-semibold tracking-[0.12em] uppercase;
+  }
+
+  .docs-note span {
+    @apply mt-1 block text-muted-foreground;
+  }
+
+  .docs-demo {
+    @apply rounded-[var(--anga-radius-md)] border border-border bg-[color-mix(in_oklab,var(--anga-color-bg-subtle)_45%,transparent)] p-5;
+  }
+
+  .docs-demo__grid {
+    @apply grid gap-4;
+  }
+
+  .docs-demo__row {
+    @apply flex flex-wrap items-center gap-3;
+  }
+
+  .docs-demo__status {
+    @apply min-h-[1.25em] text-xs text-muted-foreground;
+  }
+
+  .docs-examples {
+    @apply mt-4;
+  }
+
+  .docs-details {
+    @apply border-b border-border;
+  }
+
+  .docs-details:first-of-type {
+    @apply border-t;
+  }
+
+  .docs-details summary {
+    @apply flex cursor-pointer list-none items-center justify-between gap-3 py-2 text-sm font-medium;
+  }
+
+  .docs-details summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .docs-details summary::after {
+    content: "+";
+    @apply font-mono text-muted-foreground;
+  }
+
+  .docs-details[open] summary::after {
+    content: "−";
+  }
+
+  .docs-lang {
+    @apply ms-auto text-[10px] tracking-[0.12em] text-muted-foreground uppercase;
+  }
+
+  .docs-code {
+    @apply m-0 mb-3 overflow-x-auto rounded-[var(--anga-radius-md)] border border-border bg-[color-mix(in_oklab,var(--anga-color-bg-subtle)_55%,transparent)] p-4 text-[12.5px] leading-[1.6];
+  }
+
+  .docs-code code {
+    @apply bg-transparent p-0 text-[inherit];
+  }
+
+  .docs-ref {
+    @apply mt-8;
+  }
+
+  .docs-ref:first-of-type {
+    @apply mt-0;
+  }
+
+  .docs-ref__head {
+    @apply flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-2;
+  }
+
+  .docs-ref__head h3 {
+    @apply m-0 font-heading text-base font-bold;
+  }
+
+  .docs-ref > p {
+    @apply mt-2 max-w-[44rem] text-sm text-muted-foreground;
+  }
+
+  .docs-entries {
+    @apply mt-3 flex flex-wrap gap-2;
+  }
+
+  .docs-entry {
+    @apply inline-flex items-center gap-1 rounded-[var(--anga-radius-sm)] border border-border px-2 py-1 text-[11px] text-muted-foreground;
+  }
+
+  .docs-entry code {
+    @apply bg-transparent p-0 text-[11px];
+  }
+
+  .docs-ref h4 {
+    @apply mt-6 mb-2 text-[11px] font-semibold tracking-[0.12em] text-muted-foreground uppercase;
+  }
+
+  .docs-ref h5 {
+    @apply mt-4 mb-2 text-xs font-semibold;
+  }
+
+  .docs-table-wrap {
+    @apply max-w-full overflow-x-auto rounded-[var(--anga-radius-md)] border border-border;
+  }
+
+  .docs-table {
+    @apply w-full border-collapse text-left text-[12.5px];
+  }
+
+  .docs-table th {
+    @apply border-b border-border bg-muted px-3 py-2 text-[10px] font-semibold tracking-[0.1em] whitespace-nowrap text-muted-foreground uppercase;
+  }
+
+  .docs-table td {
+    @apply border-b border-border px-3 py-2 align-top;
+  }
+
+  .docs-table tr:last-child td {
+    @apply border-b-0;
+  }
+
+  .docs-table td:last-child {
+    @apply min-w-[16rem];
+  }
+
+  .docs-table code,
+  .docs-facts code {
+    @apply bg-transparent p-0 text-[11.5px];
+  }
+
+  .docs-tag {
+    @apply ms-1 inline-block rounded-[var(--anga-radius-sm)] border border-border px-1 py-px text-[9px] font-semibold tracking-[0.08em] text-muted-foreground uppercase;
+  }
+
+  .docs-type {
+    @apply font-mono text-[11px] text-muted-foreground;
+  }
+
+  .docs-pill {
+    @apply rounded-[var(--anga-radius-sm)] border border-border px-2 py-0.5 text-[10px] font-semibold tracking-[0.1em] text-muted-foreground uppercase;
+  }
+
+  .docs-pill--experimental {
+    @apply border-pending text-pending;
+  }
+
+  .docs-facts {
+    @apply mt-2 grid gap-2 text-sm;
+  }
+
+  .docs-facts > div {
+    @apply flex flex-wrap items-baseline gap-2;
+  }
+
+  .docs-facts dt {
+    @apply w-12 shrink-0 text-[10px] font-semibold tracking-[0.1em] text-muted-foreground uppercase;
+  }
+
+  .docs-facts dd {
+    @apply m-0;
+  }
+
+  .docs-chips {
+    @apply inline-flex flex-wrap gap-1;
+  }
+
+  .docs-chips code {
+    @apply rounded-[var(--anga-radius-sm)] border border-border bg-transparent px-1 py-px text-[10.5px];
+  }
+
+  .docs-list {
+    @apply mt-2 grid list-disc gap-1 ps-5 text-sm text-muted-foreground;
+  }
+
+  .docs-cards {
+    @apply mt-4 grid gap-3;
+  }
+
+  .docs-card {
+    @apply block rounded-[var(--anga-radius-md)] border border-border p-4 text-foreground no-underline transition-colors duration-[120ms];
+  }
+
+  .docs-card:hover {
+    @apply bg-muted;
+  }
+
+  .docs-card__head {
+    @apply flex items-baseline justify-between gap-2;
+  }
+
+  .docs-card__name {
+    @apply font-heading text-base font-bold;
+  }
+
+  .docs-card__tag {
+    @apply font-mono text-[10px] text-muted-foreground;
+  }
+
+  .docs-card__summary {
+    @apply mt-1 block text-xs text-muted-foreground;
+  }
+
+  .docs-footer {
+    @apply mx-auto max-w-[1180px] border-t-2 border-foreground px-6 py-8 text-xs text-muted-foreground;
+  }
+
+  .docs-footer p {
+    @apply m-0;
+  }
+
+  .docs-footer a {
+    @apply text-muted-foreground underline-offset-4 hover:text-foreground hover:underline;
+  }
+
+  @media (width >= 620px) {
+    .docs-cards {
+      @apply grid-cols-2;
+    }
+  }
+
+  @media (width >= 900px) {
+    .docs-header {
+      @apply px-8;
+    }
+
+    .docs-shell {
+      @apply grid-cols-[15rem_minmax(0,1fr)] gap-10 px-8;
+    }
+
+    .docs-sidebar {
+      @apply sticky top-0 max-h-dvh self-start overflow-y-auto border-b-0 border-e py-8 pe-5;
+    }
+
+    .docs-main {
+      @apply py-10;
+    }
+
+    .docs-footer {
+      @apply px-8;
+    }
   }
 
   /* Funky chrome ---------------------------------------------------------- */

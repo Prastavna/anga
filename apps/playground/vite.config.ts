@@ -1,4 +1,5 @@
 import tailwindcss from "@tailwindcss/vite";
+import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite-plus";
 
@@ -14,6 +15,14 @@ function normalizeBase(value: string | undefined): string {
 export default defineConfig({
   base: normalizeBase(process.env.ANGA_BASE_PATH),
   plugins: [tailwindcss()],
+  build: {
+    rollupOptions: {
+      input: {
+        main: resolve(root, "index.html"),
+        docs: resolve(root, "docs/index.html"),
+      },
+    },
+  },
   resolve: {
     // The hydration fixture loads Lit's SSR client support from the
     // playground, while the elements resolve Lit from the package. Force one
