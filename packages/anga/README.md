@@ -16,6 +16,18 @@ behaviour is tested once and asserted from every framework.
 
 ## Install
 
+The package is published to GitHub Packages, which requires authentication even
+though the package is public. Add the registry and a token to your project's
+`.npmrc`:
+
+```ini
+@prastavna:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
+```
+
+Set `GITHUB_TOKEN` to a GitHub token with `read:packages` (a classic PAT or a
+fine-grained token for the `Prastavna` organization), then install:
+
 ```sh
 pnpm add @prastavna/anga
 ```

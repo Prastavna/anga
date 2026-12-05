@@ -25,13 +25,31 @@ pnpm build           # build the package
 
 ## Releasing
 
-Versions and changelogs are managed with Changesets:
+Versions and changelogs are managed with Changesets. Packages are published to
+GitHub Packages (`https://npm.pkg.github.com`) by
+`.github/workflows/release.yml`:
 
 ```sh
 pnpm changeset          # describe the change
 pnpm version-packages   # apply the version bump and changelog
-pnpm release            # build and publish to npm
+pnpm release            # build and publish
 ```
+
+Push the changeset; the workflow opens (or updates) a **Version Packages** pull
+request. Merging it runs the release and publishes the package. Publishing in CI
+uses the workflow's `GITHUB_TOKEN` (`packages: write`), so there is no token
+secret to configure.
+
+To publish from your machine instead, export a GitHub token with
+`write:packages` as `NODE_AUTH_TOKEN` and point npm at the registry once:
+
+```ini
+# ~/.npmrc
+//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
+```
+
+Then `pnpm release`. The package's `publishConfig` already selects the GitHub
+Packages registry.
 
 ## Deploying the playground
 
