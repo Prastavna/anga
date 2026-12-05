@@ -541,3 +541,14 @@ test("the component playground has no serious axe violations", async ({ page }) 
   );
   expect(serious).toEqual([]);
 });
+
+test("the chat docs demo has no serious axe violations", async ({ page }) => {
+  await page.goto("/docs/#/chat");
+  await page.waitForFunction(() => customElements.get("anga-message") !== undefined);
+
+  const results = await new AxeBuilder({ page }).include("#docs-chat").analyze();
+  const serious = results.violations.filter(
+    (violation) => violation.impact === "serious" || violation.impact === "critical",
+  );
+  expect(serious).toEqual([]);
+});

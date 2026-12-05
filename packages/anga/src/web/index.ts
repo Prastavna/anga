@@ -28,6 +28,10 @@ export {
   type MessageScrollerVisibility,
 } from "./message-scroller/element.ts";
 export { AngaMessageItem } from "./message-scroller/item-element.ts";
+export { AngaMessage } from "./message/element.ts";
+export { AngaBubble } from "./bubble/element.ts";
+export { AngaMarker } from "./marker/element.ts";
+export { AngaSpinner } from "./spinner/element.ts";
 export { manifests } from "../manifests.ts";
 export type { ComponentManifest } from "../core/manifest.ts";
 export { AngaElement } from "../core/base.ts";

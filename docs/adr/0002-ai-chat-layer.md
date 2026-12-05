@@ -284,3 +284,24 @@ Two implementation details are worth keeping:
 
 Next: `message`, `bubble` and `marker`, then `spinner`, `prompt-input` and
 `attachment`.
+
+## Update — transcript slice (2026-12-05)
+
+The read side is complete:
+
+- `anga-message` renders the row and the avatar, header and footer fallbacks.
+  Props cover the common case; named slots replace one part at a time. The
+  initials fallback keeps a transcript readable before an app has avatars.
+- `anga-bubble` carries the surface variants. Actions and reactions are slots,
+  so they remain ordinary light DOM and the app keeps their semantics.
+- `anga-marker` covers notes, status, date breaks and separators. `live` is an
+  explicit opt-in for announcements; a static note should not become a live
+  region.
+- `anga-spinner` is decorative by default. A labelled spinner is a status; an
+  unlabelled one can sit inside an `aria-busy` control without double-speaking.
+- The `--anga-chat-*` tokens now exist in the default theme and the shadcn
+  bridge. `.anga-shimmer` covers live text such as "Thinking…". The `/chat.html`
+  fixture and the new `/docs/#/chat` page use the primitives end to end.
+
+The composer — `anga-prompt-input` and `anga-attachment` — is next. After that
+the conversation layer is usable without any agentic patterns.

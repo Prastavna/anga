@@ -27,12 +27,20 @@ function makeItem(
   item.setAttribute("message-id", messageId);
   if (anchor) item.setAttribute("scroll-anchor", "");
 
-  const article = document.createElement("article");
-  article.className = `msg msg--${role}`;
+  const message = document.createElement("anga-message");
+  message.setAttribute("align", role === "user" ? "end" : "start");
+  message.setAttribute("name", role === "user" ? "You" : "Agent");
+  message.setAttribute("time", "now");
+
+  const bubble = document.createElement("anga-bubble");
+  bubble.setAttribute("variant", role === "user" ? "solid" : "muted");
+  bubble.setAttribute("align", role === "user" ? "end" : "start");
+
   const paragraph = document.createElement("p");
   paragraph.textContent = text;
-  article.append(paragraph);
-  item.append(article);
+  bubble.append(paragraph);
+  message.append(bubble);
+  item.append(message);
   return item;
 }
 

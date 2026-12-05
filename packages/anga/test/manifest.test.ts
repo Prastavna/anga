@@ -64,6 +64,15 @@ const fixture: Record<string, Record<string, unknown>> = {
     heading: "Check these fields",
     errors: [{ label: "Email", message: "Required" }],
   },
+  "anga-message": {
+    name: "Ada",
+    time: "10:02",
+    status: "Delivered",
+    avatarSrc: "/ada.png",
+  },
+  "anga-bubble": {},
+  "anga-marker": {},
+  "anga-spinner": {},
 };
 
 const modules = (

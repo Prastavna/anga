@@ -20,3 +20,7 @@ export { Tooltip } from "./tooltip.ts";
 export { ErrorSummary } from "./error-summary.ts";
 export { MessageScroller } from "./message-scroller.ts";
 export { MessageItem } from "./message-item.ts";
+export { Message } from "./message.ts";
+export { Bubble } from "./bubble.ts";
+export { Marker } from "./marker.ts";
+export { Spinner } from "./spinner.ts";

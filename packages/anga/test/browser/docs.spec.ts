@@ -95,12 +95,14 @@ test("docs navigation routes between pages and groups subcomponents", async ({ p
 
 test("docs pages do not overflow a narrow viewport", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/docs/#/input");
 
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  );
-  expect(overflow).toBeLessThanOrEqual(0);
+  for (const route of ["/docs/#/input", "/docs/#/chat"]) {
+    await page.goto(route);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow, route).toBeLessThanOrEqual(0);
+  }
 });
 
 test("the skip link focuses the content without leaving the route", async ({ page }) => {
@@ -111,4 +113,80 @@ test("the skip link focuses the content without leaving the route", async ({ pag
   expect(await page.evaluate(() => document.activeElement?.id)).toBe("docs-main");
   await expect(page).toHaveURL(/#\/input$/);
   await expect(page.getByRole("heading", { name: "Input", level: 1 })).toBeVisible();
+});
+
+test("the chat page renders the transcript and streams a reply", async ({ page }) => {
+  await page.goto("/docs/#/chat");
+  await expect(page.getByRole("heading", { name: "Chat", level: 1 })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /MessageScroller.*anga-message-scroller/, level: 3 }),
+  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Properties" }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Accessibility" }).first()).toBeVisible();
+
+  await page.locator("#docs-chat-send").click();
+  await expect(page.locator("#docs-chat-status")).toContainText("Reply complete", {
+    timeout: 10_000,
+  });
+
+  const appended = await page.evaluate(() => {
+    const host = document.querySelector("#docs-chat")!;
+    return host.querySelectorAll('anga-message-item[message-id^="docs-new-a-"]').length;
+  });
+  expect(appended).toBe(1);
+});
+
+test("chat primitives expose their parts and semantics", async ({ page }) => {
+  await page.goto("/docs/#/chat");
+  await page.waitForFunction(() => customElements.get("anga-message") !== undefined);
+
+  const result = await page.evaluate(() => {
+    const parts = (host: Element) =>
+      [...(host.shadowRoot?.querySelectorAll("[part]") ?? [])].map((element) =>
+        element.getAttribute("part"),
+      );
+
+    const scroller = document.querySelector("#docs-chat")!;
+    const message = document.querySelector("anga-message")!;
+    const bubble = message.querySelector("anga-bubble")!;
+    const marker = document.querySelector('anga-marker[variant="date"]')!;
+    const spinner = document.querySelector("anga-spinner")!;
+
+    return {
+      viewportRole: scroller.shadowRoot!.querySelector(".viewport")!.getAttribute("role"),
+      messageParts: parts(message),
+      bubbleParts: parts(bubble),
+      markerParts: parts(marker),
+      markerRole: marker.shadowRoot!.querySelector('[part~="marker"]')!.getAttribute("role"),
+      spinnerParts: parts(spinner),
+      spinnerHidden: spinner
+        .shadowRoot!.querySelector('[part~="spinner"]')!
+        .getAttribute("aria-hidden"),
+    };
+  });
+
+  expect(result.viewportRole).toBe("region");
+  expect(result.messageParts).toEqual(
+    expect.arrayContaining(["row", "avatar", "content", "header", "footer"]),
+  );
+  expect(result.bubbleParts).toEqual(
+    expect.arrayContaining(["bubble", "content", "actions", "reactions"]),
+  );
+  expect(result.markerParts).toEqual(expect.arrayContaining(["marker", "line", "icon", "content"]));
+  expect(result.markerRole).toBeNull();
+  expect(result.spinnerParts).toEqual(["spinner"]);
+  expect(result.spinnerHidden).toBe("true");
+});
+
+test("chat tokens reach the bubble surface", async ({ page }) => {
+  await page.goto("/docs/#/chat");
+
+  const radius = await page.evaluate(() => {
+    const message = document.querySelector<HTMLElement>("anga-message")!;
+    message.style.setProperty("--anga-chat-bubble-radius", "1rem");
+    const bubble = message.querySelector("anga-bubble")!;
+    return getComputedStyle(bubble.shadowRoot!.querySelector('[part~="bubble"]')!).borderRadius;
+  });
+
+  expect(radius).toBe("16px");
 });

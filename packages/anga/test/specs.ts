@@ -1,5 +1,6 @@
 import { expect } from "vite-plus/test";
 import type { AngaButton } from "../src/web/button/element.ts";
+import type { AngaBubble } from "../src/web/bubble/element.ts";
 import type { AngaCheckbox } from "../src/web/checkbox/element.ts";
 import type { AngaCheckboxGroup } from "../src/web/checkbox-group/element.ts";
 import type { AngaCombobox } from "../src/web/combobox/element.ts";
@@ -7,11 +8,14 @@ import type { AngaDialog } from "../src/web/dialog/element.ts";
 import type { AngaErrorSummary } from "../src/web/error-summary/element.ts";
 import type { AngaInput } from "../src/web/input/element.ts";
 import type { AngaMenu } from "../src/web/menu/element.ts";
+import type { AngaMarker } from "../src/web/marker/element.ts";
 import type { AngaMenuItem } from "../src/web/menu/item-element.ts";
+import type { AngaMessage } from "../src/web/message/element.ts";
 import type { AngaMessageItem } from "../src/web/message-scroller/item-element.ts";
 import type { AngaMessageScroller } from "../src/web/message-scroller/element.ts";
 import type { AngaRadioGroup } from "../src/web/radio-group/element.ts";
 import type { AngaSelect } from "../src/web/select/element.ts";
+import type { AngaSpinner } from "../src/web/spinner/element.ts";
 import type { AngaSwitch } from "../src/web/switch/element.ts";
 import type { AngaTab } from "../src/web/tabs/tab-element.ts";
 import type { AngaTabPanel } from "../src/web/tabs/panel-element.ts";
@@ -928,5 +932,146 @@ export const messageScrollerSpec: Spec<AngaMessageScroller> = {
     el.append(custom);
     await flush();
     expect(shadow.querySelector('[part~="button"]')).toBeNull();
+  },
+};
+
+/* -------------------------------------------------------------------------- */
+/* Spinner                                                                     */
+/* -------------------------------------------------------------------------- */
+
+export const spinnerSpec: Spec<AngaSpinner> = {
+  name: "anga-spinner",
+  async run(el, flush) {
+    const spinner = shadowOf(el).querySelector('[part~="spinner"]');
+    expect(spinner).toBeTruthy();
+    expect(el.size).toBe("md");
+    expect(spinner!.getAttribute("aria-hidden")).toBe("true");
+    expect(spinner!.getAttribute("role")).toBeNull();
+
+    el.size = "sm";
+    el.label = "Loading";
+    await flush();
+    expect(el.getAttribute("size")).toBe("sm");
+    expect(spinner!.getAttribute("role")).toBe("status");
+    expect(spinner!.getAttribute("aria-label")).toBe("Loading");
+    expect(spinner!.hasAttribute("aria-hidden")).toBe(false);
+  },
+};
+
+/* -------------------------------------------------------------------------- */
+/* Message                                                                     */
+/* -------------------------------------------------------------------------- */
+
+export const messageSpec: Spec<AngaMessage> = {
+  name: "anga-message",
+  async run(el, flush) {
+    el.align = "end";
+    el.name = "Ada Lovelace";
+    el.time = "10:02";
+    el.status = "Delivered";
+    el.avatarSrc = "/ada.png";
+    el.avatarAlt = "Ada";
+    await flush();
+
+    const shadow = shadowOf(el);
+    expect(el.getAttribute("align")).toBe("end");
+    expect(shadow.querySelector('[part~="row"]')).toBeTruthy();
+    expect(shadow.querySelector('[part~="avatar"]')).toBeTruthy();
+    expect(shadow.querySelector('[part~="content"]')).toBeTruthy();
+    expect(shadow.querySelector('[part~="header"]')?.textContent).toContain("Ada Lovelace");
+    expect(shadow.querySelector('[part~="header"]')?.textContent).toContain("10:02");
+    expect(shadow.querySelector('[part~="footer"]')?.textContent).toContain("Delivered");
+
+    const image = shadow.querySelector("img");
+    expect(image?.getAttribute("src")).toBe("/ada.png");
+    expect(image?.getAttribute("alt")).toBe("Ada");
+
+    // Without an image, the sender name seeds initials.
+    el.avatarSrc = "";
+    el.avatarAlt = "";
+    await flush();
+    expect(shadow.querySelector(".avatar-fallback")?.textContent).toBe("AL");
+
+    // Named slots take over the fallback for that part.
+    const avatar = document.createElement("span");
+    avatar.slot = "avatar";
+    avatar.textContent = "A";
+    const footer = document.createElement("button");
+    footer.type = "button";
+    footer.slot = "footer";
+    footer.textContent = "Copy";
+    el.append(avatar, footer);
+    await flush();
+
+    expect(shadow.querySelector("img")).toBeNull();
+    expect(shadow.querySelector(".avatar-fallback")).toBeNull();
+    expect(shadow.querySelector('[part~="footer"]')?.hasAttribute("hidden")).toBe(false);
+    expect(el.querySelector('[slot="footer"]')?.textContent).toBe("Copy");
+  },
+};
+
+/* -------------------------------------------------------------------------- */
+/* Bubble                                                                      */
+/* -------------------------------------------------------------------------- */
+
+export const bubbleSpec: Spec<AngaBubble> = {
+  name: "anga-bubble",
+  async run(el, flush) {
+    el.variant = "outline";
+    el.align = "end";
+    await flush();
+
+    const shadow = shadowOf(el);
+    expect(el.getAttribute("variant")).toBe("outline");
+    expect(el.getAttribute("align")).toBe("end");
+    expect(shadow.querySelector('[part~="bubble"]')).toBeTruthy();
+    expect(shadow.querySelector('[part~="content"]')).toBeTruthy();
+    expect(shadow.querySelector('[part~="actions"]')?.hasAttribute("hidden")).toBe(true);
+    expect(shadow.querySelector('[part~="reactions"]')?.hasAttribute("hidden")).toBe(true);
+
+    const actions = document.createElement("button");
+    actions.type = "button";
+    actions.slot = "actions";
+    actions.textContent = "Copy";
+    el.append(actions);
+    await flush();
+    expect(shadow.querySelector('[part~="actions"]')?.hasAttribute("hidden")).toBe(false);
+  },
+};
+
+/* -------------------------------------------------------------------------- */
+/* Marker                                                                      */
+/* -------------------------------------------------------------------------- */
+
+export const markerSpec: Spec<AngaMarker> = {
+  name: "anga-marker",
+  async run(el, flush) {
+    el.variant = "status";
+    el.tone = "running";
+    el.live = true;
+    await flush();
+
+    const shadow = shadowOf(el);
+    const marker = shadow.querySelector('[part~="marker"]');
+    expect(marker).toBeTruthy();
+    expect(el.getAttribute("variant")).toBe("status");
+    expect(el.getAttribute("tone")).toBe("running");
+    expect(el.hasAttribute("live")).toBe(true);
+    expect(marker!.getAttribute("role")).toBe("status");
+    expect(marker!.getAttribute("aria-live")).toBe("polite");
+    expect(shadow.querySelector('[part~="line"]')).toBeTruthy();
+    expect(shadow.querySelector('[part~="icon"]')?.hasAttribute("hidden")).toBe(true);
+
+    const icon = document.createElement("anga-spinner");
+    icon.slot = "icon";
+    el.append(icon);
+    await flush();
+    expect(shadow.querySelector('[part~="icon"]')?.hasAttribute("hidden")).toBe(false);
+
+    el.live = false;
+    el.variant = "separator";
+    await flush();
+    expect(marker!.getAttribute("role")).toBe("separator");
+    expect(marker!.hasAttribute("aria-live")).toBe(false);
   },
 };

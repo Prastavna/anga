@@ -57,6 +57,17 @@
   --anga-control-height-sm: calc(var(--spacing, 0.25rem) * 8);
   --anga-control-height-lg: calc(var(--spacing, 0.25rem) * 10);
   --anga-control-padding: calc(var(--spacing, 0.25rem) * 2.5);
+
+  /* Chat surfaces follow the shadcn palette; the square default survives --radius: 0. */
+  --anga-chat-bubble-bg: var(--muted, var(--anga-color-bg-subtle));
+  --anga-chat-bubble-fg: var(--foreground, var(--anga-color-fg));
+  --anga-chat-bubble-border: var(--border, var(--anga-color-border));
+  --anga-chat-bubble-radius: calc(var(--radius, 0rem) * 0.8);
+  --anga-chat-user-bg: var(--primary, var(--anga-color-accent));
+  --anga-chat-user-fg: var(--primary-foreground, var(--anga-color-accent-fg));
+  --anga-chat-name-color: var(--foreground, var(--anga-color-fg));
+  --anga-chat-meta-color: var(--muted-foreground, var(--anga-color-fg-muted));
+  --anga-chat-marker-fg: var(--muted-foreground, var(--anga-color-fg-muted));
 }
 
 .dark,

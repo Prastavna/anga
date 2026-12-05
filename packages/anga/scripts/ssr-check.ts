@@ -176,6 +176,54 @@ const cases: Case[] = [
     contains: ['part="item"', 'message-id="m1"', "scroll-anchor", "Hello"],
   },
   {
+    tag: "anga-message",
+    template: html`<anga-message
+      align="end"
+      name="Ada"
+      time="10:02"
+      status="Delivered"
+      avatar-src="/ada.png"
+    >
+      <anga-bubble variant="solid" align="end"><p>Hello</p></anga-bubble>
+    </anga-message>`,
+    contains: [
+      'part="row"',
+      'part="avatar"',
+      'part="content"',
+      'part="header"',
+      'part="footer"',
+      "Ada",
+      "10:02",
+      "Delivered",
+      "/ada.png",
+    ],
+  },
+  {
+    tag: "anga-bubble",
+    template: html`<anga-bubble variant="solid" align="end"><p>Hello</p></anga-bubble>`,
+    contains: ['part="bubble"', 'part="content"', 'part="actions"', 'part="reactions"', "Hello"],
+  },
+  {
+    tag: "anga-marker",
+    template: html`<anga-marker variant="status" tone="running" live>
+      <anga-spinner slot="icon" size="sm"></anga-spinner>
+      Thinking
+    </anga-marker>`,
+    contains: [
+      'part="marker"',
+      'part="line"',
+      'part="icon"',
+      'part="content"',
+      'role="status"',
+      "Thinking",
+    ],
+  },
+  {
+    tag: "anga-spinner",
+    template: html`<anga-spinner size="sm" label="Loading"></anga-spinner>`,
+    contains: ['part="spinner"', 'role="status"', 'aria-label="Loading"'],
+  },
+  {
     tag: "anga-tab",
     template: html`<anga-tab panel="one">One</anga-tab>`,
     contains: ['role="tab"', "One"],

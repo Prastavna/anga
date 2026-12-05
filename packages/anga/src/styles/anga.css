@@ -63,6 +63,22 @@
   --anga-color-pending-fg: oklch(0.251 0.05 265);
   --anga-color-carbon: oklch(0.416 0.133 287.9);
 
+  /* Chat surfaces. Components read these with baked-in fallbacks, so a chat
+     works before an app adopts the token layer. */
+  --anga-chat-max-width: 48rem;
+  --anga-chat-gap: var(--anga-space-4);
+  --anga-chat-avatar-size: 2rem;
+  --anga-chat-bubble-max-width: 42rem;
+  --anga-chat-bubble-bg: var(--anga-color-bg-subtle);
+  --anga-chat-bubble-fg: var(--anga-color-fg);
+  --anga-chat-bubble-border: var(--anga-color-border);
+  --anga-chat-bubble-radius: var(--anga-radius-md);
+  --anga-chat-user-bg: var(--anga-color-accent);
+  --anga-chat-user-fg: var(--anga-color-accent-fg);
+  --anga-chat-name-color: var(--anga-color-fg);
+  --anga-chat-meta-color: var(--anga-color-fg-muted);
+  --anga-chat-marker-fg: var(--anga-color-fg-muted);
+
   /* ring-3 ring-ring/50, the shadcn focus treatment. */
   --anga-focus-ring-width: 3px;
   --anga-focus-ring-offset: 0px;
@@ -147,4 +163,36 @@
   font-family: var(--anga-font-mono);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
+}
+
+/* A live status such as "Thinking…" or "Running tool…". */
+@keyframes anga-shimmer {
+  0% {
+    background-position: 150% 0;
+  }
+  100% {
+    background-position: -50% 0;
+  }
+}
+
+.anga-shimmer {
+  background-image: linear-gradient(
+    90deg,
+    var(--anga-color-fg-muted) 0%,
+    var(--anga-color-fg) 45%,
+    var(--anga-color-fg-muted) 80%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: anga-shimmer 1.6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anga-shimmer {
+    animation: none;
+    background-image: none;
+    color: var(--anga-color-fg-muted);
+  }
 }

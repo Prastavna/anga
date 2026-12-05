@@ -122,6 +122,22 @@
       "types": "./dist/web-message-item.d.mts",
       "default": "./dist/web-message-item.mjs"
     },
+    "./web/message": {
+      "types": "./dist/web-message.d.mts",
+      "default": "./dist/web-message.mjs"
+    },
+    "./web/bubble": {
+      "types": "./dist/web-bubble.d.mts",
+      "default": "./dist/web-bubble.mjs"
+    },
+    "./web/marker": {
+      "types": "./dist/web-marker.d.mts",
+      "default": "./dist/web-marker.mjs"
+    },
+    "./web/spinner": {
+      "types": "./dist/web-spinner.d.mts",
+      "default": "./dist/web-spinner.mjs"
+    },
     "./react": {
       "types": "./dist/react.d.mts",
       "default": "./dist/react.mjs"
@@ -206,6 +222,22 @@
       "types": "./dist/react-message-item.d.mts",
       "default": "./dist/react-message-item.mjs"
     },
+    "./react/message": {
+      "types": "./dist/react-message.d.mts",
+      "default": "./dist/react-message.mjs"
+    },
+    "./react/bubble": {
+      "types": "./dist/react-bubble.d.mts",
+      "default": "./dist/react-bubble.mjs"
+    },
+    "./react/marker": {
+      "types": "./dist/react-marker.d.mts",
+      "default": "./dist/react-marker.mjs"
+    },
+    "./react/spinner": {
+      "types": "./dist/react-spinner.d.mts",
+      "default": "./dist/react-spinner.mjs"
+    },
     "./vue": {
       "types": "./dist/vue.d.mts",
       "default": "./dist/vue.mjs"
@@ -289,6 +321,22 @@
     "./vue/message-item": {
       "types": "./dist/vue-message-item.d.mts",
       "default": "./dist/vue-message-item.mjs"
+    },
+    "./vue/message": {
+      "types": "./dist/vue-message.d.mts",
+      "default": "./dist/vue-message.mjs"
+    },
+    "./vue/bubble": {
+      "types": "./dist/vue-bubble.d.mts",
+      "default": "./dist/vue-bubble.mjs"
+    },
+    "./vue/marker": {
+      "types": "./dist/vue-marker.d.mts",
+      "default": "./dist/vue-marker.mjs"
+    },
+    "./vue/spinner": {
+      "types": "./dist/vue-spinner.d.mts",
+      "default": "./dist/vue-spinner.mjs"
     },
     "./ssr": {
       "types": "./dist/ssr.d.mts",

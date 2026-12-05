@@ -3,18 +3,22 @@ import type { ReactNode } from "react";
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import {
   Button,
+  Bubble,
   Checkbox,
   CheckboxGroup,
   Combobox,
   Dialog,
   ErrorSummary,
   Input,
+  Marker,
   Menu,
   MenuItem,
+  Message,
   MessageItem,
   MessageScroller,
   RadioGroup,
   Select,
+  Spinner,
   Switch,
   Tab,
   TabPanel,
@@ -23,6 +27,7 @@ import {
   Tooltip,
 } from "../src/react/index.ts";
 import type { AngaButton } from "../src/web/button/element.ts";
+import type { AngaBubble } from "../src/web/bubble/element.ts";
 import type { AngaCheckbox } from "../src/web/checkbox/element.ts";
 import type { AngaCheckboxGroup } from "../src/web/checkbox-group/element.ts";
 import type { AngaCombobox } from "../src/web/combobox/element.ts";
@@ -30,23 +35,30 @@ import type { AngaDialog } from "../src/web/dialog/element.ts";
 import type { AngaErrorSummary } from "../src/web/error-summary/element.ts";
 import type { AngaInput } from "../src/web/input/element.ts";
 import type { AngaMenu } from "../src/web/menu/element.ts";
+import type { AngaMarker } from "../src/web/marker/element.ts";
+import type { AngaMessage } from "../src/web/message/element.ts";
 import type { AngaMessageScroller } from "../src/web/message-scroller/element.ts";
 import type { AngaRadioGroup } from "../src/web/radio-group/element.ts";
 import type { AngaSelect } from "../src/web/select/element.ts";
+import type { AngaSpinner } from "../src/web/spinner/element.ts";
 import type { AngaTextarea } from "../src/web/textarea/element.ts";
 import type { AngaTooltip } from "../src/web/tooltip/element.ts";
 import {
   buttonSpec,
+  bubbleSpec,
   checkboxGroupSpec,
   checkboxSpec,
   comboboxSpec,
   dialogSpec,
   errorSummarySpec,
   inputSpec,
+  markerSpec,
   menuSpec,
   messageScrollerSpec,
+  messageSpec,
   radioGroupSpec,
   selectSpec,
+  spinnerSpec,
   switchSpec,
   tabsDataSpec,
   tabsSpec,
@@ -284,5 +296,35 @@ describe("react adapters", () => {
         <MessageItem messageId="m2">World</MessageItem>
       </MessageScroller>,
     );
+  });
+
+  it("anga-spinner behaves per spec", async () => {
+    await conform<AngaSpinner>(spinnerSpec, "anga-spinner", <Spinner />);
+  });
+
+  it("anga-message behaves per spec", async () => {
+    await conform<AngaMessage>(
+      messageSpec,
+      "anga-message",
+      <Message>
+        <Bubble>
+          <p>Hello</p>
+        </Bubble>
+      </Message>,
+    );
+  });
+
+  it("anga-bubble behaves per spec", async () => {
+    await conform<AngaBubble>(
+      bubbleSpec,
+      "anga-bubble",
+      <Bubble>
+        <p>Hello</p>
+      </Bubble>,
+    );
+  });
+
+  it("anga-marker behaves per spec", async () => {
+    await conform<AngaMarker>(markerSpec, "anga-marker", <Marker>Thinking</Marker>);
   });
 });

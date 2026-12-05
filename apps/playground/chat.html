@@ -50,36 +50,14 @@
         border: var(--anga-border-width) solid var(--anga-color-border);
         background: var(--anga-color-bg);
       }
-
-      .msg {
-        border: var(--anga-border-width) solid var(--anga-color-border);
-        padding: 10px 12px;
-        background: var(--anga-color-bg-subtle);
-      }
-
-      .msg--user {
-        max-inline-size: 80%;
-        margin-inline-start: auto;
-        background: var(--anga-color-accent);
-        color: var(--anga-color-accent-fg);
-      }
-
-      .msg--assistant {
-        max-inline-size: 92%;
-      }
-
-      .msg p {
-        margin: 0;
-        white-space: pre-wrap;
-      }
     </style>
   </head>
   <body>
     <main class="spike">
       <h1 class="spike__title">Chat scroller spike</h1>
       <p class="spike__lede">
-        Anchored turns, live-edge follow, prepend preservation and jump-to-message. The transcript
-        opens at the last anchor, not the absolute bottom.
+        A real transcript built from the chat primitives: message rows, bubbles, markers and the
+        scroller that keeps the reader's place while a reply streams.
       </p>
 
       <div class="spike__toolbar">
@@ -101,77 +79,104 @@
         scroll-previous-item-peek="64"
         data-streaming="false"
       >
+        <anga-message-item message-id="date-1">
+          <anga-marker variant="date">Today</anga-marker>
+        </anga-message-item>
+
         <anga-message-item message-id="u1" scroll-anchor>
-          <article class="msg msg--user"><p>Can you help me find the activation drop?</p></article>
+          <anga-message align="end" name="You" time="10:02">
+            <anga-bubble variant="solid" align="end">
+              <p>Can you help me find the activation drop?</p>
+            </anga-bubble>
+          </anga-message>
         </anga-message-item>
         <anga-message-item message-id="a1">
-          <article class="msg msg--assistant">
-            <p>
-              The sharpest drop is between creating a workspace and inviting the first teammate.
-              Workspace creation is healthy, but the invite step is where people pause.
-            </p>
-          </article>
+          <anga-message name="Agent" time="10:02">
+            <anga-bubble variant="muted">
+              <p>
+                The sharpest drop is between creating a workspace and inviting the first teammate.
+                Workspace creation is healthy, but the invite step is where people pause.
+              </p>
+            </anga-bubble>
+          </anga-message>
         </anga-message-item>
 
         <anga-message-item message-id="u2" scroll-anchor>
-          <article class="msg msg--user">
-            <p>What should I compare before changing onboarding?</p>
-          </article>
+          <anga-message align="end" name="You" time="10:04">
+            <anga-bubble variant="solid" align="end">
+              <p>What should I compare before changing onboarding?</p>
+            </anga-bubble>
+          </anga-message>
         </anga-message-item>
         <anga-message-item message-id="a2">
-          <article class="msg msg--assistant">
-            <p>
-              Compare three cohorts: template-first users, blank-workspace users, and users who skip
-              invites but return within 24 hours.
-            </p>
-          </article>
+          <anga-message name="Agent" time="10:04">
+            <anga-bubble variant="muted">
+              <p>
+                Compare three cohorts: template-first users, blank-workspace users, and users who
+                skip invites but return within 24 hours.
+              </p>
+            </anga-bubble>
+          </anga-message>
+        </anga-message-item>
+
+        <anga-message-item message-id="note-1">
+          <anga-marker variant="note" tone="info">Compared 3 cohorts · 2 sources</anga-marker>
         </anga-message-item>
 
         <anga-message-item message-id="u3" scroll-anchor>
-          <article class="msg msg--user"><p>Turn that into an experiment.</p></article>
+          <anga-message align="end" name="You" time="10:06">
+            <anga-bubble variant="solid" align="end">
+              <p>Turn that into an experiment.</p>
+            </anga-bubble>
+          </anga-message>
         </anga-message-item>
         <anga-message-item message-id="a3">
-          <article class="msg msg--assistant">
-            <p>
-              Create a variant that shows a short checklist after workspace creation: pick a
-              template, add one project detail, invite a teammate when there is context. Measure
-              first invite completion and 24-hour return.
-            </p>
-          </article>
+          <anga-message name="Agent" time="10:06">
+            <anga-bubble variant="muted">
+              <p>
+                Create a variant that shows a short checklist after workspace creation: pick a
+                template, add one project detail, invite a teammate when there is context. Measure
+                first invite completion and 24-hour return.
+              </p>
+            </anga-bubble>
+          </anga-message>
         </anga-message-item>
 
         <anga-message-item message-id="u4" scroll-anchor>
-          <article class="msg msg--user">
-            <p>What is the risk of delaying the invite prompt?</p>
-          </article>
+          <anga-message align="end" name="You" time="10:08">
+            <anga-bubble variant="solid" align="end">
+              <p>What is the risk of delaying the invite prompt?</p>
+            </anga-bubble>
+          </anga-message>
         </anga-message-item>
         <anga-message-item message-id="a4">
-          <article class="msg msg--assistant">
-            <p>
-              The main risk is reducing team creation for accounts that already know who they want
-              to invite. Keep the invite action visible in the header and only change the primary
-              empty-state guidance. That gives confident teams a direct route without forcing
-              uncertain users through the invite step too early.
-            </p>
-            <p>
-              Watch two guardrails: the share of workspaces with a second member within a day, and
-              the share of users who dismiss the checklist without acting. If either regresses,
-              narrow the variant to accounts that arrived without a template.
-            </p>
-            <p>
-              Keep the experiment small enough to read. One changed surface, one primary metric and
-              two guardrails is usually enough. If the checklist only helps template-first accounts,
-              ship it there and leave the blank-workspace path alone until there is a second signal.
-              The point is to make collaboration useful earlier, not to make the invite prompt
-              louder.
-            </p>
-            <p>
-              Finally, write the decision down before the results arrive. A short note that names
-              the cohort, the variant, the guardrails and the rollback rule keeps the team honest
-              when the numbers are ambiguous. If the experiment wins, ship the smallest version; if
-              it loses, keep the invite action where it is and try a different first-run moment.
-            </p>
-          </article>
+          <anga-message name="Agent" time="10:08" status="Delivered">
+            <anga-bubble variant="muted">
+              <p>
+                The main risk is reducing team creation for accounts that already know who they want
+                to invite. Keep the invite action visible in the header and only change the primary
+                empty-state guidance. That gives confident teams a direct route without forcing
+                uncertain users through the invite step too early.
+              </p>
+              <p>
+                Watch two guardrails: the share of workspaces with a second member within a day, and
+                the share of users who dismiss the checklist without acting. If either regresses,
+                narrow the variant to accounts that arrived without a template.
+              </p>
+              <p>
+                Keep the experiment small enough to read. One changed surface, one primary metric
+                and two guardrails is usually enough. If the checklist only helps template-first
+                accounts, ship it there and leave the blank-workspace path alone until there is a
+                second signal. The point is to make collaboration useful earlier, not to make the
+                invite prompt louder.
+              </p>
+              <p>
+                Finally, write the decision down before the results arrive. A short note that names
+                the cohort, the variant, the guardrails and the rollback rule keeps the team honest
+                when the numbers are ambiguous.
+              </p>
+            </anga-bubble>
+          </anga-message>
         </anga-message-item>
       </anga-message-scroller>
     </main>

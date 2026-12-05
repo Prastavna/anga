@@ -2001,6 +2001,286 @@ async function onSubmit(event: SubmitEvent) {
       },
     ],
   },
+  {
+    slug: "chat",
+    title: "Chat",
+    lede: "A streaming transcript, message rows, bubbles, markers and the scroller that holds them together.",
+    intro: [
+      "The chat layer is split the same way as the rest of ANGA. `anga-message-scroller` owns the viewport and the streaming behaviour; `anga-message` and `anga-bubble` are presentational surfaces; `anga-marker` and `anga-spinner` cover the quiet status rows around a turn.",
+      "`anga-message` covers the common case with props: `align`, `name`, `time`, `status`, `avatar-src` and `avatar-alt`. Each part also accepts a named slot, so a custom avatar, header or footer replaces the fallback without changing the layout. Vue forwards named slots through the adapter; React and plain HTML use the native `slot` attribute.",
+      "The scroller is transport-agnostic. It does not know about an AI SDK, SSE or persistence; the app appends rows and calls `scrollToEnd()` when it wants to return to the live edge. Message ids make rows addressable for `scrollToMessage()` and visibility tracking.",
+    ],
+    manifests: [
+      "anga-message-scroller",
+      "anga-message-item",
+      "anga-message",
+      "anga-bubble",
+      "anga-marker",
+      "anga-spinner",
+    ],
+    demo: `<div class="docs-demo__grid">
+  <div class="docs-demo__row">
+    <button class="button" type="button" id="docs-chat-send">Send a streamed reply</button>
+    <output id="docs-chat-status" class="docs-demo__status" aria-live="polite"></output>
+  </div>
+
+  <anga-message-scroller
+    id="docs-chat"
+    label="Docs conversation"
+    auto-scroll
+    default-scroll-position="end"
+    scroll-previous-item-peek="48"
+    style="block-size: 24rem; border: var(--anga-border-width) solid var(--anga-color-border)"
+  >
+    <anga-message-item message-id="docs-date">
+      <anga-marker variant="date">Today</anga-marker>
+    </anga-message-item>
+    <anga-message-item message-id="docs-u1" scroll-anchor>
+      <anga-message align="end" name="You" time="09:41">
+        <anga-bubble variant="solid" align="end">
+          <p>Can you summarise what changed?</p>
+        </anga-bubble>
+      </anga-message>
+    </anga-message-item>
+    <anga-message-item message-id="docs-a1">
+      <anga-message name="Agent" time="09:41">
+        <anga-bubble variant="muted">
+          <p>
+            Two things: the form controls now participate in native forms, and the chat surface can
+            stream a reply without moving the reader.
+          </p>
+        </anga-bubble>
+      </anga-message>
+    </anga-message-item>
+    <anga-message-item message-id="docs-note">
+      <anga-marker variant="note" tone="info">
+        <anga-spinner slot="icon" size="sm"></anga-spinner>
+        Compared 3 cohorts
+      </anga-marker>
+    </anga-message-item>
+    <anga-message-item message-id="docs-a2">
+      <anga-message name="Agent" time="09:42" status="Delivered">
+        <anga-bubble variant="muted">
+          <p>Want me to turn that into an experiment?</p>
+        </anga-bubble>
+      </anga-message>
+    </anga-message-item>
+  </anga-message-scroller>
+</div>`,
+    setup: (root) => {
+      type ChatScroller = HTMLElement & {
+        busy: boolean;
+        scrollToEnd(): void;
+        updateComplete: Promise<unknown>;
+      };
+
+      const scroller = root.querySelector<ChatScroller>("#docs-chat");
+      const send = root.querySelector<HTMLButtonElement>("#docs-chat-send");
+      if (!scroller || !send) return;
+
+      const report = statusFor(root, "#docs-chat-status");
+      let sequence = 0;
+
+      const makeItem = (
+        messageId: string,
+        role: "user" | "assistant",
+        text: string,
+        anchor = false,
+      ): HTMLElement => {
+        const item = document.createElement("anga-message-item");
+        item.setAttribute("message-id", messageId);
+        if (anchor) item.setAttribute("scroll-anchor", "");
+
+        const message = document.createElement("anga-message");
+        message.setAttribute("align", role === "user" ? "end" : "start");
+        message.setAttribute("name", role === "user" ? "You" : "Agent");
+        message.setAttribute("time", "now");
+
+        const bubble = document.createElement("anga-bubble");
+        bubble.setAttribute("variant", role === "user" ? "solid" : "muted");
+        bubble.setAttribute("align", role === "user" ? "end" : "start");
+
+        const paragraph = document.createElement("p");
+        paragraph.textContent = text;
+        bubble.append(paragraph);
+        message.append(bubble);
+        item.append(message);
+        return item;
+      };
+
+      send.addEventListener("click", () => {
+        if (scroller.dataset.streaming === "true") return;
+
+        sequence += 1;
+        const user = makeItem(
+          `docs-new-u-${sequence}`,
+          "user",
+          "Great. What should I measure first?",
+          true,
+        );
+        const assistant = makeItem(`docs-new-a-${sequence}`, "assistant", "");
+        const paragraph = assistant.querySelector("p")!;
+        const reply =
+          "Start with the first invite completion rate, then add 24-hour return as a guardrail. " +
+          "Keep the checklist visible only for accounts that arrived without a template, and write " +
+          "the rollback rule down before the results arrive.";
+
+        scroller.append(user, assistant);
+        scroller.busy = true;
+        scroller.dataset.streaming = "true";
+        report("Streaming…");
+
+        let index = 0;
+        const step = (): void => {
+          index = Math.min(reply.length, index + 6);
+          paragraph.textContent = reply.slice(0, index);
+
+          if (index < reply.length) {
+            requestAnimationFrame(step);
+            return;
+          }
+
+          scroller.busy = false;
+          scroller.dataset.streaming = "false";
+          report("Reply complete.");
+        };
+
+        requestAnimationFrame(step);
+      });
+    },
+    examples: [
+      {
+        framework: "Vanilla",
+        language: "html",
+        code: `<anga-message-scroller label="Conversation" auto-scroll default-scroll-position="last-anchor">
+  <anga-message-item message-id="m1" scroll-anchor>
+    <anga-message align="end" name="You" time="10:02">
+      <anga-bubble variant="solid" align="end">
+        <p>Can you help me find the activation drop?</p>
+      </anga-bubble>
+    </anga-message>
+  </anga-message-item>
+
+  <anga-message-item message-id="m2">
+    <anga-message name="Agent" time="10:02" status="Delivered">
+      <anga-bubble variant="muted">
+        <p>The invite step is where people pause.</p>
+      </anga-bubble>
+    </anga-message>
+  </anga-message-item>
+</anga-message-scroller>`,
+      },
+      {
+        framework: "React",
+        language: "tsx",
+        code: `import { MessageScroller } from "@prastavna/anga/react/message-scroller";
+import { MessageItem } from "@prastavna/anga/react/message-item";
+import { Message } from "@prastavna/anga/react/message";
+import { Bubble } from "@prastavna/anga/react/bubble";
+import { Marker } from "@prastavna/anga/react/marker";
+
+export function Transcript() {
+  return (
+    <MessageScroller label="Conversation" autoScroll defaultScrollPosition="last-anchor">
+      <MessageItem messageId="m1" scrollAnchor>
+        <Message align="end" name="You" time="10:02">
+          <Bubble variant="solid" align="end">
+            <p>Can you help me find the activation drop?</p>
+          </Bubble>
+        </Message>
+      </MessageItem>
+
+      <MessageItem messageId="m2">
+        <Message name="Agent" time="10:02" status="Delivered">
+          <Bubble variant="muted">
+            <p>The invite step is where people pause.</p>
+          </Bubble>
+        </Message>
+      </MessageItem>
+
+      <MessageItem messageId="m3">
+        <Marker variant="note" tone="info">Compared 3 cohorts</Marker>
+      </MessageItem>
+    </MessageScroller>
+  );
+}`,
+      },
+      {
+        framework: "Vue",
+        language: "vue",
+        code: `<script setup lang="ts">
+import { MessageScroller } from "@prastavna/anga/vue/message-scroller";
+import { MessageItem } from "@prastavna/anga/vue/message-item";
+import { Message } from "@prastavna/anga/vue/message";
+import { Bubble } from "@prastavna/anga/vue/bubble";
+</script>
+
+<template>
+  <MessageScroller label="Conversation" auto-scroll default-scroll-position="last-anchor">
+    <MessageItem message-id="m1" scroll-anchor>
+      <Message align="end" name="You" time="10:02" avatar-src="/you.png">
+        <Bubble variant="solid" align="end">
+          <p>Can you help me find the activation drop?</p>
+        </Bubble>
+        <template #footer><span>Delivered</span></template>
+      </Message>
+    </MessageItem>
+
+    <MessageItem message-id="m2">
+      <Message name="Agent" time="10:02">
+        <Bubble variant="muted">
+          <p>The invite step is where people pause.</p>
+        </Bubble>
+      </Message>
+    </MessageItem>
+  </MessageScroller>
+</template>`,
+      },
+    ],
+    notes: [
+      {
+        title: "Props and slots",
+        body: 'Message renders an avatar image or initials from `name`, a header from `name` and `time`, and a footer from `status`. Provide `slot="avatar"`, `slot="header"` or `slot="footer"` to replace one part without giving up the others. The Vue adapter forwards named slots for you.',
+      },
+      {
+        title: "Markers announce only when live",
+        body: 'A date break or a static note should stay quiet. Set `live` on a status marker that describes something happening now, such as a running tool or a streamed step. The separator variant uses `role="separator"`.',
+      },
+      {
+        title: "Spinners are decorative by default",
+        body: 'An unlabelled spinner is `aria-hidden` so it can sit inside a control that already sets `aria-busy`. Pass `label` for a standalone loading state and it becomes a polite `role="status"`.',
+      },
+      {
+        title: "The scroller owns position",
+        body: "Message and Bubble are presentational; the transcript behaviour lives in the scroller. Append rows, set `busy` while a turn streams, and call `scrollToEnd()` when the app deliberately returns to the live edge.",
+      },
+      {
+        title: "Chat tokens",
+        body: "Set `--anga-chat-*` on the host or a subtree to re-theme the surfaces: max widths, bubble and user colours, radius, avatar size and marker text. `themes/shadcn.css` maps the same tokens to a shadcn palette.",
+      },
+    ],
+    tailwind: {
+      demo: `<div class="docs-demo__grid">
+  <anga-message name="Tailwind" time="now">
+    <anga-bubble
+      variant="muted"
+      class="[--anga-chat-bubble-radius:1rem] [&::part(bubble)]:shadow-lg"
+    >
+      <p>Tokens change the surface; <code>::part(bubble)</code> adds the shadow.</p>
+    </anga-bubble>
+  </anga-message>
+</div>`,
+      code: `<anga-message name="Tailwind" time="now">
+  <anga-bubble
+    variant="muted"
+    class="[--anga-chat-bubble-radius:1rem] [&::part(bubble)]:shadow-lg"
+  >
+    <p>Tokens change the surface; <code>::part(bubble)</code> adds the shadow.</p>
+  </anga-bubble>
+</anga-message>`,
+      note: "`--anga-chat-bubble-radius` inherits into the shadow root; `::part(bubble)` reaches the surface for structural styling.",
+    },
+  },
 ];
 
 export function pageFor(slug: string): DocsPage | undefined {

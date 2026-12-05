@@ -1,15 +1,19 @@
 import type { ComponentManifest } from "./core/manifest.ts";
 import { buttonManifest } from "./web/button/manifest.ts";
+import { bubbleManifest } from "./web/bubble/manifest.ts";
 import { checkboxManifest } from "./web/checkbox/manifest.ts";
 import { checkboxGroupManifest } from "./web/checkbox-group/manifest.ts";
 import { comboboxManifest } from "./web/combobox/manifest.ts";
 import { dialogManifest } from "./web/dialog/manifest.ts";
 import { errorSummaryManifest } from "./web/error-summary/manifest.ts";
 import { inputManifest } from "./web/input/manifest.ts";
+import { markerManifest } from "./web/marker/manifest.ts";
 import { menuItemManifest, menuManifest, menuSeparatorManifest } from "./web/menu/manifest.ts";
+import { messageManifest } from "./web/message/manifest.ts";
 import { messageItemManifest, messageScrollerManifest } from "./web/message-scroller/manifest.ts";
 import { radioGroupManifest } from "./web/radio-group/manifest.ts";
 import { selectManifest } from "./web/select/manifest.ts";
+import { spinnerManifest } from "./web/spinner/manifest.ts";
 import { switchManifest } from "./web/switch/manifest.ts";
 import { tabManifest, tabPanelManifest, tabsManifest } from "./web/tabs/manifest.ts";
 import { textareaManifest } from "./web/textarea/manifest.ts";
@@ -68,4 +72,8 @@ export const adapters: AdapterEntry[] = [
     entry: "message-scroller/item-element.ts",
     className: "AngaMessageItem",
   },
+  { manifest: messageManifest, entry: "message/element.ts", className: "AngaMessage" },
+  { manifest: bubbleManifest, entry: "bubble/element.ts", className: "AngaBubble" },
+  { manifest: markerManifest, entry: "marker/element.ts", className: "AngaMarker" },
+  { manifest: spinnerManifest, entry: "spinner/element.ts", className: "AngaSpinner" },
 ];
