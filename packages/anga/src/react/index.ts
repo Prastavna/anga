@@ -24,3 +24,5 @@ export { Message } from "./message.ts";
 export { Bubble } from "./bubble.ts";
 export { Marker } from "./marker.ts";
 export { Spinner } from "./spinner.ts";
+export { PromptInput } from "./prompt-input.ts";
+export { Attachment } from "./attachment.ts";

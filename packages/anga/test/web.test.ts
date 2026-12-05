@@ -1,5 +1,6 @@
 import { afterEach, describe, it } from "vite-plus/test";
 import "../src/web/index.ts";
+import type { AngaAttachment } from "../src/web/attachment/element.ts";
 import type { AngaButton } from "../src/web/button/element.ts";
 import type { AngaBubble } from "../src/web/bubble/element.ts";
 import type { AngaCheckbox } from "../src/web/checkbox/element.ts";
@@ -13,6 +14,7 @@ import type { AngaMarker } from "../src/web/marker/element.ts";
 import type { AngaMessage } from "../src/web/message/element.ts";
 import type { AngaRadioGroup } from "../src/web/radio-group/element.ts";
 import type { AngaMessageScroller } from "../src/web/message-scroller/element.ts";
+import type { AngaPromptInput } from "../src/web/prompt-input/element.ts";
 import type { AngaSelect } from "../src/web/select/element.ts";
 import type { AngaSpinner } from "../src/web/spinner/element.ts";
 import type { AngaSwitch } from "../src/web/switch/element.ts";
@@ -20,6 +22,7 @@ import type { AngaTabs } from "../src/web/tabs/tabs-element.ts";
 import type { AngaTextarea } from "../src/web/textarea/element.ts";
 import type { AngaTooltip } from "../src/web/tooltip/element.ts";
 import {
+  attachmentSpec,
   buttonSpec,
   bubbleSpec,
   checkboxGroupSpec,
@@ -32,6 +35,7 @@ import {
   menuSpec,
   messageScrollerSpec,
   messageSpec,
+  promptInputSpec,
   radioGroupSpec,
   selectSpec,
   spinnerSpec,
@@ -251,5 +255,17 @@ describe("web components", () => {
     const host = await mount(`<anga-marker>Thinking</anga-marker>`);
     const el = host.querySelector("anga-marker") as AngaMarker;
     await markerSpec.run(el, () => settle(host));
+  });
+
+  it("anga-prompt-input behaves per spec", async () => {
+    const host = await mount(`<anga-prompt-input label="Message"></anga-prompt-input>`);
+    const el = host.querySelector("anga-prompt-input") as AngaPromptInput;
+    await promptInputSpec.run(el, () => settle(host));
+  });
+
+  it("anga-attachment behaves per spec", async () => {
+    const host = await mount(`<anga-attachment name="brief.pdf"></anga-attachment>`);
+    const el = host.querySelector("anga-attachment") as AngaAttachment;
+    await attachmentSpec.run(el, () => settle(host));
   });
 });

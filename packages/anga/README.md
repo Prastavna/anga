@@ -218,6 +218,13 @@ non-empty, and activating an entry focuses the control that failed.
 | `<anga-menu>` / `<anga-menu-item>` / `<anga-menu-separator>` | `Menu` / `MenuItem` / `MenuSeparator` | experimental |
 | `<anga-tooltip>`                                             | `Tooltip`                             | experimental |
 | `<anga-error-summary>`                                       | `ErrorSummary`                        | stable       |
+| `<anga-message-scroller>` / `<anga-message-item>`            | `MessageScroller` / `MessageItem`     | experimental |
+| `<anga-message>`                                             | `Message`                             | experimental |
+| `<anga-bubble>`                                              | `Bubble`                              | experimental |
+| `<anga-marker>`                                              | `Marker`                              | experimental |
+| `<anga-spinner>`                                             | `Spinner`                             | stable       |
+| `<anga-prompt-input>`                                        | `PromptInput`                         | experimental |
+| `<anga-attachment>`                                          | `Attachment`                          | experimental |
 
 Every component's manifest (props, events, slots, parts, tokens, keyboard map)
 is exported from `@prastavna/anga/web` as `manifests`. The generator reads the
@@ -382,3 +389,7 @@ market colours, with Morning Edition fallbacks when a variable is missing.
   is not fully wired until JS runs. See `docs/ssr.md`.
 - Automated axe-core checks and Firefox/WebKit runs are still missing.
 - Per-component code splitting: `@prastavna/anga/web` registers all elements.
+- The composer does not upload files. `anga-prompt-input` reports `{ text, files }`
+  and the app owns transport, upload progress and retry state.
+- Trace, reasoning, tool, plan and the other agentic patterns remain
+  compositions of the chat primitives, not elements.

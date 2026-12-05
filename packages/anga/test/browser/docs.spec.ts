@@ -121,6 +121,12 @@ test("the chat page renders the transcript and streams a reply", async ({ page }
   await expect(
     page.getByRole("heading", { name: /MessageScroller.*anga-message-scroller/, level: 3 }),
   ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /PromptInput.*anga-prompt-input/, level: 3 }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /Attachment.*anga-attachment/, level: 3 }),
+  ).toBeVisible();
   await expect(page.getByRole("heading", { name: "Properties" }).first()).toBeVisible();
   await expect(page.getByRole("heading", { name: "Accessibility" }).first()).toBeVisible();
 
@@ -151,6 +157,8 @@ test("chat primitives expose their parts and semantics", async ({ page }) => {
     const bubble = message.querySelector("anga-bubble")!;
     const marker = document.querySelector('anga-marker[variant="date"]')!;
     const spinner = document.querySelector("anga-spinner")!;
+    const composer = document.querySelector("#docs-composer")!;
+    const attachment = document.querySelector("anga-message anga-attachment")!;
 
     return {
       viewportRole: scroller.shadowRoot!.querySelector(".viewport")!.getAttribute("role"),
@@ -162,6 +170,9 @@ test("chat primitives expose their parts and semantics", async ({ page }) => {
       spinnerHidden: spinner
         .shadowRoot!.querySelector('[part~="spinner"]')!
         .getAttribute("aria-hidden"),
+      composerParts: parts(composer),
+      composerRole: composer.shadowRoot!.querySelector('[part~="group"]')!.getAttribute("role"),
+      attachmentParts: parts(attachment),
     };
   });
 
@@ -176,6 +187,22 @@ test("chat primitives expose their parts and semantics", async ({ page }) => {
   expect(result.markerRole).toBeNull();
   expect(result.spinnerParts).toEqual(["spinner"]);
   expect(result.spinnerHidden).toBe("true");
+  expect(result.composerParts).toEqual(
+    expect.arrayContaining([
+      "group",
+      "attachments",
+      "field",
+      "textarea",
+      "actions",
+      "attach",
+      "send",
+      "button",
+    ]),
+  );
+  expect(result.composerRole).toBe("group");
+  expect(result.attachmentParts).toEqual(
+    expect.arrayContaining(["media", "meta", "progress", "actions"]),
+  );
 });
 
 test("chat tokens reach the bubble surface", async ({ page }) => {

@@ -1,4 +1,5 @@
 import type { ComponentManifest } from "./core/manifest.ts";
+import { attachmentManifest } from "./web/attachment/manifest.ts";
 import { buttonManifest } from "./web/button/manifest.ts";
 import { bubbleManifest } from "./web/bubble/manifest.ts";
 import { checkboxManifest } from "./web/checkbox/manifest.ts";
@@ -11,6 +12,7 @@ import { markerManifest } from "./web/marker/manifest.ts";
 import { menuItemManifest, menuManifest, menuSeparatorManifest } from "./web/menu/manifest.ts";
 import { messageManifest } from "./web/message/manifest.ts";
 import { messageItemManifest, messageScrollerManifest } from "./web/message-scroller/manifest.ts";
+import { promptInputManifest } from "./web/prompt-input/manifest.ts";
 import { radioGroupManifest } from "./web/radio-group/manifest.ts";
 import { selectManifest } from "./web/select/manifest.ts";
 import { spinnerManifest } from "./web/spinner/manifest.ts";
@@ -76,4 +78,10 @@ export const adapters: AdapterEntry[] = [
   { manifest: bubbleManifest, entry: "bubble/element.ts", className: "AngaBubble" },
   { manifest: markerManifest, entry: "marker/element.ts", className: "AngaMarker" },
   { manifest: spinnerManifest, entry: "spinner/element.ts", className: "AngaSpinner" },
+  {
+    manifest: promptInputManifest,
+    entry: "prompt-input/element.ts",
+    className: "AngaPromptInput",
+  },
+  { manifest: attachmentManifest, entry: "attachment/element.ts", className: "AngaAttachment" },
 ];

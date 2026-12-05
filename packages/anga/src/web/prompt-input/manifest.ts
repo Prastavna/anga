@@ -1,0 +1,146 @@
+import { defineManifest } from "../../core/manifest.ts";
+
+export const promptInputManifest = defineManifest({
+  tag: "anga-prompt-input",
+  name: "PromptInput",
+  summary:
+    "The chat composer: a growing textarea with attachments, actions and a send/stop control.",
+  status: "experimental",
+  props: [
+    {
+      name: "value",
+      type: "string",
+      model: true,
+      modelEvent: "change",
+      description: "Current text. Two-way in Vue via v-model.",
+    },
+    {
+      name: "placeholder",
+      type: "string",
+      default: "",
+      description: "Placeholder text for the textarea.",
+    },
+    {
+      name: "status",
+      type: "string",
+      reflect: true,
+      default: "idle",
+      description: "idle | submitting | streaming | error.",
+    },
+    {
+      name: "disabled",
+      type: "boolean",
+      reflect: true,
+      default: false,
+      description: "Disables the textarea, attach button and send control.",
+    },
+    {
+      name: "maxRows",
+      type: "number",
+      attribute: "max-rows",
+      reflect: true,
+      default: 8,
+      description: "Maximum visible text rows before the textarea scrolls.",
+    },
+    {
+      name: "accept",
+      type: "string",
+      default: "",
+      description: "File picker filter, for example `image/*,.pdf`. Empty accepts anything.",
+    },
+    {
+      name: "multiple",
+      type: "boolean",
+      reflect: true,
+      default: true,
+      description: "Allow more than one attachment at a time.",
+    },
+    {
+      name: "label",
+      type: "string",
+      default: "Message",
+      description: "Accessible name for the group and the textarea.",
+    },
+  ],
+  events: [
+    {
+      name: "submit",
+      react: "onSubmit",
+      detail: "{ text: string; files: File[] }",
+      description: "Fired when the reader sends a turn. The composer clears itself afterwards.",
+    },
+    {
+      name: "stop",
+      react: "onStop",
+      detail: "{ value: string }",
+      description: "Fired when the reader stops a streaming turn.",
+    },
+    {
+      name: "change",
+      react: "onChange",
+      detail: "{ value: string }",
+      description: "Fired when the text changes. Carries the new value.",
+    },
+  ],
+  slots: [
+    {
+      name: "actions",
+      description: "Extra controls before the send button, such as a model selector.",
+    },
+    {
+      name: "send",
+      description: "Replaces the built-in send/stop button. The app then owns its state.",
+    },
+  ],
+  parts: [
+    { name: "group", description: "The labelled group that wraps the composer." },
+    { name: "attachments", description: "The row of attachment chips above the field." },
+    { name: "field", description: "The bordered surface around the textarea." },
+    { name: "textarea", description: "The native textarea." },
+    { name: "actions", description: "The attach button and the actions slot." },
+    { name: "attach", description: "The built-in attach button." },
+    { name: "send", description: "The wrapper around the send slot and default control." },
+    { name: "button", description: "The default send or stop button." },
+  ],
+  tokens: [
+    { name: "--anga-chat-max-width", description: "Maximum composer width." },
+    { name: "--anga-color-bg", description: "Field surface." },
+    { name: "--anga-color-fg", description: "Text colour." },
+    { name: "--anga-color-border-strong", description: "Field border." },
+    { name: "--anga-color-ring", description: "Field border when focused." },
+    { name: "--anga-color-danger", description: "Field border when status is error." },
+    { name: "--anga-color-fg-muted", description: "Placeholder and attach icon." },
+    { name: "--anga-color-accent", description: "Send button surface." },
+    { name: "--anga-color-accent-fg", description: "Send button text." },
+    { name: "--anga-border-width", description: "Border weight." },
+    { name: "--anga-radius-md", description: "Field and button corners." },
+    { name: "--anga-control-padding", description: "Field padding." },
+    { name: "--anga-space-2", description: "Gap between controls." },
+    { name: "--anga-font-size-sm", description: "Textarea text size." },
+    { name: "--anga-focus-ring-width", description: "Focus ring width." },
+    { name: "--anga-focus-ring-color", description: "Focus ring colour." },
+  ],
+  a11y: {
+    role: "group",
+    aria: ["aria-label", "aria-busy", "aria-invalid"],
+    keyboard: [
+      { keys: "Enter", action: "Sends the turn while the status is idle or error." },
+      {
+        keys: "Shift+Enter",
+        action: "Inserts a newline. Enter never submits during IME composition.",
+      },
+      {
+        keys: "Tab / Shift+Tab",
+        action: "Moves focus through the textarea, actions and send button.",
+      },
+      { keys: "Enter / Space", action: "Activates the focused attach or send/stop button." },
+    ],
+    notes: [
+      "The element is a labelled role=group, not a nested form. It never submits an ancestor form.",
+      "Attachment chips are real anga-attachment elements, so their remove buttons work natively.",
+      "While status is streaming the default control becomes Stop and fires the stop event.",
+      "A send slot replaces the default control; the app is responsible for send and stop then.",
+      "The app owns transport. The composer only reports text and files, and clears after submit.",
+    ],
+  },
+});

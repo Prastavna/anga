@@ -50,6 +50,10 @@
         border: var(--anga-border-width) solid var(--anga-color-border);
         background: var(--anga-color-bg);
       }
+
+      #composer {
+        margin-block-start: 12px;
+      }
     </style>
   </head>
   <body>
@@ -179,6 +183,14 @@
           </anga-message>
         </anga-message-item>
       </anga-message-scroller>
+
+      <anga-prompt-input
+        id="composer"
+        label="Message"
+        placeholder="Ask a follow-up"
+        accept="image/*,.pdf,.txt"
+        multiple
+      ></anga-prompt-input>
     </main>
 
     <script type="module" src="/src/chat.ts"></script>

@@ -138,6 +138,14 @@
       "types": "./dist/web-spinner.d.mts",
       "default": "./dist/web-spinner.mjs"
     },
+    "./web/prompt-input": {
+      "types": "./dist/web-prompt-input.d.mts",
+      "default": "./dist/web-prompt-input.mjs"
+    },
+    "./web/attachment": {
+      "types": "./dist/web-attachment.d.mts",
+      "default": "./dist/web-attachment.mjs"
+    },
     "./react": {
       "types": "./dist/react.d.mts",
       "default": "./dist/react.mjs"
@@ -238,6 +246,14 @@
       "types": "./dist/react-spinner.d.mts",
       "default": "./dist/react-spinner.mjs"
     },
+    "./react/prompt-input": {
+      "types": "./dist/react-prompt-input.d.mts",
+      "default": "./dist/react-prompt-input.mjs"
+    },
+    "./react/attachment": {
+      "types": "./dist/react-attachment.d.mts",
+      "default": "./dist/react-attachment.mjs"
+    },
     "./vue": {
       "types": "./dist/vue.d.mts",
       "default": "./dist/vue.mjs"
@@ -337,6 +353,14 @@
     "./vue/spinner": {
       "types": "./dist/vue-spinner.d.mts",
       "default": "./dist/vue-spinner.mjs"
+    },
+    "./vue/prompt-input": {
+      "types": "./dist/vue-prompt-input.d.mts",
+      "default": "./dist/vue-prompt-input.mjs"
+    },
+    "./vue/attachment": {
+      "types": "./dist/vue-attachment.d.mts",
+      "default": "./dist/vue-attachment.mjs"
     },
     "./ssr": {
       "types": "./dist/ssr.d.mts",

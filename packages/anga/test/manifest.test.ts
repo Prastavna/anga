@@ -73,6 +73,22 @@ const fixture: Record<string, Record<string, unknown>> = {
   "anga-bubble": {},
   "anga-marker": {},
   "anga-spinner": {},
+  "anga-prompt-input": {
+    label: "Message",
+    placeholder: "Ask anything",
+    value: "Hello",
+    status: "idle",
+    maxRows: 6,
+    accept: "image/*,.pdf",
+  },
+  "anga-attachment": {
+    name: "brief.pdf",
+    size: 2048,
+    type: "application/pdf",
+    status: "uploading",
+    progress: 40,
+    removable: true,
+  },
 };
 
 const modules = (

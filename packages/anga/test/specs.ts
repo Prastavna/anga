@@ -1,4 +1,5 @@
 import { expect } from "vite-plus/test";
+import type { AngaAttachment } from "../src/web/attachment/element.ts";
 import type { AngaButton } from "../src/web/button/element.ts";
 import type { AngaBubble } from "../src/web/bubble/element.ts";
 import type { AngaCheckbox } from "../src/web/checkbox/element.ts";
@@ -13,6 +14,7 @@ import type { AngaMenuItem } from "../src/web/menu/item-element.ts";
 import type { AngaMessage } from "../src/web/message/element.ts";
 import type { AngaMessageItem } from "../src/web/message-scroller/item-element.ts";
 import type { AngaMessageScroller } from "../src/web/message-scroller/element.ts";
+import type { AngaPromptInput } from "../src/web/prompt-input/element.ts";
 import type { AngaRadioGroup } from "../src/web/radio-group/element.ts";
 import type { AngaSelect } from "../src/web/select/element.ts";
 import type { AngaSpinner } from "../src/web/spinner/element.ts";
@@ -1073,5 +1075,203 @@ export const markerSpec: Spec<AngaMarker> = {
     await flush();
     expect(marker!.getAttribute("role")).toBe("separator");
     expect(marker!.hasAttribute("aria-live")).toBe(false);
+  },
+};
+
+/* -------------------------------------------------------------------------- */
+/* Attachment                                                                  */
+/* -------------------------------------------------------------------------- */
+
+export const attachmentSpec: Spec<AngaAttachment> = {
+  name: "anga-attachment",
+  async run(el, flush) {
+    el.name = "brief.pdf";
+    el.size = 2048;
+    el.type = "application/pdf";
+    el.status = "uploading";
+    el.progress = 40;
+    el.removable = true;
+    await flush();
+
+    const shadow = shadowOf(el);
+    expect(shadow.querySelector('[role="group"]')?.getAttribute("aria-label")).toBe("brief.pdf");
+    expect(shadow.querySelector('[part~="media"]')?.textContent).toContain("PDF");
+    expect(shadow.querySelector('[part~="meta"]')?.textContent).toContain("brief.pdf");
+    expect(shadow.querySelector('[part~="meta"]')?.textContent).toContain("2 KB");
+
+    // Progress is an accessible value and a visible fill.
+    const progress = shadow.querySelector('[part~="progress"]');
+    expect(progress?.hasAttribute("hidden")).toBe(false);
+    expect(progress?.getAttribute("role")).toBe("progressbar");
+    expect(progress?.getAttribute("aria-valuenow")).toBe("40");
+    expect(progress?.getAttribute("aria-label")).toBe("brief.pdf upload progress");
+    expect(progress?.querySelector<HTMLElement>(".bar")?.style.inlineSize).toBe("40%");
+
+    // A thumbnail replaces the badge and uses the file name as alt text.
+    el.src = "/brief.png";
+    await flush();
+    expect(shadow.querySelector("img")?.getAttribute("src")).toBe("/brief.png");
+    expect(shadow.querySelector("img")?.getAttribute("alt")).toBe("");
+
+    const removed: Array<{ name: string }> = [];
+    el.addEventListener("remove", (event) =>
+      removed.push((event as unknown as CustomEvent<{ name: string }>).detail),
+    );
+    shadow.querySelector<HTMLButtonElement>('[part~="actions"] .remove')!.click();
+    await flush();
+    expect(removed.at(-1)).toEqual({ name: "brief.pdf" });
+
+    // Error swaps in a retry action and hides the progress bar.
+    el.status = "error";
+    await flush();
+    expect(shadow.querySelector('[part~="progress"]')?.hasAttribute("hidden")).toBe(true);
+    const retried: Array<{ name: string }> = [];
+    el.addEventListener("retry", (event) =>
+      retried.push((event as unknown as CustomEvent<{ name: string }>).detail),
+    );
+    shadow.querySelector<HTMLButtonElement>('[part~="actions"] .retry')!.click();
+    await flush();
+    expect(retried.at(-1)).toEqual({ name: "brief.pdf" });
+  },
+};
+
+/* -------------------------------------------------------------------------- */
+/* Prompt input                                                                */
+/* -------------------------------------------------------------------------- */
+
+export const promptInputSpec: Spec<AngaPromptInput> = {
+  name: "anga-prompt-input",
+  async run(el, flush) {
+    el.label = "Message";
+    el.placeholder = "Ask anything";
+    el.value = "Hello";
+    el.maxRows = 6;
+    el.accept = "image/*,.pdf";
+    await flush();
+
+    const shadow = shadowOf(el);
+    const group = shadow.querySelector('[part~="group"]');
+    const textarea = shadow.querySelector<HTMLTextAreaElement>("textarea");
+    expect(group?.getAttribute("role")).toBe("group");
+    expect(group?.getAttribute("aria-label")).toBe("Message");
+    expect(group?.getAttribute("aria-busy")).toBeNull();
+    expect(textarea).toBeTruthy();
+    expect(textarea!.getAttribute("aria-label")).toBe("Message");
+    expect(textarea!.getAttribute("rows")).toBe("1");
+    expect(textarea!.getAttribute("aria-invalid")).toBeNull();
+    expect(el.getAttribute("max-rows")).toBe("6");
+    expect(textarea!.getAttribute("style")).toContain("max-block-size: 9em");
+    expect(textarea!.value).toBe("Hello");
+
+    const changes: Array<{ value: string }> = [];
+    el.addEventListener("change", (event) =>
+      changes.push((event as unknown as CustomEvent<{ value: string }>).detail),
+    );
+    textarea!.value = "Hello there";
+    textarea!.dispatchEvent(new InputEvent("input", { bubbles: true, composed: true }));
+    await flush();
+    expect(el.value).toBe("Hello there");
+    expect(changes.at(-1)).toEqual({ value: "Hello there" });
+
+    const submits: Array<{ text: string; files: File[] }> = [];
+    el.addEventListener("submit", (event) =>
+      submits.push((event as unknown as CustomEvent<{ text: string; files: File[] }>).detail),
+    );
+
+    keydown(textarea!, "Enter");
+    await flush();
+    expect(submits.at(-1)).toEqual({ text: "Hello there", files: [] });
+    // The composer clears after a send.
+    expect(el.value).toBe("");
+    expect(changes.at(-1)).toEqual({ value: "" });
+
+    // Shift+Enter is a newline, not a send.
+    el.value = "Line one";
+    await flush();
+    textarea!.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "Enter",
+        shiftKey: true,
+        bubbles: true,
+        composed: true,
+        cancelable: true,
+      }),
+    );
+    await flush();
+    expect(submits).toHaveLength(1);
+
+    // IME composition owns Enter even without shift.
+    textarea!.dispatchEvent(new Event("compositionstart", { bubbles: true, composed: true }));
+    keydown(textarea!, "Enter");
+    await flush();
+    expect(submits).toHaveLength(1);
+    textarea!.dispatchEvent(new Event("compositionend", { bubbles: true, composed: true }));
+
+    // Streaming swaps the default control for Stop and marks the group busy.
+    el.status = "streaming";
+    await flush();
+    expect(group?.getAttribute("aria-busy")).toBe("true");
+    const button = shadow.querySelector<HTMLButtonElement>('[part~="button"]');
+    expect(button?.textContent?.trim()).toBe("Stop");
+    expect(button?.getAttribute("aria-label")).toBe("Stop generating");
+    const stops: Array<{ value: string }> = [];
+    el.addEventListener("stop", (event) =>
+      stops.push((event as unknown as CustomEvent<{ value: string }>).detail),
+    );
+    button!.click();
+    await flush();
+    expect(stops.at(-1)).toEqual({ value: "Line one" });
+
+    // accept filters files; multiple allows more than one.
+    el.status = "idle";
+    el.value = "";
+    await flush();
+    const png = new File(["png"], "shot.png", { type: "image/png" });
+    const txt = new File(["txt"], "notes.txt", { type: "text/plain" });
+    el.addFiles([txt]);
+    expect(el.files).toHaveLength(0);
+    el.addFiles([png, txt]);
+    expect(el.files).toHaveLength(1);
+    await flush();
+    expect(shadow.querySelectorAll("anga-attachment")).toHaveLength(1);
+
+    const chip = shadow.querySelector<HTMLElement & { updateComplete: Promise<unknown> }>(
+      "anga-attachment",
+    )!;
+    await chip.updateComplete;
+    expect(chip.getAttribute("name")).toBe("shot.png");
+    expect(chip.shadowRoot?.querySelector('[part~="actions"] .remove')).toBeTruthy();
+
+    // Removing the chip drops the file from the composer.
+    chip.shadowRoot!.querySelector<HTMLButtonElement>('[part~="actions"] .remove')!.click();
+    await flush();
+    expect(el.files).toHaveLength(0);
+    expect(shadow.querySelectorAll("anga-attachment")).toHaveLength(0);
+
+    // A submit carries the remaining files and clears them.
+    el.addFiles([png]);
+    el.value = "Please review";
+    await flush();
+    keydown(textarea!, "Enter");
+    await flush();
+    const sent = submits.at(-1)!;
+    expect(sent.text).toBe("Please review");
+    expect(sent.files).toHaveLength(1);
+    expect(sent.files[0]!.name).toBe("shot.png");
+    expect(el.files).toHaveLength(0);
+
+    // Error is exposed on the textarea and the group.
+    el.status = "error";
+    await flush();
+    expect(textarea!.getAttribute("aria-invalid")).toBe("true");
+
+    // Disabled closes every control.
+    el.status = "idle";
+    el.disabled = true;
+    await flush();
+    expect(textarea!.disabled).toBe(true);
+    expect(shadow.querySelector<HTMLButtonElement>('[part~="attach"]')!.disabled).toBe(true);
+    expect(shadow.querySelector<HTMLButtonElement>('[part~="button"]')!.disabled).toBe(true);
+    el.disabled = false;
   },
 };

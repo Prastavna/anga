@@ -224,6 +224,49 @@ const cases: Case[] = [
     contains: ['part="spinner"', 'role="status"', 'aria-label="Loading"'],
   },
   {
+    tag: "anga-prompt-input",
+    template: html`<anga-prompt-input
+      label="Message"
+      placeholder="Ask a follow-up"
+      value="Hello"
+      max-rows="6"
+    ></anga-prompt-input>`,
+    contains: [
+      'part="group"',
+      'role="group"',
+      'aria-label="Message"',
+      "<textarea",
+      'part="textarea"',
+      'part="attach"',
+      'part="send"',
+      'part="button"',
+      "Hello",
+      "Send",
+    ],
+  },
+  {
+    tag: "anga-attachment",
+    template: html`<anga-attachment
+      name="brief.pdf"
+      size="2048"
+      type="application/pdf"
+      status="uploading"
+      progress="40"
+      removable
+    ></anga-attachment>`,
+    contains: [
+      'part="media"',
+      'part="meta"',
+      'part="progress"',
+      'part="actions"',
+      "brief.pdf",
+      "2 KB",
+      'role="progressbar"',
+      'aria-valuenow="40"',
+      "Remove brief.pdf",
+    ],
+  },
+  {
     tag: "anga-tab",
     template: html`<anga-tab panel="one">One</anga-tab>`,
     contains: ['role="tab"', "One"],

@@ -32,6 +32,8 @@ export { AngaMessage } from "./message/element.ts";
 export { AngaBubble } from "./bubble/element.ts";
 export { AngaMarker } from "./marker/element.ts";
 export { AngaSpinner } from "./spinner/element.ts";
+export { AngaPromptInput } from "./prompt-input/element.ts";
+export { AngaAttachment } from "./attachment/element.ts";
 export { manifests } from "../manifests.ts";
 export type { ComponentManifest } from "../core/manifest.ts";
 export { AngaElement } from "../core/base.ts";

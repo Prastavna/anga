@@ -305,3 +305,29 @@ The read side is complete:
 
 The composer — `anga-prompt-input` and `anga-attachment` — is next. After that
 the conversation layer is usable without any agentic patterns.
+
+## Update — composer slice (2026-12-06)
+
+The conversation layer is complete:
+
+- `anga-prompt-input` is a labelled `role="group"` with a growing textarea,
+  attachment chips, an `actions` slot and a `send` slot. Enter sends,
+  Shift+Enter is a newline, IME composition never submits, and paste, drop or
+  the attach button add files filtered by `accept`. `submit` carries
+  `{ text, files }` and the composer clears itself; `status="streaming"` swaps
+  the default control for Stop and fires `stop`. It never acts as a nested form.
+- `anga-attachment` is the shared file chip: thumbnail or type badge, formatted
+  size, an accessible progress bar while uploading, and remove/retry actions.
+  Like the composer it stays transport-agnostic: the app owns upload state.
+- The `send` slot replaces the default control, so an app that needs a custom
+  composer still gets the same keyboard, attachment and clearing contract.
+- The `/chat.html` fixture now sends through the composer and demonstrates the
+  Stop state. The `/docs/#/chat` page documents both elements, includes a chip
+  in the transcript and runs the composer in the a11y gate.
+- Web, React and Vue conformance and the SSR gate include both elements.
+  Playwright covers real Enter/Shift+Enter, IME, form isolation, paste/drop,
+  chip removal and the send/stop switch.
+
+Next: `trace` + `trace-item` and `code-block`, after the supporting disclosure,
+popover and progress primitives. Everything else stays a documented
+composition for now.

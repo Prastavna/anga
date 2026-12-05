@@ -2004,11 +2004,12 @@ async function onSubmit(event: SubmitEvent) {
   {
     slug: "chat",
     title: "Chat",
-    lede: "A streaming transcript, message rows, bubbles, markers and the scroller that holds them together.",
+    lede: "A streaming transcript, message rows, bubbles, markers, the scroller that holds them together and the composer that sends the next turn.",
     intro: [
       "The chat layer is split the same way as the rest of ANGA. `anga-message-scroller` owns the viewport and the streaming behaviour; `anga-message` and `anga-bubble` are presentational surfaces; `anga-marker` and `anga-spinner` cover the quiet status rows around a turn.",
       "`anga-message` covers the common case with props: `align`, `name`, `time`, `status`, `avatar-src` and `avatar-alt`. Each part also accepts a named slot, so a custom avatar, header or footer replaces the fallback without changing the layout. Vue forwards named slots through the adapter; React and plain HTML use the native `slot` attribute.",
       "The scroller is transport-agnostic. It does not know about an AI SDK, SSE or persistence; the app appends rows and calls `scrollToEnd()` when it wants to return to the live edge. Message ids make rows addressable for `scrollToMessage()` and visibility tracking.",
+      "`anga-prompt-input` closes the loop. It reads text and attachments, fires `submit` and `stop`, and turns the default send control into Stop while `status` is streaming. Attachments reuse `anga-attachment`, so progress, retry and removal are the same chip in the composer and in a saved turn.",
     ],
     manifests: [
       "anga-message-scroller",
@@ -2017,6 +2018,8 @@ async function onSubmit(event: SubmitEvent) {
       "anga-bubble",
       "anga-marker",
       "anga-spinner",
+      "anga-prompt-input",
+      "anga-attachment",
     ],
     demo: `<div class="docs-demo__grid">
   <div class="docs-demo__row">
@@ -2050,6 +2053,13 @@ async function onSubmit(event: SubmitEvent) {
             stream a reply without moving the reader.
           </p>
         </anga-bubble>
+        <anga-attachment
+          slot="footer"
+          name="cohorts.csv"
+          size="18432"
+          type="text/csv"
+          removable
+        ></anga-attachment>
       </anga-message>
     </anga-message-item>
     <anga-message-item message-id="docs-note">
@@ -2066,6 +2076,14 @@ async function onSubmit(event: SubmitEvent) {
       </anga-message>
     </anga-message-item>
   </anga-message-scroller>
+
+  <anga-prompt-input
+    id="docs-composer"
+    label="Message"
+    placeholder="Ask a follow-up"
+    accept="image/*,.pdf,.txt"
+    multiple
+  ></anga-prompt-input>
 </div>`,
     setup: (root) => {
       type ChatScroller = HTMLElement & {
@@ -2146,6 +2164,27 @@ async function onSubmit(event: SubmitEvent) {
         };
 
         requestAnimationFrame(step);
+      });
+
+      const composer = root.querySelector<HTMLElement>("#docs-composer");
+      composer?.addEventListener("submit", (event) => {
+        const { text } = (event as unknown as CustomEvent<{ text: string }>).detail;
+        if (!text) return;
+
+        sequence += 1;
+        scroller.append(
+          makeItem(`docs-composer-u-${sequence}`, "user", text, true),
+          makeItem(
+            `docs-composer-a-${sequence}`,
+            "assistant",
+            "Noted. I will fold that into the next experiment.",
+          ),
+        );
+        scroller.scrollToEnd();
+      });
+
+      root.querySelectorAll("anga-message anga-attachment[removable]").forEach((chip) => {
+        chip.addEventListener("remove", () => chip.remove());
       });
     },
     examples: [
@@ -2236,6 +2275,56 @@ import { Bubble } from "@prastavna/anga/vue/bubble";
   </MessageScroller>
 </template>`,
       },
+      {
+        framework: "Composer",
+        language: "html",
+        code: `<anga-prompt-input
+  id="composer"
+  label="Message"
+  placeholder="Ask a follow-up"
+  accept="image/*,.pdf"
+  max-rows="8"
+>
+  <anga-button slot="actions" variant="outline" size="sm">Model</anga-button>
+</anga-prompt-input>
+
+<script>
+  const composer = document.querySelector("#composer");
+
+  composer.addEventListener("submit", async (event) => {
+    const { text, files } = event.detail;
+    composer.status = "streaming";
+    await streamReply(text, files);
+    composer.status = "idle";
+  });
+
+  composer.addEventListener("stop", () => abort());
+</script>`,
+      },
+      {
+        framework: "Composer (React)",
+        language: "tsx",
+        code: `import { useState } from "react";
+import { PromptInput } from "@prastavna/anga/react/prompt-input";
+
+export function Composer() {
+  const [status, setStatus] = useState<"idle" | "streaming">("idle");
+
+  return (
+    <PromptInput
+      label="Message"
+      status={status}
+      onSubmit={(event) => {
+        setStatus("streaming");
+        streamReply(event.detail.text, event.detail.files).finally(() =>
+          setStatus("idle"),
+        );
+      }}
+      onStop={() => abort()}
+    />
+  );
+}`,
+      },
     ],
     notes: [
       {
@@ -2253,6 +2342,10 @@ import { Bubble } from "@prastavna/anga/vue/bubble";
       {
         title: "The scroller owns position",
         body: "Message and Bubble are presentational; the transcript behaviour lives in the scroller. Append rows, set `busy` while a turn streams, and call `scrollToEnd()` when the app deliberately returns to the live edge.",
+      },
+      {
+        title: "The composer owns the send loop",
+        body: 'PromptInput is a labelled `role="group"`, not a form, so it never submits an ancestor form. It clears itself after `submit` and reports `{ text, files }`; set `status` to `streaming` to turn the default control into Stop, and use the `stop` event to abort. Paste, drop and the attach button add files, filtered by `accept`. The `send` slot replaces the default control. `addFiles(files)` and `clear()` cover programmatic attachment and reset.',
       },
       {
         title: "Chat tokens",

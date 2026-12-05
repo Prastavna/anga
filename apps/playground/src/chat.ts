@@ -10,7 +10,13 @@ type ChatScroller = HTMLElement & {
   updateComplete: Promise<unknown>;
 };
 
+type ChatComposer = HTMLElement & {
+  status: string;
+  updateComplete: Promise<unknown>;
+};
+
 const scroller = document.querySelector<ChatScroller>("#scroller")!;
+const composer = document.querySelector<ChatComposer>("#composer")!;
 const sendButton = document.querySelector<HTMLButtonElement>("#send")!;
 const prependButton = document.querySelector<HTMLButtonElement>("#prepend")!;
 const jumpButton = document.querySelector<HTMLButtonElement>("#jump")!;
@@ -55,15 +61,16 @@ const reply = [
 
 let sequence = 0;
 let earlier = 0;
+let stream = 0;
 
-function send(): void {
+function send(text = ""): void {
   if (scroller.dataset.streaming === "true") return;
 
   sequence += 1;
   const user = makeItem(
     `u-${sequence + 10}`,
     "user",
-    `Question ${sequence}: what should we measure next?`,
+    text || `Question ${sequence}: what should we measure next?`,
     true,
   );
   const assistant = makeItem(`a-${sequence + 10}`, "assistant", "");
@@ -72,9 +79,13 @@ function send(): void {
   scroller.append(user, assistant);
   scroller.busy = true;
   scroller.dataset.streaming = "true";
+  composer.status = "streaming";
 
+  const token = (stream += 1);
   let index = 0;
   const step = (): void => {
+    if (token !== stream) return;
+
     index = Math.min(reply.length, index + 8);
     paragraph.textContent = reply.slice(0, index);
 
@@ -85,9 +96,18 @@ function send(): void {
 
     scroller.busy = false;
     scroller.dataset.streaming = "false";
+    composer.status = "idle";
   };
 
   requestAnimationFrame(step);
+}
+
+function stop(): void {
+  if (scroller.dataset.streaming !== "true") return;
+  stream += 1;
+  scroller.busy = false;
+  scroller.dataset.streaming = "false";
+  composer.status = "idle";
 }
 
 function prepend(): void {
@@ -110,12 +130,18 @@ function prepend(): void {
   scroller.dataset.prependCount = String(earlier);
 }
 
-sendButton.addEventListener("click", send);
+sendButton.addEventListener("click", () => send());
 prependButton.addEventListener("click", prepend);
 jumpButton.addEventListener("click", () => scroller.scrollToEnd());
 autoToggle.addEventListener("change", () => {
   scroller.autoScroll = autoToggle.checked;
 });
+
+composer.addEventListener("submit", (event) => {
+  const { text } = (event as unknown as CustomEvent<{ text: string }>).detail;
+  send(text || "What should we measure next?");
+});
+composer.addEventListener("stop", stop);
 
 scroller.addEventListener("scroll-state", (event) => {
   const { start, end } = (event as CustomEvent<{ start: boolean; end: boolean }>).detail;
@@ -130,5 +156,8 @@ scroller.addEventListener("visibility-change", (event) => {
   scroller.dataset.visibleIds = visibleMessageIds.join(",");
 });
 
-// Expose the element for the browser suite; the demo itself does not need it.
-(window as unknown as { __chat: { scroller: ChatScroller } }).__chat = { scroller };
+// Expose the elements for the browser suite; the demo itself does not need them.
+(window as unknown as { __chat: { scroller: ChatScroller; composer: ChatComposer } }).__chat = {
+  scroller,
+  composer,
+};

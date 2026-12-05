@@ -2,6 +2,7 @@ import { mount, type VueWrapper } from "@vue/test-utils";
 import { h } from "vue";
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import {
+  Attachment,
   Button,
   Bubble,
   Checkbox,
@@ -15,6 +16,7 @@ import {
   Message,
   MessageItem,
   MessageScroller,
+  PromptInput,
   RadioGroup,
   Select,
   Spinner,
@@ -23,6 +25,7 @@ import {
   Textarea,
   Tooltip,
 } from "../src/vue/index.ts";
+import type { AngaAttachment } from "../src/web/attachment/element.ts";
 import type { AngaButton } from "../src/web/button/element.ts";
 import type { AngaBubble } from "../src/web/bubble/element.ts";
 import type { AngaCheckbox } from "../src/web/checkbox/element.ts";
@@ -35,6 +38,7 @@ import type { AngaMenu } from "../src/web/menu/element.ts";
 import type { AngaMarker } from "../src/web/marker/element.ts";
 import type { AngaMessage } from "../src/web/message/element.ts";
 import type { AngaMessageScroller } from "../src/web/message-scroller/element.ts";
+import type { AngaPromptInput } from "../src/web/prompt-input/element.ts";
 import type { AngaRadioGroup } from "../src/web/radio-group/element.ts";
 import type { AngaSelect } from "../src/web/select/element.ts";
 import type { AngaSpinner } from "../src/web/spinner/element.ts";
@@ -43,6 +47,7 @@ import type { AngaTabs } from "../src/web/tabs/tabs-element.ts";
 import type { AngaTextarea } from "../src/web/textarea/element.ts";
 import type { AngaTooltip } from "../src/web/tooltip/element.ts";
 import {
+  attachmentSpec,
   buttonSpec,
   bubbleSpec,
   checkboxGroupSpec,
@@ -55,6 +60,7 @@ import {
   menuSpec,
   messageScrollerSpec,
   messageSpec,
+  promptInputSpec,
   radioGroupSpec,
   selectSpec,
   spinnerSpec,
@@ -432,6 +438,18 @@ describe("vue adapters", () => {
   it("anga-marker behaves per spec", async () => {
     await conform<AngaMarker>(markerSpec, "anga-marker", Marker, {
       slots: { default: () => "Thinking" },
+    });
+  });
+
+  it("anga-prompt-input behaves per spec", async () => {
+    await conform<AngaPromptInput>(promptInputSpec, "anga-prompt-input", PromptInput, {
+      props: { label: "Message" },
+    });
+  });
+
+  it("anga-attachment behaves per spec", async () => {
+    await conform<AngaAttachment>(attachmentSpec, "anga-attachment", Attachment, {
+      props: { name: "brief.pdf" },
     });
   });
 });
