@@ -31,6 +31,54 @@ const cases: Case[] = [
     contains: ['part="input"', "aria-describedby=", `required`],
   },
   {
+    tag: "anga-textarea",
+    template: html`<anga-textarea
+      name="notes"
+      label="Notes"
+      hint="Markdown is fine"
+      required
+    ></anga-textarea>`,
+    contains: ['part="textarea"', "aria-describedby=", "required", "<textarea"],
+  },
+  {
+    tag: "anga-select",
+    template: html`<anga-select
+      name="country"
+      label="Country"
+      hint="Where you live"
+      placeholder="Choose a country"
+      .options=${[
+        { value: "in", label: "India" },
+        { value: "us", label: "United States" },
+      ]}
+    ></anga-select>`,
+    contains: ["<select", 'part="select"', "Choose a country", "United States"],
+  },
+  {
+    tag: "anga-checkbox",
+    template: html`<anga-checkbox
+      name="alerts"
+      label="Email alerts"
+      hint="At most one per day"
+      value="email"
+    ></anga-checkbox>`,
+    contains: ['type="checkbox"', 'part="box"', "Email alerts"],
+  },
+  {
+    tag: "anga-radio-group",
+    template: html`<anga-radio-group
+      name="plan"
+      label="Plan"
+      hint="Change any time"
+      required
+      .options=${[
+        { value: "starter", label: "Starter" },
+        { value: "pro", label: "Pro" },
+      ]}
+    ></anga-radio-group>`,
+    contains: ['role="radiogroup"', 'type="radio"', "aria-required", "Starter", "Pro"],
+  },
+  {
     tag: "anga-switch",
     template: html`<anga-switch name="digest" label="Digest"></anga-switch>`,
     contains: ['role="switch"', 'type="checkbox"'],

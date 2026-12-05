@@ -83,7 +83,7 @@
       </div>
       <div class="figures__item">
         <dt>Elements</dt>
-        <dd class="anga-figure">11</dd>
+        <dd class="anga-figure">15</dd>
       </div>
       <div class="figures__item">
         <dt>Keyboard specs</dt>
@@ -132,6 +132,37 @@
             invalid
             value="ABCDE1234"
           ></anga-input>
+
+          <anga-textarea
+            name="notes"
+            label="Notes"
+            hint="Markdown is fine. Enter adds a line."
+            placeholder="What changed this week?"
+            rows="3"
+          ></anga-textarea>
+
+          <anga-select
+            id="language"
+            name="language"
+            label="Language"
+            hint="The editor language for this project."
+            placeholder="Choose a language"
+          ></anga-select>
+
+          <anga-checkbox
+            name="alerts"
+            value="email"
+            label="Email alerts"
+            hint="At most one per day."
+          ></anga-checkbox>
+
+          <anga-radio-group
+            id="plan"
+            name="plan"
+            label="Plan"
+            hint="Change or cancel at any time."
+            value="monthly"
+          ></anga-radio-group>
 
           <anga-switch
             name="digest"

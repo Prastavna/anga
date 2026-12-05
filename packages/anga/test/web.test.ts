@@ -1,20 +1,28 @@
 import { afterEach, describe, it } from "vite-plus/test";
 import "../src/web/index.ts";
+import type { AngaCheckbox } from "../src/web/checkbox/element.ts";
 import type { AngaCombobox } from "../src/web/combobox/element.ts";
 import type { AngaDialog } from "../src/web/dialog/element.ts";
 import type { AngaInput } from "../src/web/input/element.ts";
 import type { AngaMenu } from "../src/web/menu/element.ts";
+import type { AngaRadioGroup } from "../src/web/radio-group/element.ts";
+import type { AngaSelect } from "../src/web/select/element.ts";
 import type { AngaSwitch } from "../src/web/switch/element.ts";
 import type { AngaTabs } from "../src/web/tabs/tabs-element.ts";
+import type { AngaTextarea } from "../src/web/textarea/element.ts";
 import type { AngaTooltip } from "../src/web/tooltip/element.ts";
 import {
+  checkboxSpec,
   comboboxSpec,
   dialogSpec,
   inputSpec,
   menuSpec,
+  radioGroupSpec,
+  selectSpec,
   switchSpec,
   tabsDataSpec,
   tabsSpec,
+  textareaSpec,
   tooltipSpec,
 } from "./specs.ts";
 
@@ -58,6 +66,43 @@ describe("web components", () => {
     `);
     const el = host.querySelector("anga-input") as AngaInput;
     await inputSpec.run(el, () => settle(host));
+  });
+
+  it("anga-textarea behaves per spec", async () => {
+    const host = await mount(`
+      <anga-textarea
+        label="Notes"
+        hint="Markdown is fine."
+        error="Too short"
+        required
+      ></anga-textarea>
+    `);
+    const el = host.querySelector("anga-textarea") as AngaTextarea;
+    await textareaSpec.run(el, () => settle(host));
+  });
+
+  it("anga-select behaves per spec", async () => {
+    const host = await mount(`
+      <anga-select label="Country" hint="Where you live" error="Choose one"></anga-select>
+    `);
+    const el = host.querySelector("anga-select") as AngaSelect;
+    await selectSpec.run(el, () => settle(host));
+  });
+
+  it("anga-checkbox behaves per spec", async () => {
+    const host = await mount(`
+      <anga-checkbox label="Email alerts" hint="At most one per day"></anga-checkbox>
+    `);
+    const el = host.querySelector("anga-checkbox") as AngaCheckbox;
+    await checkboxSpec.run(el, () => settle(host));
+  });
+
+  it("anga-radio-group behaves per spec", async () => {
+    const host = await mount(`
+      <anga-radio-group label="Plan" hint="Change any time" error="Pick a plan"></anga-radio-group>
+    `);
+    const el = host.querySelector("anga-radio-group") as AngaRadioGroup;
+    await radioGroupSpec.run(el, () => settle(host));
   });
 
   it("anga-switch behaves per spec", async () => {

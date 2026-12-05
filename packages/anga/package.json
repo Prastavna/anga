@@ -46,6 +46,22 @@
       "types": "./dist/web-input.d.mts",
       "default": "./dist/web-input.mjs"
     },
+    "./web/textarea": {
+      "types": "./dist/web-textarea.d.mts",
+      "default": "./dist/web-textarea.mjs"
+    },
+    "./web/select": {
+      "types": "./dist/web-select.d.mts",
+      "default": "./dist/web-select.mjs"
+    },
+    "./web/checkbox": {
+      "types": "./dist/web-checkbox.d.mts",
+      "default": "./dist/web-checkbox.mjs"
+    },
+    "./web/radio-group": {
+      "types": "./dist/web-radio-group.d.mts",
+      "default": "./dist/web-radio-group.mjs"
+    },
     "./web/switch": {
       "types": "./dist/web-switch.d.mts",
       "default": "./dist/web-switch.mjs"
@@ -94,6 +110,22 @@
       "types": "./dist/react-input.d.mts",
       "default": "./dist/react-input.mjs"
     },
+    "./react/textarea": {
+      "types": "./dist/react-textarea.d.mts",
+      "default": "./dist/react-textarea.mjs"
+    },
+    "./react/select": {
+      "types": "./dist/react-select.d.mts",
+      "default": "./dist/react-select.mjs"
+    },
+    "./react/checkbox": {
+      "types": "./dist/react-checkbox.d.mts",
+      "default": "./dist/react-checkbox.mjs"
+    },
+    "./react/radio-group": {
+      "types": "./dist/react-radio-group.d.mts",
+      "default": "./dist/react-radio-group.mjs"
+    },
     "./react/switch": {
       "types": "./dist/react-switch.d.mts",
       "default": "./dist/react-switch.mjs"
@@ -141,6 +173,22 @@
     "./vue/input": {
       "types": "./dist/vue-input.d.mts",
       "default": "./dist/vue-input.mjs"
+    },
+    "./vue/textarea": {
+      "types": "./dist/vue-textarea.d.mts",
+      "default": "./dist/vue-textarea.mjs"
+    },
+    "./vue/select": {
+      "types": "./dist/vue-select.d.mts",
+      "default": "./dist/vue-select.mjs"
+    },
+    "./vue/checkbox": {
+      "types": "./dist/vue-checkbox.d.mts",
+      "default": "./dist/vue-checkbox.mjs"
+    },
+    "./vue/radio-group": {
+      "types": "./dist/vue-radio-group.d.mts",
+      "default": "./dist/vue-radio-group.mjs"
     },
     "./vue/switch": {
       "types": "./dist/vue-switch.d.mts",

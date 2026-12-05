@@ -50,6 +50,18 @@ const cityOptions = [
   { value: "shillong", label: "Shillong", description: "Meghalaya", disabled: true },
 ];
 
+const languageOptions = [
+  { value: "html", label: "HTML" },
+  { value: "css", label: "CSS" },
+  { value: "js", label: "JavaScript" },
+];
+
+const planOptions = [
+  { value: "monthly", label: "Monthly", description: "Billed every month" },
+  { value: "annual", label: "Annual", description: "Two months free" },
+  { value: "lifetime", label: "Lifetime", description: "One payment", disabled: true },
+];
+
 /** A tiny helper for demos that report what the reader just did. */
 function statusFor(root: HTMLElement, selector: string): (message: string) => void {
   const output = root.querySelector<HTMLOutputElement>(selector);
@@ -239,6 +251,530 @@ const email = ref("");
   hint="Tokens on the host inherit into the shadow root."
 ></anga-input>`,
       note: "The height and border come from tokens; `::part(control)` rounds the control surface itself. `::part(input)` reaches the native input.",
+    },
+  },
+  {
+    slug: "textarea",
+    title: "Textarea",
+    lede: "A multi-line text field with the same label, hint and error contract as Input.",
+    intro: [
+      "`anga-textarea` is the multi-line sibling of `anga-input`. It delegates focus to a native `<textarea>` in its shadow root, so selection, undo, spellcheck and screen-reader announcements are the platform's.",
+      "Use `rows` to set the visible height. The control resizes vertically by default; `readonly` and `disabled` keep the same visual language as the other form controls.",
+    ],
+    manifests: ["anga-textarea"],
+    demo: `<div class="docs-demo__grid">
+  <anga-textarea
+    name="demo-notes"
+    label="Notes"
+    hint="Markdown is fine. Enter adds a new line."
+    placeholder="What changed this week?"
+    rows="4"
+  ></anga-textarea>
+  <anga-textarea
+    name="demo-summary"
+    label="Summary"
+    hint="Keep it under 120 characters."
+    error="The summary is required."
+    invalid
+    required
+    rows="3"
+  ></anga-textarea>
+</div>`,
+    examples: [
+      {
+        framework: "Vanilla",
+        language: "html",
+        code: `<anga-textarea
+  name="notes"
+  label="Notes"
+  hint="Markdown is fine."
+  placeholder="What changed this week?"
+  rows="4"
+></anga-textarea>`,
+      },
+      {
+        framework: "React",
+        language: "tsx",
+        code: `import { useState } from "react";
+import { Textarea } from "@prastavna/anga/react/textarea";
+
+export function NotesField() {
+  const [notes, setNotes] = useState("");
+
+  return (
+    <Textarea
+      name="notes"
+      label="Notes"
+      hint="Markdown is fine."
+      placeholder="What changed this week?"
+      rows={4}
+      value={notes}
+      onInput={(event) => setNotes(event.detail.value)}
+    />
+  );
+}`,
+      },
+      {
+        framework: "Vue",
+        language: "vue",
+        code: `<script setup lang="ts">
+import { ref } from "vue";
+import { Textarea } from "@prastavna/anga/vue/textarea";
+
+const notes = ref("");
+</script>
+
+<template>
+  <Textarea
+    v-model="notes"
+    name="notes"
+    label="Notes"
+    hint="Markdown is fine."
+    placeholder="What changed this week?"
+    :rows="4"
+  />
+</template>`,
+      },
+    ],
+    notes: [
+      {
+        title: "Enter is a newline",
+        body: "A textarea never submits the form on Enter; that would make multi-line input unusable. Implicit submission still works from a single-line Input elsewhere in the form.",
+      },
+      {
+        title: "Rows, not height",
+        body: "`rows` sets the text height in lines. For a fixed pixel height, style `::part(control)` from the app instead.",
+      },
+    ],
+    tailwind: {
+      demo: `<anga-textarea
+  class="
+    [--anga-radius-md:0.75rem]
+    [--anga-border-width:2px]
+    [&::part(control)]:bg-black/5
+  "
+  label="Tailwind textarea"
+  hint="A thicker border, a rounder surface and a tinted control."
+  rows="3"
+></anga-textarea>`,
+      code: `<anga-textarea
+  class="
+    [--anga-radius-md:0.75rem]
+    [--anga-border-width:2px]
+    [&::part(control)]:bg-black/5
+  "
+  label="Tailwind textarea"
+  hint="A thicker border, a rounder surface and a tinted control."
+  rows="3"
+></anga-textarea>`,
+      note: "`--anga-border-width` and `--anga-radius-md` inherit into the shadow root; `::part(control)` tints the surface.",
+    },
+  },
+  {
+    slug: "select",
+    title: "Select",
+    lede: "A native select with a styled surface, driven by an options array.",
+    intro: [
+      "`anga-select` wraps a native `<select>`. The popup, mobile picker, type-ahead and keyboard model stay exactly as the platform implements them, while the surface follows the ANGA tokens.",
+      "Options are data: a native select only reads `<option>` children in its own tree, so slotted light-DOM options would be ignored. Pass `{ value, label, disabled? }` objects and let the element render the real options.",
+    ],
+    manifests: ["anga-select"],
+    demo: `<div class="docs-demo__grid">
+  <anga-select
+    id="demo-language"
+    name="demo-language"
+    label="Language"
+    hint="The editor language for this project."
+    placeholder="Choose a language"
+    required
+  ></anga-select>
+  <output id="demo-language-status" class="docs-demo__status" aria-live="polite"></output>
+</div>`,
+    setup: (root) => {
+      const select = root.querySelector<HTMLElement & { options: typeof languageOptions }>(
+        "#demo-language",
+      );
+      if (!select) return;
+      const report = statusFor(root, "#demo-language-status");
+      select.options = languageOptions;
+      select.addEventListener("change", (event) => {
+        const { value } = (event as CustomEvent<{ value: string }>).detail;
+        const label = languageOptions.find((option) => option.value === value)?.label ?? value;
+        report(`Language: ${label}.`);
+      });
+    },
+    examples: [
+      {
+        framework: "Vanilla",
+        language: "html",
+        code: `<anga-select id="language" name="language" label="Language" placeholder="Choose a language"></anga-select>
+
+<script type="module">
+  const select = document.querySelector("#language");
+  select.options = [
+    { value: "html", label: "HTML" },
+    { value: "css", label: "CSS" },
+    { value: "js", label: "JavaScript" },
+  ];
+  select.addEventListener("change", (event) => {
+    console.log(event.detail.value);
+  });
+</script>`,
+      },
+      {
+        framework: "React",
+        language: "tsx",
+        code: `import { useState } from "react";
+import { Select } from "@prastavna/anga/react/select";
+import type { SelectOption } from "@prastavna/anga/web/select";
+
+const languages: SelectOption[] = [
+  { value: "html", label: "HTML" },
+  { value: "css", label: "CSS" },
+  { value: "js", label: "JavaScript" },
+];
+
+export function LanguageField() {
+  const [language, setLanguage] = useState("");
+
+  return (
+    <Select
+      name="language"
+      label="Language"
+      placeholder="Choose a language"
+      options={languages}
+      value={language}
+      onChange={(event) => setLanguage(event.detail.value)}
+    />
+  );
+}`,
+      },
+      {
+        framework: "Vue",
+        language: "vue",
+        code: `<script setup lang="ts">
+import { ref } from "vue";
+import { Select } from "@prastavna/anga/vue/select";
+
+const language = ref("");
+const languages = [
+  { value: "html", label: "HTML" },
+  { value: "css", label: "CSS" },
+  { value: "js", label: "JavaScript" },
+];
+</script>
+
+<template>
+  <Select
+    v-model="language"
+    name="language"
+    label="Language"
+    placeholder="Choose a language"
+    :options="languages"
+  />
+</template>`,
+      },
+    ],
+    notes: [
+      {
+        title: "Options are data",
+        body: "Each option is `{ value, label, disabled? }`. The native select is the source of truth for the popup and keyboard behaviour; the element mirrors the selection into `value` and FormData.",
+      },
+      {
+        title: "Placeholder and defaults",
+        body: "With a placeholder, the first option is disabled and the field starts empty, so `required` is meaningful. Without one, the first enabled option becomes the default, matching a native select.",
+      },
+    ],
+    tailwind: {
+      demo: `<anga-select
+  id="demo-language-tw"
+  class="
+    [--anga-control-height:2.75rem]
+    [--anga-radius-md:0.75rem]
+    [&::part(chevron)]:text-blue-600
+  "
+  label="Tailwind select"
+  hint="A taller control and a blue chevron."
+></anga-select>`,
+      setup: (root) => {
+        const select = root.querySelector<HTMLElement & { options: typeof languageOptions }>(
+          "#demo-language-tw",
+        );
+        if (select) select.options = languageOptions;
+      },
+      code: `<anga-select
+  class="
+    [--anga-control-height:2.75rem]
+    [--anga-radius-md:0.75rem]
+    [&::part(chevron)]:text-blue-600
+  "
+  label="Tailwind select"
+  hint="A taller control and a blue chevron."
+></anga-select>`,
+      note: "The height and radius come from tokens; `::part(chevron)` colours the dropdown marker.",
+    },
+  },
+  {
+    slug: "checkbox",
+    title: "Checkbox",
+    lede: "A single checkbox for independent opt-ins, with an indeterminate state.",
+    intro: [
+      "`anga-checkbox` is a native checkbox with a drawn box, so Space, form submission and screen-reader state come for free. Use it when each choice is independent; use a radio group when exactly one option must be chosen.",
+      "Set `indeterminate` from script to show a mixed state. The native control exposes it to assistive technology as mixed, and the next toggle clears it.",
+    ],
+    manifests: ["anga-checkbox"],
+    demo: `<div class="docs-demo__grid">
+  <anga-checkbox
+    name="demo-alerts"
+    value="email"
+    label="Email alerts"
+    hint="At most one per day."
+  ></anga-checkbox>
+  <anga-checkbox
+    name="demo-terms"
+    value="accepted"
+    label="I accept the terms"
+    checked
+    required
+  ></anga-checkbox>
+  <anga-checkbox
+    id="demo-mixed"
+    name="demo-scope"
+    value="all"
+    label="Select all sections"
+    hint="Some sections are selected."
+  ></anga-checkbox>
+</div>`,
+    setup: (root) => {
+      const mixed = root.querySelector<HTMLElement & { indeterminate: boolean }>("#demo-mixed");
+      if (mixed) mixed.indeterminate = true;
+    },
+    examples: [
+      {
+        framework: "Vanilla",
+        language: "html",
+        code: `<anga-checkbox
+  name="alerts"
+  value="email"
+  label="Email alerts"
+  hint="At most one per day."
+></anga-checkbox>`,
+      },
+      {
+        framework: "React",
+        language: "tsx",
+        code: `import { useState } from "react";
+import { Checkbox } from "@prastavna/anga/react/checkbox";
+
+export function AlertsSetting() {
+  const [alerts, setAlerts] = useState(false);
+
+  return (
+    <Checkbox
+      name="alerts"
+      value="email"
+      label="Email alerts"
+      hint="At most one per day."
+      checked={alerts}
+      onChange={(event) => setAlerts(event.detail.checked)}
+    />
+  );
+}`,
+      },
+      {
+        framework: "Vue",
+        language: "vue",
+        code: `<script setup lang="ts">
+import { ref } from "vue";
+import { Checkbox } from "@prastavna/anga/vue/checkbox";
+
+const alerts = ref(false);
+</script>
+
+<template>
+  <Checkbox
+    v-model="alerts"
+    name="alerts"
+    value="email"
+    label="Email alerts"
+    hint="At most one per day."
+  />
+</template>`,
+      },
+    ],
+    notes: [
+      {
+        title: "Mixed state",
+        body: "`indeterminate` is a property, not an attribute. It is for parent checkboxes that summarise a set; setting it does not change `checked`, and the first user toggle clears it.",
+      },
+      {
+        title: "Independent choices",
+        body: "Give checkboxes the same `name` and different `value` to submit a list, as native checkboxes do. Every checked control contributes its own FormData entry.",
+      },
+    ],
+    tailwind: {
+      demo: `<anga-checkbox
+  class="
+    [--anga-checkbox-size:1.5rem]
+    [--anga-color-accent:oklch(0.6_0.15_160)]
+    [--anga-radius-sm:0.375rem]
+  "
+  label="Tailwind checkbox"
+  hint="A larger, rounder, emerald box."
+  checked
+></anga-checkbox>`,
+      code: `<anga-checkbox
+  class="
+    [--anga-checkbox-size:1.5rem]
+    [--anga-color-accent:oklch(0.6_0.15_160)]
+    [--anga-radius-sm:0.375rem]
+  "
+  label="Tailwind checkbox"
+  hint="A larger, rounder, emerald box."
+  checked
+></anga-checkbox>`,
+      note: "`--anga-checkbox-size` scales the box; the accent token fills it when checked, and the radius token rounds it.",
+    },
+  },
+  {
+    slug: "radio-group",
+    title: "Radio group",
+    lede: "A data-driven set of radios with native arrow-key selection.",
+    intro: [
+      "`anga-radio-group` renders native radios that share one name inside a single shadow root. The browser therefore provides roving focus, arrow-key selection and Space activation without custom key handling.",
+      "Options are data rather than slotted `<anga-radio>` elements. Radios in separate shadow roots are not grouped by the platform, so slots would silently lose arrow-key behaviour.",
+    ],
+    manifests: ["anga-radio-group"],
+    demo: `<div class="docs-demo__grid">
+  <anga-radio-group
+    id="demo-plan"
+    name="demo-plan"
+    label="Plan"
+    hint="Change or cancel at any time."
+    value="monthly"
+    required
+  ></anga-radio-group>
+  <output id="demo-plan-status" class="docs-demo__status" aria-live="polite"></output>
+</div>`,
+    setup: (root) => {
+      const group = root.querySelector<HTMLElement & { options: typeof planOptions }>("#demo-plan");
+      if (!group) return;
+      const report = statusFor(root, "#demo-plan-status");
+      group.options = planOptions;
+      group.addEventListener("change", (event) => {
+        const { value } = (event as CustomEvent<{ value: string }>).detail;
+        const label = planOptions.find((option) => option.value === value)?.label ?? value;
+        report(`Plan: ${label}.`);
+      });
+    },
+    examples: [
+      {
+        framework: "Vanilla",
+        language: "html",
+        code: `<anga-radio-group id="plan" name="plan" label="Plan" value="monthly"></anga-radio-group>
+
+<script type="module">
+  const group = document.querySelector("#plan");
+  group.options = [
+    { value: "monthly", label: "Monthly", description: "Billed every month" },
+    { value: "annual", label: "Annual", description: "Two months free" },
+  ];
+  group.addEventListener("change", (event) => {
+    console.log(event.detail.value);
+  });
+</script>`,
+      },
+      {
+        framework: "React",
+        language: "tsx",
+        code: `import { useState } from "react";
+import { RadioGroup } from "@prastavna/anga/react/radio-group";
+import type { RadioOption } from "@prastavna/anga/web/radio-group";
+
+const plans: RadioOption[] = [
+  { value: "monthly", label: "Monthly", description: "Billed every month" },
+  { value: "annual", label: "Annual", description: "Two months free" },
+];
+
+export function PlanField() {
+  const [plan, setPlan] = useState("monthly");
+
+  return (
+    <RadioGroup
+      name="plan"
+      label="Plan"
+      hint="Change or cancel at any time."
+      options={plans}
+      value={plan}
+      onChange={(event) => setPlan(event.detail.value)}
+    />
+  );
+}`,
+      },
+      {
+        framework: "Vue",
+        language: "vue",
+        code: `<script setup lang="ts">
+import { ref } from "vue";
+import { RadioGroup } from "@prastavna/anga/vue/radio-group";
+
+const plan = ref("monthly");
+const plans = [
+  { value: "monthly", label: "Monthly", description: "Billed every month" },
+  { value: "annual", label: "Annual", description: "Two months free" },
+];
+</script>
+
+<template>
+  <RadioGroup
+    v-model="plan"
+    name="plan"
+    label="Plan"
+    hint="Change or cancel at any time."
+    :options="plans"
+  />
+</template>`,
+      },
+    ],
+    notes: [
+      {
+        title: "Options are data",
+        body: "Each option is `{ value, label, description?, disabled? }`. Description text is wired through `aria-describedby` on its radio. Data keeps every radio in one tree, which is what makes the native group work.",
+      },
+      {
+        title: "Orientation",
+        body: '`orientation="horizontal"` changes the layout only. Arrow keys follow the browser\'s native group behaviour, with RTL reversing left and right.',
+      },
+    ],
+    tailwind: {
+      demo: `<anga-radio-group
+  id="demo-plan-tw"
+  class="
+    [--anga-radio-size:1.375rem]
+    [--anga-color-accent:oklch(0.6_0.15_160)]
+    [--anga-space-2:0.75rem]
+  "
+  label="Tailwind radio group"
+  hint="A larger dot with more breathing room."
+  orientation="vertical"
+></anga-radio-group>`,
+      setup: (root) => {
+        const group = root.querySelector<HTMLElement & { options: typeof planOptions }>(
+          "#demo-plan-tw",
+        );
+        if (group) group.options = planOptions;
+      },
+      code: `<anga-radio-group
+  class="
+    [--anga-radio-size:1.375rem]
+    [--anga-color-accent:oklch(0.6_0.15_160)]
+    [--anga-space-2:0.75rem]
+  "
+  label="Tailwind radio group"
+  hint="A larger dot with more breathing room."
+  orientation="vertical"
+></anga-radio-group>`,
+      note: "Size and accent tokens theme the dot; `--anga-space-2` controls the gap between options.",
     },
   },
   {

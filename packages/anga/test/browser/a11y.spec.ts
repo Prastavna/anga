@@ -76,6 +76,122 @@ test("form-associated input submits, validates and resets", async ({ page }) => 
   expect(result.errorValidity).toBe(false);
 });
 
+test("new form primitives submit, validate and reset", async ({ page }) => {
+  const result = await page.evaluate(async () => {
+    type Control = HTMLElement & {
+      value?: string | boolean;
+      checked?: boolean;
+      options?: Array<{ value: string; label: string }>;
+      updateComplete: Promise<unknown>;
+    };
+
+    const form = document.createElement("form");
+    form.innerHTML = `
+      <anga-textarea name="notes" label="Notes" required></anga-textarea>
+      <anga-select name="language" label="Language" placeholder="Pick one"></anga-select>
+      <anga-checkbox name="alerts" value="email" label="Alerts"></anga-checkbox>
+      <anga-radio-group name="plan" label="Plan" required value="monthly"></anga-radio-group>
+    `;
+    document.body.append(form);
+    const [notes, language, alerts, plan] = [...form.children] as Control[];
+    language!.options = [
+      { value: "html", label: "HTML" },
+      { value: "js", label: "JavaScript" },
+    ];
+    plan!.options = [
+      { value: "monthly", label: "Monthly" },
+      { value: "annual", label: "Annual" },
+    ];
+    await Promise.all([
+      notes!.updateComplete,
+      language!.updateComplete,
+      alerts!.updateComplete,
+      plan!.updateComplete,
+    ]);
+
+    const emptyValid = form.checkValidity();
+    const empty = [...new FormData(form).entries()];
+
+    notes!.value = "line one\nline two";
+    language!.value = "js";
+    alerts!.checked = true;
+    plan!.value = "annual";
+    await Promise.all([
+      notes!.updateComplete,
+      language!.updateComplete,
+      alerts!.updateComplete,
+      plan!.updateComplete,
+    ]);
+
+    const filled = [...new FormData(form).entries()];
+    const filledValid = form.checkValidity();
+
+    form.reset();
+    await Promise.all([
+      notes!.updateComplete,
+      language!.updateComplete,
+      alerts!.updateComplete,
+      plan!.updateComplete,
+    ]);
+    const reset = {
+      notes: notes!.value,
+      language: language!.value,
+      alerts: alerts!.checked,
+      plan: plan!.value,
+    };
+
+    form.remove();
+    return { emptyValid, empty, filled, filledValid, reset };
+  });
+
+  expect(result.emptyValid).toBe(false);
+  // Textarea and select are successful controls even when empty. The radio
+  // group starts on its markup default; the unchecked checkbox contributes
+  // nothing.
+  expect(result.empty).toEqual([
+    ["notes", ""],
+    ["language", ""],
+    ["plan", "monthly"],
+  ]);
+  expect(result.filled).toEqual([
+    ["notes", "line one\nline two"],
+    ["language", "js"],
+    ["alerts", "email"],
+    ["plan", "annual"],
+  ]);
+  expect(result.filledValid).toBe(true);
+  expect(result.reset).toEqual({ notes: "", language: "", alerts: false, plan: "monthly" });
+});
+
+test("radio group uses native arrow-key selection", async ({ page }) => {
+  await page.evaluate(async () => {
+    const group = document.createElement("anga-radio-group") as HTMLElement & {
+      options: Array<{ value: string; label: string }>;
+      updateComplete: Promise<unknown>;
+    };
+    group.id = "arrow-test";
+    group.setAttribute("label", "Plan");
+    group.setAttribute("value", "monthly");
+    group.options = [
+      { value: "monthly", label: "Monthly" },
+      { value: "annual", label: "Annual" },
+    ];
+    document.body.append(group);
+    await group.updateComplete;
+    group.shadowRoot!.querySelector<HTMLInputElement>('input[value="monthly"]')!.focus();
+  });
+
+  const value = () =>
+    page.evaluate(
+      () => (document.querySelector("#arrow-test") as HTMLElement & { value: string }).value,
+    );
+
+  await page.keyboard.press("ArrowDown");
+  await expect.poll(value).toBe("annual");
+  await page.keyboard.press("ArrowUp");
+  await expect.poll(value).toBe("monthly");
+});
+
 test("dialog traps focus, closes on Escape and restores focus", async ({ page }) => {
   await page.evaluate(async () => {
     const trigger = document.createElement("button");

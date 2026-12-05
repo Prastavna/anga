@@ -2,30 +2,42 @@ import { cleanup, render } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import {
+  Checkbox,
   Combobox,
   Dialog,
   Input,
   Menu,
   MenuItem,
+  RadioGroup,
+  Select,
   Switch,
   Tab,
   TabPanel,
   Tabs,
+  Textarea,
   Tooltip,
 } from "../src/react/index.ts";
+import type { AngaCheckbox } from "../src/web/checkbox/element.ts";
 import type { AngaCombobox } from "../src/web/combobox/element.ts";
 import type { AngaDialog } from "../src/web/dialog/element.ts";
 import type { AngaInput } from "../src/web/input/element.ts";
 import type { AngaMenu } from "../src/web/menu/element.ts";
+import type { AngaRadioGroup } from "../src/web/radio-group/element.ts";
+import type { AngaSelect } from "../src/web/select/element.ts";
+import type { AngaTextarea } from "../src/web/textarea/element.ts";
 import type { AngaTooltip } from "../src/web/tooltip/element.ts";
 import {
+  checkboxSpec,
   comboboxSpec,
   dialogSpec,
   inputSpec,
   menuSpec,
+  radioGroupSpec,
+  selectSpec,
   switchSpec,
   tabsDataSpec,
   tabsSpec,
+  textareaSpec,
   tooltipSpec,
   type Flush,
   type Spec,
@@ -84,6 +96,38 @@ describe("react adapters", () => {
       inputSpec,
       "anga-input",
       <Input label="Email" hint="We never share it." error="Enter an email" required />,
+    );
+  });
+
+  it("anga-textarea behaves per spec", async () => {
+    await conform<AngaTextarea>(
+      textareaSpec,
+      "anga-textarea",
+      <Textarea label="Notes" hint="Markdown is fine." error="Too short" required />,
+    );
+  });
+
+  it("anga-select behaves per spec", async () => {
+    await conform<AngaSelect>(
+      selectSpec,
+      "anga-select",
+      <Select label="Country" hint="Where you live" error="Choose one" />,
+    );
+  });
+
+  it("anga-checkbox behaves per spec", async () => {
+    await conform<AngaCheckbox>(
+      checkboxSpec,
+      "anga-checkbox",
+      <Checkbox label="Email alerts" hint="At most one per day" />,
+    );
+  });
+
+  it("anga-radio-group behaves per spec", async () => {
+    await conform<AngaRadioGroup>(
+      radioGroupSpec,
+      "anga-radio-group",
+      <RadioGroup label="Plan" hint="Change any time" error="Pick a plan" />,
     );
   });
 

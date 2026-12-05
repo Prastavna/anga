@@ -20,6 +20,21 @@ const INTERNAL_PROPS = new Set([
 
 const fixture: Record<string, Record<string, unknown>> = {
   "anga-input": { label: "Label", hint: "Hint", error: "Error" },
+  "anga-textarea": { label: "Label", hint: "Hint", error: "Error" },
+  "anga-select": {
+    label: "Label",
+    hint: "Hint",
+    error: "Error",
+    placeholder: "Pick one",
+    options: [{ value: "one", label: "One" }],
+  },
+  "anga-checkbox": { label: "Label", hint: "Hint" },
+  "anga-radio-group": {
+    label: "Label",
+    hint: "Hint",
+    error: "Error",
+    options: [{ value: "one", label: "One", description: "First" }],
+  },
   "anga-switch": { label: "Label", hint: "Hint" },
   "anga-combobox": {
     label: "Label",

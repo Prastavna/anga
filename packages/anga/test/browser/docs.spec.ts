@@ -31,6 +31,23 @@ test("the Tailwind example reaches the shadow root", async ({ page }) => {
   expect(radius).toBe("12px");
 });
 
+test("new form primitives have reference pages", async ({ page }) => {
+  const primitives = [
+    ["textarea", "anga-textarea"],
+    ["select", "anga-select"],
+    ["checkbox", "anga-checkbox"],
+    ["radio-group", "anga-radio-group"],
+  ] as const;
+
+  for (const [slug, tag] of primitives) {
+    await page.goto(`/docs/#/${slug}`);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: new RegExp(tag), level: 3 })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Properties" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Accessibility" })).toBeVisible();
+  }
+});
+
 test("docs navigation routes between pages and groups subcomponents", async ({ page }) => {
   await page.goto("/docs/");
 

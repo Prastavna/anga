@@ -1,10 +1,14 @@
 import type { ComponentManifest } from "./core/manifest.ts";
+import { checkboxManifest } from "./web/checkbox/manifest.ts";
 import { comboboxManifest } from "./web/combobox/manifest.ts";
 import { dialogManifest } from "./web/dialog/manifest.ts";
 import { inputManifest } from "./web/input/manifest.ts";
 import { menuItemManifest, menuManifest, menuSeparatorManifest } from "./web/menu/manifest.ts";
+import { radioGroupManifest } from "./web/radio-group/manifest.ts";
+import { selectManifest } from "./web/select/manifest.ts";
 import { switchManifest } from "./web/switch/manifest.ts";
 import { tabManifest, tabPanelManifest, tabsManifest } from "./web/tabs/manifest.ts";
+import { textareaManifest } from "./web/textarea/manifest.ts";
 import { tooltipManifest } from "./web/tooltip/manifest.ts";
 
 export interface AdapterEntry {
@@ -21,6 +25,10 @@ export interface AdapterEntry {
  */
 export const adapters: AdapterEntry[] = [
   { manifest: inputManifest, entry: "input/element.ts", className: "AngaInput" },
+  { manifest: textareaManifest, entry: "textarea/element.ts", className: "AngaTextarea" },
+  { manifest: selectManifest, entry: "select/element.ts", className: "AngaSelect" },
+  { manifest: checkboxManifest, entry: "checkbox/element.ts", className: "AngaCheckbox" },
+  { manifest: radioGroupManifest, entry: "radio-group/element.ts", className: "AngaRadioGroup" },
   { manifest: switchManifest, entry: "switch/element.ts", className: "AngaSwitch" },
   { manifest: comboboxManifest, entry: "combobox/element.ts", className: "AngaCombobox" },
   { manifest: tabsManifest, entry: "tabs/tabs-element.ts", className: "AngaTabs" },

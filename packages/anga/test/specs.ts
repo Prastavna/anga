@@ -1,13 +1,17 @@
 import { expect } from "vite-plus/test";
+import type { AngaCheckbox } from "../src/web/checkbox/element.ts";
 import type { AngaCombobox } from "../src/web/combobox/element.ts";
 import type { AngaDialog } from "../src/web/dialog/element.ts";
 import type { AngaInput } from "../src/web/input/element.ts";
 import type { AngaMenu } from "../src/web/menu/element.ts";
 import type { AngaMenuItem } from "../src/web/menu/item-element.ts";
+import type { AngaRadioGroup } from "../src/web/radio-group/element.ts";
+import type { AngaSelect } from "../src/web/select/element.ts";
 import type { AngaSwitch } from "../src/web/switch/element.ts";
 import type { AngaTab } from "../src/web/tabs/tab-element.ts";
 import type { AngaTabPanel } from "../src/web/tabs/panel-element.ts";
 import type { AngaTabs } from "../src/web/tabs/tabs-element.ts";
+import type { AngaTextarea } from "../src/web/textarea/element.ts";
 import type { AngaTooltip } from "../src/web/tooltip/element.ts";
 
 export type Flush = () => Promise<void>;
@@ -65,6 +69,214 @@ export const inputSpec: Spec<AngaInput> = {
 
     // Required + empty is invalid through ElementInternals.
     el.value = "";
+    await flush();
+    expect(el.validity?.valueMissing).toBe(true);
+    expect(el.checkValidity()).toBe(false);
+  },
+};
+
+/* -------------------------------------------------------------------------- */
+/* Textarea                                                                    */
+/* -------------------------------------------------------------------------- */
+
+export const textareaSpec: Spec<AngaTextarea> = {
+  name: "anga-textarea",
+  async run(el, flush) {
+    const shadow = shadowOf(el);
+    const control = shadow.querySelector("textarea");
+    const label = shadow.querySelector("label");
+    expect(control).toBeTruthy();
+    expect(label).toBeTruthy();
+
+    // The label is a real <label> in the same tree as the textarea.
+    expect(label!.getAttribute("for")).toBe(control!.id);
+    expect(control!.getAttribute("rows")).toBe("3");
+
+    // Hint and error are wired through aria-describedby.
+    const describedBy = (control!.getAttribute("aria-describedby") ?? "").split(" ");
+    expect(describedBy).toContain(`${control!.id}-hint`);
+    expect(describedBy).toContain(`${control!.id}-error`);
+    expect(control!.getAttribute("aria-invalid")).toBe("true");
+
+    const inputs: Array<{ value: string }> = [];
+    el.addEventListener("input", (event) =>
+      inputs.push((event as unknown as CustomEvent<{ value: string }>).detail),
+    );
+    const changes: Array<{ value: string }> = [];
+    el.addEventListener("change", (event) =>
+      changes.push((event as unknown as CustomEvent<{ value: string }>).detail),
+    );
+
+    control!.value = "line one\nline two";
+    control!.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
+    await flush();
+    expect(el.value).toBe("line one\nline two");
+    expect(inputs.at(-1)).toEqual({ value: "line one\nline two" });
+
+    control!.dispatchEvent(new Event("change", { bubbles: true, composed: true }));
+    await flush();
+    expect(changes.at(-1)).toEqual({ value: "line one\nline two" });
+
+    // Required + empty is invalid through ElementInternals.
+    el.value = "";
+    await flush();
+    expect(el.validity?.valueMissing).toBe(true);
+    expect(el.checkValidity()).toBe(false);
+  },
+};
+
+/* -------------------------------------------------------------------------- */
+/* Select                                                                      */
+/* -------------------------------------------------------------------------- */
+
+export const selectSpec: Spec<AngaSelect> = {
+  name: "anga-select",
+  async run(el, flush) {
+    el.options = [
+      { value: "in", label: "India" },
+      { value: "us", label: "United States" },
+      { value: "xx", label: "Nowhere", disabled: true },
+    ];
+    el.placeholder = "Choose a country";
+    el.value = "";
+    await flush();
+
+    const shadow = shadowOf(el);
+    const control = shadow.querySelector<HTMLSelectElement>("select");
+    const label = shadow.querySelector("label");
+    expect(control).toBeTruthy();
+    expect(label!.getAttribute("for")).toBe(control!.id);
+
+    // The placeholder is a disabled first option; the real options follow.
+    expect(control!.options).toHaveLength(4);
+    expect(control!.options[0]!.textContent?.trim()).toBe("Choose a country");
+    expect(control!.options[0]!.disabled).toBe(true);
+    expect(control!.value).toBe("");
+
+    const changes: Array<{ value: string }> = [];
+    el.addEventListener("change", (event) =>
+      changes.push((event as unknown as CustomEvent<{ value: string }>).detail),
+    );
+
+    control!.value = "us";
+    control!.dispatchEvent(new Event("change", { bubbles: true, composed: true }));
+    await flush();
+    expect(el.value).toBe("us");
+    expect(control!.value).toBe("us");
+    expect(changes.at(-1)).toEqual({ value: "us" });
+
+    // Without a placeholder the first enabled option is the default, matching
+    // a native select.
+    el.placeholder = "";
+    el.value = "";
+    await flush();
+    expect(el.value).toBe("in");
+    expect(control!.value).toBe("in");
+
+    // Required with the placeholder still selected is invalid.
+    el.placeholder = "Choose a country";
+    el.value = "";
+    el.required = true;
+    await flush();
+    expect(el.validity?.valueMissing).toBe(true);
+    expect(el.checkValidity()).toBe(false);
+  },
+};
+
+/* -------------------------------------------------------------------------- */
+/* Checkbox                                                                    */
+/* -------------------------------------------------------------------------- */
+
+export const checkboxSpec: Spec<AngaCheckbox> = {
+  name: "anga-checkbox",
+  async run(el, flush) {
+    const shadow = shadowOf(el);
+    const control = shadow.querySelector<HTMLInputElement>('input[type="checkbox"]');
+    expect(control).toBeTruthy();
+    expect(control!.checked).toBeFalsy();
+    expect(control!.indeterminate).toBe(false);
+
+    // The indeterminate state lives on the native control, where assistive
+    // technology exposes it as mixed.
+    el.indeterminate = true;
+    await flush();
+    expect(control!.indeterminate).toBe(true);
+    el.indeterminate = false;
+    await flush();
+    expect(control!.indeterminate).toBe(false);
+
+    const changes: Array<{ checked: boolean }> = [];
+    el.addEventListener("change", (event) =>
+      changes.push((event as unknown as CustomEvent<{ checked: boolean }>).detail),
+    );
+
+    control!.click();
+    await flush();
+    expect(el.checked).toBe(true);
+    expect(el.hasAttribute("checked")).toBe(true);
+    expect(changes.at(-1)).toEqual({ checked: true });
+
+    control!.click();
+    await flush();
+    expect(el.checked).toBe(false);
+    expect(changes.at(-1)).toEqual({ checked: false });
+
+    // Required + unchecked is invalid through ElementInternals.
+    el.required = true;
+    await flush();
+    expect(el.validity?.valueMissing).toBe(true);
+    expect(el.checkValidity()).toBe(false);
+  },
+};
+
+/* -------------------------------------------------------------------------- */
+/* Radio group                                                                 */
+/* -------------------------------------------------------------------------- */
+
+export const radioGroupSpec: Spec<AngaRadioGroup> = {
+  name: "anga-radio-group",
+  async run(el, flush) {
+    el.options = [
+      { value: "starter", label: "Starter", description: "Free forever" },
+      { value: "pro", label: "Pro" },
+      { value: "enterprise", label: "Enterprise", disabled: true },
+    ];
+    el.value = "";
+    await flush();
+
+    const shadow = shadowOf(el);
+    const group = shadow.querySelector('[role="radiogroup"]');
+    expect(group).toBeTruthy();
+    const radios = Array.from(shadow.querySelectorAll<HTMLInputElement>('input[type="radio"]'));
+    expect(radios).toHaveLength(3);
+    expect(radios.map((radio) => radio.checked)).toEqual([false, false, false]);
+    expect(radios[2]!.disabled).toBe(true);
+
+    // Every radio shares one native group name, which is what enables the
+    // browser's arrow-key selection.
+    expect(new Set(radios.map((radio) => radio.name)).size).toBe(1);
+
+    const changes: Array<{ value: string }> = [];
+    el.addEventListener("change", (event) =>
+      changes.push((event as unknown as CustomEvent<{ value: string }>).detail),
+    );
+
+    radios[1]!.click();
+    await flush();
+    expect(el.value).toBe("pro");
+    expect(radios[1]!.checked).toBe(true);
+    expect(radios[0]!.checked).toBe(false);
+    expect(changes.at(-1)).toEqual({ value: "pro" });
+
+    // A programmatic value selects the matching radio.
+    el.value = "starter";
+    await flush();
+    expect(radios[0]!.checked).toBe(true);
+    expect(radios[1]!.checked).toBe(false);
+
+    // Required + empty is invalid through ElementInternals.
+    el.value = "";
+    el.required = true;
     await flush();
     expect(el.validity?.valueMissing).toBe(true);
     expect(el.checkValidity()).toBe(false);

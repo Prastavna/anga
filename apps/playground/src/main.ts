@@ -38,10 +38,36 @@ dataTabs.tabs = [
   { value: "settings", label: "Settings" },
 ];
 
+const language = document.querySelector<HTMLElement & { options: Option[] }>("#language")!;
+language.options = [
+  { value: "html", label: "HTML" },
+  { value: "css", label: "CSS" },
+  { value: "js", label: "JavaScript" },
+];
+
+const plan = document.querySelector<HTMLElement & { options: Option[] }>("#plan")!;
+plan.options = [
+  { value: "monthly", label: "Monthly", description: "Billed every month" },
+  { value: "annual", label: "Annual", description: "Two months free" },
+  { value: "lifetime", label: "Lifetime", description: "One payment", disabled: true },
+];
+
 city.addEventListener("change", (event) => {
   const { value } = (event as CustomEvent<{ value: string }>).detail;
   const label = city.options.find((option) => option.value === value)?.label ?? value;
   status.textContent = `City: ${label}.`;
+});
+
+language.addEventListener("change", (event) => {
+  const { value } = (event as CustomEvent<{ value: string }>).detail;
+  const label = language.options.find((option) => option.value === value)?.label ?? value;
+  status.textContent = `Language: ${label}.`;
+});
+
+plan.addEventListener("change", (event) => {
+  const { value } = (event as CustomEvent<{ value: string }>).detail;
+  const label = plan.options.find((option) => option.value === value)?.label ?? value;
+  status.textContent = `Plan: ${label}.`;
 });
 
 document.querySelector("#actions")!.addEventListener("select", (event) => {

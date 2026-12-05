@@ -1,22 +1,42 @@
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { h } from "vue";
 import { afterEach, describe, expect, it } from "vite-plus/test";
-import { Combobox, Dialog, Input, Menu, Switch, Tabs, Tooltip } from "../src/vue/index.ts";
+import {
+  Checkbox,
+  Combobox,
+  Dialog,
+  Input,
+  Menu,
+  RadioGroup,
+  Select,
+  Switch,
+  Tabs,
+  Textarea,
+  Tooltip,
+} from "../src/vue/index.ts";
+import type { AngaCheckbox } from "../src/web/checkbox/element.ts";
 import type { AngaCombobox } from "../src/web/combobox/element.ts";
 import type { AngaDialog } from "../src/web/dialog/element.ts";
 import type { AngaInput } from "../src/web/input/element.ts";
 import type { AngaMenu } from "../src/web/menu/element.ts";
+import type { AngaRadioGroup } from "../src/web/radio-group/element.ts";
+import type { AngaSelect } from "../src/web/select/element.ts";
 import type { AngaSwitch } from "../src/web/switch/element.ts";
 import type { AngaTabs } from "../src/web/tabs/tabs-element.ts";
+import type { AngaTextarea } from "../src/web/textarea/element.ts";
 import type { AngaTooltip } from "../src/web/tooltip/element.ts";
 import {
+  checkboxSpec,
   comboboxSpec,
   dialogSpec,
   inputSpec,
   menuSpec,
+  radioGroupSpec,
+  selectSpec,
   switchSpec,
   tabsDataSpec,
   tabsSpec,
+  textareaSpec,
   tooltipSpec,
   type Flush,
   type Spec,
@@ -96,6 +116,72 @@ describe("vue adapters", () => {
     await flush(element)();
 
     expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual(["b"]);
+  });
+
+  it("anga-textarea behaves per spec", async () => {
+    await conform<AngaTextarea>(textareaSpec, "anga-textarea", Textarea, {
+      props: { label: "Notes", hint: "Markdown is fine.", error: "Too short", required: true },
+    });
+  });
+
+  it("anga-select behaves per spec", async () => {
+    await conform<AngaSelect>(selectSpec, "anga-select", Select, {
+      props: { label: "Country", hint: "Where you live", error: "Choose one" },
+    });
+  });
+
+  it("anga-checkbox behaves per spec", async () => {
+    await conform<AngaCheckbox>(checkboxSpec, "anga-checkbox", Checkbox, {
+      props: { label: "Email alerts", hint: "At most one per day" },
+    });
+  });
+
+  it("anga-radio-group behaves per spec", async () => {
+    await conform<AngaRadioGroup>(radioGroupSpec, "anga-radio-group", RadioGroup, {
+      props: { label: "Plan", hint: "Change any time", error: "Pick a plan" },
+    });
+  });
+
+  it("supports v-model on anga-select", async () => {
+    const wrapper = mount(Select, {
+      attachTo: document.body,
+      props: {
+        label: "Country",
+        options: [
+          { value: "in", label: "India" },
+          { value: "us", label: "United States" },
+        ],
+        modelValue: "us",
+      },
+    });
+    active = wrapper;
+    const element = wrapper.element as AngaSelect;
+    await flush(element)();
+    expect(element.value).toBe("us");
+
+    const control = element.shadowRoot!.querySelector("select")!;
+    control.value = "in";
+    control.dispatchEvent(new Event("change", { bubbles: true, composed: true }));
+    await flush(element)();
+
+    expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual(["in"]);
+  });
+
+  it("supports v-model on anga-checkbox", async () => {
+    const wrapper = mount(Checkbox, {
+      attachTo: document.body,
+      props: { label: "Email alerts", modelValue: true },
+    });
+    active = wrapper;
+    const element = wrapper.element as AngaCheckbox;
+    await flush(element)();
+    expect(element.checked).toBe(true);
+
+    const control = element.shadowRoot!.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+    control.click();
+    await flush(element)();
+
+    expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual([false]);
   });
 
   it("anga-switch behaves per spec", async () => {
