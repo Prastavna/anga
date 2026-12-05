@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ANGA docs</title>
+    <script>
+      // Apply saved preferences before the first paint so the page never
+      // flashes the default theme. Storage can be blocked; defaults are fine.
+      (() => {
+        const root = document.documentElement;
+        try {
+          const design = localStorage.getItem("anga-demo:design");
+          if (design) root.dataset.angaStyle = design;
+          const mode = localStorage.getItem("anga-demo:mode");
+          if (mode === "light" || mode === "dark") root.dataset.angaTheme = mode;
+        } catch {
+          /* Ignore private-mode storage errors. */
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../src/app.css" />
+  </head>
+  <body>
+    <a class="docs-skip" href="#docs-main">Skip to content</a>
+
+    <header class="docs-header">
+      <a class="docs-brand" href="../" aria-label="ANGA playground">
+        <span class="docs-brand__mark">ANGA</span>
+        <span class="docs-brand__tag">Docs</span>
+      </a>
+
+      <div class="docs-toolbar">
+        <a class="docs-link" href="../">Playground</a>
+        <div class="segmented" role="radiogroup" aria-label="Design system">
+          <label class="segmented__option">
+            <input
+              class="segmented__input"
+              type="radio"
+              name="design-system"
+              value="morning"
+              checked
+            />
+            <span class="segmented__face">Morning</span>
+          </label>
+          <label class="segmented__option">
+            <input class="segmented__input" type="radio" name="design-system" value="soft" />
+            <span class="segmented__face">Soft</span>
+          </label>
+          <label class="segmented__option">
+            <input class="segmented__input" type="radio" name="design-system" value="compact" />
+            <span class="segmented__face">Compact</span>
+          </label>
+          <label class="segmented__option">
+            <input class="segmented__input" type="radio" name="design-system" value="funky" />
+            <span class="segmented__face">Funky</span>
+          </label>
+        </div>
+        <button id="theme" class="theme" type="button" aria-pressed="false">Night edition</button>
+      </div>
+    </header>
+
+    <p id="design-note" class="sr-only" aria-live="polite"></p>
+
+    <div class="docs-shell">
+      <aside class="docs-sidebar">
+        <nav id="docs-nav" class="docs-nav" aria-label="Documentation"></nav>
+        <p class="docs-sidebar__foot">
+          <a href="../">Playground</a>
+        </p>
+      </aside>
+
+      <main id="docs-main" class="docs-main" tabindex="-1"></main>
+    </div>
+
+    <footer class="docs-footer">
+      <p>ANGA · the component desk · accessible by default</p>
+      <p><a href="../">Back to the playground</a></p>
+    </footer>
+
+    <script type="module" src="../src/docs/main.ts"></script>
+  </body>
+</html>

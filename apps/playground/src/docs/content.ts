@@ -1,0 +1,779 @@
+export interface DocsExample {
+  framework: string;
+  language: string;
+  code: string;
+}
+
+export interface DocsNote {
+  title: string;
+  body: string;
+}
+
+export interface DocsPage {
+  slug: string;
+  title: string;
+  lede: string;
+  intro: string[];
+  /** Manifest tags in the order the reference should render them. */
+  manifests: string[];
+  examples: DocsExample[];
+  demo?: string;
+  setup?: (root: HTMLElement) => void;
+  notes?: DocsNote[];
+}
+
+export interface Overview {
+  intro: string[];
+  install: string;
+  starts: DocsExample[];
+  theming: string;
+  themingNote: string;
+}
+
+const cityOptions = [
+  { value: "mumbai", label: "Mumbai", description: "Maharashtra" },
+  { value: "bengaluru", label: "Bengaluru", description: "Karnataka" },
+  { value: "delhi", label: "New Delhi", description: "Delhi NCR" },
+  { value: "kochi", label: "Kochi", description: "Kerala" },
+  { value: "shillong", label: "Shillong", description: "Meghalaya", disabled: true },
+];
+
+/** A tiny helper for demos that report what the reader just did. */
+function statusFor(root: HTMLElement, selector: string): (message: string) => void {
+  const output = root.querySelector<HTMLOutputElement>(selector);
+  return (message) => {
+    if (output) output.textContent = message;
+  };
+}
+
+export const overview: Overview = {
+  intro: [
+    "ANGA is a set of accessible UI components that ship as web components, with generated React and Vue adapters. One behaviour, three ways to consume it.",
+    "A component is a custom element plus a manifest. The manifest declares props, events, slots, parts, tokens and the keyboard contract. The same manifests drive the adapters, the conformance suite and the reference tables on these pages.",
+  ],
+  install: "pnpm add @prastavna/anga",
+  starts: [
+    {
+      framework: "Vanilla",
+      language: "html",
+      code: `import "@prastavna/anga/styles.css";
+import "@prastavna/anga/web";
+
+// Every element is registered. No framework required.
+const input = document.createElement("anga-input");
+input.label = "Email";
+input.hint = "Receipts only";
+document.querySelector("form")?.append(input);`,
+    },
+    {
+      framework: "React",
+      language: "tsx",
+      code: `import { Input } from "@prastavna/anga/react/input";
+
+export function EmailField() {
+  return (
+    <Input
+      name="email"
+      type="email"
+      label="Email"
+      hint="Receipts only"
+      onInput={(event) => console.log(event.detail.value)}
+    />
+  );
+}`,
+    },
+    {
+      framework: "Vue",
+      language: "vue",
+      code: `<script setup lang="ts">
+import { ref } from "vue";
+import { Input } from "@prastavna/anga/vue/input";
+
+const email = ref("");
+</script>
+
+<template>
+  <Input v-model="email" name="email" type="email" label="Email" hint="Receipts only" />
+</template>`,
+    },
+  ],
+  theming: `import "@prastavna/anga/styles.css";
+import "@prastavna/anga/themes/funky.css";
+
+// One attribute switches the design system for a subtree or the page.
+document.documentElement.dataset.angaStyle = "funky";`,
+  themingNote:
+    "A design system is a block of `--anga-*` custom properties. Components inherit the tokens across the shadow boundary, so the markup, ARIA and keyboard behaviour never change. Morning Edition is the default; Soft, Compact and Funky ship as presets.",
+};
+
+export const pages: DocsPage[] = [
+  {
+    slug: "input",
+    title: "Input",
+    lede: "A single-line text field that carries its label, hint and error through one accessible contract.",
+    intro: [
+      "`anga-input` delegates focus to a native `<input>` inside its shadow root and participates in forms through `ElementInternals`. The label is a real `<label>` in the same tree as the control, so it is announced without extra ARIA.",
+      "Pass `hint` for a persistent description, or `error` to describe a problem; both are wired through `aria-describedby`. Setting `invalid` mirrors `aria-invalid` for server- or app-driven validation.",
+    ],
+    manifests: ["anga-input"],
+    demo: `<div class="docs-demo__grid">
+  <anga-input
+    name="demo-email"
+    type="email"
+    label="Email"
+    hint="We only use it for receipts."
+    placeholder="you@example.com"
+    autocomplete="email"
+    required
+  ></anga-input>
+  <anga-input
+    name="demo-pan"
+    label="PAN"
+    hint="Ten characters, as printed on the card."
+    error="That does not look like a PAN."
+    invalid
+    value="ABCDE1234"
+  ></anga-input>
+</div>`,
+    examples: [
+      {
+        framework: "Vanilla",
+        language: "html",
+        code: `<anga-input
+  name="email"
+  type="email"
+  label="Email"
+  hint="We only use it for receipts."
+  placeholder="you@example.com"
+  autocomplete="email"
+  required
+></anga-input>`,
+      },
+      {
+        framework: "React",
+        language: "tsx",
+        code: `import { useState } from "react";
+import { Input } from "@prastavna/anga/react/input";
+
+export function EmailField() {
+  const [email, setEmail] = useState("");
+
+  return (
+    <Input
+      name="email"
+      type="email"
+      label="Email"
+      hint="We only use it for receipts."
+      value={email}
+      onInput={(event) => setEmail(event.detail.value)}
+    />
+  );
+}`,
+      },
+      {
+        framework: "Vue",
+        language: "vue",
+        code: `<script setup lang="ts">
+import { ref } from "vue";
+import { Input } from "@prastavna/anga/vue/input";
+
+const email = ref("");
+</script>
+
+<template>
+  <Input
+    v-model="email"
+    name="email"
+    type="email"
+    label="Email"
+    hint="We only use it for receipts."
+  />
+</template>`,
+      },
+    ],
+    notes: [
+      {
+        title: "A label, not a placeholder",
+        body: "Placeholders disappear on input and are not an accessible name. Always pass `label`; `placeholder` is only a formatting hint.",
+      },
+      {
+        title: "Form behaviour is native",
+        body: "The element implements the form-associated custom element callbacks, so `required` and `invalid` participate in browser validation and submission like a native field.",
+      },
+    ],
+  },
+  {
+    slug: "switch",
+    title: "Switch",
+    lede: "A two-state toggle for settings that apply immediately.",
+    intro: [
+      '`anga-switch` is a native checkbox with `role="switch"`, so Space, form submission and screen-reader state come for free. Use it for preferences that take effect at once.',
+      "For a choice that needs a Save or Submit step, use the Input family or a radio group instead. A switch implies an immediate effect.",
+    ],
+    manifests: ["anga-switch"],
+    demo: `<anga-switch
+  name="demo-digest"
+  label="Weekly digest"
+  hint="One email, every Monday."
+></anga-switch>`,
+    examples: [
+      {
+        framework: "Vanilla",
+        language: "html",
+        code: `<anga-switch
+  name="digest"
+  label="Weekly digest"
+  hint="One email, every Monday."
+></anga-switch>`,
+      },
+      {
+        framework: "React",
+        language: "tsx",
+        code: `import { useState } from "react";
+import { Switch } from "@prastavna/anga/react/switch";
+
+export function DigestSetting() {
+  const [on, setOn] = useState(false);
+
+  return (
+    <Switch
+      name="digest"
+      label="Weekly digest"
+      hint="One email, every Monday."
+      checked={on}
+      onChange={(event) => setOn(event.detail.checked)}
+    />
+  );
+}`,
+      },
+      {
+        framework: "Vue",
+        language: "vue",
+        code: `<script setup lang="ts">
+import { ref } from "vue";
+import { Switch } from "@prastavna/anga/vue/switch";
+
+const digest = ref(false);
+</script>
+
+<template>
+  <Switch
+    v-model="digest"
+    name="digest"
+    label="Weekly digest"
+    hint="One email, every Monday."
+  />
+</template>`,
+      },
+    ],
+    notes: [
+      {
+        title: "Space only",
+        body: "The APG switch pattern uses Space. Enter deliberately does not toggle, matching the spec rather than a checkbox's form-submit behaviour.",
+      },
+    ],
+  },
+  {
+    slug: "combobox",
+    title: "Combobox",
+    lede: "A text input with a filtered listbox, keyboard-first and form-associated.",
+    intro: [
+      "Focus never leaves the input: `aria-activedescendant` points at the active option. IDREFs do not cross a shadow boundary, so the input, listbox and options are rendered in one shadow root. That is why options are data rather than slotted markup.",
+      "The listbox is a top-layer popover, so a dialog or a scrolling pane cannot clip it. Filtering is built in and matches both the label and the value.",
+    ],
+    manifests: ["anga-combobox"],
+    demo: `<div class="docs-demo__grid">
+  <anga-combobox
+    id="demo-city"
+    name="city"
+    label="City"
+    hint="Type to filter. Arrow keys move the active option."
+    placeholder="Start typing a city"
+  ></anga-combobox>
+  <output id="demo-city-status" class="docs-demo__status" aria-live="polite"></output>
+</div>`,
+    setup: (root) => {
+      const city = root.querySelector<HTMLElement & { options: typeof cityOptions }>("#demo-city");
+      if (!city) return;
+      const report = statusFor(root, "#demo-city-status");
+      city.options = cityOptions;
+      city.addEventListener("change", (event) => {
+        const { value } = (event as CustomEvent<{ value: string }>).detail;
+        const label = cityOptions.find((option) => option.value === value)?.label ?? value;
+        report(`Selected ${label}.`);
+      });
+    },
+    examples: [
+      {
+        framework: "Vanilla",
+        language: "html",
+        code: `<anga-combobox id="city" name="city" label="City"></anga-combobox>
+
+<script type="module">
+  const city = document.querySelector("#city");
+  city.options = [
+    { value: "mumbai", label: "Mumbai", description: "Maharashtra" },
+    { value: "bengaluru", label: "Bengaluru", description: "Karnataka" },
+    { value: "kochi", label: "Kochi", description: "Kerala" },
+  ];
+  city.addEventListener("change", (event) => {
+    console.log(event.detail.value);
+  });
+</script>`,
+      },
+      {
+        framework: "React",
+        language: "tsx",
+        code: `import { useState } from "react";
+import { Combobox } from "@prastavna/anga/react/combobox";
+import type { ComboboxOption } from "@prastavna/anga/web/combobox";
+
+const cities: ComboboxOption[] = [
+  { value: "mumbai", label: "Mumbai", description: "Maharashtra" },
+  { value: "bengaluru", label: "Bengaluru", description: "Karnataka" },
+  { value: "kochi", label: "Kochi", description: "Kerala" },
+];
+
+export function CityField() {
+  const [city, setCity] = useState("");
+
+  return (
+    <Combobox
+      label="City"
+      hint="Type to filter"
+      options={cities}
+      value={city}
+      onChange={(event) => setCity(event.detail.value)}
+    />
+  );
+}`,
+      },
+      {
+        framework: "Vue",
+        language: "vue",
+        code: `<script setup lang="ts">
+import { ref } from "vue";
+import { Combobox } from "@prastavna/anga/vue/combobox";
+
+const city = ref("");
+const cities = [
+  { value: "mumbai", label: "Mumbai", description: "Maharashtra" },
+  { value: "bengaluru", label: "Bengaluru", description: "Karnataka" },
+  { value: "kochi", label: "Kochi", description: "Kerala" },
+];
+</script>
+
+<template>
+  <Combobox v-model="city" label="City" hint="Type to filter" :options="cities" />
+</template>`,
+      },
+    ],
+    notes: [
+      {
+        title: "Options are data",
+        body: "`options` is a property, not a slot. Each option is `{ value, label, description?, disabled? }`. Author-provided option markup is deferred because it would break `aria-activedescendant` across roots.",
+      },
+      {
+        title: "Single select",
+        body: "v0.1 filters synchronously and selects one option. Async loading, groups and multi-select chips are follow-ups.",
+      },
+    ],
+  },
+  {
+    slug: "tabs",
+    title: "Tabs",
+    lede: "A tab list and its panels, with roving focus and APG keyboard support.",
+    intro: [
+      '`anga-tabs` owns the relationship between a tab and its panel: ids, `aria-controls`, roving focus and the selected state. Slotted markup uses `<anga-tab slot="tab" panel="name">`.',
+      "When a wrapper framework cannot forward a native `slot` attribute — Vue templates — pass the `tabs` property instead. The element reconciles the array into real `<anga-tab>` children, so ids and keyboard behaviour are unchanged.",
+    ],
+    manifests: ["anga-tabs", "anga-tab", "anga-tab-panel"],
+    demo: `<div class="docs-demo__grid">
+  <anga-tabs id="demo-tabs" label="Account sections" value="profile">
+    <anga-tab slot="tab" panel="profile">Profile</anga-tab>
+    <anga-tab slot="tab" panel="billing">Billing</anga-tab>
+    <anga-tab slot="tab" panel="archived" disabled>Archived</anga-tab>
+    <anga-tab-panel name="profile">
+      <p>Arrow keys move between tabs. Home and End jump to the ends.</p>
+    </anga-tab-panel>
+    <anga-tab-panel name="billing">
+      <p>Panels are focusable, so keyboard users can scroll long content.</p>
+    </anga-tab-panel>
+    <anga-tab-panel name="archived">
+      <p>This tab is disabled, so it is skipped.</p>
+    </anga-tab-panel>
+  </anga-tabs>
+  <output id="demo-tabs-status" class="docs-demo__status" aria-live="polite"></output>
+</div>`,
+    setup: (root) => {
+      const tabs = root.querySelector("#demo-tabs");
+      if (!tabs) return;
+      const report = statusFor(root, "#demo-tabs-status");
+      tabs.addEventListener("change", (event) => {
+        const { value } = (event as CustomEvent<{ value: string }>).detail;
+        report(`Selected ${value}.`);
+      });
+    },
+    examples: [
+      {
+        framework: "Vanilla",
+        language: "html",
+        code: `<anga-tabs label="Account sections" value="profile">
+  <anga-tab slot="tab" panel="profile">Profile</anga-tab>
+  <anga-tab slot="tab" panel="billing">Billing</anga-tab>
+  <anga-tab slot="tab" panel="archived" disabled>Archived</anga-tab>
+
+  <anga-tab-panel name="profile">Profile settings</anga-tab-panel>
+  <anga-tab-panel name="billing">Invoices and receipts</anga-tab-panel>
+  <anga-tab-panel name="archived">Nothing here yet</anga-tab-panel>
+</anga-tabs>`,
+      },
+      {
+        framework: "React",
+        language: "tsx",
+        code: `import { useState } from "react";
+import { Tab, Tabs } from "@prastavna/anga/react/tabs";
+import { TabPanel } from "@prastavna/anga/react/tab-panel";
+
+export function AccountSections() {
+  const [active, setActive] = useState("profile");
+
+  return (
+    <Tabs label="Account sections" value={active} onChange={(event) => setActive(event.detail.value)}>
+      <Tab slot="tab" panel="profile">Profile</Tab>
+      <Tab slot="tab" panel="billing">Billing</Tab>
+      <Tab slot="tab" panel="archived" disabled>Archived</Tab>
+      <TabPanel name="profile">Profile settings</TabPanel>
+      <TabPanel name="billing">Invoices and receipts</TabPanel>
+      <TabPanel name="archived">Nothing here yet</TabPanel>
+    </Tabs>
+  );
+}`,
+      },
+      {
+        framework: "Vue",
+        language: "vue",
+        code: `<script setup lang="ts">
+import { ref } from "vue";
+import { Tabs } from "@prastavna/anga/vue/tabs";
+import { TabPanel } from "@prastavna/anga/vue/tab-panel";
+
+const active = ref("profile");
+const tabs = [
+  { value: "profile", label: "Profile" },
+  { value: "billing", label: "Billing" },
+  { value: "archived", label: "Archived", disabled: true },
+];
+</script>
+
+<template>
+  <Tabs v-model="active" label="Account sections" :tabs="tabs">
+    <TabPanel name="profile">Profile settings</TabPanel>
+    <TabPanel name="billing">Invoices and receipts</TabPanel>
+    <TabPanel name="archived">Nothing here yet</TabPanel>
+  </Tabs>
+</template>`,
+      },
+    ],
+    notes: [
+      {
+        title: "Roving tabindex",
+        body: "Exactly one tab is in the tab sequence at a time. Arrow keys move within the list; Tab leaves the list and enters the active panel.",
+      },
+      {
+        title: "Activation modes",
+        body: "`activation` is `automatic` by default. Set it to `manual` when panels are expensive to render; Enter or Space then activates the focused tab.",
+      },
+    ],
+  },
+  {
+    slug: "dialog",
+    title: "Dialog",
+    lede: "A modal or non-modal dialog with native top-layer behaviour and Escape handling.",
+    intro: [
+      "Built on the native `<dialog>` element: the browser owns the top layer, the inert background and Escape. ANGA supplies focus cycling, because a native modal dialog only traps focus inside its DOM subtree and slotted content lives in the light DOM.",
+      "Set the `open` property to show the dialog, and call `close()` to dismiss it. The `close` event fires however it was closed — Escape, the backdrop, the close button or your own code — so a single listener keeps app state in sync.",
+    ],
+    manifests: ["anga-dialog"],
+    demo: `<div class="docs-demo__grid">
+  <div class="docs-demo__row">
+    <button class="button" type="button" data-demo-open>Delete project</button>
+    <output id="demo-dialog-status" class="docs-demo__status" aria-live="polite"></output>
+  </div>
+
+  <anga-dialog id="demo-dialog" size="sm">
+    <h2 slot="title">Delete project</h2>
+    <p>This removes the project and its history. You cannot undo it.</p>
+    <div slot="footer" class="docs-demo__row">
+      <button class="button button--outline" type="button" data-demo-close>Cancel</button>
+      <button class="button button--danger" type="button" data-demo-close>Delete</button>
+    </div>
+  </anga-dialog>
+</div>`,
+    setup: (root) => {
+      const dialog = root.querySelector<HTMLElement & { open: boolean; close?: () => void }>(
+        "#demo-dialog",
+      );
+      const open = root.querySelector<HTMLButtonElement>("[data-demo-open]");
+      if (!dialog || !open) return;
+      const report = statusFor(root, "#demo-dialog-status");
+      const close = () => {
+        if (typeof dialog.close === "function") dialog.close();
+        else dialog.open = false;
+      };
+      open.addEventListener("click", () => {
+        dialog.open = true;
+      });
+      for (const button of dialog.querySelectorAll("[data-demo-close]")) {
+        button.addEventListener("click", close);
+      }
+      dialog.addEventListener("close", () => report("Dialog closed."));
+    },
+    examples: [
+      {
+        framework: "Vanilla",
+        language: "html",
+        code: `<button id="open" type="button">Delete project</button>
+
+<anga-dialog id="dialog" size="sm">
+  <h2 slot="title">Delete project</h2>
+  <p>This removes the project and its history.</p>
+  <div slot="footer">
+    <button type="button" data-close>Cancel</button>
+    <button type="button" data-close>Delete</button>
+  </div>
+</anga-dialog>
+
+<script type="module">
+  const dialog = document.querySelector("#dialog");
+  document.querySelector("#open").addEventListener("click", () => (dialog.open = true));
+  for (const button of dialog.querySelectorAll("[data-close]")) {
+    button.addEventListener("click", () => dialog.close());
+  }
+  dialog.addEventListener("close", () => console.log("closed"));
+</script>`,
+      },
+      {
+        framework: "React",
+        language: "tsx",
+        code: `import { useState } from "react";
+import { Dialog } from "@prastavna/anga/react/dialog";
+
+export function DeleteProject() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)}>
+        Delete project
+      </button>
+      <Dialog open={open} size="sm" onClose={() => setOpen(false)}>
+        <h2 slot="title">Delete project</h2>
+        <p>This removes the project and its history.</p>
+        <div slot="footer">
+          <button type="button" onClick={() => setOpen(false)}>Cancel</button>
+          <button type="button" onClick={() => setOpen(false)}>Delete</button>
+        </div>
+      </Dialog>
+    </>
+  );
+}`,
+      },
+      {
+        framework: "Vue",
+        language: "vue",
+        code: `<script setup lang="ts">
+import { ref } from "vue";
+import { Dialog } from "@prastavna/anga/vue/dialog";
+
+const open = ref(false);
+</script>
+
+<template>
+  <button type="button" @click="open = true">Delete project</button>
+
+  <Dialog :open="open" size="sm" @close="open = false">
+    <template #title><h2>Delete project</h2></template>
+    <p>This removes the project and its history.</p>
+    <template #footer>
+      <button type="button" @click="open = false">Cancel</button>
+      <button type="button" @click="open = false">Delete</button>
+    </template>
+  </Dialog>
+</template>`,
+      },
+    ],
+    notes: [
+      {
+        title: "Focus returns home",
+        body: "When the dialog closes, focus returns to the element that opened it. The slotted title becomes the accessible name; `label` is the fallback.",
+      },
+      {
+        title: "Non-modal",
+        body: "Set `modal` to `false` to use `show()` instead of `showModal()`. Focus cycling and the inert background are modal-only.",
+      },
+    ],
+  },
+  {
+    slug: "menu",
+    title: "Menu",
+    lede: "A menu button and its top-layer menu, with roving focus and typeahead.",
+    intro: [
+      "`anga-menu` is a menu button. Your trigger stays light-DOM markup in the `trigger` slot; the panel is a top-layer popover with roving focus, typeahead and arrow-key navigation.",
+      "Choosing an enabled item fires one `select` event carrying the item's `value`. The menu closes and focus returns to the trigger by default.",
+    ],
+    manifests: ["anga-menu", "anga-menu-item", "anga-menu-separator"],
+    demo: `<div class="docs-demo__grid">
+  <anga-menu id="demo-menu" label="Project actions">
+    <button slot="trigger" class="button button--outline" type="button">Actions</button>
+    <anga-menu-item value="rename">Rename project</anga-menu-item>
+    <anga-menu-item value="duplicate">Duplicate</anga-menu-item>
+    <anga-menu-separator></anga-menu-separator>
+    <anga-menu-item value="archive">Archive</anga-menu-item>
+    <anga-menu-item value="delete" disabled>Delete (locked)</anga-menu-item>
+  </anga-menu>
+  <output id="demo-menu-status" class="docs-demo__status" aria-live="polite"></output>
+</div>`,
+    setup: (root) => {
+      const menu = root.querySelector("#demo-menu");
+      if (!menu) return;
+      const report = statusFor(root, "#demo-menu-status");
+      menu.addEventListener("select", (event) => {
+        const { value } = (event as CustomEvent<{ value: string }>).detail;
+        report(`Chose ${value}.`);
+      });
+    },
+    examples: [
+      {
+        framework: "Vanilla",
+        language: "html",
+        code: `<anga-menu label="Project actions">
+  <button slot="trigger" type="button">Actions</button>
+  <anga-menu-item value="rename">Rename project</anga-menu-item>
+  <anga-menu-item value="duplicate">Duplicate</anga-menu-item>
+  <anga-menu-separator></anga-menu-separator>
+  <anga-menu-item value="delete" disabled>Delete</anga-menu-item>
+</anga-menu>
+
+<script type="module">
+  document.querySelector("anga-menu").addEventListener("select", (event) => {
+    console.log(event.detail.value);
+  });
+</script>`,
+      },
+      {
+        framework: "React",
+        language: "tsx",
+        code: `import { Menu } from "@prastavna/anga/react/menu";
+import { MenuItem } from "@prastavna/anga/react/menu-item";
+import { MenuSeparator } from "@prastavna/anga/react/menu-separator";
+
+export function ProjectActions() {
+  return (
+    <Menu label="Project actions" onSelect={(event) => console.log(event.detail.value)}>
+      <button slot="trigger" type="button">Actions</button>
+      <MenuItem value="rename">Rename project</MenuItem>
+      <MenuItem value="duplicate">Duplicate</MenuItem>
+      <MenuSeparator />
+      <MenuItem value="delete" disabled>Delete</MenuItem>
+    </Menu>
+  );
+}`,
+      },
+      {
+        framework: "Vue",
+        language: "vue",
+        code: `<script setup lang="ts">
+import { Menu } from "@prastavna/anga/vue/menu";
+import { MenuItem } from "@prastavna/anga/vue/menu-item";
+import { MenuSeparator } from "@prastavna/anga/vue/menu-separator";
+
+const choose = (value: string) => console.log(value);
+</script>
+
+<template>
+  <Menu label="Project actions" @select="choose($event.value)">
+    <template #trigger>
+      <button type="button">Actions</button>
+    </template>
+    <MenuItem value="rename">Rename project</MenuItem>
+    <MenuItem value="duplicate">Duplicate</MenuItem>
+    <MenuSeparator />
+    <MenuItem value="delete" disabled>Delete</MenuItem>
+  </Menu>
+</template>`,
+      },
+    ],
+    notes: [
+      {
+        title: "A trigger is required",
+        body: "The `trigger` slot holds the app's own button. The menu adds `aria-haspopup` and `aria-expanded`; it does not replace your markup.",
+      },
+      {
+        title: "Commands only",
+        body: "Checkbox/radio items, submenus and group labels are deferred. Use a dialog or a listbox when the content is not a command.",
+      },
+    ],
+  },
+  {
+    slug: "tooltip",
+    title: "Tooltip",
+    lede: "A short description shown on hover or focus, dismissed with Escape.",
+    intro: [
+      "A tooltip names or describes the element it is attached to. Focus shows it immediately; hover waits for `delay` milliseconds. Escape hides it without moving focus.",
+      "The bubble is never focusable and ignores pointer events, per the APG tooltip pattern. It extends the trigger's `aria-describedby` rather than replacing it.",
+    ],
+    manifests: ["anga-tooltip"],
+    demo: `<div class="docs-demo__row">
+  <anga-tooltip content="Archived projects can be restored for 30 days.">
+    <button class="button button--outline" type="button">Archive rules</button>
+  </anga-tooltip>
+  <span class="docs-muted">Hover or focus the button.</span>
+</div>`,
+    examples: [
+      {
+        framework: "Vanilla",
+        language: "html",
+        code: `<anga-tooltip content="Archived projects can be restored for 30 days.">
+  <button type="button">Archive rules</button>
+</anga-tooltip>`,
+      },
+      {
+        framework: "React",
+        language: "tsx",
+        code: `import { Tooltip } from "@prastavna/anga/react/tooltip";
+
+<Tooltip content="Archived projects can be restored for 30 days.">
+  <button type="button">Archive rules</button>
+</Tooltip>;`,
+      },
+      {
+        framework: "Vue",
+        language: "vue",
+        code: `<script setup lang="ts">
+import { Tooltip } from "@prastavna/anga/vue/tooltip";
+</script>
+
+<template>
+  <Tooltip content="Archived projects can be restored for 30 days.">
+    <button type="button">Archive rules</button>
+  </Tooltip>
+</template>`,
+      },
+    ],
+    notes: [
+      {
+        title: "One trigger",
+        body: "The default slot takes a single element. The tooltip positions itself against that trigger and flips when it would overflow.",
+      },
+      {
+        title: "Text only",
+        body: "Do not put interactive content in a tooltip. Use a popover or dialog when the reader needs to act on it.",
+      },
+    ],
+  },
+];
+
+export function pageFor(slug: string): DocsPage | undefined {
+  return pages.find((page) => page.slug === slug);
+}

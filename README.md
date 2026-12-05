@@ -5,7 +5,7 @@ generated React and Vue adapters.
 
 ```
 packages/anga/       @prastavna/anga — components, adapters, tests
-apps/playground/     vanilla demo + manual accessibility surface
+apps/playground/     vanilla demo, /docs reference pages and a11y surface
 docs/adr/            architecture decisions
 docs/ssr.md          Nuxt/Astro rendering recipe and limits
 docs/theming.md      token contract and design-system presets
@@ -45,6 +45,17 @@ to GitHub Pages on every push to `main` (and on manual dispatch).
 The workflow asks `actions/configure-pages` for the site's `base_path` and
 passes it to Vite, so it works for both project sites (`/<repo>/`) and
 user/org sites (`/`). Local builds default to `/`.
+
+## Reference pages
+
+The playground also builds a documentation site at `/docs/`. Each component
+page combines a live example and hand-written usage with reference tables
+generated from the manifest: properties, events, slots, parts, tokens and the
+keyboard contract. The same data drives the adapters and the conformance suite,
+so the reference cannot drift from the implementation.
+
+Routes are hash-based (`/docs/#/tabs`), which keeps deep links working on GitHub
+Pages without a server rewrite rule.
 
 ## Design in one paragraph
 
