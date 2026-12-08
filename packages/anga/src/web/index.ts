@@ -92,6 +92,7 @@ export { AngaNavigationMenuItem } from "./navigation-menu-item/element.ts";
 export { AngaAccordion } from "./accordion/element.ts";
 export { AngaAccordionItem } from "./accordion-item/element.ts";
 export { AngaCollapsible } from "./collapsible/element.ts";
+export { AngaSidebar } from "./sidebar/element.ts";
 export { manifests } from "../manifests.ts";
 export type { ComponentManifest } from "../core/manifest.ts";
 export { AngaElement } from "../core/base.ts";

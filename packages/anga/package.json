@@ -350,6 +350,10 @@
       "types": "./dist/web-collapsible.d.mts",
       "default": "./dist/web-collapsible.mjs"
     },
+    "./web/sidebar": {
+      "types": "./dist/web-sidebar.d.mts",
+      "default": "./dist/web-sidebar.mjs"
+    },
     "./react": {
       "types": "./dist/react.d.mts",
       "default": "./dist/react.mjs"
@@ -662,6 +666,10 @@
       "types": "./dist/react-collapsible.d.mts",
       "default": "./dist/react-collapsible.mjs"
     },
+    "./react/sidebar": {
+      "types": "./dist/react-sidebar.d.mts",
+      "default": "./dist/react-sidebar.mjs"
+    },
     "./vue": {
       "types": "./dist/vue.d.mts",
       "default": "./dist/vue.mjs"
@@ -973,6 +981,10 @@
     "./vue/collapsible": {
       "types": "./dist/vue-collapsible.d.mts",
       "default": "./dist/vue-collapsible.mjs"
+    },
+    "./vue/sidebar": {
+      "types": "./dist/vue-sidebar.d.mts",
+      "default": "./dist/vue-sidebar.mjs"
     },
     "./ssr": {
       "types": "./dist/ssr.d.mts",

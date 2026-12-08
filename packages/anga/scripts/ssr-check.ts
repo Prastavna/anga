@@ -1002,6 +1002,26 @@ const cases: Case[] = [
     </anga-collapsible>`,
     contains: ['part="root"', 'part="trigger"', 'part="panel"', "More", "Hidden body"],
   },
+  {
+    tag: "anga-sidebar",
+    template: html`<anga-sidebar label="Workspace">
+      <span slot="header">ANGA</span>
+      <nav aria-label="Main">Links</nav>
+      <span slot="footer">Settings</span>
+    </anga-sidebar>`,
+    contains: [
+      "<aside",
+      'part="root"',
+      'part="header"',
+      'part="content"',
+      'part="footer"',
+      'part="toggle"',
+      'aria-label="Workspace"',
+      'aria-expanded="true"',
+      "ANGA",
+      "Links",
+    ],
+  },
 ];
 
 let failures = 0;

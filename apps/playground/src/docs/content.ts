@@ -6880,6 +6880,88 @@ import { Carousel } from "@prastavna/anga/vue/carousel";
       },
     ],
   },
+  {
+    slug: "sidebar",
+    title: "Sidebar",
+    lede: "A collapsible side panel with header, navigation and footer regions.",
+    intro: [
+      "`anga-sidebar` is an `<aside>` landmark with a built-in toggle. It collapses to an icon rail or to a narrow toggle rail; it never opens itself on small screens.",
+      "The app owns the page layout and the responsive breakpoint. Use the `toggle` event or a media query to decide when the panel starts collapsed.",
+    ],
+    manifests: ["anga-sidebar"],
+    demo: `<div class="docs-demo__grid" style="block-size: 18rem; display: flex">
+  <anga-sidebar label="Workspace" sticky>
+    <strong slot="header">ANGA</strong>
+    <nav aria-label="Main">
+      <p>Overview</p>
+      <p>Projects</p>
+      <p>Settings</p>
+    </nav>
+    <small slot="footer">Ada Lovelace</small>
+  </anga-sidebar>
+  <div style="flex: 1; padding: 1rem">Page content</div>
+</div>`,
+    examples: [
+      {
+        framework: "Vanilla",
+        language: "html",
+        code: `<anga-sidebar label="Workspace" collapsible="icon" sticky>
+  <strong slot="header">ANGA</strong>
+  <nav aria-label="Main">
+    <a href="/">Overview</a>
+    <a href="/projects">Projects</a>
+  </nav>
+  <small slot="footer">Ada Lovelace</small>
+</anga-sidebar>`,
+      },
+      {
+        framework: "React",
+        language: "tsx",
+        code: `import { Sidebar } from "@prastavna/anga/react/sidebar";
+
+export function Shell() {
+  return (
+    <Sidebar label="Workspace" sticky onToggle={(event) => console.log(event.detail)}>
+      <strong slot="header">ANGA</strong>
+      <nav aria-label="Main">
+        <a href="/">Overview</a>
+        <a href="/projects">Projects</a>
+      </nav>
+      <small slot="footer">Ada Lovelace</small>
+    </Sidebar>
+  );
+}`,
+      },
+      {
+        framework: "Vue",
+        language: "vue",
+        code: `<script setup lang="ts">
+import { Sidebar } from "@prastavna/anga/vue/sidebar";
+</script>
+
+<template>
+  <Sidebar label="Workspace" sticky @toggle="(detail) => console.log(detail)">
+    <strong slot="header">ANGA</strong>
+    <nav aria-label="Main">
+      <a href="/">Overview</a>
+      <a href="/projects">Projects</a>
+    </nav>
+    <small slot="footer">Ada Lovelace</small>
+  </Sidebar>
+</template>`,
+      },
+    ],
+    notes: [
+      {
+        title: "Three collapse modes",
+        body: "`icon` keeps a narrow rail and leaves the navigation focusable. `offcanvas` hides the regions and keeps a toggle rail. `none` removes the built-in toggle.",
+      },
+      {
+        title: "The app owns the breakpoint",
+        body: "The sidebar does not know the viewport. Start it collapsed with the `collapsed` attribute and listen for `toggle` when the reader changes it.",
+      },
+    ],
+  },
 ];
 
 export function pageFor(slug: string): DocsPage | undefined {

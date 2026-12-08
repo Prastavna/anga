@@ -79,6 +79,8 @@ import { accordionManifest } from "./web/accordion/manifest.ts";
 import { accordionItemManifest } from "./web/accordion-item/manifest.ts";
 import { collapsibleManifest } from "./web/collapsible/manifest.ts";
 
+import { sidebarManifest } from "./web/sidebar/manifest.ts";
+
 export interface AdapterEntry {
   manifest: ComponentManifest;
   /** Path under src/web that exports the element class. */
@@ -213,4 +215,5 @@ export const adapters: AdapterEntry[] = [
     className: "AngaAccordionItem",
   },
   { manifest: collapsibleManifest, entry: "collapsible/element.ts", className: "AngaCollapsible" },
+  { manifest: sidebarManifest, entry: "sidebar/element.ts", className: "AngaSidebar" },
 ];
