@@ -14,9 +14,15 @@ export const Calendar = defineVueElement({
     max: String,
     firstDayOfWeek: Number,
     locale: String,
+    timeZone: String,
+    today: String,
     showOutsideDays: Boolean,
+    fixedWeeks: Boolean,
     disabledDates: Object, // property only
     label: String,
+    previousLabel: String,
+    nextLabel: String,
+    disabled: Boolean,
   },
   events: ["change", "month-change"],
 });

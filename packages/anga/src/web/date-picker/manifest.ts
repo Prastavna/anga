@@ -43,15 +43,23 @@ export const datePickerManifest = defineManifest({
     {
       name: "locale",
       type: "string",
-      default: "en-US",
-      description: "BCP 47 locale for the displayed date and the calendar.",
+      default: "",
+      description:
+        "BCP 47 locale for the displayed date and the calendar. Empty uses the document language, then the runtime language.",
     },
     {
       name: "firstDayOfWeek",
       type: "number",
       attribute: "first-day-of-week",
-      default: 1,
-      description: "First calendar column: 0 = Sunday, 6 = Saturday.",
+      default: -1,
+      description: "First calendar column: 0 = Sunday, 6 = Saturday. -1 follows the locale.",
+    },
+    {
+      name: "timeZone",
+      type: "string",
+      attribute: "time-zone",
+      default: "",
+      description: "IANA zone used by the calendar to decide today. Empty uses the runtime zone.",
     },
     {
       name: "clearable",
@@ -110,6 +118,7 @@ export const datePickerManifest = defineManifest({
     notes: [
       "The panel is a manual top-layer popover, so a dialog or scroll container cannot clip it.",
       "The calendar keeps its own roving tabindex and keyboard model while open.",
+      "The displayed date and the calendar follow the locale. The grid is always Gregorian, and the numbering system and direction follow the locale.",
       "Required and empty is reported through ElementInternals.",
     ],
   },

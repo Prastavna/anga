@@ -3998,17 +3998,25 @@ const items = [
   {
     slug: "calendar",
     title: "Calendar",
-    lede: "A single-month date grid with a roving keyboard model and local date math.",
+    lede: "A single-month Gregorian date grid with Intl locale data and a roving keyboard model.",
     intro: [
       "`anga-calendar` shows one month and selects one date. `value` is a `YYYY-MM-DD` string.",
-      "The visible month is the `month` property (`YYYY-MM`), not an attribute.",
+      "`Intl` supplies the week start, the weekend, the text direction, the month and weekday names and the digits. The grid is always Gregorian, so `fa-IR` and `ar-SA` stay aligned with the civil dates in `value`.",
     ],
     manifests: ["anga-calendar"],
     demo: `<div class="docs-demo__grid">
   <anga-calendar
     id="demo-calendar"
     label="Report date"
-    first-day-of-week="1"
+    locale="en-GB"
+    today="2026-12-08"
+    fixed-weeks
+  ></anga-calendar>
+  <anga-calendar
+    label="تاريخ التقرير"
+    locale="ar-EG"
+    today="2026-12-08"
+    value="2026-12-08"
   ></anga-calendar>
   <output id="demo-calendar-status" class="docs-demo__status" aria-live="polite"></output>
 </div>`,
@@ -4029,7 +4037,13 @@ const items = [
       {
         framework: "Vanilla",
         language: "html",
-        code: `<anga-calendar id="date" label="Report date" first-day-of-week="1"></anga-calendar>
+        code: `<anga-calendar
+  id="date"
+  label="Report date"
+  locale="en-GB"
+  today="2026-12-08"
+  fixed-weeks
+></anga-calendar>
 
 <script type="module">
   const calendar = document.querySelector("#date");
@@ -4050,9 +4064,11 @@ export function ReportDate() {
   return (
     <Calendar
       label="Report date"
+      locale="en-GB"
+      today="2026-12-08"
       month="2026-12"
+      fixedWeeks
       value={date}
-      firstDayOfWeek={1}
       onChange={(event) => setDate(event.detail.value)}
     />
   );
@@ -4072,24 +4088,38 @@ const date = ref("2026-12-08");
   <Calendar
     v-model="date"
     label="Report date"
+    locale="en-GB"
+    today="2026-12-08"
     month="2026-12"
-    :first-day-of-week="1"
+    fixed-weeks
   />
 </template>`,
       },
     ],
     notes: [
       {
+        title: "Locale, not a language switch",
+        body: "`locale` is a BCP 47 tag. Empty uses the document language, then the runtime language. The week start, the weekend, the direction and the digits follow the locale; `first-day-of-week` overrides the week start.",
+      },
+      {
+        title: "Civil dates",
+        body: "Every date is built from UTC parts and formatted in UTC, so a timezone or a DST boundary never shifts a cell. `time-zone` only decides which date counts as today.",
+      },
+      {
+        title: "Deterministic today",
+        body: "Set `today` to pin the current date. Use it in tests, stories and server rendering so the marker does not depend on the clock.",
+      },
+      {
+        title: "Fixed weeks and outside days",
+        body: "`fixed-weeks` keeps six rows so the panel height does not jump. With `show-outside-days` off, leading and trailing cells are empty and not focusable.",
+      },
+      {
         title: "Roving focus",
-        body: "One day button stays in the tab order. Arrow keys move by day or week, Home and End move within the week, and PageUp and PageDown change the month.",
+        body: "One enabled day button stays in the tab order. Arrow keys follow the text direction, Home and End move within the locale week, PageUp and PageDown change the month, and Shift with PageUp or PageDown changes the year.",
       },
       {
         title: "Disabled days",
-        body: "`min`, `max` and `disabled-dates` disable days. Outside days are marked and disabled when `show-outside-days` is off.",
-      },
-      {
-        title: "Month is a property",
-        body: "Set `month` in script as `YYYY-MM`. `value` and `change` use `YYYY-MM-DD`.",
+        body: "`min`, `max` and `disabled-dates` disable days. A fully blocked neighbouring month disables its month button. `disabled` disables the whole calendar.",
       },
     ],
   },

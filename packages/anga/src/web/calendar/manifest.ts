@@ -4,7 +4,7 @@ export const calendarManifest = defineManifest({
   tag: "anga-calendar",
   name: "Calendar",
   summary:
-    "A single-month date grid with a roving keyboard model, local date math and form-free selection.",
+    "A single-month Gregorian date grid with Intl locale data, civil-date maths and a roving keyboard model.",
   status: "stable",
   props: [
     {
@@ -18,7 +18,8 @@ export const calendarManifest = defineManifest({
       name: "month",
       type: "string",
       attribute: false,
-      description: "Visible month as YYYY-MM. Set it as a property.",
+      description:
+        "Visible month as YYYY-MM, set as a property. Navigation stays internal and emits month-change.",
     },
     { name: "min", type: "string", description: "Earliest selectable date (YYYY-MM-DD)." },
     { name: "max", type: "string", description: "Latest selectable date (YYYY-MM-DD)." },
@@ -26,14 +27,29 @@ export const calendarManifest = defineManifest({
       name: "firstDayOfWeek",
       type: "number",
       attribute: "first-day-of-week",
-      default: 1,
-      description: "First column of the grid: 0 = Sunday, 6 = Saturday.",
+      default: -1,
+      description: "First column: 0 = Sunday, 6 = Saturday. -1 follows the locale.",
     },
     {
       name: "locale",
       type: "string",
-      default: "en-US",
-      description: "BCP 47 locale for the title and weekday names.",
+      default: "",
+      description:
+        "BCP 47 locale. Empty uses the document language, then the runtime language. The grid stays Gregorian; the numbering system, week start, weekend and direction follow the locale.",
+    },
+    {
+      name: "timeZone",
+      type: "string",
+      attribute: "time-zone",
+      default: "",
+      description: "IANA zone used to decide today. Empty uses the runtime zone.",
+    },
+    {
+      name: "today",
+      type: "string",
+      default: "",
+      description:
+        "Pins the current date as YYYY-MM-DD. Use it for tests, stories and deterministic server rendering.",
     },
     {
       name: "showOutsideDays",
@@ -41,6 +57,14 @@ export const calendarManifest = defineManifest({
       attribute: "show-outside-days",
       default: true,
       description: "Show the days of the neighbouring months in the grid.",
+    },
+    {
+      name: "fixedWeeks",
+      type: "boolean",
+      attribute: "fixed-weeks",
+      default: false,
+      description:
+        "Always render six week rows, so the panel height does not change between months.",
     },
     {
       name: "disabledDates",
@@ -52,7 +76,28 @@ export const calendarManifest = defineManifest({
       name: "label",
       type: "string",
       default: "Calendar",
-      description: "Accessible name of the grid.",
+      description: "Accessible name of the calendar group.",
+    },
+    {
+      name: "previousLabel",
+      type: "string",
+      attribute: "previous-label",
+      default: "Previous month",
+      description: "Accessible name prefix for the previous-month button.",
+    },
+    {
+      name: "nextLabel",
+      type: "string",
+      attribute: "next-label",
+      default: "Next month",
+      description: "Accessible name prefix for the next-month button.",
+    },
+    {
+      name: "disabled",
+      type: "boolean",
+      reflect: true,
+      default: false,
+      description: "Disables every day and both month controls.",
     },
   ],
   events: [
@@ -60,7 +105,7 @@ export const calendarManifest = defineManifest({
       name: "change",
       react: "onChange",
       detail: "{ value: string; date: Date }",
-      description: "Fired when a day is selected.",
+      description: "Fired when a day is selected. date is UTC midnight for the civil date.",
     },
     {
       name: "month-change",
@@ -73,11 +118,11 @@ export const calendarManifest = defineManifest({
   parts: [
     { name: "root", description: "Outer calendar surface." },
     { name: "header", description: "Month title and navigation row." },
-    { name: "title", description: "The visible month and year." },
+    { name: "title", description: "The localized month and year. A polite live region." },
     { name: "nav", description: "Previous and next month controls." },
     { name: "prev", description: "Previous month button." },
     { name: "next", description: "Next month button." },
-    { name: "grid", description: "The role=grid month table." },
+    { name: "grid", description: "The role=grid month table, labelled by the title." },
     { name: "weekday", description: "One columnheader weekday cell." },
     { name: "week", description: "One weekday row." },
     { name: "day", description: "One gridcell day." },
@@ -86,9 +131,11 @@ export const calendarManifest = defineManifest({
     { name: "today", description: "The current date." },
   ],
   tokens: [
+    { name: "--anga-calendar-width", description: "Panel width." },
+    { name: "--anga-calendar-cell-size", description: "Day cell size." },
     { name: "--anga-color-bg", description: "Calendar surface." },
     { name: "--anga-color-fg", description: "Calendar text." },
-    { name: "--anga-color-fg-muted", description: "Weekday and outside-day text." },
+    { name: "--anga-color-fg-muted", description: "Weekday, weekend and outside-day text." },
     { name: "--anga-color-border-strong", description: "Calendar border." },
     { name: "--anga-border-width", description: "Calendar border weight." },
     { name: "--anga-radius-md", description: "Calendar corner radius." },
@@ -96,7 +143,7 @@ export const calendarManifest = defineManifest({
     { name: "--anga-space-1", description: "Tight gaps and weekday padding." },
     { name: "--anga-space-2", description: "Header gap." },
     { name: "--anga-space-3", description: "Calendar padding." },
-    { name: "--anga-font-size-sm", description: "Title text size." },
+    { name: "--anga-font-size-sm", description: "Title and day text size." },
     { name: "--anga-font-size-xs", description: "Weekday text size." },
     { name: "--anga-color-bg-subtle", description: "Hovered day background." },
     { name: "--anga-color-accent", description: "Selected day background." },
@@ -105,7 +152,7 @@ export const calendarManifest = defineManifest({
     { name: "--anga-focus-ring-width", description: "Keyboard focus ring width." },
   ],
   a11y: {
-    role: "grid / row / columnheader / gridcell",
+    role: "group / grid / row / columnheader / gridcell",
     aria: [
       "aria-label",
       "aria-labelledby",
@@ -115,16 +162,31 @@ export const calendarManifest = defineManifest({
       "aria-disabled",
     ],
     keyboard: [
-      { keys: "ArrowLeft / ArrowRight", action: "Move one day." },
+      {
+        keys: "ArrowLeft / ArrowRight",
+        action: "Move one day. The direction follows the locale text direction.",
+      },
       { keys: "ArrowUp / ArrowDown", action: "Move one week." },
-      { keys: "Home / End", action: "Move to the first/last day of the week." },
+      {
+        keys: "Home / End",
+        action:
+          "Move to the first/last day of the week, where the week starts on the locale's first day.",
+      },
       { keys: "PageUp / PageDown", action: "Move to the previous/next month." },
+      {
+        keys: "Shift + PageUp / PageDown",
+        action: "Move to the same day one year back or forward.",
+      },
       { keys: "Enter / Space", action: "Select the focused day." },
     ],
     notes: [
-      "Roving tabindex keeps one day button in the tab order.",
-      "Days outside min, max or disabledDates are disabled.",
-      "Outside days are marked and disabled when show-outside-days is off.",
+      "The grid is always Gregorian. A locale that defaults to another calendar is pinned to Gregory, so fa-IR and ar-SA stay aligned with the civil dates in value, min, max and disabledDates.",
+      "Intl decides the week start, the weekend, the text direction, the month and weekday names and the digits. Set first-day-of-week to override the locale.",
+      "Dates are civil. The element builds every date from UTC parts and formats in UTC, so a timezone or a DST boundary never shifts a cell. time-zone only decides which date counts as today.",
+      "Roving tabindex keeps one enabled day button in the tab order. The title is a polite live region, so a month change is announced.",
+      "min, max and disabledDates disable a day. A completely blocked neighbouring month disables the month button. disabled disables the whole calendar.",
+      "With show-outside-days off, leading and trailing cells are empty and not focusable. Moving past the month edge changes the visible month.",
+      "previous-label and next-label are screen-reader text. Set them when the UI is not in English; the month name in each label is always localized.",
     ],
   },
 });

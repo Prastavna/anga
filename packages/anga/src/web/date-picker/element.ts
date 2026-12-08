@@ -8,18 +8,11 @@ import { baseStyles } from "../../core/styles.ts";
 import { controlStyles } from "../shared/control-styles.ts";
 import "../calendar/element.ts";
 import type { AngaCalendar } from "../calendar/element.ts";
+import { formatCivilDate } from "../calendar/intl.ts";
 import { datePickerManifest } from "./manifest.ts";
 
 function formatDate(value: string, locale: string): string {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
-  if (!match) return value;
-  const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
-  const resolved = locale || "en-US";
-  try {
-    return new Intl.DateTimeFormat(resolved, { dateStyle: "medium" }).format(date);
-  } catch {
-    return new Intl.DateTimeFormat("en-US", { dateStyle: "medium" }).format(date);
-  }
+  return formatCivilDate(value, locale, { dateStyle: "medium" });
 }
 
 /**
@@ -46,6 +39,7 @@ export class AngaDatePicker extends AngaElement {
     required: { type: Boolean, reflect: true },
     locale: { type: String },
     firstDayOfWeek: { type: Number, attribute: "first-day-of-week" },
+    timeZone: { type: String, attribute: "time-zone" },
     clearable: { type: Boolean },
   };
 
@@ -60,6 +54,7 @@ export class AngaDatePicker extends AngaElement {
   declare required: boolean;
   declare locale: string;
   declare firstDayOfWeek: number;
+  declare timeZone: string;
   declare clearable: boolean;
 
   private openState = false;
@@ -85,8 +80,9 @@ export class AngaDatePicker extends AngaElement {
     this.max = "";
     this.disabled = false;
     this.required = false;
-    this.locale = "en-US";
-    this.firstDayOfWeek = 1;
+    this.locale = "";
+    this.firstDayOfWeek = -1;
+    this.timeZone = "";
     this.clearable = true;
   }
 
@@ -458,8 +454,9 @@ export class AngaDatePicker extends AngaElement {
             .value=${this.value}
             min=${this.min || nothing}
             max=${this.max || nothing}
-            .locale=${this.locale || "en-US"}
+            .locale=${this.locale}
             .firstDayOfWeek=${this.firstDayOfWeek}
+            .timeZone=${this.timeZone}
             .label=${this.label || "Calendar"}
             @change=${this.onCalendarChange}
           ></anga-calendar>
