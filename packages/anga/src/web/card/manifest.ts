@@ -1,0 +1,73 @@
+import { defineManifest } from "../../core/manifest.ts";
+
+export const cardManifest = defineManifest({
+  tag: "anga-card",
+  name: "Card",
+  summary: "A surface that groups a title, description, content and actions.",
+  status: "stable",
+  props: [
+    {
+      name: "variant",
+      type: "string",
+      reflect: true,
+      default: "outline",
+      description: "outline | elevated | ghost | accent.",
+    },
+    { name: "size", type: "string", reflect: true, default: "md", description: "sm | md | lg" },
+    {
+      name: "orientation",
+      type: "string",
+      reflect: true,
+      default: "vertical",
+      description: "vertical | horizontal. Horizontal puts the media beside the content.",
+    },
+    {
+      name: "interactive",
+      type: "boolean",
+      reflect: true,
+      default: false,
+      description: "Adds hover and focus-within feedback for a card that acts as a link.",
+    },
+  ],
+  events: [],
+  slots: [
+    { name: "media", description: "Image or illustration at the start of the card." },
+    { name: "header", description: "Full control of the header row; replaces title/description." },
+    { name: "title", description: "Card title." },
+    { name: "description", description: "Supporting text below the title." },
+    { name: "actions", description: "Controls aligned to the end of the header." },
+    { name: "(default)", description: "Card body." },
+    { name: "footer", description: "Footer row, usually the primary actions." },
+  ],
+  parts: [
+    { name: "root", description: "The card surface." },
+    { name: "media", description: "Wrapper around the media slot." },
+    { name: "header", description: "Header row." },
+    { name: "title", description: "Title wrapper." },
+    { name: "description", description: "Description wrapper." },
+    { name: "actions", description: "Header actions wrapper." },
+    { name: "content", description: "Body wrapper around the default slot." },
+    { name: "footer", description: "Footer row." },
+  ],
+  tokens: [
+    { name: "--anga-color-bg", description: "Card surface." },
+    { name: "--anga-color-bg-subtle", description: "Accent and ghost card surface." },
+    { name: "--anga-color-border", description: "Card border." },
+    { name: "--anga-color-border-strong", description: "Hover border for an interactive card." },
+    { name: "--anga-border-width", description: "Border weight." },
+    { name: "--anga-radius-md", description: "Corner radius." },
+    { name: "--anga-space-4", description: "Header and body padding." },
+    { name: "--anga-space-3", description: "Gap inside the header." },
+    { name: "--anga-shadow-popover", description: "Elevated variant shadow." },
+    { name: "--anga-font-size-lg", description: "Title size." },
+  ],
+  a11y: {
+    role: "group (author may use article or region)",
+    aria: [],
+    keyboard: [{ keys: "None", action: "Not focusable unless it contains interactive content." }],
+    notes: [
+      "The card is a presentation surface. Give it a heading inside the title slot so assistive technology can navigate to it.",
+      "interactive only adds visual feedback; the card does not become a button or a link by itself.",
+    ],
+  },
+});

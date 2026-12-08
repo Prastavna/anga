@@ -1,15 +1,21 @@
 import type { ComponentManifest } from "./core/manifest.ts";
+import { alertManifest } from "./web/alert/manifest.ts";
 import { attachmentManifest } from "./web/attachment/manifest.ts";
+import { avatarManifest } from "./web/avatar/manifest.ts";
+import { badgeManifest } from "./web/badge/manifest.ts";
 import { buttonManifest } from "./web/button/manifest.ts";
 import { bubbleManifest } from "./web/bubble/manifest.ts";
+import { cardManifest } from "./web/card/manifest.ts";
 import { checkboxManifest } from "./web/checkbox/manifest.ts";
 import { checkboxGroupManifest } from "./web/checkbox-group/manifest.ts";
 import { codeBlockManifest } from "./web/code-block/manifest.ts";
 import { comboboxManifest } from "./web/combobox/manifest.ts";
 import { dialogManifest } from "./web/dialog/manifest.ts";
 import { disclosureManifest } from "./web/disclosure/manifest.ts";
+import { emptyManifest } from "./web/empty/manifest.ts";
 import { errorSummaryManifest } from "./web/error-summary/manifest.ts";
 import { inputManifest } from "./web/input/manifest.ts";
+import { labelManifest } from "./web/label/manifest.ts";
 import { markerManifest } from "./web/marker/manifest.ts";
 import { menuItemManifest, menuManifest, menuSeparatorManifest } from "./web/menu/manifest.ts";
 import { messageManifest } from "./web/message/manifest.ts";
@@ -19,6 +25,8 @@ import { promptInputManifest } from "./web/prompt-input/manifest.ts";
 import { progressManifest } from "./web/progress/manifest.ts";
 import { radioGroupManifest } from "./web/radio-group/manifest.ts";
 import { selectManifest } from "./web/select/manifest.ts";
+import { separatorManifest } from "./web/separator/manifest.ts";
+import { skeletonManifest } from "./web/skeleton/manifest.ts";
 import { spinnerManifest } from "./web/spinner/manifest.ts";
 import { switchManifest } from "./web/switch/manifest.ts";
 import { tabManifest, tabPanelManifest, tabsManifest } from "./web/tabs/manifest.ts";
@@ -96,4 +104,12 @@ export const adapters: AdapterEntry[] = [
   { manifest: codeBlockManifest, entry: "code-block/element.ts", className: "AngaCodeBlock" },
   { manifest: traceManifest, entry: "trace/element.ts", className: "AngaTrace" },
   { manifest: traceItemManifest, entry: "trace-item/element.ts", className: "AngaTraceItem" },
+  { manifest: alertManifest, entry: "alert/element.ts", className: "AngaAlert" },
+  { manifest: avatarManifest, entry: "avatar/element.ts", className: "AngaAvatar" },
+  { manifest: badgeManifest, entry: "badge/element.ts", className: "AngaBadge" },
+  { manifest: cardManifest, entry: "card/element.ts", className: "AngaCard" },
+  { manifest: emptyManifest, entry: "empty/element.ts", className: "AngaEmpty" },
+  { manifest: labelManifest, entry: "label/element.ts", className: "AngaLabel" },
+  { manifest: separatorManifest, entry: "separator/element.ts", className: "AngaSeparator" },
+  { manifest: skeletonManifest, entry: "skeleton/element.ts", className: "AngaSkeleton" },
 ];

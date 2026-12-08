@@ -394,6 +394,107 @@ const cases: Case[] = [
     template: html`<anga-menu-separator></anga-menu-separator>`,
     contains: ['role="separator"'],
   },
+  {
+    tag: "anga-alert",
+    template: html`<anga-alert
+      variant="warning"
+      live
+      title="Trial ending"
+      description="Two days left."
+      dismissible
+    ></anga-alert>`,
+    contains: [
+      'part="root"',
+      'part="icon"',
+      'part="content"',
+      'part="title"',
+      'part="description"',
+      'part="close"',
+      'role="status"',
+      'aria-live="polite"',
+      "Trial ending",
+      "Two days left.",
+      "Dismiss",
+    ],
+  },
+  {
+    tag: "anga-avatar",
+    template: html`<anga-avatar name="Ada Lovelace" status="online"></anga-avatar>`,
+    contains: [
+      'part="root"',
+      'part="image"',
+      'part="fallback"',
+      'part="status"',
+      'role="img"',
+      'aria-label="Ada Lovelace"',
+      "AL",
+    ],
+  },
+  {
+    tag: "anga-badge",
+    template: html`<anga-badge variant="success" dot pill>Deployed</anga-badge>`,
+    contains: ['part="badge"', 'part="dot"', 'part="icon"', 'part="label"', "Deployed"],
+  },
+  {
+    tag: "anga-card",
+    template: html`<anga-card variant="elevated" size="lg">
+      <h3 slot="title">Quarterly report</h3>
+      <p slot="description">Revenue and churn</p>
+      <p>Body copy</p>
+    </anga-card>`,
+    contains: [
+      'part="root"',
+      'part="media"',
+      'part="header"',
+      'part="title"',
+      'part="description"',
+      'part="actions"',
+      'part="content"',
+      'part="footer"',
+      "Quarterly report",
+      "Revenue and churn",
+      "Body copy",
+    ],
+  },
+  {
+    tag: "anga-empty",
+    template: html`<anga-empty
+      title="No projects yet"
+      description="Create one to begin."
+      bordered
+    ></anga-empty>`,
+    contains: [
+      'part="root"',
+      'part="icon"',
+      'part="title"',
+      'part="description"',
+      'part="actions"',
+      "No projects yet",
+      "Create one to begin.",
+    ],
+  },
+  {
+    tag: "anga-label",
+    template: html`<anga-label for="email" required>Email</anga-label>`,
+    contains: ['part="label"', 'part="text"', 'part="required"', 'for="email"', "Email"],
+  },
+  {
+    tag: "anga-separator",
+    template: html`<anga-separator .decorative=${false} label="Today"></anga-separator>`,
+    contains: [
+      'part="root"',
+      'part="line"',
+      'part="label"',
+      'part="trailing"',
+      'role="separator"',
+      "Today",
+    ],
+  },
+  {
+    tag: "anga-skeleton",
+    template: html`<anga-skeleton variant="circle" animation="wave" width="64px"></anga-skeleton>`,
+    contains: ['part="skeleton"', "64px"],
+  },
 ];
 
 let failures = 0;

@@ -170,6 +170,38 @@
       "types": "./dist/web-trace-item.d.mts",
       "default": "./dist/web-trace-item.mjs"
     },
+    "./web/alert": {
+      "types": "./dist/web-alert.d.mts",
+      "default": "./dist/web-alert.mjs"
+    },
+    "./web/avatar": {
+      "types": "./dist/web-avatar.d.mts",
+      "default": "./dist/web-avatar.mjs"
+    },
+    "./web/badge": {
+      "types": "./dist/web-badge.d.mts",
+      "default": "./dist/web-badge.mjs"
+    },
+    "./web/card": {
+      "types": "./dist/web-card.d.mts",
+      "default": "./dist/web-card.mjs"
+    },
+    "./web/empty": {
+      "types": "./dist/web-empty.d.mts",
+      "default": "./dist/web-empty.mjs"
+    },
+    "./web/label": {
+      "types": "./dist/web-label.d.mts",
+      "default": "./dist/web-label.mjs"
+    },
+    "./web/separator": {
+      "types": "./dist/web-separator.d.mts",
+      "default": "./dist/web-separator.mjs"
+    },
+    "./web/skeleton": {
+      "types": "./dist/web-skeleton.d.mts",
+      "default": "./dist/web-skeleton.mjs"
+    },
     "./react": {
       "types": "./dist/react.d.mts",
       "default": "./dist/react.mjs"
@@ -302,6 +334,38 @@
       "types": "./dist/react-trace-item.d.mts",
       "default": "./dist/react-trace-item.mjs"
     },
+    "./react/alert": {
+      "types": "./dist/react-alert.d.mts",
+      "default": "./dist/react-alert.mjs"
+    },
+    "./react/avatar": {
+      "types": "./dist/react-avatar.d.mts",
+      "default": "./dist/react-avatar.mjs"
+    },
+    "./react/badge": {
+      "types": "./dist/react-badge.d.mts",
+      "default": "./dist/react-badge.mjs"
+    },
+    "./react/card": {
+      "types": "./dist/react-card.d.mts",
+      "default": "./dist/react-card.mjs"
+    },
+    "./react/empty": {
+      "types": "./dist/react-empty.d.mts",
+      "default": "./dist/react-empty.mjs"
+    },
+    "./react/label": {
+      "types": "./dist/react-label.d.mts",
+      "default": "./dist/react-label.mjs"
+    },
+    "./react/separator": {
+      "types": "./dist/react-separator.d.mts",
+      "default": "./dist/react-separator.mjs"
+    },
+    "./react/skeleton": {
+      "types": "./dist/react-skeleton.d.mts",
+      "default": "./dist/react-skeleton.mjs"
+    },
     "./vue": {
       "types": "./dist/vue.d.mts",
       "default": "./dist/vue.mjs"
@@ -433,6 +497,38 @@
     "./vue/trace-item": {
       "types": "./dist/vue-trace-item.d.mts",
       "default": "./dist/vue-trace-item.mjs"
+    },
+    "./vue/alert": {
+      "types": "./dist/vue-alert.d.mts",
+      "default": "./dist/vue-alert.mjs"
+    },
+    "./vue/avatar": {
+      "types": "./dist/vue-avatar.d.mts",
+      "default": "./dist/vue-avatar.mjs"
+    },
+    "./vue/badge": {
+      "types": "./dist/vue-badge.d.mts",
+      "default": "./dist/vue-badge.mjs"
+    },
+    "./vue/card": {
+      "types": "./dist/vue-card.d.mts",
+      "default": "./dist/vue-card.mjs"
+    },
+    "./vue/empty": {
+      "types": "./dist/vue-empty.d.mts",
+      "default": "./dist/vue-empty.mjs"
+    },
+    "./vue/label": {
+      "types": "./dist/vue-label.d.mts",
+      "default": "./dist/vue-label.mjs"
+    },
+    "./vue/separator": {
+      "types": "./dist/vue-separator.d.mts",
+      "default": "./dist/vue-separator.mjs"
+    },
+    "./vue/skeleton": {
+      "types": "./dist/vue-skeleton.d.mts",
+      "default": "./dist/vue-skeleton.mjs"
     },
     "./ssr": {
       "types": "./dist/ssr.d.mts",
