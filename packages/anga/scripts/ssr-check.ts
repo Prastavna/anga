@@ -896,6 +896,112 @@ const cases: Case[] = [
     </anga-menubar>`,
     contains: ['part="root"', 'role="menubar"', 'aria-label="Main"', "File"],
   },
+  {
+    tag: "anga-scroll-area",
+    template: html`<anga-scroll-area label="Activity">
+      <p>Line one</p>
+    </anga-scroll-area>`,
+    contains: [
+      'part="root"',
+      'part="viewport"',
+      'role="region"',
+      'aria-label="Activity"',
+      'tabindex="0"',
+      "Line one",
+    ],
+  },
+  {
+    tag: "anga-resizable",
+    template: html`<anga-resizable value="40">
+      <div slot="start">Left</div>
+      <div slot="end">Right</div>
+    </anga-resizable>`,
+    contains: [
+      'part="root"',
+      'part="start"',
+      'part="handle"',
+      'part="end"',
+      'role="separator"',
+      "aria-orientation",
+      "Left",
+      "Right",
+    ],
+  },
+  {
+    tag: "anga-carousel",
+    template: html`<anga-carousel label="Gallery">
+      <img src="/one.png" alt="One" />
+      <img src="/two.png" alt="Two" />
+    </anga-carousel>`,
+    contains: [
+      'part="root"',
+      'part="viewport"',
+      'part="track"',
+      'part="previous"',
+      'part="next"',
+      'part="status"',
+      'aria-roledescription="carousel"',
+      "Gallery",
+    ],
+  },
+  {
+    tag: "anga-navigation-menu",
+    template: html`<anga-navigation-menu label="Main">
+      <anga-navigation-menu-item label="Products">
+        <a href="/products">All products</a>
+      </anga-navigation-menu-item>
+    </anga-navigation-menu>`,
+    contains: ['part="root"', 'part="list"', "<nav", 'aria-label="Main"', "Products"],
+  },
+  {
+    tag: "anga-navigation-menu-item",
+    template: html`<anga-navigation-menu-item label="Products">
+      <a href="/products">All products</a>
+    </anga-navigation-menu-item>`,
+    contains: [
+      'part="root"',
+      'part="trigger"',
+      'part="indicator"',
+      'part="panel"',
+      'part="content"',
+      'aria-expanded="false"',
+      "Products",
+      "All products",
+    ],
+  },
+  {
+    tag: "anga-accordion",
+    template: html`<anga-accordion label="Questions" value="one">
+      <anga-accordion-item value="one" title="First">Answer one</anga-accordion-item>
+      <anga-accordion-item value="two" title="Second">Answer two</anga-accordion-item>
+    </anga-accordion>`,
+    contains: ['part="root"', "First", "Second", "Answer one"],
+  },
+  {
+    tag: "anga-accordion-item",
+    template: html`<anga-accordion-item value="one" title="First" open>
+      Answer one
+    </anga-accordion-item>`,
+    contains: [
+      'part="root"',
+      'part="header"',
+      'part="trigger"',
+      'part="icon"',
+      'part="panel"',
+      'part="content"',
+      'aria-expanded="true"',
+      "First",
+      "Answer one",
+    ],
+  },
+  {
+    tag: "anga-collapsible",
+    template: html`<anga-collapsible open>
+      <button slot="trigger" type="button">More</button>
+      <p>Hidden body</p>
+    </anga-collapsible>`,
+    contains: ['part="root"', 'part="trigger"', 'part="panel"', "More", "Hidden body"],
+  },
 ];
 
 let failures = 0;

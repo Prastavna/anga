@@ -69,6 +69,16 @@ import { hoverCardManifest } from "./web/hover-card/manifest.ts";
 import { contextMenuManifest } from "./web/context-menu/manifest.ts";
 import { menubarManifest } from "./web/menubar/manifest.ts";
 
+import { scrollAreaManifest } from "./web/scroll-area/manifest.ts";
+import { resizableManifest } from "./web/resizable/manifest.ts";
+import { carouselManifest } from "./web/carousel/manifest.ts";
+
+import { navigationMenuManifest } from "./web/navigation-menu/manifest.ts";
+import { navigationMenuItemManifest } from "./web/navigation-menu-item/manifest.ts";
+import { accordionManifest } from "./web/accordion/manifest.ts";
+import { accordionItemManifest } from "./web/accordion-item/manifest.ts";
+import { collapsibleManifest } from "./web/collapsible/manifest.ts";
+
 export interface AdapterEntry {
   manifest: ComponentManifest;
   /** Path under src/web that exports the element class. */
@@ -183,4 +193,24 @@ export const adapters: AdapterEntry[] = [
   { manifest: hoverCardManifest, entry: "hover-card/element.ts", className: "AngaHoverCard" },
   { manifest: contextMenuManifest, entry: "context-menu/element.ts", className: "AngaContextMenu" },
   { manifest: menubarManifest, entry: "menubar/element.ts", className: "AngaMenubar" },
+  { manifest: scrollAreaManifest, entry: "scroll-area/element.ts", className: "AngaScrollArea" },
+  { manifest: resizableManifest, entry: "resizable/element.ts", className: "AngaResizable" },
+  { manifest: carouselManifest, entry: "carousel/element.ts", className: "AngaCarousel" },
+  {
+    manifest: navigationMenuManifest,
+    entry: "navigation-menu/element.ts",
+    className: "AngaNavigationMenu",
+  },
+  {
+    manifest: navigationMenuItemManifest,
+    entry: "navigation-menu-item/element.ts",
+    className: "AngaNavigationMenuItem",
+  },
+  { manifest: accordionManifest, entry: "accordion/element.ts", className: "AngaAccordion" },
+  {
+    manifest: accordionItemManifest,
+    entry: "accordion-item/element.ts",
+    className: "AngaAccordionItem",
+  },
+  { manifest: collapsibleManifest, entry: "collapsible/element.ts", className: "AngaCollapsible" },
 ];

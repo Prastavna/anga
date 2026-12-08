@@ -14,7 +14,6 @@ describe("anga-field", () => {
     `);
     const el = host.querySelector("anga-field") as AngaField;
     const control = el.querySelector("input")!;
-    const shadow = shadowOf(el);
 
     expect(control.getAttribute("aria-label")).toBe("Email");
     expect(control.getAttribute("aria-invalid")).toBe("true");

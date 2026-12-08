@@ -318,6 +318,38 @@
       "types": "./dist/web-menubar.d.mts",
       "default": "./dist/web-menubar.mjs"
     },
+    "./web/scroll-area": {
+      "types": "./dist/web-scroll-area.d.mts",
+      "default": "./dist/web-scroll-area.mjs"
+    },
+    "./web/resizable": {
+      "types": "./dist/web-resizable.d.mts",
+      "default": "./dist/web-resizable.mjs"
+    },
+    "./web/carousel": {
+      "types": "./dist/web-carousel.d.mts",
+      "default": "./dist/web-carousel.mjs"
+    },
+    "./web/navigation-menu": {
+      "types": "./dist/web-navigation-menu.d.mts",
+      "default": "./dist/web-navigation-menu.mjs"
+    },
+    "./web/navigation-menu-item": {
+      "types": "./dist/web-navigation-menu-item.d.mts",
+      "default": "./dist/web-navigation-menu-item.mjs"
+    },
+    "./web/accordion": {
+      "types": "./dist/web-accordion.d.mts",
+      "default": "./dist/web-accordion.mjs"
+    },
+    "./web/accordion-item": {
+      "types": "./dist/web-accordion-item.d.mts",
+      "default": "./dist/web-accordion-item.mjs"
+    },
+    "./web/collapsible": {
+      "types": "./dist/web-collapsible.d.mts",
+      "default": "./dist/web-collapsible.mjs"
+    },
     "./react": {
       "types": "./dist/react.d.mts",
       "default": "./dist/react.mjs"
@@ -598,6 +630,38 @@
       "types": "./dist/react-menubar.d.mts",
       "default": "./dist/react-menubar.mjs"
     },
+    "./react/scroll-area": {
+      "types": "./dist/react-scroll-area.d.mts",
+      "default": "./dist/react-scroll-area.mjs"
+    },
+    "./react/resizable": {
+      "types": "./dist/react-resizable.d.mts",
+      "default": "./dist/react-resizable.mjs"
+    },
+    "./react/carousel": {
+      "types": "./dist/react-carousel.d.mts",
+      "default": "./dist/react-carousel.mjs"
+    },
+    "./react/navigation-menu": {
+      "types": "./dist/react-navigation-menu.d.mts",
+      "default": "./dist/react-navigation-menu.mjs"
+    },
+    "./react/navigation-menu-item": {
+      "types": "./dist/react-navigation-menu-item.d.mts",
+      "default": "./dist/react-navigation-menu-item.mjs"
+    },
+    "./react/accordion": {
+      "types": "./dist/react-accordion.d.mts",
+      "default": "./dist/react-accordion.mjs"
+    },
+    "./react/accordion-item": {
+      "types": "./dist/react-accordion-item.d.mts",
+      "default": "./dist/react-accordion-item.mjs"
+    },
+    "./react/collapsible": {
+      "types": "./dist/react-collapsible.d.mts",
+      "default": "./dist/react-collapsible.mjs"
+    },
     "./vue": {
       "types": "./dist/vue.d.mts",
       "default": "./dist/vue.mjs"
@@ -877,6 +941,38 @@
     "./vue/menubar": {
       "types": "./dist/vue-menubar.d.mts",
       "default": "./dist/vue-menubar.mjs"
+    },
+    "./vue/scroll-area": {
+      "types": "./dist/vue-scroll-area.d.mts",
+      "default": "./dist/vue-scroll-area.mjs"
+    },
+    "./vue/resizable": {
+      "types": "./dist/vue-resizable.d.mts",
+      "default": "./dist/vue-resizable.mjs"
+    },
+    "./vue/carousel": {
+      "types": "./dist/vue-carousel.d.mts",
+      "default": "./dist/vue-carousel.mjs"
+    },
+    "./vue/navigation-menu": {
+      "types": "./dist/vue-navigation-menu.d.mts",
+      "default": "./dist/vue-navigation-menu.mjs"
+    },
+    "./vue/navigation-menu-item": {
+      "types": "./dist/vue-navigation-menu-item.d.mts",
+      "default": "./dist/vue-navigation-menu-item.mjs"
+    },
+    "./vue/accordion": {
+      "types": "./dist/vue-accordion.d.mts",
+      "default": "./dist/vue-accordion.mjs"
+    },
+    "./vue/accordion-item": {
+      "types": "./dist/vue-accordion-item.d.mts",
+      "default": "./dist/vue-accordion-item.mjs"
+    },
+    "./vue/collapsible": {
+      "types": "./dist/vue-collapsible.d.mts",
+      "default": "./dist/vue-collapsible.mjs"
     },
     "./ssr": {
       "types": "./dist/ssr.d.mts",
