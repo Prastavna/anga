@@ -6,15 +6,16 @@
  * the bridge maps into the Tailwind theme (`bg-background`, `text-muted-
  * foreground`, `border-border`, `h-control`, …).
  *
- * The design-system presets stay plain CSS files: they are the token contract,
- * not Tailwind, and they must work in apps that do not use Tailwind at all.
+ * The palette files stay plain CSS: they are the token contract, not Tailwind,
+ * and they must work in apps that do not use Tailwind at all.
  */
 
 @import "tailwindcss" source(none);
 @import "@prastavna/anga/styles.css";
-@import "@prastavna/anga/themes/soft.css";
-@import "@prastavna/anga/themes/compact.css";
-@import "@prastavna/anga/themes/funky.css";
+@import "@prastavna/anga/palettes/neutral.css";
+@import "@prastavna/anga/palettes/ocean.css";
+@import "@prastavna/anga/palettes/violet.css";
+@import "@prastavna/anga/palettes/funky.css";
 @import "@prastavna/anga/tailwind.css";
 
 @source "../index.html";
@@ -74,24 +75,66 @@
   }
 
   .stamp {
-    @apply inline-block rounded-[var(--anga-radius-sm)] border border-foreground px-[0.4rem] py-[0.15rem] text-[10px] font-bold tracking-[0.14em] uppercase;
+    @apply inline-block rounded-[var(--anga-radius-sm)] border border-primary bg-primary px-[0.4rem] py-[0.15rem] text-[10px] font-bold tracking-[0.14em] text-primary-foreground uppercase;
   }
 
-  .theme {
-    @apply cursor-pointer appearance-none rounded-[var(--anga-radius-sm)] border border-input bg-transparent px-[0.55rem] py-[0.3rem] text-[11px] tracking-[0.08em] text-foreground uppercase no-underline;
+  .theme-toggle {
+    @apply inline-flex size-8 cursor-pointer appearance-none items-center justify-center rounded-[var(--anga-radius-sm)] border border-input bg-transparent p-0 text-foreground no-underline;
   }
 
-  .theme:hover {
+  .theme-toggle:hover {
     @apply bg-muted;
   }
 
-  .theme:focus-visible {
+  .masthead__link {
+    @apply text-[11px] tracking-[0.08em] text-foreground uppercase no-underline;
+  }
+
+  .masthead__link:hover {
+    @apply underline;
+  }
+
+  .theme-toggle:focus-visible {
     outline: var(--anga-focus-ring-width) solid var(--anga-focus-ring-color);
     outline-offset: 1px;
   }
 
+  .theme-toggle__icon {
+    @apply size-4;
+  }
+
+  .theme-toggle__moon {
+    display: none;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .theme-toggle__sun {
+      display: none;
+    }
+
+    .theme-toggle__moon {
+      display: block;
+    }
+  }
+
+  [data-anga-theme="light"] .theme-toggle__sun {
+    display: block;
+  }
+
+  [data-anga-theme="light"] .theme-toggle__moon {
+    display: none;
+  }
+
+  [data-anga-theme="dark"] .theme-toggle__sun {
+    display: none;
+  }
+
+  [data-anga-theme="dark"] .theme-toggle__moon {
+    display: block;
+  }
+
   .masthead__title {
-    @apply grid grid-cols-1 items-center justify-items-center gap-4 border-b-2 border-foreground py-6;
+    @apply grid grid-cols-1 items-center justify-items-center gap-4 border-b-2 border-primary py-6;
   }
 
   .masthead__aside {
@@ -107,7 +150,7 @@
   }
 
   .wordmark__tagline {
-    @apply mt-2 mb-0 text-[11px] tracking-[0.16em] text-muted-foreground uppercase;
+    @apply mt-2 mb-0 inline-block rounded-[var(--anga-radius-sm)] bg-primary px-2 py-[0.15rem] text-[11px] tracking-[0.16em] text-primary-foreground uppercase;
   }
 
   @media (width >= 820px) {
@@ -129,21 +172,21 @@
     }
   }
 
-  /* Design-system switcher ------------------------------------------------ */
+  /* Palette switcher ------------------------------------------------------ */
 
-  .design-bar {
+  .palette-bar {
     @apply mx-auto flex max-w-[1100px] flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-border bg-[color-mix(in_oklab,var(--anga-color-bg-subtle)_45%,transparent)] px-6 py-[0.85rem];
   }
 
-  .design-bar__copy {
+  .palette-bar__copy {
     @apply flex min-w-0 flex-col gap-[0.2rem];
   }
 
-  .design-bar__copy .anga-eyebrow {
+  .palette-bar__copy .anga-eyebrow {
     @apply m-0;
   }
 
-  .design-bar__note {
+  .palette-bar__note {
     @apply m-0 text-xs text-muted-foreground;
   }
 
@@ -161,7 +204,7 @@
   }
 
   .segmented__face {
-    @apply inline-flex h-control-sm cursor-pointer items-center justify-center rounded-[var(--anga-radius-sm)] px-3 text-[11px] font-medium tracking-[0.08em] text-muted-foreground uppercase transition-[background,color] duration-[120ms] ease-in;
+    @apply inline-flex h-control-sm cursor-pointer items-center justify-center gap-[0.35rem] rounded-[var(--anga-radius-sm)] px-3 text-[11px] font-medium tracking-[0.08em] text-muted-foreground uppercase transition-[background,color] duration-[120ms] ease-in;
   }
 
   .segmented__option:hover .segmented__face {
@@ -172,13 +215,50 @@
     @apply bg-primary text-primary-foreground;
   }
 
+  .segmented__input:checked + .segmented__face .swatch {
+    box-shadow: 0 0 0 1px var(--anga-color-accent-fg);
+  }
+
   .segmented__input:focus-visible + .segmented__face {
     outline: var(--anga-focus-ring-width) solid var(--anga-focus-ring-color);
     outline-offset: 1px;
   }
 
+  .swatch {
+    @apply inline-block size-[0.6rem] shrink-0 rounded-full;
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--anga-color-fg) 20%, transparent);
+  }
+
+  .swatch--neutral {
+    background: oklch(0.289 0.062 263.9);
+  }
+
+  .swatch--ocean {
+    background: oklch(0.5 0.15 245);
+  }
+
+  .swatch--violet {
+    background: oklch(0.49 0.16 295);
+  }
+
+  .swatch--funky {
+    background: oklch(0.68 0.23 350);
+  }
+
+  /* Narrow headers show the swatches alone; the label stays in the
+     accessible name. */
+  @media (width < 620px) {
+    .segmented__face {
+      @apply px-2;
+    }
+
+    .segmented__label {
+      @apply sr-only;
+    }
+  }
+
   @media (width >= 820px) {
-    .design-bar {
+    .palette-bar {
       @apply px-8;
     }
   }
@@ -196,7 +276,7 @@
   }
 
   .figures__item {
-    @apply border-t border-border px-6 py-4;
+    @apply border-t-2 border-primary px-6 py-4;
   }
 
   .figures__item + .figures__item {
@@ -253,6 +333,34 @@
 
   .stack {
     @apply grid max-w-[40rem] gap-5;
+  }
+
+  .catalogue {
+    @apply mt-6 grid gap-8;
+  }
+
+  .catalogue__family {
+    @apply grid gap-2;
+  }
+
+  .catalogue__head {
+    @apply flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-border pb-2;
+  }
+
+  .catalogue__name {
+    @apply m-0 font-heading text-base font-bold;
+  }
+
+  .catalogue__blurb {
+    @apply text-xs text-muted-foreground;
+  }
+
+  .catalogue__links {
+    @apply flex flex-wrap gap-x-4 gap-y-2 pt-1;
+  }
+
+  .catalogue__link {
+    @apply text-sm text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground hover:decoration-foreground;
   }
 
   .row {
@@ -335,7 +443,7 @@
   }
 
   .docs-brand__mark {
-    @apply font-heading text-2xl font-extrabold tracking-[-0.025em] text-foreground;
+    @apply font-heading text-2xl font-extrabold tracking-[-0.025em] text-primary;
   }
 
   .docs-brand__tag {
@@ -439,7 +547,7 @@
   }
 
   .docs-note {
-    @apply mt-4 rounded-[var(--anga-radius-md)] border-s-2 border-foreground bg-muted px-4 py-3 text-sm;
+    @apply mt-4 rounded-[var(--anga-radius-md)] border-s-2 border-primary bg-muted px-4 py-3 text-sm;
   }
 
   .docs-note strong {
@@ -624,6 +732,26 @@
     @apply mt-2 grid list-disc gap-1 ps-5 text-sm text-muted-foreground;
   }
 
+  .docs-family {
+    @apply mt-8;
+  }
+
+  .docs-family:first-of-type {
+    @apply mt-4;
+  }
+
+  .docs-family__head {
+    @apply flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-border pb-2;
+  }
+
+  .docs-family__head h3 {
+    @apply m-0 font-heading text-base font-bold;
+  }
+
+  .docs-family__blurb {
+    @apply text-xs text-muted-foreground;
+  }
+
   .docs-cards {
     @apply mt-4 grid gap-3;
   }
@@ -692,9 +820,9 @@
     }
   }
 
-  /* Funky chrome ---------------------------------------------------------- */
+  /* Funky palette chrome -------------------------------------------------- */
 
-  [data-anga-style="funky"] body {
+  [data-anga-palette="funky"] body {
     background-image: radial-gradient(
       circle,
       color-mix(in oklab, var(--anga-color-fg) 14%, transparent) 1px,
@@ -703,77 +831,56 @@
     background-size: 16px 16px;
   }
 
-  [data-anga-style="funky"] .masthead__meta,
-  [data-anga-style="funky"] .design-bar,
-  [data-anga-style="funky"] .section,
-  [data-anga-style="funky"] .section__head,
-  [data-anga-style="funky"] .figures,
-  [data-anga-style="funky"] .figures__item {
-    @apply border-y-2;
-  }
-
-  [data-anga-style="funky"] .figures__item + .figures__item {
-    @apply border-s-2;
-  }
-
-  [data-anga-style="funky"] .masthead__title {
-    @apply border-b-4;
-  }
-
-  [data-anga-style="funky"] .wordmark h1 {
+  [data-anga-palette="funky"] .wordmark h1 {
     text-shadow: 0.055em 0.055em 0 var(--anga-color-accent);
   }
 
-  [data-anga-style="funky"] .wordmark__tagline {
+  [data-anga-palette="funky"] .wordmark__tagline {
     @apply tracking-[0.22em];
   }
 
-  [data-anga-style="funky"] .design-bar {
+  [data-anga-palette="funky"] .palette-bar {
     @apply bg-[color-mix(in_oklab,var(--anga-color-accent)_12%,var(--anga-color-bg))];
   }
 
-  [data-anga-style="funky"] .stamp {
-    @apply rotate-[-3deg] border-2 bg-primary text-primary-foreground shadow-[2px_2px_0_var(--anga-color-fg)];
+  [data-anga-palette="funky"] .stamp {
+    @apply rotate-[-3deg] shadow-[2px_2px_0_var(--anga-color-fg)];
   }
 
-  [data-anga-style="funky"] .theme {
-    @apply border-2 shadow-[2px_2px_0_var(--anga-color-fg)];
+  [data-anga-palette="funky"] .theme-toggle {
+    @apply shadow-[2px_2px_0_var(--anga-color-fg)];
   }
 
-  [data-anga-style="funky"] .theme:active {
+  [data-anga-palette="funky"] .theme-toggle:active {
     @apply translate-x-[2px] translate-y-[2px] shadow-none;
   }
 
-  [data-anga-style="funky"] .segmented {
-    @apply border-2 shadow-[3px_3px_0_var(--anga-color-fg)];
+  [data-anga-palette="funky"] .segmented {
+    @apply shadow-[3px_3px_0_var(--anga-color-fg)];
   }
 
-  [data-anga-style="funky"] .segmented__face {
+  [data-anga-palette="funky"] .segmented__face {
     @apply font-bold;
   }
 
-  [data-anga-style="funky"] .section__title,
-  [data-anga-style="funky"] .subhead {
+  [data-anga-palette="funky"] .section__title,
+  [data-anga-palette="funky"] .subhead {
     @apply tracking-[0.03em] uppercase;
   }
 
-  [data-anga-style="funky"] .button {
-    @apply border-2 border-foreground shadow-[3px_3px_0_var(--anga-color-fg)] transition-[background,border-color,transform,box-shadow] duration-[120ms] ease-in;
+  [data-anga-palette="funky"] .button {
+    @apply shadow-[3px_3px_0_var(--anga-color-fg)] transition-[background,border-color,transform,box-shadow] duration-[120ms] ease-in;
   }
 
-  [data-anga-style="funky"] .button:hover {
+  [data-anga-palette="funky"] .button:hover {
     @apply -translate-x-px -translate-y-px shadow-[4px_4px_0_var(--anga-color-fg)];
   }
 
-  [data-anga-style="funky"] .button:active {
+  [data-anga-palette="funky"] .button:active {
     @apply translate-x-[3px] translate-y-[3px] shadow-none;
   }
 
-  [data-anga-style="funky"] .colophon__rule {
-    @apply border-t-4;
-  }
-
-  [data-anga-style="funky"] ::selection {
+  [data-anga-palette="funky"] ::selection {
     background: var(--anga-color-accent);
     color: var(--anga-color-accent-fg);
   }

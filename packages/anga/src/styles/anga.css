@@ -28,7 +28,7 @@
   --anga-space-5: 1.25rem;
   --anga-space-6: 1.5rem;
 
-  /* No radius. A printed sheet has square corners. Theme presets may override
+  /* No radius. A printed sheet has square corners. Palettes may override
      these; `-pill` exists for controls that are conventionally fully round. */
   --anga-radius-sm: 0rem;
   --anga-radius-md: 0rem;
@@ -93,7 +93,7 @@
   font-family: var(--anga-font-family);
 }
 
-/* Night edition. `.dark` matches shadcn apps; the data attribute is ANGA's own. */
+/* Dark theme. `.dark` matches shadcn apps; the data attribute is ANGA's own. */
 .dark,
 [data-anga-theme="dark"] {
   color-scheme: dark;

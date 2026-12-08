@@ -1009,9 +1009,10 @@
     "./styles.css": "./dist/anga.css",
     "./tailwind.css": "./dist/tailwind.css",
     "./themes/shadcn.css": "./dist/shadcn.css",
-    "./themes/soft.css": "./dist/soft.css",
-    "./themes/compact.css": "./dist/compact.css",
-    "./themes/funky.css": "./dist/funky.css",
+    "./palettes/neutral.css": "./dist/palettes/neutral.css",
+    "./palettes/ocean.css": "./dist/palettes/ocean.css",
+    "./palettes/violet.css": "./dist/palettes/violet.css",
+    "./palettes/funky.css": "./dist/palettes/funky.css",
     "./package.json": "./package.json"
   },
   "publishConfig": {

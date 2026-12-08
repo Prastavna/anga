@@ -1,18 +1,22 @@
 import "@fontsource-variable/red-hat-display";
 import "@fontsource-variable/red-hat-text";
 import "@fontsource-variable/red-hat-mono";
-import "@prastavna/anga/web";
+import { manifests } from "@prastavna/anga/web";
 
 import { initTheme } from "./theme.ts";
+import { families } from "./docs/families.ts";
 
 const status = document.querySelector<HTMLOutputElement>("#status")!;
 const dialog = document.querySelector<HTMLElement & { open: boolean; close(): void }>("#dialog")!;
 
 initTheme({
-  note: document.querySelector("#design-note"),
-  radios: document.querySelectorAll<HTMLInputElement>('input[name="design-system"]'),
+  note: document.querySelector("#palette-note"),
+  radios: document.querySelectorAll<HTMLInputElement>('input[name="palette"]'),
   themeButton: document.querySelector<HTMLButtonElement>("#theme"),
 });
+
+const elementCount = document.querySelector<HTMLElement>("#element-count");
+if (elementCount) elementCount.textContent = String(manifests.length);
 
 type Option = { value: string; label: string; description?: string; disabled?: boolean };
 type Tab = { value: string; label: string; disabled?: boolean };
@@ -120,3 +124,25 @@ document.querySelector("#settings")!.addEventListener("submit", (event) => {
 document.querySelector("#settings")!.addEventListener("reset", () => {
   status.textContent = "Form reset.";
 });
+
+const catalogue = document.querySelector<HTMLElement>("#catalogue");
+if (catalogue) {
+  catalogue.innerHTML = families
+    .map((family) => {
+      const id = `catalogue-${family.name
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "")}`;
+      const links = family.items
+        .map((item) => `<a class="catalogue__link" href="./docs/#/${item.slug}">${item.title}</a>`)
+        .join("");
+      return `<section class="catalogue__family" aria-labelledby="${id}">
+        <div class="catalogue__head">
+          <h3 id="${id}" class="catalogue__name">${family.name}</h3>
+          <span class="catalogue__blurb">${family.blurb}</span>
+        </div>
+        <div class="catalogue__links">${links}</div>
+      </section>`;
+    })
+    .join("");
+}

@@ -1,74 +1,85 @@
 /*
- * Design systems and the day/night edition, shared by the playground and the
+ * Colour palettes and the light/dark theme, shared by the playground and the
  * docs pages.
  *
- * Every preset is a block of custom properties in a CSS file. Switching is one
- * attribute on <html>; the markup and component behaviour never change. The
- * choice is stored, so a reload does not flash the wrong edition.
+ * A palette is a block of custom properties in a CSS file. Switching is one
+ * attribute on <html>; the markup and component behaviour never change. Light
+ * and dark are a second, independent attribute, and the toggle follows the
+ * system setting until the user makes a choice.
  */
 
-const DESIGN_KEY = "anga-demo:design";
+const PALETTE_KEY = "anga-demo:palette";
 const MODE_KEY = "anga-demo:mode";
 
-const designs: Record<string, { note: string }> = {
-  morning: { note: "Morning Edition — square corners, hairline rules, Red Hat." },
-  soft: { note: "Soft — 12px corners, pill switches, roomier controls." },
-  compact: { note: "Compact — smaller controls, tighter spacing, 4px corners." },
-  funky: { note: "Funky — fluorescent ink, thick borders, misregistered shadows." },
+export type Palette = "neutral" | "ocean" | "violet" | "funky";
+export type Mode = "light" | "dark";
+
+const palettes: Record<Palette, { note: string }> = {
+  neutral: { note: "Neutral — ink on paper, the house palette." },
+  ocean: { note: "Ocean — cool blue ink on pale blue paper." },
+  violet: { note: "Violet — deep purple ink on lavender paper." },
+  funky: { note: "Funky — riso pink, fluorescent accents, hard shadows." },
 };
 
+function isPalette(value: string | undefined): value is Palette {
+  return value === "neutral" || value === "ocean" || value === "violet" || value === "funky";
+}
+
 export interface ThemeControls {
-  /** The live description under the design-system switcher. */
+  /** The live description under the palette switcher. */
   note?: HTMLElement | null;
-  /** The design-system radio groups. Omitted when the page has no switcher. */
+  /** The palette radio groups. Omitted when the page has no switcher. */
   radios?: Iterable<HTMLInputElement>;
-  /** The "Night edition" toggle. Omitted when the page has no toggle. */
+  /** The light/dark toggle. Omitted when the page has no toggle. */
   themeButton?: HTMLButtonElement | null;
 }
 
 export function initTheme({ note, radios = [], themeButton }: ThemeControls = {}): void {
   const root = document.documentElement;
-  const designRadios = Array.from(radios);
+  const paletteRadios = Array.from(radios);
 
-  function currentDesign(): string {
-    const value = root.dataset.angaStyle;
-    return value && value in designs ? value : "morning";
+  function currentPalette(): Palette {
+    const value = root.dataset.angaPalette;
+    return isPalette(value) ? value : "neutral";
   }
 
-  function syncDesign(): void {
-    const design = currentDesign();
-    for (const radio of designRadios) radio.checked = radio.value === design;
-    if (note) note.textContent = designs[design].note;
+  function syncPalette(): void {
+    const palette = currentPalette();
+    for (const radio of paletteRadios) radio.checked = radio.value === palette;
+    if (note) note.textContent = palettes[palette].note;
   }
 
-  for (const radio of designRadios) {
+  for (const radio of paletteRadios) {
     radio.addEventListener("change", () => {
-      if (!radio.checked) return;
-      root.dataset.angaStyle = radio.value;
+      if (!radio.checked || !isPalette(radio.value)) return;
+      root.dataset.angaPalette = radio.value;
       try {
-        localStorage.setItem(DESIGN_KEY, radio.value);
+        localStorage.setItem(PALETTE_KEY, radio.value);
       } catch {
         /* Storage may be blocked; the current page still switches. */
       }
-      syncDesign();
+      syncPalette();
     });
   }
 
-  syncDesign();
+  syncPalette();
 
   if (!themeButton) return;
   const button = themeButton;
 
   const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
 
-  function currentMode(): "light" | "dark" {
+  function currentMode(): Mode {
     const stored = root.dataset.angaTheme;
     if (stored === "light" || stored === "dark") return stored;
     return darkQuery.matches ? "dark" : "light";
   }
 
   function syncModeButton(): void {
-    button.setAttribute("aria-pressed", String(currentMode() === "dark"));
+    const dark = currentMode() === "dark";
+    button.setAttribute("aria-pressed", String(dark));
+    button.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+    button.title = dark ? "Switch to light theme" : "Switch to dark theme";
   }
 
   button.addEventListener("click", () => {

@@ -90,7 +90,7 @@ export const buttonManifest = defineManifest({
     { name: "--anga-space-2", description: "Gap between spinner, prefix, label and suffix." },
     {
       name: "--anga-button-shadow",
-      description: "Optional resting shadow, used by the Funky preset.",
+      description: "Optional resting shadow, used by the Funky palette.",
     },
   ],
   a11y: {

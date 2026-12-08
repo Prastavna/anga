@@ -1,0 +1,109 @@
+/*
+ * Neutral — the house palette: ink on paper, with a slate-blue cast.
+ *
+ * A palette is a block of colour tokens, not a second component library. Load
+ * it after the base stylesheet and set the attribute on <html> (or a subtree):
+ *
+ *   import "@prastavna/anga/styles.css";
+ *   import "@prastavna/anga/palettes/neutral.css";
+ *
+ *   <html data-anga-palette="neutral">
+ *
+ * Geometry stays on the Morning Edition. Neutral is also the default when no
+ * palette attribute is present; this file makes an explicit subtree reliable.
+ */
+:root[data-anga-palette="neutral"],
+[data-anga-palette="neutral"] {
+  color-scheme: light;
+
+  --anga-color-fg: oklch(0.251 0.05 265);
+  --anga-color-fg-muted: oklch(0.475 0.048 265.2);
+  --anga-color-bg: oklch(1 0 0);
+  --anga-color-bg-subtle: oklch(0.927 0.012 264.5);
+  --anga-color-border: oklch(0.891 0.016 266.3);
+  --anga-color-border-strong: oklch(0.829 0.025 265.6);
+  --anga-color-track: oklch(0.829 0.025 265.6);
+  --anga-color-switch-thumb: oklch(1 0 0);
+  --anga-color-accent: oklch(0.289 0.062 263.9);
+  --anga-color-accent-fg: oklch(1 0 0);
+  --anga-color-danger: oklch(0.53 0.207 22.3);
+  --anga-color-danger-fg: oklch(1 0 0);
+  --anga-color-ring: oklch(0.548 0.085 267.5);
+
+  --anga-color-gain: oklch(0.515 0.112 156.4);
+  --anga-color-loss: var(--anga-color-danger);
+  --anga-color-pending: oklch(0.55 0.137 76.3);
+  --anga-color-pending-fg: oklch(0.251 0.05 265);
+  --anga-color-carbon: oklch(0.416 0.133 287.9);
+
+  --anga-focus-ring-color: color-mix(in oklab, var(--anga-color-ring) 50%, transparent);
+  --anga-focus-ring-danger: color-mix(in oklab, var(--anga-color-danger) 20%, transparent);
+
+  --anga-backdrop: oklch(0.251 0.05 265 / 0.45);
+  --anga-shadow-popover: 0 12px 32px -8px oklch(0.251 0.05 265 / 0.24);
+  --anga-shadow-dialog:
+    0 1px 2px oklch(0.251 0.05 265 / 0.08), 0 18px 48px -12px oklch(0.251 0.05 265 / 0.28);
+}
+
+:root[data-anga-palette="neutral"][data-anga-theme="dark"],
+:root.dark[data-anga-palette="neutral"],
+[data-anga-palette="neutral"][data-anga-theme="dark"],
+.dark [data-anga-palette="neutral"],
+[data-anga-theme="dark"] [data-anga-palette="neutral"] {
+  color-scheme: dark;
+
+  --anga-color-fg: oklch(0.939 0.015 264.5);
+  --anga-color-fg-muted: oklch(0.725 0.043 267);
+  --anga-color-bg: oklch(0.234 0.045 266.2);
+  --anga-color-bg-subtle: oklch(0.281 0.052 266.3);
+  --anga-color-border: oklch(0.318 0.058 267);
+  --anga-color-border-strong: oklch(0.386 0.071 268.3);
+  --anga-color-track: oklch(0.386 0.071 268.3);
+  --anga-color-switch-thumb: oklch(0.725 0.043 267);
+  --anga-color-accent: oklch(0.939 0.015 264.5);
+  --anga-color-accent-fg: oklch(0.193 0.034 265.4);
+  --anga-color-danger: oklch(0.695 0.197 16.8);
+  --anga-color-danger-fg: oklch(0.193 0.034 265.4);
+  --anga-color-ring: oklch(0.669 0.084 268.4);
+
+  --anga-color-gain: oklch(0.769 0.152 156.1);
+  --anga-color-loss: var(--anga-color-danger);
+  --anga-color-pending: oklch(0.813 0.135 77.5);
+  --anga-color-pending-fg: oklch(0.193 0.034 265.4);
+  --anga-color-carbon: oklch(0.75 0.121 290.2);
+
+  --anga-backdrop: oklch(0 0 0 / 0.6);
+  --anga-shadow-popover: 0 12px 32px -8px oklch(0 0 0 / 0.5);
+  --anga-shadow-dialog: 0 1px 2px oklch(0 0 0 / 0.4), 0 18px 48px -12px oklch(0 0 0 / 0.6);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-anga-palette="neutral"]:not(.light):not([data-anga-theme="light"]),
+  :root:not(.light):not([data-anga-theme="light"]) [data-anga-palette="neutral"] {
+    color-scheme: dark;
+
+    --anga-color-fg: oklch(0.939 0.015 264.5);
+    --anga-color-fg-muted: oklch(0.725 0.043 267);
+    --anga-color-bg: oklch(0.234 0.045 266.2);
+    --anga-color-bg-subtle: oklch(0.281 0.052 266.3);
+    --anga-color-border: oklch(0.318 0.058 267);
+    --anga-color-border-strong: oklch(0.386 0.071 268.3);
+    --anga-color-track: oklch(0.386 0.071 268.3);
+    --anga-color-switch-thumb: oklch(0.725 0.043 267);
+    --anga-color-accent: oklch(0.939 0.015 264.5);
+    --anga-color-accent-fg: oklch(0.193 0.034 265.4);
+    --anga-color-danger: oklch(0.695 0.197 16.8);
+    --anga-color-danger-fg: oklch(0.193 0.034 265.4);
+    --anga-color-ring: oklch(0.669 0.084 268.4);
+
+    --anga-color-gain: oklch(0.769 0.152 156.1);
+    --anga-color-loss: var(--anga-color-danger);
+    --anga-color-pending: oklch(0.813 0.135 77.5);
+    --anga-color-pending-fg: oklch(0.193 0.034 265.4);
+    --anga-color-carbon: oklch(0.75 0.121 290.2);
+
+    --anga-backdrop: oklch(0 0 0 / 0.6);
+    --anga-shadow-popover: 0 12px 32px -8px oklch(0 0 0 / 0.5);
+    --anga-shadow-dialog: 0 1px 2px oklch(0 0 0 / 0.4), 0 18px 48px -12px oklch(0 0 0 / 0.6);
+  }
+}

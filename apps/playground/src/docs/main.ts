@@ -19,8 +19,8 @@ const nav = requireElement<HTMLElement>("#docs-nav");
 nav.innerHTML = renderNav();
 
 initTheme({
-  note: document.querySelector("#design-note"),
-  radios: document.querySelectorAll<HTMLInputElement>('input[name="design-system"]'),
+  note: document.querySelector("#palette-note"),
+  radios: document.querySelectorAll<HTMLInputElement>('input[name="palette"]'),
   themeButton: document.querySelector<HTMLButtonElement>("#theme"),
 });
 

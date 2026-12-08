@@ -1,15 +1,15 @@
 # Theming ANGA
 
-ANGA has one component set and several design systems. A design system is a
-block of CSS custom properties — not a fork, not a build flag, and not a second
-set of components.
+ANGA has one component set, four colour palettes and a light/dark theme. A
+palette is a block of CSS custom properties — not a fork, not a build flag, and
+not a second set of components.
 
 Components render into shadow roots, but custom properties inherit across the
 shadow boundary. Set `--anga-*` on `:root` (or on any ancestor) and every
 element below it re-themes immediately. The markup, the ARIA and the keyboard
 behaviour never change.
 
-## The default: The Morning Edition
+## The default: Neutral
 
 ```ts
 import "@prastavna/anga/styles.css";
@@ -17,108 +17,124 @@ import "@prastavna/anga/web";
 ```
 
 One printed sheet, ink on paper, hairline rules, stamps, mono figures and no
-rounded corners. Type is Red Hat Display, Text and Mono; install the fonts once
-and the fallbacks are already safe:
+rounded corners. Neutral is the house palette: a slate-blue ink on white paper.
+Type is Red Hat Display, Text and Mono; install the fonts once and the fallbacks
+are already safe:
 
 ```sh
 pnpm add @fontsource-variable/red-hat-display @fontsource-variable/red-hat-text @fontsource-variable/red-hat-mono
 ```
 
-## Presets
+## Palettes
 
-Three presets ship in the box. Load the stylesheet once, then choose with an
+Four palettes ship in the box. Load the stylesheets once, then choose with an
 attribute:
 
 ```ts
 import "@prastavna/anga/styles.css";
-import "@prastavna/anga/themes/soft.css";
-import "@prastavna/anga/themes/compact.css";
-import "@prastavna/anga/themes/funky.css";
+import "@prastavna/anga/palettes/neutral.css";
+import "@prastavna/anga/palettes/ocean.css";
+import "@prastavna/anga/palettes/violet.css";
+import "@prastavna/anga/palettes/funky.css";
 ```
 
 ```html
-<html lang="en" data-anga-style="funky">
+<html lang="en" data-anga-palette="ocean">
 ```
 
-| Attribute                              | Character                                                                  |
-| -------------------------------------- | -------------------------------------------------------------------------- |
-| _(none)_ / `data-anga-style="morning"` | Square corners, editorial type, roomy controls. The default.               |
-| `data-anga-style="soft"`               | 12px corners, pill switches, taller controls, softer popover shadows.      |
-| `data-anga-style="compact"`            | 4px corners, 32px controls, tighter type and spacing for dense dashboards. |
-| `data-anga-style="funky"`              | Riso-print: fluorescent pink, 2px ink borders, 20px corners, hard shadows. |
+| Attribute                                | Character                                           |
+| ---------------------------------------- | --------------------------------------------------- |
+| _(none)_ / `data-anga-palette="neutral"` | Slate-blue ink on paper. The default.               |
+| `data-anga-palette="ocean"`              | Cool blue ink on pale blue paper.                   |
+| `data-anga-palette="violet"`             | Deep purple ink on pale lavender paper.             |
+| `data-anga-palette="funky"`              | Riso pink, fluorescent ink and hard offset shadows. |
 
-The attribute works on a subtree too, so one page can show two design systems:
+A palette changes colour and surface treatment only. Geometry, type and spacing
+stay on the Morning Edition, so every palette has the same square corners and
+control scale. Funky also ships a hard shadow on popovers, dialogs and buttons
+through `--anga-shadow-*` and `--anga-button-shadow`.
+
+The attribute works on a subtree too, so one page can show two palettes:
 
 ```html
-<section data-anga-style="soft">
-  <anga-input label="Rounded here"></anga-input>
+<section data-anga-palette="ocean">
+  <anga-input label="Blue here"></anga-input>
 </section>
 ```
-
-Soft and Compact are geometry and type only. Funky also replaces the colour
-tokens and carries a matching dark palette, so it demonstrates the full range:
-same components, different design language. Every preset still works with the
-Night edition and the market semantics.
-
-Funky's stylesheet themes the components, including the hard offset shadow on
-`anga-button` through `--anga-button-shadow`. The playground adds its own
-page-level chrome for that option — the dot grid, rotated stamp and page-level
-hard shadows — with `[data-anga-style="funky"]` selectors in `app.css`. That is
-demo code, not part of the package; copy the idea if you want the page to join in.
 
 ### Switching at runtime
 
 ```ts
 const root = document.documentElement;
 
-root.dataset.angaStyle = "soft";
-localStorage.setItem("design-system", "soft");
+root.dataset.angaPalette = "ocean";
+localStorage.setItem("anga-demo:palette", "ocean");
 ```
 
 There is nothing to rebuild or re-render. The playground's switcher at the top
 of the page does exactly this: set the attribute, remember the choice, and update
 the live description.
 
-## Authoring a design system
+## Light and dark
 
-Copy the smallest preset and change the values you care about. The selectors
-have two forms so the preset wins over the base `:root` rules and can also be
-scoped to a subtree.
+Palette and theme are independent. `data-anga-theme` switches the ink and paper:
+
+```html
+<html lang="en" data-anga-palette="violet" data-anga-theme="dark">
+```
+
+- With no attribute, `prefers-color-scheme` decides.
+- `data-anga-theme="light"` and `data-anga-theme="dark"` force one mode.
+- `.dark` is the shadcn convention and works as an alias for the dark attribute.
+
+The playground's sun/moon toggle follows the system setting until the reader
+clicks it. After that the explicit choice is stored and wins over the system.
+
+## Authoring a palette
+
+Copy the smallest palette and change the colour tokens you care about. The
+selectors have two forms so the palette wins over the base `:root` rules and can
+also be scoped to a subtree.
 
 ```css
 /*
- * Studio — one file, shipped as @your-scope/anga-themes/studio.css.
+ * Studio — one file, shipped as @your-scope/anga/palettes/studio.css.
  * Load it after @prastavna/anga/styles.css.
  */
-:root[data-anga-style="studio"],
-[data-anga-style="studio"] {
-  /* Shape */
-  --anga-radius-sm: 0.25rem;
-  --anga-radius-md: 0.5rem;
-  --anga-radius-lg: 0.75rem;
-  --anga-radius-pill: 999px;
-  --anga-border-width: 1px;
-
-  /* Density */
-  --anga-control-height: 2.75rem;
-  --anga-control-height-sm: 2.25rem;
-  --anga-control-height-lg: 3rem;
-  --anga-control-padding: 0.875rem;
-
-  /* Type */
-  --anga-font-heading: "Red Hat Display Variable", "Helvetica Neue", Arial, sans-serif;
-
-  /* Colour — add a dark variant if you change these. */
+:root[data-anga-palette="studio"],
+[data-anga-palette="studio"] {
+  --anga-color-fg: oklch(0.24 0.04 200);
+  --anga-color-fg-muted: oklch(0.48 0.04 200);
+  --anga-color-bg: oklch(0.985 0.008 195);
+  --anga-color-bg-subtle: oklch(0.94 0.02 195);
+  --anga-color-border: oklch(0.89 0.03 195);
+  --anga-color-border-strong: oklch(0.82 0.045 200);
+  --anga-color-track: oklch(0.82 0.045 200);
   --anga-color-accent: oklch(0.46 0.1 210);
   --anga-color-accent-fg: oklch(1 0 0);
+  --anga-color-ring: oklch(0.55 0.09 210);
+}
+```
+
+Add a dark block if you change the colours, following the selectors in the
+shipped palettes:
+
+```css
+:root[data-anga-palette="studio"][data-anga-theme="dark"],
+:root.dark[data-anga-palette="studio"],
+[data-anga-palette="studio"][data-anga-theme="dark"],
+.dark [data-anga-palette="studio"] {
+  --anga-color-fg: oklch(0.94 0.02 195);
+  --anga-color-bg: oklch(0.2 0.04 200);
+  /* … */
 }
 ```
 
 ```html
-<html lang="en" data-anga-style="studio">
+<html lang="en" data-anga-palette="studio">
 ```
 
-That is the whole API. A design system is a CSS file plus one attribute.
+That is the whole API. A palette is a CSS file plus one attribute.
 
 ## The token contract
 
@@ -140,17 +156,17 @@ base stylesheet is optional, but the token names are the supported surface.
 | Surface | `--anga-backdrop`, `--anga-shadow-popover`, `--anga-shadow-dialog`, `--anga-button-shadow`    | Overlays, shadows and the Funky button. |
 
 Components that need a one-off structural change expose `::part()`. Use tokens
-first; parts are an escape hatch, not the design system. Menus, tooltips, the
-combobox listbox and dialogs use the native top layer, so there is deliberately
-no `z-index` token to coordinate.
+first; parts are an escape hatch, not the palette. Menus, tooltips, the combobox
+listbox and dialogs use the native top layer, so there is deliberately no
+`z-index` token to coordinate.
 
 ## Rules of the road
 
 - **Set tokens on an ancestor.** Custom properties inherit through shadow roots;
   component internals do not need selectors.
-- **Test both modes.** Every preset must keep contrast under `.dark` /
-  `data-anga-theme="dark"` and `prefers-color-scheme: dark`. If your theme changes
-  colours, add the dark values explicitly.
+- **Test both modes.** Every palette must keep contrast under `.dark` /
+  `data-anga-theme="dark"` and `prefers-color-scheme: dark`. If your palette
+  changes colours, add the dark values explicitly.
 - **Do not rely on a specific font.** The Red Hat family is bundled in the
   playground, not in the package; keep local fallbacks.
 - **Do not style internal classes.** Theme with tokens; use parts for exceptions.
@@ -161,8 +177,8 @@ no `z-index` token to coordinate.
 
 ## Following an existing shadcn theme
 
-If the app already owns its own shadcn theme, load the
-bridge after the base stylesheet so the app's tokens win:
+If the app already owns its own shadcn theme, load the bridge after the base
+stylesheet so the app's tokens win:
 
 ```css
 @import "@prastavna/anga/styles.css";
@@ -171,8 +187,8 @@ bridge after the base stylesheet so the app's tokens win:
 
 The bridge maps `--anga-*` to `--foreground`, `--card`, `--primary`, `--ring`,
 `--border`, `--input`, `--muted-foreground`, `--destructive`, `--radius` and the
-market colours, with Morning Edition fallbacks when a variable is missing. A
-preset loaded afterwards overrides the bridge's geometry for the subtrees where
+market colours, with Neutral fallbacks when a variable is missing. A palette
+loaded afterwards overrides the bridge's colour tokens for the subtrees where
 its attribute is set.
 
 ## Styling with Tailwind
@@ -197,7 +213,7 @@ after Tailwind and after the ANGA stylesheet:
 ```
 
 The bridge maps the token contract into Tailwind's theme, so page chrome and
-app markup follow the active design system and day/night edition:
+app markup follow the active palette and light/dark theme:
 
 | Utility                                         | Token(s)                                         |
 | ----------------------------------------------- | ------------------------------------------------ |
@@ -213,7 +229,7 @@ app markup follow the active design system and day/night edition:
 | `rounded-anga-sm`, `-md`, `-lg`, `-pill`        | `--anga-radius-*`                                |
 
 The stock `rounded-*` scale is deliberately left alone; use `rounded-anga-*` or
-an arbitrary value when you want the preset geometry.
+an arbitrary value when you want the theme geometry.
 
 ### Re-theming components
 
@@ -261,17 +277,17 @@ Parts can only set properties on the part itself — no descendant selectors —
 and browser support for pseudo-classes after `::part()` varies. Prefer tokens;
 treat parts as the exception, as in the [Rules of the road](#rules-of-the-road).
 
-### Variants for the design system
+### Variants for the palette
 
 The bridge adds variants for the states ANGA already exposes:
 
 ```html
-<p class="anga-dark:text-muted-foreground">Night edition only.</p>
-<div class="anga-funky:border-2">Thick borders in the Funky preset.</div>
+<p class="anga-dark:text-muted-foreground">Dark theme only.</p>
+<div class="anga-ocean:border-2">Thick borders in the Ocean palette.</div>
 ```
 
-`anga-dark`, `anga-morning`, `anga-soft`, `anga-compact` and `anga-funky` match
-the selectors in `styles.css` and the preset files.
+`anga-dark`, `anga-neutral`, `anga-ocean`, `anga-violet` and `anga-funky` match
+the selectors in `styles.css` and the palette files.
 
 ### What not to do
 
@@ -289,6 +305,7 @@ slotted utilities and a `::part()` override on the real components.
 ## Server rendering
 
 Themes are plain CSS, so server-rendered declarative shadow DOM inherits the same
-custom properties. Set `data-anga-style` in the document shell before hydration,
-exactly as you would for the default theme. The components themselves do not
-care which design system is active. See [`ssr.md`](./ssr.md).
+custom properties. Set `data-anga-palette` and `data-anga-theme` in the document
+shell before hydration, exactly as you would for the default theme. The
+components themselves do not care which palette is active. See
+[`ssr.md`](./ssr.md).

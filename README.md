@@ -8,7 +8,7 @@ packages/anga/       @prastavna/anga — components, adapters, tests
 apps/playground/     vanilla demo, /docs reference pages and a11y surface
 docs/adr/            architecture decisions
 docs/ssr.md          Nuxt/Astro rendering recipe and limits
-docs/theming.md      token contract and design-system presets
+docs/theming.md      token contract, colour palettes and light/dark themes
 ```
 
 ## Commands
@@ -96,12 +96,12 @@ behavioural specs against all three. Adding a component means writing the elemen
 the manifest, one spec and one registry entry — the adapters, per-component
 exports and contract checks follow.
 
-A design system is the same idea applied to styling: a file of `--anga-*` custom
-properties plus one attribute. Morning Edition is the default; `soft`, `compact`
-and the riso-print `funky` ship as presets, and the playground can switch between
-them live. Tailwind apps can load `@prastavna/anga/tailwind.css` to map the same
-tokens into utilities, token-setting utilities and `::part()` variants. See
-`docs/theming.md`.
+A palette is the same idea applied to colour: a file of `--anga-*` custom
+properties plus one attribute. Neutral is the default; `ocean`, `violet` and the
+riso-print `funky` ship as palettes, and light/dark is a separate
+`data-anga-theme` toggle. The playground can switch both live. Tailwind apps can
+load `@prastavna/anga/tailwind.css` to map the same tokens into utilities,
+token-setting utilities and `::part()` variants. See `docs/theming.md`.
 
 ## Catalogue
 

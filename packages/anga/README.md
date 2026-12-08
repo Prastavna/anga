@@ -267,9 +267,9 @@ import "@prastavna/anga/ssr-client";
 shadow roots are reused instead of re-rendered. Nuxt and Astro recipes, plus the
 current limits, are in [`docs/ssr.md`](../../docs/ssr.md).
 
-## Theming — The Morning Edition
+## Theming — palettes and light/dark
 
-The default theme is the Prastavna house style: one
+The default palette is the Prastavna house style: one
 printed sheet, ink on paper, hairline rules, stamps, mono figures and **no rounded
 corners**. Components read `--anga-*` custom properties and ship their own styles
 in shadow roots, so they look consistent out of the box.
@@ -310,30 +310,33 @@ Override any token on `:root` or on a subtree:
 | `--anga-control-height`                                | `2.25rem`        | h-9 control scale               |
 | `--anga-focus-ring-width` / `-color`                   | `3px` / ring@50% | focus treatment                 |
 
-### Presets
+### Palettes
 
-Three complete design systems ship as token files. Load them and pick one with
-the `data-anga-style` attribute:
+Four colour palettes ship as token files. Load them and pick one with the
+`data-anga-palette` attribute:
 
 ```ts
 import "@prastavna/anga/styles.css";
-import "@prastavna/anga/themes/soft.css";
-import "@prastavna/anga/themes/compact.css";
-import "@prastavna/anga/themes/funky.css";
+import "@prastavna/anga/palettes/neutral.css";
+import "@prastavna/anga/palettes/ocean.css";
+import "@prastavna/anga/palettes/violet.css";
+import "@prastavna/anga/palettes/funky.css";
 ```
 
 ```html
-<html data-anga-style="funky">
+<html data-anga-palette="ocean">
 ```
 
-- `soft` — 12px corners, pill switches, taller controls, softer shadows.
-- `compact` — 4px corners, 32px controls, tighter type and spacing.
-- `funky` — riso-print colour, 2px ink borders, 20px corners, hard shadows.
+- `neutral` — slate-blue ink on paper. The default.
+- `ocean` — cool blue ink on pale blue paper.
+- `violet` — deep purple ink on pale lavender paper.
+- `funky` — riso pink, fluorescent ink and hard offset shadows.
 
-The attribute also works on a subtree. Soft and Compact change geometry and type
-only; Funky also ships a matching dark palette. To write your own, copy a
-preset's selector block and set the tokens you care about; see
-[`docs/theming.md`](../../docs/theming.md) for the contract and a worked example.
+A palette changes colour and surface treatment only; geometry, type and spacing
+stay on the Morning Edition. The attribute also works on a subtree. To write
+your own, copy a palette's selector block and set the colour tokens you care
+about; see [`docs/theming.md`](../../docs/theming.md) for the contract and a
+worked example.
 
 Two editorial utilities live outside the shadow roots:
 `.anga-eyebrow` (11px uppercase, `0.12em` tracking) and `.anga-figure` (mono,

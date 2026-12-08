@@ -1,10 +1,38 @@
 import { manifests, type ComponentManifest } from "@prastavna/anga/web";
 
 import { pages, type DocsExample, type DocsPage, type Overview } from "./content.ts";
+import { families } from "./families.ts";
 
 const manifestMap = new Map<string, ComponentManifest>(
   manifests.map((manifest) => [manifest.tag, manifest]),
 );
+
+const pageMap = new Map<string, DocsPage>(pages.map((page) => [page.slug, page]));
+
+// The catalogue is the single source of truth for grouping. Fail loudly if a
+// page is missing from it, listed twice, or has drifted from the reference page.
+const groupedSlugs = new Set<string>();
+for (const family of families) {
+  for (const item of family.items) {
+    if (groupedSlugs.has(item.slug)) {
+      throw new Error(`Page "${item.slug}" is listed in more than one family`);
+    }
+    groupedSlugs.add(item.slug);
+
+    const page = pageMap.get(item.slug);
+    if (!page) throw new Error(`Family "${family.name}" lists unknown page "${item.slug}"`);
+    if (page.title !== item.title) {
+      throw new Error(
+        `Family "${family.name}" calls "${item.slug}" "${item.title}", not "${page.title}"`,
+      );
+    }
+  }
+}
+
+const ungrouped = pages.filter((page) => !groupedSlugs.has(page.slug)).map((page) => page.slug);
+if (ungrouped.length > 0) {
+  throw new Error(`Reference pages missing from the catalogue: ${ungrouped.join(", ")}`);
+}
 
 export function escapeHtml(value: string): string {
   return value
@@ -256,21 +284,39 @@ export function renderPage(page: DocsPage): string {
 </article>`;
 }
 
-export function renderOverview(overview: Overview): string {
-  const cards = pages
-    .map((page) => {
-      const manifest = manifestMap.get(page.manifests[0]);
-      if (!manifest) return "";
-      return `<a class="docs-card" href="#/${page.slug}">
+function renderCard(page: DocsPage): string {
+  const manifest = manifestMap.get(page.manifests[0]);
+  if (!manifest) return "";
+  return `<a class="docs-card" href="#/${page.slug}">
         <span class="docs-card__head">
           <span class="docs-card__name">${escapeHtml(page.title)}</span>
           <span class="docs-card__tag">${escapeHtml(page.manifests[0])}</span>
         </span>
         <span class="docs-card__summary">${inline(page.lede)}</span>
       </a>`;
+}
+
+function renderFamilies(): string {
+  return families
+    .map((family) => {
+      const cards = family.items
+        .map((item) => pageMap.get(item.slug))
+        .filter((page): page is DocsPage => page !== undefined)
+        .map(renderCard)
+        .join("");
+
+      return `<section class="docs-family">
+        <div class="docs-family__head">
+          <h3>${escapeHtml(family.name)}</h3>
+          <span class="docs-family__blurb">${escapeHtml(family.blurb)}</span>
+        </div>
+        <div class="docs-cards">${cards}</div>
+      </section>`;
     })
     .join("");
+}
 
+export function renderOverview(overview: Overview): string {
   const starts = overview.starts
     .map((example, index) => renderExample(example, index === 0))
     .join("");
@@ -305,16 +351,32 @@ export function renderOverview(overview: Overview): string {
 
   <section class="docs-section">
     <h2>Components</h2>
-    <div class="docs-cards">${cards}</div>
+    <p class="docs-muted">Grouped by family. Every entry has a live example and a manifest-backed reference.</p>
+    ${renderFamilies()}
   </section>
 </article>`;
 }
 
 export function renderNav(): string {
+  const groups = families
+    .map((family) => {
+      const links = family.items
+        .map((item) => {
+          const page = pageMap.get(item.slug);
+          if (!page) return "";
+          return `<a href="#/${page.slug}" data-doc-link="${page.slug}">${escapeHtml(
+            page.title,
+          )}</a>`;
+        })
+        .join("");
+
+      return `<p class="anga-eyebrow">${escapeHtml(family.name)}</p>${links}`;
+    })
+    .join("");
+
   return `<p class="anga-eyebrow">Start</p>
 <a href="#/overview" data-doc-link="overview">Overview</a>
-<p class="anga-eyebrow">Components</p>
-${pages.map((page) => `<a href="#/${page.slug}" data-doc-link="${page.slug}">${escapeHtml(page.title)}</a>`).join("")}`;
+${groups}`;
 }
 
 export function renderNotFound(): string {

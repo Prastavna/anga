@@ -14,7 +14,7 @@
  *   @import "@prastavna/anga/tailwind.css";
  *
  * Then `bg-background`, `text-muted-foreground`, `border-border` and friends
- * follow the active design system and day/night edition. To re-theme a
+ * follow the active palette and light/dark theme. To re-theme a
  * component, set a token on an ancestor or on the host itself:
  *
  *   <anga-input class="[--anga-color-border-strong:var(--color-blue-500)]" />
@@ -73,11 +73,11 @@
   --spacing-control-lg: var(--anga-control-height-lg);
 }
 
-/* Day/night edition, matching the selectors in anga.css. */
+/* Dark theme, matching the selectors in anga.css. */
 @custom-variant anga-dark (&:where(.dark, .dark *, [data-anga-theme="dark"], [data-anga-theme="dark"] *));
 
-/* Design-system presets. Use these to make page chrome follow the switcher. */
-@custom-variant anga-morning (&:where([data-anga-style="morning"], [data-anga-style="morning"] *));
-@custom-variant anga-soft (&:where([data-anga-style="soft"], [data-anga-style="soft"] *));
-@custom-variant anga-compact (&:where([data-anga-style="compact"], [data-anga-style="compact"] *));
-@custom-variant anga-funky (&:where([data-anga-style="funky"], [data-anga-style="funky"] *));
+/* Colour palettes. Use these to make page chrome follow the switcher. */
+@custom-variant anga-neutral (&:where([data-anga-palette="neutral"], [data-anga-palette="neutral"] *));
+@custom-variant anga-ocean (&:where([data-anga-palette="ocean"], [data-anga-palette="ocean"] *));
+@custom-variant anga-violet (&:where([data-anga-palette="violet"], [data-anga-palette="violet"] *));
+@custom-variant anga-funky (&:where([data-anga-palette="funky"], [data-anga-palette="funky"] *));

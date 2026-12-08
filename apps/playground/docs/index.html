@@ -10,8 +10,10 @@
       (() => {
         const root = document.documentElement;
         try {
-          const design = localStorage.getItem("anga-demo:design");
-          if (design) root.dataset.angaStyle = design;
+          const palette =
+            localStorage.getItem("anga-demo:palette") ??
+            (localStorage.getItem("anga-demo:design") === "funky" ? "funky" : null);
+          if (palette) root.dataset.angaPalette = palette;
           const mode = localStorage.getItem("anga-demo:mode");
           if (mode === "light" || mode === "dark") root.dataset.angaTheme = mode;
         } catch {
@@ -32,35 +34,77 @@
 
       <div class="docs-toolbar">
         <a class="docs-link" href="../">Playground</a>
-        <div class="segmented" role="radiogroup" aria-label="Design system">
+        <div class="segmented" role="radiogroup" aria-label="Palette">
           <label class="segmented__option">
-            <input
-              class="segmented__input"
-              type="radio"
-              name="design-system"
-              value="morning"
-              checked
-            />
-            <span class="segmented__face">Morning</span>
+            <input class="segmented__input" type="radio" name="palette" value="neutral" checked />
+            <span class="segmented__face">
+              <span class="swatch swatch--neutral" aria-hidden="true"></span
+              ><span class="segmented__label">Neutral</span>
+            </span>
           </label>
           <label class="segmented__option">
-            <input class="segmented__input" type="radio" name="design-system" value="soft" />
-            <span class="segmented__face">Soft</span>
+            <input class="segmented__input" type="radio" name="palette" value="ocean" />
+            <span class="segmented__face">
+              <span class="swatch swatch--ocean" aria-hidden="true"></span
+              ><span class="segmented__label">Ocean</span>
+            </span>
           </label>
           <label class="segmented__option">
-            <input class="segmented__input" type="radio" name="design-system" value="compact" />
-            <span class="segmented__face">Compact</span>
+            <input class="segmented__input" type="radio" name="palette" value="violet" />
+            <span class="segmented__face">
+              <span class="swatch swatch--violet" aria-hidden="true"></span
+              ><span class="segmented__label">Violet</span>
+            </span>
           </label>
           <label class="segmented__option">
-            <input class="segmented__input" type="radio" name="design-system" value="funky" />
-            <span class="segmented__face">Funky</span>
+            <input class="segmented__input" type="radio" name="palette" value="funky" />
+            <span class="segmented__face">
+              <span class="swatch swatch--funky" aria-hidden="true"></span
+              ><span class="segmented__label">Funky</span>
+            </span>
           </label>
         </div>
-        <button id="theme" class="theme" type="button" aria-pressed="false">Night edition</button>
+        <button
+          id="theme"
+          class="theme-toggle"
+          type="button"
+          aria-pressed="false"
+          aria-label="Switch to dark theme"
+        >
+          <svg
+            class="theme-toggle__icon theme-toggle__sun"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <circle cx="12" cy="12" r="4" />
+            <path
+              d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
+            />
+          </svg>
+          <svg
+            class="theme-toggle__icon theme-toggle__moon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        </button>
       </div>
     </header>
 
-    <p id="design-note" class="sr-only" aria-live="polite"></p>
+    <p id="palette-note" class="sr-only" aria-live="polite"></p>
 
     <div class="docs-shell">
       <aside class="docs-sidebar">

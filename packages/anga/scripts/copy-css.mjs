@@ -12,10 +12,13 @@ for (const file of [
   "anga.css",
   "tailwind.css",
   "shadcn.css",
-  "soft.css",
-  "compact.css",
-  "funky.css",
+  "palettes/neutral.css",
+  "palettes/ocean.css",
+  "palettes/violet.css",
+  "palettes/funky.css",
 ]) {
-  copyFileSync(resolve(here, `../src/styles/${file}`), resolve(outDir, file));
+  const target = resolve(outDir, file);
+  mkdirSync(dirname(target), { recursive: true });
+  copyFileSync(resolve(here, `../src/styles/${file}`), target);
   console.log(`styles: dist/${file}`);
 }

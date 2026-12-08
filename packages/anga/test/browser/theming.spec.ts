@@ -1,8 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 
 /**
- * The playground is also the theming demo: one attribute swaps a token preset
- * while the component markup stays exactly the same.
+ * The playground is also the theming demo: one attribute swaps a colour
+ * palette while the component markup stays exactly the same, and a second
+ * attribute switches light and dark.
  */
 
 test.beforeEach(async ({ page }) => {
@@ -10,48 +11,59 @@ test.beforeEach(async ({ page }) => {
   await page.waitForFunction(() => customElements.get("anga-input") !== undefined);
 });
 
-async function computedTheme(page: Page) {
+async function computedPalette(page: Page) {
   return page.evaluate(() => {
     const root = getComputedStyle(document.documentElement);
     const control = document.querySelector("anga-input")!.shadowRoot!.querySelector(".control")!;
     const track = document.querySelector("anga-switch")!.shadowRoot!.querySelector(".track")!;
     return {
+      accent: root.getPropertyValue("--anga-color-accent").trim(),
       radius: root.getPropertyValue("--anga-radius-md").trim(),
       controlHeight: root.getPropertyValue("--anga-control-height").trim(),
-      control: getComputedStyle(control).borderRadius,
+      borderWidth: root.getPropertyValue("--anga-border-width").trim(),
+      controlBorder: getComputedStyle(control).borderTopWidth,
+      controlRadius: getComputedStyle(control).borderRadius,
       switchTrack: getComputedStyle(track).borderRadius,
     };
   });
 }
 
-test("design-system switcher re-themes the page and components from tokens", async ({ page }) => {
+async function setMode(page: Page, mode: "light" | "dark") {
+  const pressed = await page.locator("#theme").getAttribute("aria-pressed");
+  if ((pressed === "true") !== (mode === "dark")) await page.locator("#theme").click();
+  await expect(page.locator("#theme")).toHaveAttribute("aria-pressed", String(mode === "dark"));
+}
+
+test("palette switcher re-themes the page and components from tokens", async ({ page }) => {
   const root = page.locator("html");
   const markup = await page
     .locator("anga-input")
     .first()
     .evaluate((el) => el.outerHTML);
 
-  await page.getByRole("radio", { name: "Soft" }).check();
-  await expect(root).toHaveAttribute("data-anga-style", "soft");
-  await expect(page.locator("#design-note")).toContainText("Soft");
-  expect(await computedTheme(page)).toEqual({
-    radius: "0.75rem",
-    controlHeight: "2.5rem",
-    control: "12px",
-    switchTrack: "999px",
+  await page.getByRole("radio", { name: "Ocean" }).check();
+  await expect(root).toHaveAttribute("data-anga-palette", "ocean");
+  await expect(page.locator("#palette-note")).toContainText("Ocean");
+  expect(await computedPalette(page)).toEqual({
+    accent: "oklch(0.5 0.15 245)",
+    radius: "0rem",
+    controlHeight: "2.25rem",
+    borderWidth: "1px",
+    controlBorder: "1px",
+    controlRadius: "0px",
+    switchTrack: "0px",
   });
 
-  await page.getByRole("radio", { name: "Compact" }).check();
-  await expect(root).toHaveAttribute("data-anga-style", "compact");
-  await expect(page.locator("#design-note")).toContainText("Compact");
-  expect(await computedTheme(page)).toEqual({
-    radius: "0.25rem",
-    controlHeight: "2rem",
-    control: "4px",
-    switchTrack: "4px",
+  await page.getByRole("radio", { name: "Violet" }).check();
+  await expect(root).toHaveAttribute("data-anga-palette", "violet");
+  await expect(page.locator("#palette-note")).toContainText("Violet");
+  expect(await computedPalette(page)).toMatchObject({
+    accent: "oklch(0.49 0.16 295)",
+    radius: "0rem",
+    controlHeight: "2.25rem",
   });
 
-  // Switching a design system is CSS only: the component markup is untouched.
+  // Switching a palette is CSS only: the component markup is untouched.
   expect(
     await page
       .locator("anga-input")
@@ -60,45 +72,33 @@ test("design-system switcher re-themes the page and components from tokens", asy
   ).toBe(markup);
 });
 
-test("funky preset swaps colour, shape, border and shadow tokens", async ({ page }) => {
+test("funky palette swaps colour and surface tokens but keeps the geometry", async ({ page }) => {
   const root = page.locator("html");
 
   await page.getByRole("radio", { name: "Funky" }).check();
-  await expect(root).toHaveAttribute("data-anga-style", "funky");
-  await expect(page.locator("#design-note")).toContainText("Funky");
+  await expect(root).toHaveAttribute("data-anga-palette", "funky");
+  await expect(page.locator("#palette-note")).toContainText("Funky");
 
-  const theme = await page.evaluate(() => {
-    const rootStyle = getComputedStyle(document.documentElement);
-    const control = document.querySelector("anga-input")!.shadowRoot!.querySelector(".control")!;
-    const track = document.querySelector("anga-switch")!.shadowRoot!.querySelector(".track")!;
+  const theme = await computedPalette(page);
+  const panelShadow = await page.evaluate(() => {
     const panel = document.querySelector("anga-menu")!.shadowRoot!.querySelector(".panel")!;
-    return {
-      radius: rootStyle.getPropertyValue("--anga-radius-md").trim(),
-      borderWidth: rootStyle.getPropertyValue("--anga-border-width").trim(),
-      accent: rootStyle.getPropertyValue("--anga-color-accent").trim(),
-      controlBorder: getComputedStyle(control).borderTopWidth,
-      controlRadius: getComputedStyle(control).borderRadius,
-      switchTrack: getComputedStyle(track).borderRadius,
-      panelShadow: getComputedStyle(panel).boxShadow,
-    };
+    return getComputedStyle(panel).boxShadow;
   });
 
   expect(theme).toMatchObject({
-    radius: "1.25rem",
-    borderWidth: "2px",
     accent: "oklch(0.68 0.23 350)",
-    controlBorder: "2px",
-    controlRadius: "20px",
-    switchTrack: "999px",
+    radius: "0rem",
+    controlHeight: "2.25rem",
+    borderWidth: "1px",
+    controlBorder: "1px",
+    controlRadius: "0px",
+    switchTrack: "0px",
   });
-  expect(theme.panelShadow).not.toBe("none");
-  expect(theme.panelShadow).toContain("8px");
+  expect(panelShadow).not.toBe("none");
+  expect(panelShadow).toContain("8px");
 });
 
-test("funky preset keeps readable contrast in light and dark modes", async ({ page }) => {
-  const root = page.locator("html");
-  await page.getByRole("radio", { name: "Funky" }).check();
-
+test("every palette keeps readable contrast in light and dark modes", async ({ page }) => {
   const ratios = () =>
     page.evaluate(() => {
       const canvas = document.createElement("canvas");
@@ -144,38 +144,66 @@ test("funky preset keeps readable contrast in light and dark modes", async ({ pa
       };
     });
 
-  for (const value of Object.values(await ratios())) {
-    expect(value).toBeGreaterThanOrEqual(4.5);
-  }
+  for (const palette of ["Neutral", "Ocean", "Violet", "Funky"]) {
+    await page.getByRole("radio", { name: palette }).check();
 
-  await page.locator("#theme").click();
-  await expect(root).toHaveAttribute("data-anga-theme", "dark");
+    await setMode(page, "light");
+    for (const value of Object.values(await ratios())) {
+      expect(value, `${palette} light`).toBeGreaterThanOrEqual(4.5);
+    }
 
-  for (const value of Object.values(await ratios())) {
-    expect(value).toBeGreaterThanOrEqual(4.5);
+    await setMode(page, "dark");
+    for (const value of Object.values(await ratios())) {
+      expect(value, `${palette} dark`).toBeGreaterThanOrEqual(4.5);
+    }
   }
 });
 
-test("design-system switcher keeps native radio keyboard behaviour", async ({ page }) => {
-  await page.getByRole("radio", { name: "Morning" }).focus();
+test("palette switcher keeps native radio keyboard behaviour", async ({ page }) => {
+  await page.getByRole("radio", { name: "Neutral" }).focus();
   await page.keyboard.press("ArrowRight");
 
-  await expect(page.getByRole("radio", { name: "Soft" })).toBeChecked();
-  await expect(page.locator("html")).toHaveAttribute("data-anga-style", "soft");
+  await expect(page.getByRole("radio", { name: "Ocean" })).toBeChecked();
+  await expect(page.locator("html")).toHaveAttribute("data-anga-palette", "ocean");
 });
 
-test("design-system and day/night choices survive a reload", async ({ page }) => {
+test("palette and theme choices survive a reload", async ({ page }) => {
   const root = page.locator("html");
 
-  await page.getByRole("radio", { name: "Soft" }).check();
+  await page.getByRole("radio", { name: "Ocean" }).check();
   await page.locator("#theme").click();
   await expect(root).toHaveAttribute("data-anga-theme", "dark");
 
   await page.reload();
   await page.waitForFunction(() => customElements.get("anga-input") !== undefined);
 
-  await expect(page.getByRole("radio", { name: "Soft" })).toBeChecked();
-  await expect(root).toHaveAttribute("data-anga-style", "soft");
+  await expect(page.getByRole("radio", { name: "Ocean" })).toBeChecked();
+  await expect(root).toHaveAttribute("data-anga-palette", "ocean");
   await expect(root).toHaveAttribute("data-anga-theme", "dark");
   await expect(page.locator("#theme")).toHaveAttribute("aria-pressed", "true");
+});
+
+test("the theme toggle follows the system until the user chooses", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.reload();
+  await page.waitForFunction(() => customElements.get("anga-input") !== undefined);
+
+  const root = page.locator("html");
+  const button = page.locator("#theme");
+
+  // System preference applies without writing an explicit attribute.
+  expect(await root.getAttribute("data-anga-theme")).toBeNull();
+  await expect(button).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".theme-toggle__moon")).toBeVisible();
+  await expect(page.locator(".theme-toggle__sun")).toBeHidden();
+
+  // A click records an explicit choice that no longer follows the system.
+  await button.click();
+  await expect(root).toHaveAttribute("data-anga-theme", "light");
+  await expect(button).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator(".theme-toggle__sun")).toBeVisible();
+
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(root).toHaveAttribute("data-anga-theme", "light");
+  await expect(button).toHaveAttribute("aria-pressed", "false");
 });

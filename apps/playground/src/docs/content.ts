@@ -136,17 +136,17 @@ const email = ref("");
     },
   ],
   theming: `import "@prastavna/anga/styles.css";
-import "@prastavna/anga/themes/funky.css";
+import "@prastavna/anga/palettes/ocean.css";
 
-// One attribute switches the design system for a subtree or the page.
-document.documentElement.dataset.angaStyle = "funky";`,
+// One attribute switches the palette for a subtree or the page.
+document.documentElement.dataset.angaPalette = "ocean";`,
   themingNote:
-    "A design system is a block of `--anga-*` custom properties. Components inherit the tokens across the shadow boundary, so the markup, ARIA and keyboard behaviour never change. Morning Edition is the default; Soft, Compact and Funky ship as presets.",
+    "A palette is a block of `--anga-*` custom properties. Components inherit the tokens across the shadow boundary, so the markup, ARIA and keyboard behaviour never change. Neutral is the default; Ocean, Violet and Funky ship as palettes. Light and dark are a separate `data-anga-theme` attribute.",
   tailwind: `@import "tailwindcss";
 @import "@prastavna/anga/styles.css";
 @import "@prastavna/anga/tailwind.css";`,
   tailwindNote:
-    "The optional bridge maps the token layer to utilities (`bg-background`, `text-muted-foreground`, `h-control`) and gives each preset a custom variant such as `anga-funky`. Components still live in shadow DOM, so there are two moves: set `--anga-*` tokens on the host, or target a `::part()`. Every component page below has a worked example.",
+    "The optional bridge maps the token layer to utilities (`bg-background`, `text-muted-foreground`, `h-control`) and gives each palette a custom variant such as `anga-ocean`. Components still live in shadow DOM, so there are two moves: set `--anga-*` tokens on the host, or target a `::part()`. Every component page below has a worked example.",
 };
 
 export const pages: DocsPage[] = [

@@ -43,16 +43,20 @@ export default defineConfig({
         replacement: `${root}../../packages/anga/src/styles/tailwind.css`,
       },
       {
-        find: /^@prastavna\/anga\/themes\/soft\.css$/,
-        replacement: `${root}../../packages/anga/src/styles/soft.css`,
+        find: /^@prastavna\/anga\/palettes\/neutral\.css$/,
+        replacement: `${root}../../packages/anga/src/styles/palettes/neutral.css`,
       },
       {
-        find: /^@prastavna\/anga\/themes\/compact\.css$/,
-        replacement: `${root}../../packages/anga/src/styles/compact.css`,
+        find: /^@prastavna\/anga\/palettes\/ocean\.css$/,
+        replacement: `${root}../../packages/anga/src/styles/palettes/ocean.css`,
       },
       {
-        find: /^@prastavna\/anga\/themes\/funky\.css$/,
-        replacement: `${root}../../packages/anga/src/styles/funky.css`,
+        find: /^@prastavna\/anga\/palettes\/violet\.css$/,
+        replacement: `${root}../../packages/anga/src/styles/palettes/violet.css`,
+      },
+      {
+        find: /^@prastavna\/anga\/palettes\/funky\.css$/,
+        replacement: `${root}../../packages/anga/src/styles/palettes/funky.css`,
       },
     ],
   },
