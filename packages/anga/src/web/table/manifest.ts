@@ -89,7 +89,7 @@ export const tableManifest = defineManifest({
     {
       name: "sort",
       react: "onSort",
-      detail: '{ key: string, direction: "" | "asc" | "desc" }',
+      detail: '{ key: string; direction: "" | "asc" | "desc" }',
       description: "Fired when a sortable header is activated. The direction cycles.",
     },
     {
@@ -101,7 +101,7 @@ export const tableManifest = defineManifest({
     {
       name: "row-click",
       react: "onRowClick",
-      detail: "{ key: string, row: Record<string, unknown>, index: number }",
+      detail: "{ key: string; row: Record<string, unknown>; index: number }",
       description: "Fired when a body row is clicked outside its controls.",
     },
   ],

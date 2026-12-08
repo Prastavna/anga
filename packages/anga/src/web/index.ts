@@ -62,6 +62,7 @@ export { AngaPagination } from "./pagination/element.ts";
 export { AngaBreadcrumb } from "./breadcrumb/element.ts";
 export { AngaCalendar } from "./calendar/element.ts";
 export { AngaDatePicker } from "./date-picker/element.ts";
+export { AngaDateRangePicker } from "./date-range-picker/element.ts";
 export { AngaCommand } from "./command/element.ts";
 export { AngaProse } from "./prose/element.ts";
 export { AngaKbd } from "./kbd/element.ts";

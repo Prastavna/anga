@@ -258,6 +258,10 @@
       "types": "./dist/web-date-picker.d.mts",
       "default": "./dist/web-date-picker.mjs"
     },
+    "./web/date-range-picker": {
+      "types": "./dist/web-date-range-picker.d.mts",
+      "default": "./dist/web-date-range-picker.mjs"
+    },
     "./web/command": {
       "types": "./dist/web-command.d.mts",
       "default": "./dist/web-command.mjs"
@@ -574,6 +578,10 @@
       "types": "./dist/react-date-picker.d.mts",
       "default": "./dist/react-date-picker.mjs"
     },
+    "./react/date-range-picker": {
+      "types": "./dist/react-date-range-picker.d.mts",
+      "default": "./dist/react-date-range-picker.mjs"
+    },
     "./react/command": {
       "types": "./dist/react-command.d.mts",
       "default": "./dist/react-command.mjs"
@@ -889,6 +897,10 @@
     "./vue/date-picker": {
       "types": "./dist/vue-date-picker.d.mts",
       "default": "./dist/vue-date-picker.mjs"
+    },
+    "./vue/date-range-picker": {
+      "types": "./dist/vue-date-range-picker.d.mts",
+      "default": "./dist/vue-date-range-picker.mjs"
     },
     "./vue/command": {
       "types": "./dist/vue-command.d.mts",

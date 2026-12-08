@@ -53,6 +53,7 @@ import { paginationManifest } from "./web/pagination/manifest.ts";
 import { breadcrumbManifest } from "./web/breadcrumb/manifest.ts";
 import { calendarManifest } from "./web/calendar/manifest.ts";
 import { datePickerManifest } from "./web/date-picker/manifest.ts";
+import { dateRangePickerManifest } from "./web/date-range-picker/manifest.ts";
 import { commandManifest } from "./web/command/manifest.ts";
 import { proseManifest } from "./web/prose/manifest.ts";
 import { kbdManifest } from "./web/kbd/manifest.ts";
@@ -180,6 +181,11 @@ export const adapters: AdapterEntry[] = [
   { manifest: breadcrumbManifest, entry: "breadcrumb/element.ts", className: "AngaBreadcrumb" },
   { manifest: calendarManifest, entry: "calendar/element.ts", className: "AngaCalendar" },
   { manifest: datePickerManifest, entry: "date-picker/element.ts", className: "AngaDatePicker" },
+  {
+    manifest: dateRangePickerManifest,
+    entry: "date-range-picker/element.ts",
+    className: "AngaDateRangePicker",
+  },
   { manifest: commandManifest, entry: "command/element.ts", className: "AngaCommand" },
   { manifest: proseManifest, entry: "prose/element.ts", className: "AngaProse" },
   { manifest: kbdManifest, entry: "kbd/element.ts", className: "AngaKbd" },

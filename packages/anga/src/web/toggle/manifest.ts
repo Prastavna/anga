@@ -34,7 +34,7 @@ export const toggleManifest = defineManifest({
     {
       name: "change",
       react: "onChange",
-      detail: "{ pressed: boolean, value: string }",
+      detail: "{ pressed: boolean; value: string }",
       description: "Fired when the user flips the pressed state.",
     },
   ],

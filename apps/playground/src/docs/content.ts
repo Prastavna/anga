@@ -4247,6 +4247,138 @@ const date = ref("");
     ],
   },
   {
+    slug: "date-range-picker",
+    title: "DateRangePicker",
+    lede: "A form-associated range field with one or two month panels and day, month or year ranges.",
+    intro: [
+      "`anga-date-range-picker` shows a range as `start/end`. The first activation sets the start, hover or focus previews the end, and the second activation completes the range.",
+      "`months` shows one or two consecutive month panels. `precision` selects a day, month or year range. The element is form-associated and the panel is never clipped.",
+    ],
+    manifests: ["anga-date-range-picker"],
+    demo: `<div class="docs-demo__grid">
+  <anga-date-range-picker
+    id="demo-date-range-picker"
+    name="stay"
+    label="Stay dates"
+    hint="Check-in and check-out."
+    locale="en-GB"
+    today="2026-12-08"
+    months="2"
+    value="2026-12-10/2026-12-14"
+  ></anga-date-range-picker>
+  <anga-date-range-picker
+    label="Reporting period"
+    locale="en-GB"
+    precision="month"
+    today="2026-12-08"
+    value="2026-01/2026-06"
+  ></anga-date-range-picker>
+  <output id="demo-date-range-picker-status" class="docs-demo__status" aria-live="polite"></output>
+</div>`,
+    setup: (root) => {
+      const picker = root.querySelector<HTMLElement>("#demo-date-range-picker");
+      if (!picker) return;
+      const report = statusFor(root, "#demo-date-range-picker-status");
+      picker.addEventListener("change", (event) => {
+        const { start, end } = (event as CustomEvent<{ start: string; end: string }>).detail;
+        report(start && end ? `Selected ${start} to ${end}.` : "Range cleared.");
+      });
+    },
+    examples: [
+      {
+        framework: "Vanilla",
+        language: "html",
+        code: `<anga-date-range-picker
+  name="stay"
+  label="Stay dates"
+  hint="Check-in and check-out."
+  locale="en-GB"
+  today="2026-12-08"
+  months="2"
+></anga-date-range-picker>
+
+<script type="module">
+  const picker = document.querySelector("anga-date-range-picker");
+  picker.value = "2026-12-10/2026-12-14";
+  picker.addEventListener("change", (event) => {
+    console.log(event.detail.start, event.detail.end);
+  });
+</script>`,
+      },
+      {
+        framework: "React",
+        language: "tsx",
+        code: `import { useState } from "react";
+import { DateRangePicker } from "@prastavna/anga/react/date-range-picker";
+
+export function StayDates() {
+  const [range, setRange] = useState("");
+
+  return (
+    <DateRangePicker
+      name="stay"
+      label="Stay dates"
+      hint="Check-in and check-out."
+      locale="en-GB"
+      today="2026-12-08"
+      months={2}
+      value={range}
+      onChange={(event) => setRange(event.detail.value)}
+    />
+  );
+}`,
+      },
+      {
+        framework: "Vue",
+        language: "vue",
+        code: `<script setup lang="ts">
+import { ref } from "vue";
+import { DateRangePicker } from "@prastavna/anga/vue/date-range-picker";
+
+const range = ref("");
+</script>
+
+<template>
+  <DateRangePicker
+    v-model="range"
+    name="stay"
+    label="Stay dates"
+    hint="Check-in and check-out."
+    locale="en-GB"
+    today="2026-12-08"
+    :months="2"
+  />
+</template>`,
+      },
+    ],
+    notes: [
+      {
+        title: "One value, two bounds",
+        body: "`value` is `start/end` in the precision format: `YYYY-MM-DD/YYYY-MM-DD`, `YYYY-MM/YYYY-MM` or `YYYY/YYYY`. A reversed selection is sorted, so the earlier value is always the start. `change` reports `value`, `start` and `end`.",
+      },
+      {
+        title: "Single or dual panel",
+        body: "`months=1` shows one month; `months=2` shows two consecutive months with synchronised navigation. The second panel keeps the next month in view, and either panel can move the pair. Month and year precision use one panel.",
+      },
+      {
+        title: "Day, month and year ranges",
+        body: "`precision=day` selects dates, `precision=month` selects months and `precision=year` selects years. The calendar opens at the matching view. The title still drills up in the day and month views to change periods quickly.",
+      },
+      {
+        title: "Selection flow",
+        body: "The first activation sets the start and keeps the panel open. Hover or keyboard focus previews the end with a dashed outline. The second activation completes the range, closes the panel and returns focus to the trigger. Escape closes the panel and discards an incomplete range.",
+      },
+      {
+        title: "Form value",
+        body: "The element submits `value` through ElementInternals. `required` reports a missing complete range to the form. `min`, `max` and `disabled-dates` block cells in the calendars.",
+      },
+      {
+        title: "Locale and civil dates",
+        body: "The displayed range and the calendars follow `locale`. Dates are civil: the calendars build every date from UTC parts and format in UTC, so a timezone or a DST boundary never shifts a cell.",
+      },
+    ],
+  },
+  {
     slug: "command",
     title: "Command",
     lede: "A filterable command list with a combobox search input and grouped options.",

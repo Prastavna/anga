@@ -39,6 +39,10 @@ interface DayCell {
   disabled: boolean;
   selected: boolean;
   weekend: boolean;
+  /** Part of the range layer set by a range picker. */
+  inRange: boolean;
+  rangeStart: boolean;
+  rangeEnd: boolean;
 }
 
 interface TimeParts {
@@ -125,12 +129,16 @@ export class AngaCalendar extends AngaElement {
     showOutsideDays: { type: Boolean, attribute: "show-outside-days" },
     fixedWeeks: { type: Boolean, attribute: "fixed-weeks" },
     disabledDates: { type: Array, attribute: false },
+    rangeStart: { type: String, attribute: "range-start" },
+    rangeEnd: { type: String, attribute: "range-end" },
+    rangeHover: { type: String, attribute: "range-hover" },
     label: { type: String },
     previousLabel: { type: String, attribute: "previous-label" },
     nextLabel: { type: String, attribute: "next-label" },
     disabled: { type: Boolean, reflect: true },
     precision: { type: String, reflect: true },
     view: { type: String, reflect: true },
+    drill: { type: Boolean },
     withTime: { type: Boolean, attribute: "with-time" },
     time: { type: String },
     showSeconds: { type: Boolean, attribute: "show-seconds" },
@@ -155,12 +163,16 @@ export class AngaCalendar extends AngaElement {
   declare showOutsideDays: boolean;
   declare fixedWeeks: boolean;
   declare disabledDates: string[];
+  declare rangeStart: string;
+  declare rangeEnd: string;
+  declare rangeHover: string;
   declare label: string;
   declare previousLabel: string;
   declare nextLabel: string;
   declare disabled: boolean;
   declare precision: Precision;
   declare view: View;
+  declare drill: boolean;
   declare withTime: boolean;
   declare time: string;
   declare showSeconds: boolean;
@@ -201,12 +213,16 @@ export class AngaCalendar extends AngaElement {
     this.showOutsideDays = true;
     this.fixedWeeks = false;
     this.disabledDates = [];
+    this.rangeStart = "";
+    this.rangeEnd = "";
+    this.rangeHover = "";
     this.label = "Calendar";
     this.previousLabel = "Previous";
     this.nextLabel = "Next";
     this.disabled = false;
     this.precision = "day";
     this.view = "day";
+    this.drill = true;
     this.withTime = false;
     this.time = "00:00";
     this.showSeconds = false;
@@ -381,6 +397,30 @@ export class AngaCalendar extends AngaElement {
       .view-cell[aria-selected="true"] button {
         background: var(--anga-color-accent, oklch(0.289 0.062 263.9));
         color: var(--anga-color-accent-fg, #fff);
+      }
+
+      .day[data-in-range],
+      .view-cell[data-in-range] {
+        background: var(--anga-color-bg-subtle, oklch(0.927 0.012 264.5));
+      }
+
+      .day[data-in-range]:not([data-range-start]):not([data-range-end]) button,
+      .view-cell[data-in-range]:not([data-range-start]):not([data-range-end]) button {
+        background: transparent;
+        color: inherit;
+      }
+
+      .day[data-range-start],
+      .day[data-range-end],
+      .view-cell[data-range-start],
+      .view-cell[data-range-end] {
+        background: transparent;
+      }
+
+      .day[data-range-preview] button,
+      .view-cell[data-range-preview] button {
+        outline: 1px dashed var(--anga-color-fg-muted, oklch(0.475 0.048 265.2));
+        outline-offset: -1px;
       }
 
       .day button:focus-visible,
@@ -579,6 +619,47 @@ export class AngaCalendar extends AngaElement {
     if (max && iso > toISODate(max)) return true;
     const disabled = Array.isArray(this.disabledDates) ? this.disabledDates : [];
     return disabled.includes(iso);
+  }
+
+  /** Keep a range endpoint only when it has enough parts for the view. */
+  private rangeKey(value: string | undefined, view: View): string {
+    const text = (value ?? "").trim();
+    if (view === "day") return /^\d{4}-\d{2}-\d{2}$/.test(text) ? text : "";
+    if (view === "month") return /^\d{4}-\d{2}(-\d{2})?$/.test(text) ? text.slice(0, 7) : "";
+    return /^\d{4}(-\d{2}(-\d{2})?)?$/.test(text) ? text.slice(0, 4) : "";
+  }
+
+  /**
+   * Range endpoints for a view. A start without an end uses range-hover as a
+   * preview end. The result is sorted, so a reverse hover preview still paints.
+   */
+  private rangeKeys(view: View): {
+    start: string;
+    end: string;
+    previewStart: boolean;
+    previewEnd: boolean;
+  } | null {
+    let start = this.rangeKey(this.rangeStart, view);
+    let end = this.rangeKey(this.rangeEnd, view);
+    const hover = this.rangeKey(this.rangeHover, view);
+    if (!start && !end) return null;
+
+    let previewStart = false;
+    let previewEnd = false;
+    if (!end && start && hover) {
+      end = hover;
+      previewEnd = true;
+    } else if (!start && end && hover) {
+      start = hover;
+      previewStart = true;
+    }
+    if (!start) start = end;
+    if (!end) end = start;
+    if (start > end) {
+      [start, end] = [end, start];
+      [previewStart, previewEnd] = [previewEnd, previewStart];
+    }
+    return { start, end, previewStart, previewEnd };
   }
 
   private monthBlocked(year: number, month: number): boolean {
@@ -850,6 +931,7 @@ export class AngaCalendar extends AngaElement {
   }
 
   private onTitleClick = (): void => {
+    if (!this.drill) return;
     if (this.view === "day") this.setView("month");
     else if (this.view === "month") this.setView("year");
   };
@@ -1337,6 +1419,7 @@ export class AngaCalendar extends AngaElement {
     const start = this.gridStartMs;
     const count = this.cellCount;
     const today = this.todayValue;
+    const range = this.rangeKeys("day");
     const cells: DayCell[] = [];
 
     for (let index = 0; index < count; index += 1) {
@@ -1346,6 +1429,9 @@ export class AngaCalendar extends AngaElement {
       const outside = civil.year !== this.viewYear || civil.month !== this.viewMonth;
       const weekday = weekdayOf(ms);
       const disabled = this.isBlocked(civil) || (outside && !this.showOutsideDays);
+      const inRange = Boolean(range && iso >= range.start && iso <= range.end);
+      const isRangeStart = inRange && iso === range?.start;
+      const isRangeEnd = inRange && iso === range?.end;
       const number =
         intl.dayNumber.formatToParts(new Date(ms)).find((part) => part.type === "day")?.value ??
         String(civil.day);
@@ -1357,8 +1443,11 @@ export class AngaCalendar extends AngaElement {
         outside,
         today: iso === today,
         disabled,
-        selected: iso === this.value,
+        selected: iso === this.value || inRange,
         weekend: intl.weekend.has(weekday),
+        inRange,
+        rangeStart: isRangeStart,
+        rangeEnd: isRangeEnd,
       });
     }
 
@@ -1384,6 +1473,7 @@ export class AngaCalendar extends AngaElement {
 
     const hasToday = cells.some((cell) => cell.today);
     const hasOutside = cells.some((cell) => cell.outside);
+    const range = this.rangeKeys("day");
 
     return html`
       ${hasToday ? nothing : html`<span part="today" hidden></span>`}
@@ -1424,6 +1514,15 @@ export class AngaCalendar extends AngaElement {
                     class="day"
                     role="gridcell"
                     data-weekend=${cell.weekend ? "" : nothing}
+                    data-in-range=${cell.inRange ? "" : nothing}
+                    data-range-start=${cell.rangeStart ? "" : nothing}
+                    data-range-end=${cell.rangeEnd ? "" : nothing}
+                    data-range-preview=${
+                      (cell.rangeStart && range?.previewStart) ||
+                      (cell.rangeEnd && range?.previewEnd)
+                        ? ""
+                        : nothing
+                    }
                     aria-selected=${cell.selected ? "true" : "false"}
                     aria-current=${cell.today ? "date" : nothing}
                     aria-disabled=${cell.disabled ? "true" : nothing}
@@ -1453,6 +1552,7 @@ export class AngaCalendar extends AngaElement {
     const intl = this.intl!;
     const selected = this.selectedCivil();
     const today = this.todayCivil;
+    const range = this.rangeKeys("month");
     const months = Array.from({ length: 12 }, (_, index) => index + 1);
     const rows = [months.slice(0, 3), months.slice(3, 6), months.slice(6, 9), months.slice(9, 12)];
 
@@ -1470,18 +1570,31 @@ export class AngaCalendar extends AngaElement {
               html`<tr part="week" role="row">
                 ${row.map((month) => {
                   const date = { year: this.viewYear, month, day: 1 };
+                  const key = toISOMonth(this.viewYear, month);
                   const disabled = this.monthBlocked(this.viewYear, month);
                   const focused = this.monthFocus === month && !disabled;
+                  const inRange = Boolean(range && key >= range.start && key <= range.end);
+                  const isRangeStart = inRange && key === range?.start;
+                  const isRangeEnd = inRange && key === range?.end;
                   const isSelected =
-                    this.precision !== "year" &&
-                    selected?.year === this.viewYear &&
-                    selected.month === month;
+                    (this.precision !== "year" &&
+                      selected?.year === this.viewYear &&
+                      selected.month === month) ||
+                    inRange;
                   const isToday = today?.year === this.viewYear && today.month === month;
                   const dateValue = new Date(civilToUTC(date));
                   return html`<td
                     part="month"
                     class="view-cell"
                     role="gridcell"
+                    data-in-range=${inRange ? "" : nothing}
+                    data-range-start=${isRangeStart ? "" : nothing}
+                    data-range-end=${isRangeEnd ? "" : nothing}
+                    data-range-preview=${
+                      (isRangeStart && range?.previewStart) || (isRangeEnd && range?.previewEnd)
+                        ? ""
+                        : nothing
+                    }
                     aria-selected=${isSelected ? "true" : "false"}
                     aria-current=${isToday ? "date" : nothing}
                     aria-disabled=${disabled ? "true" : nothing}
@@ -1492,6 +1605,7 @@ export class AngaCalendar extends AngaElement {
                       tabindex=${focused ? 0 : -1}
                       data-focus=${focused ? "true" : "false"}
                       data-month=${month}
+                      data-month-value=${key}
                       ?disabled=${disabled}
                       aria-label=${intl.title.format(dateValue)}
                       @click=${() => this.activateMonth(month)}
@@ -1511,6 +1625,7 @@ export class AngaCalendar extends AngaElement {
     const intl = this.intl!;
     const selectedYear = this.selectedYear();
     const todayYear = this.todayCivil?.year ?? null;
+    const range = this.rangeKeys("year");
     const years = Array.from({ length: 10 }, (_, index) => this.decadeStart + index);
     const rows = [years.slice(0, 5), years.slice(5, 10)];
 
@@ -1529,12 +1644,24 @@ export class AngaCalendar extends AngaElement {
                 ${row.map((year) => {
                   const disabled = this.yearBlocked(year);
                   const focused = this.yearFocus === year && !disabled;
-                  const isSelected = selectedYear === year;
+                  const key = String(year).padStart(4, "0");
+                  const inRange = Boolean(range && key >= range.start && key <= range.end);
+                  const isRangeStart = inRange && key === range?.start;
+                  const isRangeEnd = inRange && key === range?.end;
+                  const isSelected = selectedYear === year || inRange;
                   const isToday = todayYear === year;
                   return html`<td
                     part="year"
                     class="view-cell"
                     role="gridcell"
+                    data-in-range=${inRange ? "" : nothing}
+                    data-range-start=${isRangeStart ? "" : nothing}
+                    data-range-end=${isRangeEnd ? "" : nothing}
+                    data-range-preview=${
+                      (isRangeStart && range?.previewStart) || (isRangeEnd && range?.previewEnd)
+                        ? ""
+                        : nothing
+                    }
                     aria-selected=${isSelected ? "true" : "false"}
                     aria-current=${isToday ? "date" : nothing}
                     aria-disabled=${disabled ? "true" : nothing}
@@ -1545,6 +1672,7 @@ export class AngaCalendar extends AngaElement {
                       tabindex=${focused ? 0 : -1}
                       data-focus=${focused ? "true" : "false"}
                       data-year=${year}
+                      data-year-value=${key}
                       ?disabled=${disabled}
                       aria-label=${intl.number.format(year)}
                       @click=${() => this.activateYear(year)}
@@ -1624,7 +1752,7 @@ export class AngaCalendar extends AngaElement {
     if (!intl) return nothing;
 
     const title =
-      this.view === "year"
+      this.view === "year" || !this.drill
         ? html`<span part="title" class="title" id=${this.titleId} aria-live="polite"
             >${this.viewTitle}</span
           >`

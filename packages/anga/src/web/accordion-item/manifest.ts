@@ -31,7 +31,7 @@ export const accordionItemManifest = defineManifest({
     {
       name: "change",
       react: "onChange",
-      detail: "{ open: boolean, value: string }",
+      detail: "{ open: boolean; value: string }",
       description: "Fired when the reader expands or collapses the section.",
     },
   ],

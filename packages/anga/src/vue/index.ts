@@ -54,6 +54,7 @@ export { Pagination } from "./pagination.ts";
 export { Breadcrumb } from "./breadcrumb.ts";
 export { Calendar } from "./calendar.ts";
 export { DatePicker } from "./date-picker.ts";
+export { DateRangePicker } from "./date-range-picker.ts";
 export { Command } from "./command.ts";
 export { Prose } from "./prose.ts";
 export { Kbd } from "./kbd.ts";

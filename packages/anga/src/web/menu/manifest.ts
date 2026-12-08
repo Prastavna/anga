@@ -33,7 +33,7 @@ export const menuManifest = defineManifest({
     {
       name: "select",
       react: "onSelect",
-      detail: "{ value: string, checked?: boolean }",
+      detail: "{ value: string; checked?: boolean }",
       description: "Fired when an enabled item is chosen.",
     },
   ],
@@ -118,7 +118,7 @@ export const menuItemManifest = defineManifest({
     {
       name: "change",
       react: "onChange",
-      detail: "{ value: string, checked: boolean }",
+      detail: "{ value: string; checked: boolean }",
       description: "Fired by a checkbox or radio item when its checked state changes.",
     },
   ],

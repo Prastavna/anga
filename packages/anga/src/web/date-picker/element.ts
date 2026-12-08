@@ -60,7 +60,13 @@ export class AngaDatePicker extends AngaElement {
   private openState = false;
   private openChanged = false;
   private listening = false;
-  private readonly ids: { label: string; button: string; hint: string; error: string };
+  private readonly ids: {
+    label: string;
+    button: string;
+    value: string;
+    hint: string;
+    error: string;
+  };
 
   constructor() {
     super();
@@ -68,6 +74,7 @@ export class AngaDatePicker extends AngaElement {
     this.ids = {
       label: `${id}-label`,
       button: `${id}-button`,
+      value: `${id}-value`,
       hint: `${id}-hint`,
       error: `${id}-error`,
     };
@@ -405,10 +412,14 @@ export class AngaDatePicker extends AngaElement {
             aria-expanded=${String(this.openState)}
             aria-invalid=${invalid ? "true" : nothing}
             aria-describedby=${describedBy}
-            aria-labelledby=${this.label ? this.ids.label : nothing}
+            aria-labelledby=${this.label ? `${this.ids.label} ${this.ids.value}` : nothing}
             @click=${this.onTriggerClick}
           >
-            <span class="value" part="value" data-placeholder=${this.value ? "false" : "true"}
+            <span
+              class="value"
+              part="value"
+              id=${this.ids.value}
+              data-placeholder=${this.value ? "false" : "true"}
               >${this.displayValue}</span
             >
             <span class="chevron" aria-hidden="true">

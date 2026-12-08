@@ -74,6 +74,29 @@ export const calendarManifest = defineManifest({
       description: "Dates that cannot be selected in the day view, as YYYY-MM-DD strings.",
     },
     {
+      name: "rangeStart",
+      type: "string",
+      attribute: "range-start",
+      default: "",
+      description:
+        "Range start for a parent range picker, in the value format of precision. Empty hides the range layer.",
+    },
+    {
+      name: "rangeEnd",
+      type: "string",
+      attribute: "range-end",
+      default: "",
+      description: "Range end for a parent range picker. Empty with range-start shows a preview.",
+    },
+    {
+      name: "rangeHover",
+      type: "string",
+      attribute: "range-hover",
+      default: "",
+      description:
+        "Preview end while the reader hovers or focuses a cell. Used only when only one endpoint is set.",
+    },
+    {
       name: "label",
       type: "string",
       default: "Calendar",
@@ -115,6 +138,13 @@ export const calendarManifest = defineManifest({
       default: "day",
       description:
         "day | month | year. The visible view. The title drills up, and a change emits view-change.",
+    },
+    {
+      name: "drill",
+      type: "boolean",
+      default: true,
+      description:
+        "Allows the title to drill from day to month, or from month to year. Set false when a parent controls the view.",
     },
     {
       name: "withTime",
@@ -323,6 +353,7 @@ export const calendarManifest = defineManifest({
       "Roving tabindex keeps one enabled cell in the tab order per view. The title is a polite live region, so a period change is announced.",
       "min, max and disabledDates disable a day. A month or year is disabled when min or max blocks the whole period. A blocked period disables its navigation button. disabled disables every control.",
       "The time row is a labelled group of selects. Time is a wall time and is not converted by time-zone. minute-step and second-step limit the options; the current value is always listed. time-change does not change the date value.",
+      "range-start, range-end and range-hover paint a range for a parent range picker. Every cell in the range reports aria-selected, the endpoints use the accent colour and the preview uses a dashed outline. The calendar still emits one value per activation, so the parent owns the range state.",
       "previous-label, next-label and the time labels are screen-reader or visible text. Set them when the UI is not in English; the target period in each navigation label is always localized.",
     ],
   },

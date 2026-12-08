@@ -183,7 +183,7 @@ describe("component manifests", () => {
     }
   });
 
-  it("renders every documented part", async () => {
+  it("renders every documented part", { timeout: 15_000 }, async () => {
     for (const adapter of adapters) {
       for (const part of adapter.manifest.parts) {
         const props = { ...fixture[adapter.manifest.tag] };

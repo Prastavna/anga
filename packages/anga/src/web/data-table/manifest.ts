@@ -93,7 +93,7 @@ export const dataTableManifest = defineManifest({
     {
       name: "sort",
       react: "onSort",
-      detail: '{ key: string, direction: "" | "asc" | "desc" }',
+      detail: '{ key: string; direction: "" | "asc" | "desc" }',
       description: "Fired when a sortable header is activated. The direction cycles.",
     },
     {
@@ -105,13 +105,13 @@ export const dataTableManifest = defineManifest({
     {
       name: "page",
       react: "onPage",
-      detail: "{ page: number, pageCount: number }",
+      detail: "{ page: number; pageCount: number }",
       description: "Fired when Previous or Next changes the page.",
     },
     {
       name: "row-click",
       react: "onRowClick",
-      detail: "{ key: string, row: Record<string, unknown>, index: number }",
+      detail: "{ key: string; row: Record<string, unknown>; index: number }",
       description: "Fired when a body row is clicked outside its controls.",
     },
   ],

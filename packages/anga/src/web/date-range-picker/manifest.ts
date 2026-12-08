@@ -1,0 +1,216 @@
+import { defineManifest } from "../../core/manifest.ts";
+
+export const dateRangePickerManifest = defineManifest({
+  tag: "anga-date-range-picker",
+  name: "DateRangePicker",
+  summary:
+    "A form-associated range field with one or two month panels, day, month and year ranges, and Intl locale data.",
+  status: "stable",
+  formAssociated: true,
+  props: [
+    {
+      name: "value",
+      type: "string",
+      model: true,
+      modelEvent: "change",
+      description:
+        "Selected range as start/end, in the precision format: YYYY-MM-DD/YYYY-MM-DD, YYYY-MM/YYYY-MM or YYYY/YYYY. Two-way in Vue via v-model.",
+    },
+    { name: "label", type: "string", description: "Visible label and accessible name." },
+    { name: "hint", type: "string", description: "Helper text, wired through aria-describedby." },
+    { name: "error", type: "string", description: "Error text. Also marks the field invalid." },
+    {
+      name: "placeholder",
+      type: "string",
+      default: "Pick a date range",
+      description: "Text shown while no complete range is selected.",
+    },
+    {
+      name: "min",
+      type: "string",
+      description: "Earliest selectable value. Accepts YYYY-MM-DD, YYYY-MM or YYYY.",
+    },
+    {
+      name: "max",
+      type: "string",
+      description: "Latest selectable value. Accepts YYYY-MM-DD, YYYY-MM or YYYY.",
+    },
+    {
+      name: "disabled",
+      type: "boolean",
+      reflect: true,
+      default: false,
+      description: "Disables the field and the calendars.",
+    },
+    {
+      name: "required",
+      type: "boolean",
+      reflect: true,
+      default: false,
+      description: "Requires a complete range before the form can submit.",
+    },
+    {
+      name: "locale",
+      type: "string",
+      default: "",
+      description:
+        "BCP 47 locale for the displayed range and the calendars. Empty uses the document language, then the runtime language.",
+    },
+    {
+      name: "firstDayOfWeek",
+      type: "number",
+      attribute: "first-day-of-week",
+      default: -1,
+      description: "First calendar column: 0 = Sunday, 6 = Saturday. -1 follows the locale.",
+    },
+    {
+      name: "timeZone",
+      type: "string",
+      attribute: "time-zone",
+      default: "",
+      description: "IANA zone used by the calendars to decide today. Empty uses the runtime zone.",
+    },
+    {
+      name: "today",
+      type: "string",
+      default: "",
+      description:
+        "Pins the current date as YYYY-MM-DD. Use it for tests, stories and deterministic server rendering.",
+    },
+    {
+      name: "months",
+      type: "number",
+      default: 1,
+      description:
+        "Number of side-by-side month panels: 1 or 2. Only the day precision uses two panels.",
+    },
+    {
+      name: "precision",
+      type: "string",
+      reflect: true,
+      default: "day",
+      description:
+        "day | month | year. Sets the value format and the calendar view: day range, month range or year range.",
+    },
+    {
+      name: "showOutsideDays",
+      type: "boolean",
+      attribute: "show-outside-days",
+      default: true,
+      description: "Show the days of the neighbouring months in the day view.",
+    },
+    {
+      name: "fixedWeeks",
+      type: "boolean",
+      attribute: "fixed-weeks",
+      default: true,
+      description:
+        "Always render six week rows in the day view, so the panel height does not change.",
+    },
+    {
+      name: "disabledDates",
+      type: "array",
+      attribute: false,
+      description: "Dates that cannot be selected, as YYYY-MM-DD strings.",
+    },
+    {
+      name: "clearable",
+      type: "boolean",
+      default: true,
+      description: "Shows a button that clears the range.",
+    },
+    {
+      name: "previousLabel",
+      type: "string",
+      attribute: "previous-label",
+      default: "Previous",
+      description: "Prefix for the previous-period button. The target period is appended.",
+    },
+    {
+      name: "nextLabel",
+      type: "string",
+      attribute: "next-label",
+      default: "Next",
+      description: "Prefix for the next-period button. The target period is appended.",
+    },
+  ],
+  events: [
+    {
+      name: "change",
+      react: "onChange",
+      detail: "{ value: string; start: string; end: string }",
+      description: "Fired when a complete range is selected or the range is cleared.",
+    },
+  ],
+  slots: [],
+  parts: [
+    { name: "root", description: "Field wrapper." },
+    { name: "label", description: "The visible label." },
+    { name: "control", description: "The bordered control surface." },
+    { name: "button", description: "The native button that opens the panel." },
+    { name: "value", description: "The formatted range or the placeholder." },
+    { name: "clear", description: "The clear button." },
+    { name: "panel", description: "The top-layer panel." },
+    { name: "pair", description: "The row that holds one or two calendars." },
+    { name: "calendar", description: "One calendar inside the panel. Present once or twice." },
+    { name: "hint", description: "Helper text." },
+    { name: "error", description: "Error text." },
+  ],
+  tokens: [
+    { name: "--anga-control-height", description: "Control height." },
+    { name: "--anga-control-padding", description: "Horizontal control padding." },
+    { name: "--anga-color-bg", description: "Control surface." },
+    { name: "--anga-color-fg", description: "Control text." },
+    { name: "--anga-color-fg-muted", description: "Placeholder and chevron text." },
+    { name: "--anga-color-border-strong", description: "Control border." },
+    { name: "--anga-color-ring", description: "Focus border." },
+    { name: "--anga-border-width", description: "Control border weight." },
+    { name: "--anga-radius-md", description: "Control and clear-button corner radius." },
+    { name: "--anga-shadow-popover", description: "Panel shadow." },
+    { name: "--anga-font-size-sm", description: "Control text size." },
+    { name: "--anga-focus-ring-width", description: "Keyboard focus ring width." },
+    { name: "--anga-focus-ring-color", description: "Keyboard focus ring colour." },
+    {
+      name: "--anga-space-2",
+      description: "Gap between the value, the chevron and the calendars.",
+    },
+    { name: "--anga-color-bg-subtle", description: "Disabled control surface." },
+  ],
+  a11y: {
+    role: "button / dialog",
+    aria: [
+      "aria-expanded",
+      "aria-haspopup",
+      "aria-label",
+      "aria-labelledby",
+      "aria-describedby",
+      "aria-invalid",
+    ],
+    keyboard: [
+      { keys: "Enter / Space", action: "Open the range panel from the button." },
+      { keys: "Arrow keys", action: "Move the focused day, month or year inside the calendar." },
+      { keys: "Home / End", action: "Move to the first or last enabled cell of the view." },
+      { keys: "PageUp / PageDown", action: "Move to the previous or next month, year or decade." },
+      {
+        keys: "Enter / Space",
+        action:
+          "Select the range start. The next activation completes the range, closes the panel and returns focus to the button.",
+      },
+      { keys: "Escape", action: "Close the panel, discard an incomplete range and return focus." },
+      {
+        keys: "Tab / Shift+Tab",
+        action: "Move between the label, trigger, clear button and controls.",
+      },
+    ],
+    notes: [
+      "The panel is a manual top-layer popover, so a dialog or scroll container cannot clip it.",
+      "The first activation sets the range start and keeps the panel open. Hover or keyboard focus previews the end. The second activation completes the range.",
+      "A reversed selection is sorted: the earlier value is the start. Selecting the same value twice creates a one-value range.",
+      "Every cell in the range reports aria-selected. The range endpoints use the accent colour and a preview uses a dashed outline.",
+      "months=2 shows two consecutive month panels with synchronised navigation. Month and year precision always use one panel.",
+      "The calendars keep their own roving tabindex and keyboard model while the panel is open.",
+      "The displayed range and the calendars follow the locale. The grid is always Gregorian, and the numbering system and direction follow the locale.",
+      "Required and empty is reported through ElementInternals.",
+    ],
+  },
+});
