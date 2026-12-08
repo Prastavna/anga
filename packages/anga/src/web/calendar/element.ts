@@ -1607,7 +1607,7 @@ export class AngaCalendar extends AngaElement {
                       data-month=${month}
                       data-month-value=${key}
                       ?disabled=${disabled}
-                      aria-label=${intl.title.format(dateValue)}
+                      aria-label=${`${intl.monthShort.format(dateValue)} ${intl.number.format(this.viewYear)}`}
                       @click=${() => this.activateMonth(month)}
                     >
                       ${intl.monthShort.format(dateValue)}

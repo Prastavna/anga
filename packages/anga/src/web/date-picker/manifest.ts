@@ -4,7 +4,7 @@ export const datePickerManifest = defineManifest({
   tag: "anga-date-picker",
   name: "DatePicker",
   summary:
-    "A form-associated date field that opens a calendar in a top-layer panel and keeps native button semantics.",
+    "A form-associated field that picks a day, month or year in a top-layer calendar and keeps native button semantics.",
   status: "stable",
   formAssociated: true,
   props: [
@@ -13,7 +13,8 @@ export const datePickerManifest = defineManifest({
       type: "string",
       model: true,
       modelEvent: "change",
-      description: "Selected date as YYYY-MM-DD. Two-way in Vue via v-model.",
+      description:
+        "Selected value at the current precision: YYYY-MM-DD, YYYY-MM or YYYY. Two-way in Vue via v-model.",
     },
     { name: "label", type: "string", description: "Visible label and accessible name." },
     { name: "hint", type: "string", description: "Helper text, wired through aria-describedby." },
@@ -21,11 +22,20 @@ export const datePickerManifest = defineManifest({
     {
       name: "placeholder",
       type: "string",
-      default: "Pick a date",
-      description: "Text shown while no date is selected.",
+      default: "",
+      description:
+        "Text shown while no value is selected. Empty uses Pick a date, Pick a month or Pick a year for the precision.",
     },
-    { name: "min", type: "string", description: "Earliest selectable date (YYYY-MM-DD)." },
-    { name: "max", type: "string", description: "Latest selectable date (YYYY-MM-DD)." },
+    {
+      name: "min",
+      type: "string",
+      description: "Earliest selectable value. Accepts YYYY-MM-DD, YYYY-MM or YYYY.",
+    },
+    {
+      name: "max",
+      type: "string",
+      description: "Latest selectable value. Accepts YYYY-MM-DD, YYYY-MM or YYYY.",
+    },
     {
       name: "disabled",
       type: "boolean",
@@ -62,6 +72,14 @@ export const datePickerManifest = defineManifest({
       description: "IANA zone used by the calendar to decide today. Empty uses the runtime zone.",
     },
     {
+      name: "precision",
+      type: "string",
+      reflect: true,
+      default: "day",
+      description:
+        "day | month | year. Sets the value format and the calendar view: date, month or year.",
+    },
+    {
       name: "clearable",
       type: "boolean",
       default: true,
@@ -73,7 +91,7 @@ export const datePickerManifest = defineManifest({
       name: "change",
       react: "onChange",
       detail: "{ value: string }",
-      description: "Fired when the selected date changes or is cleared.",
+      description: "Fired when the selected day, month or year changes or is cleared.",
     },
   ],
   slots: [],
@@ -82,7 +100,7 @@ export const datePickerManifest = defineManifest({
     { name: "label", description: "The visible label." },
     { name: "control", description: "The bordered control surface." },
     { name: "button", description: "The native button that opens the panel." },
-    { name: "value", description: "The formatted date or the placeholder." },
+    { name: "value", description: "The formatted value or the placeholder." },
     { name: "clear", description: "The clear button." },
     { name: "panel", description: "The top-layer panel." },
     { name: "calendar", description: "The calendar inside the panel." },
@@ -110,15 +128,19 @@ export const datePickerManifest = defineManifest({
     aria: ["aria-expanded", "aria-haspopup", "aria-label", "aria-describedby", "aria-invalid"],
     keyboard: [
       { keys: "Enter / Space", action: "Open the calendar from the button." },
-      { keys: "Arrow keys", action: "Move the focused day inside the calendar." },
-      { keys: "PageUp / PageDown", action: "Move to the previous/next month." },
-      { keys: "Enter / Space", action: "Select the focused day and close the panel." },
+      { keys: "Arrow keys", action: "Move the focused day, month or year inside the calendar." },
+      { keys: "PageUp / PageDown", action: "Move to the previous/next month, year or decade." },
+      {
+        keys: "Enter / Space",
+        action: "Select the focused day, month or year and close the panel.",
+      },
       { keys: "Escape", action: "Close the panel and return focus to the button." },
     ],
     notes: [
       "The panel is a manual top-layer popover, so a dialog or scroll container cannot clip it.",
       "The calendar keeps its own roving tabindex and keyboard model while open.",
-      "The displayed date and the calendar follow the locale. The grid is always Gregorian, and the numbering system and direction follow the locale.",
+      "precision sets the value format and the calendar view. day selects a date, month selects a month and year selects a year. The day and month views still drill up with the title.",
+      "The displayed value and the calendar follow the locale. The grid is always Gregorian, and the numbering system and direction follow the locale.",
       "Required and empty is reported through ElementInternals.",
     ],
   },

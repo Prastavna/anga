@@ -20,6 +20,7 @@ export const DatePicker = defineVueElement({
     locale: String,
     firstDayOfWeek: Number,
     timeZone: String,
+    precision: String,
     clearable: Boolean,
   },
   events: ["change"],

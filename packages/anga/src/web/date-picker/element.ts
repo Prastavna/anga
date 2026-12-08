@@ -11,8 +11,49 @@ import type { AngaCalendar } from "../calendar/element.ts";
 import { formatCivilDate } from "../calendar/intl.ts";
 import { datePickerManifest } from "./manifest.ts";
 
-function formatDate(value: string, locale: string): string {
-  return formatCivilDate(value, locale, { dateStyle: "medium" });
+type Precision = "day" | "month" | "year";
+
+const PATTERNS: Record<Precision, RegExp> = {
+  day: /^\d{4}-\d{2}-\d{2}$/,
+  month: /^\d{4}-\d{2}$/,
+  year: /^\d{4}$/,
+};
+
+function normalizePrecision(value: string): Precision {
+  return value === "month" || value === "year" ? value : "day";
+}
+
+/** Trim a longer value to the precision, so a day value still shows a month or year. */
+function normalizeValue(value: string, precision: Precision): string {
+  if (!value) return "";
+  if (precision === "year") {
+    const match = /^(\d{4})/.exec(value);
+    return match ? match[1] : value;
+  }
+  if (precision === "month") {
+    const match = /^(\d{4}-\d{2})/.exec(value);
+    return match ? match[1] : value;
+  }
+  const match = /^(\d{4}-\d{2}-\d{2})/.exec(value);
+  return match ? match[1] : value;
+}
+
+function formatValue(value: string, locale: string, precision: Precision): string {
+  const canonical = normalizeValue(value, precision);
+  if (!PATTERNS[precision].test(canonical)) return value;
+  if (precision === "year") {
+    return formatCivilDate(`${canonical}-01-01`, locale, { year: "numeric" });
+  }
+  if (precision === "month") {
+    return formatCivilDate(`${canonical}-01`, locale, { year: "numeric", month: "short" });
+  }
+  return formatCivilDate(canonical, locale, { dateStyle: "medium" });
+}
+
+function defaultPlaceholder(precision: Precision): string {
+  if (precision === "year") return "Pick a year";
+  if (precision === "month") return "Pick a month";
+  return "Pick a date";
 }
 
 /**
@@ -40,6 +81,7 @@ export class AngaDatePicker extends AngaElement {
     locale: { type: String },
     firstDayOfWeek: { type: Number, attribute: "first-day-of-week" },
     timeZone: { type: String, attribute: "time-zone" },
+    precision: { type: String, reflect: true },
     clearable: { type: Boolean },
   };
 
@@ -55,6 +97,7 @@ export class AngaDatePicker extends AngaElement {
   declare locale: string;
   declare firstDayOfWeek: number;
   declare timeZone: string;
+  declare precision: Precision;
   declare clearable: boolean;
 
   private openState = false;
@@ -82,7 +125,7 @@ export class AngaDatePicker extends AngaElement {
     this.label = "";
     this.hint = "";
     this.error = "";
-    this.placeholder = "Pick a date";
+    this.placeholder = "";
     this.min = "";
     this.max = "";
     this.disabled = false;
@@ -90,6 +133,7 @@ export class AngaDatePicker extends AngaElement {
     this.locale = "";
     this.firstDayOfWeek = -1;
     this.timeZone = "";
+    this.precision = "day";
     this.clearable = true;
   }
 
@@ -240,9 +284,32 @@ export class AngaDatePicker extends AngaElement {
     return this.renderRoot.querySelector<AngaCalendar>("anga-calendar");
   }
 
+  private get precisionValue(): Precision {
+    return normalizePrecision(this.precision);
+  }
+
   private get displayValue(): string {
-    if (!this.value) return this.placeholder || "Pick a date";
-    return formatDate(this.value, this.locale);
+    if (!this.value) return this.placeholder || defaultPlaceholder(this.precisionValue);
+    return formatValue(this.value, this.locale, this.precisionValue);
+  }
+
+  private get panelLabel(): string {
+    if (this.label) return this.label;
+    const precision = this.precisionValue;
+    return precision === "year"
+      ? "Choose a year"
+      : precision === "month"
+        ? "Choose a month"
+        : "Choose a date";
+  }
+
+  private get clearLabel(): string {
+    const precision = this.precisionValue;
+    return precision === "year"
+      ? "Clear year"
+      : precision === "month"
+        ? "Clear month"
+        : "Clear date";
   }
 
   private setOpen(open: boolean, restoreFocus = false): void {
@@ -356,6 +423,13 @@ export class AngaDatePicker extends AngaElement {
     this.setValidity(flags, message, this.buttonEl ?? undefined);
   }
 
+  protected override willUpdate(changed: Map<PropertyKey, unknown>): void {
+    if (changed.has("precision")) {
+      const precision = normalizePrecision(this.precision);
+      if (precision !== this.precision) this.precision = precision;
+    }
+  }
+
   protected override updated(): void {
     this.sync();
     if (!this.openChanged) return;
@@ -438,7 +512,7 @@ export class AngaDatePicker extends AngaElement {
             class="clear"
             part="clear"
             type="button"
-            aria-label="Clear date"
+            aria-label=${this.clearLabel}
             ?hidden=${!this.clearable || !this.value || this.isDisabled}
             @click=${this.onClear}
           >
@@ -457,7 +531,7 @@ export class AngaDatePicker extends AngaElement {
           part="panel"
           popover="manual"
           role="dialog"
-          aria-label=${this.label || "Choose a date"}
+          aria-label=${this.panelLabel}
           ?hidden=${!this.openState}
         >
           <anga-calendar
@@ -468,6 +542,7 @@ export class AngaDatePicker extends AngaElement {
             .locale=${this.locale}
             .firstDayOfWeek=${this.firstDayOfWeek}
             .timeZone=${this.timeZone}
+            .precision=${this.precisionValue}
             .label=${this.label || "Calendar"}
             @change=${this.onCalendarChange}
           ></anga-calendar>

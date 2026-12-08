@@ -709,6 +709,25 @@ const cases: Case[] = [
     ],
   },
   {
+    tag: "anga-date-picker",
+    template: html`<anga-date-picker
+      label="Billing month"
+      precision="month"
+      value="2024-03"
+      locale="en-US"
+    ></anga-date-picker>`,
+    contains: [
+      'part="root"',
+      'part="value"',
+      'part="panel"',
+      'part="calendar"',
+      'view="month"',
+      "Mar",
+      "2024",
+      "Billing month",
+    ],
+  },
+  {
     tag: "anga-date-range-picker",
     template: html`<anga-date-range-picker
       label="Stay"

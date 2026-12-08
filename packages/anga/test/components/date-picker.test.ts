@@ -70,6 +70,94 @@ describe("anga-date-picker", () => {
     expect(shadow.querySelector('[part="panel"]')?.hasAttribute("hidden")).toBe(true);
   });
 
+  it("selects a month with month precision", async () => {
+    const host = await mount(
+      `<anga-date-picker
+        label="Billing month"
+        precision="month"
+        value="2026-12-15"
+        locale="en-US"
+      ></anga-date-picker>`,
+    );
+    const el = host.querySelector("anga-date-picker") as AngaDatePicker;
+    const shadow = shadowOf(el);
+    const changes: Array<{ value: string }> = [];
+    el.addEventListener("change", (event) => {
+      changes.push((event as CustomEvent<{ value: string }>).detail);
+    });
+
+    expect(shadow.querySelector('[part="value"]')?.textContent).toContain("Dec");
+    const calendar = shadow.querySelector("anga-calendar") as HTMLElement & {
+      view: string;
+      precision: string;
+    };
+    expect(calendar.precision).toBe("month");
+    expect(calendar.view).toBe("month");
+
+    shadow.querySelector<HTMLButtonElement>('[part="button"]')!.click();
+    await settle(host);
+
+    shadowOf(calendar)
+      .querySelector<HTMLButtonElement>('button[data-month-value="2026-03"]')!
+      .click();
+    await settle(host);
+
+    expect(el.value).toBe("2026-03");
+    expect(changes.at(-1)).toEqual({ value: "2026-03" });
+    expect(shadow.querySelector('[part="panel"]')?.hasAttribute("hidden")).toBe(true);
+  });
+
+  it("selects a year with year precision", async () => {
+    const host = await mount(
+      `<anga-date-picker
+        label="Fiscal year"
+        precision="year"
+        value="2026-12-15"
+        locale="en-US"
+      ></anga-date-picker>`,
+    );
+    const el = host.querySelector("anga-date-picker") as AngaDatePicker;
+    const shadow = shadowOf(el);
+    const changes: Array<{ value: string }> = [];
+    el.addEventListener("change", (event) => {
+      changes.push((event as CustomEvent<{ value: string }>).detail);
+    });
+
+    expect(shadow.querySelector('[part="value"]')?.textContent).toContain("2026");
+    const calendar = shadow.querySelector("anga-calendar") as HTMLElement & {
+      view: string;
+      precision: string;
+    };
+    expect(calendar.precision).toBe("year");
+    expect(calendar.view).toBe("year");
+
+    shadow.querySelector<HTMLButtonElement>('[part="button"]')!.click();
+    await settle(host);
+
+    shadowOf(calendar).querySelector<HTMLButtonElement>('button[data-year-value="2021"]')!.click();
+    await settle(host);
+
+    expect(el.value).toBe("2021");
+    expect(changes.at(-1)).toEqual({ value: "2021" });
+    expect(shadow.querySelector('[part="panel"]')?.hasAttribute("hidden")).toBe(true);
+  });
+
+  it("uses a placeholder that matches the precision", async () => {
+    const monthHost = await mount(
+      `<anga-date-picker label="Month" precision="month"></anga-date-picker>`,
+    );
+    const monthEl = monthHost.querySelector("anga-date-picker") as AngaDatePicker;
+    expect(shadowOf(monthEl).querySelector('[part="value"]')?.textContent).toContain(
+      "Pick a month",
+    );
+
+    const yearHost = await mount(
+      `<anga-date-picker label="Year" precision="year"></anga-date-picker>`,
+    );
+    const yearEl = yearHost.querySelector("anga-date-picker") as AngaDatePicker;
+    expect(shadowOf(yearEl).querySelector('[part="value"]')?.textContent).toContain("Pick a year");
+  });
+
   it("clears the value and emits change", async () => {
     const host = await mount(
       `<anga-date-picker label="Start date" value="2026-12-15"></anga-date-picker>`,

@@ -4148,10 +4148,10 @@ const date = ref("2026-12-08");
   {
     slug: "date-picker",
     title: "DatePicker",
-    lede: "A form-associated date field that opens a calendar in a top-layer panel.",
+    lede: "A form-associated field for a day, month or year, with a top-layer calendar.",
     intro: [
-      "`anga-date-picker` is a button that shows the selected date and opens an `anga-calendar` panel.",
-      "The element is form-associated. `value` is a `YYYY-MM-DD` string and the panel is never clipped.",
+      "`anga-date-picker` is a button that shows the selected value and opens an `anga-calendar` panel.",
+      "`precision` sets the value format and the calendar view: `YYYY-MM-DD` for a date, `YYYY-MM` for a month and `YYYY` for a year. The element is form-associated and the panel is never clipped.",
     ],
     manifests: ["anga-date-picker"],
     demo: `<div class="docs-demo__grid">
@@ -4163,6 +4163,18 @@ const date = ref("2026-12-08");
     value="2026-12-08"
     min="2026-12-01"
     max="2026-12-31"
+  ></anga-date-picker>
+  <anga-date-picker
+    label="Billing month"
+    precision="month"
+    value="2026-12"
+    locale="en-GB"
+  ></anga-date-picker>
+  <anga-date-picker
+    label="Fiscal year"
+    precision="year"
+    value="2026"
+    locale="en-GB"
   ></anga-date-picker>
   <output id="demo-date-picker-status" class="docs-demo__status" aria-live="polite"></output>
 </div>`,
@@ -4237,12 +4249,16 @@ const date = ref("");
         body: "The calendar opens in a manual top-layer popover, so a dialog or scroll container cannot clip it.",
       },
       {
+        title: "Precision",
+        body: "`precision=day` picks a date, `precision=month` picks a month and `precision=year` picks a year. The value format follows the precision, and the calendar opens at the matching view. The day and month views still drill up with the title.",
+      },
+      {
         title: "Form value",
-        body: "The element submits `value` through ElementInternals. Required and empty is reported to the form.",
+        body: "The element submits `value` through ElementInternals. Required and empty is reported to the form. `min` and `max` accept `YYYY-MM-DD`, `YYYY-MM` or `YYYY`.",
       },
       {
         title: "Focus",
-        body: "Escape closes the panel and returns focus to the button. The calendar keeps its roving keyboard model while open.",
+        body: "Escape closes the panel and returns focus to the button. The calendar keeps its roving keyboard model while open, and Enter or Space selects the focused day, month or year.",
       },
     ],
   },
