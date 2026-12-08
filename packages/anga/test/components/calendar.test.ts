@@ -400,4 +400,390 @@ describe("anga-calendar", () => {
     expect(monthTitle(shadow)).toContain("November");
     expect(months.at(-1)).toEqual({ month: "2026-11" });
   });
+
+  it("drills from day to month to year and back", async () => {
+    const host = await mount(`<anga-calendar value="2026-12-15" locale="en-US"></anga-calendar>`);
+    const el = host.querySelector("anga-calendar") as AngaCalendar;
+    const shadow = shadowOf(el);
+    const views: string[] = [];
+    el.addEventListener("view-change", (event) => {
+      views.push((event as CustomEvent<{ view: string }>).detail.view);
+    });
+
+    expect(el.view).toBe("day");
+    let title = shadow.querySelector<HTMLButtonElement>('button[part="title"]')!;
+    title.click();
+    await settle(host);
+
+    expect(el.view).toBe("month");
+    expect(el.getAttribute("view")).toBe("month");
+    expect(shadow.querySelectorAll('td[part="month"]')).toHaveLength(12);
+    expect(monthTitle(shadow)).toBe("2026");
+
+    title = shadow.querySelector<HTMLButtonElement>('button[part="title"]')!;
+    title.click();
+    await settle(host);
+
+    expect(el.view).toBe("year");
+    expect(shadow.querySelectorAll('td[part="year"]')).toHaveLength(10);
+    expect(monthTitle(shadow)).toContain("2020");
+    expect(monthTitle(shadow)).toContain("2029");
+    expect(shadow.querySelector('button[part="title"]')).toBeNull();
+
+    shadow.querySelector<HTMLButtonElement>('button[data-year="2024"]')!.click();
+    await settle(host);
+    expect(el.view).toBe("month");
+    expect(monthTitle(shadow)).toBe("2024");
+
+    shadow.querySelector<HTMLButtonElement>('button[data-month="3"]')!.click();
+    await settle(host);
+    expect(el.view).toBe("day");
+    expect(monthTitle(shadow)).toContain("March");
+    expect(monthTitle(shadow)).toContain("2024");
+    expect(views).toEqual(["month", "year", "month", "day"]);
+  });
+
+  it("selects a month with month precision", async () => {
+    const host = await mount(
+      `<anga-calendar precision="month" value="2026-03" locale="en-US"></anga-calendar>`,
+    );
+    const el = host.querySelector("anga-calendar") as AngaCalendar;
+    const shadow = shadowOf(el);
+    const changes: Array<{ value: string; date: Date }> = [];
+    el.addEventListener("change", (event) => {
+      changes.push((event as CustomEvent<{ value: string; date: Date }>).detail);
+    });
+
+    expect(el.view).toBe("month");
+    expect(el.value).toBe("2026-03");
+    expect(monthTitle(shadow)).toBe("2026");
+
+    shadow.querySelector<HTMLButtonElement>('button[data-month="8"]')!.click();
+    await settle(host);
+
+    expect(el.value).toBe("2026-08");
+    expect(changes.at(-1)?.value).toBe("2026-08");
+    expect(changes.at(-1)?.date.toISOString()).toBe("2026-08-01T00:00:00.000Z");
+    expect(el.view).toBe("month");
+    expect(
+      shadow.querySelector('button[data-month="8"]')?.closest("td")?.getAttribute("aria-selected"),
+    ).toBe("true");
+  });
+
+  it("selects a year with year precision", async () => {
+    const host = await mount(
+      `<anga-calendar precision="year" value="2024" locale="en-US"></anga-calendar>`,
+    );
+    const el = host.querySelector("anga-calendar") as AngaCalendar;
+    const shadow = shadowOf(el);
+    const changes: Array<{ value: string; date: Date }> = [];
+    el.addEventListener("change", (event) => {
+      changes.push((event as CustomEvent<{ value: string; date: Date }>).detail);
+    });
+
+    expect(el.view).toBe("year");
+    expect(monthTitle(shadow)).toContain("2020");
+    expect(shadow.querySelectorAll('td[part="year"]')).toHaveLength(10);
+
+    shadow.querySelector<HTMLButtonElement>('button[data-year="2027"]')!.click();
+    await settle(host);
+
+    expect(el.value).toBe("2027");
+    expect(changes.at(-1)?.value).toBe("2027");
+    expect(changes.at(-1)?.date.toISOString()).toBe("2027-01-01T00:00:00.000Z");
+  });
+
+  it("moves and selects in the month view with the keyboard", async () => {
+    const host = await mount(
+      `<anga-calendar precision="month" value="2026-03" locale="en-US"></anga-calendar>`,
+    );
+    const el = host.querySelector("anga-calendar") as AngaCalendar;
+    const shadow = shadowOf(el);
+    const grid = shadow.querySelector('[part="grid"]')!;
+    const monthTab = (month: number): number | undefined =>
+      shadow.querySelector<HTMLButtonElement>(`button[data-month="${month}"]`)?.tabIndex;
+
+    expect(monthTab(3)).toBe(0);
+    keydown(grid, "ArrowRight");
+    await settle(host);
+    expect(monthTab(4)).toBe(0);
+
+    keydown(grid, "ArrowDown");
+    await settle(host);
+    expect(monthTab(7)).toBe(0);
+
+    keydown(grid, "Home");
+    await settle(host);
+    expect(monthTab(1)).toBe(0);
+
+    keydown(grid, "End");
+    await settle(host);
+    expect(monthTab(12)).toBe(0);
+
+    keydown(grid, "PageDown");
+    await settle(host);
+    expect(monthTitle(shadow)).toBe("2027");
+    expect(monthTab(12)).toBe(0);
+
+    keydown(grid, "Enter");
+    await settle(host);
+    expect(el.value).toBe("2027-12");
+  });
+
+  it("moves and selects in the year view with the keyboard", async () => {
+    const host = await mount(
+      `<anga-calendar precision="year" value="2024" locale="en-US"></anga-calendar>`,
+    );
+    const el = host.querySelector("anga-calendar") as AngaCalendar;
+    const shadow = shadowOf(el);
+    const grid = shadow.querySelector('[part="grid"]')!;
+    const yearTab = (year: number): number | undefined =>
+      shadow.querySelector<HTMLButtonElement>(`button[data-year="${year}"]`)?.tabIndex;
+
+    expect(yearTab(2024)).toBe(0);
+    keydown(grid, "ArrowRight");
+    await settle(host);
+    expect(yearTab(2025)).toBe(0);
+
+    keydown(grid, "ArrowDown");
+    await settle(host);
+    expect(yearTab(2029)).toBe(0);
+
+    keydown(grid, "Home");
+    await settle(host);
+    expect(yearTab(2020)).toBe(0);
+
+    keydown(grid, "End");
+    await settle(host);
+    expect(yearTab(2029)).toBe(0);
+
+    keydown(grid, "PageDown");
+    await settle(host);
+    expect(monthTitle(shadow)).toContain("2030");
+    expect(monthTitle(shadow)).toContain("2039");
+    expect(yearTab(2039)).toBe(0);
+
+    keydown(grid, "Enter");
+    await settle(host);
+    expect(el.value).toBe("2039");
+  });
+
+  it("changes the year or decade with the navigation buttons", async () => {
+    const monthHost = await mount(
+      `<anga-calendar precision="month" value="2026-03" locale="en-US"></anga-calendar>`,
+    );
+    const monthEl = monthHost.querySelector("anga-calendar") as AngaCalendar;
+    const monthShadow = shadowOf(monthEl);
+
+    monthShadow.querySelector<HTMLButtonElement>('[part="next"]')!.click();
+    await settle(monthHost);
+    expect(monthTitle(monthShadow)).toBe("2027");
+
+    monthShadow.querySelector<HTMLButtonElement>('[part="prev"]')!.click();
+    await settle(monthHost);
+    expect(monthTitle(monthShadow)).toBe("2026");
+
+    const yearHost = await mount(
+      `<anga-calendar precision="year" value="2024" locale="en-US"></anga-calendar>`,
+    );
+    const yearEl = yearHost.querySelector("anga-calendar") as AngaCalendar;
+    const yearShadow = shadowOf(yearEl);
+
+    yearShadow.querySelector<HTMLButtonElement>('[part="next"]')!.click();
+    await settle(yearHost);
+    expect(monthTitle(yearShadow)).toContain("2030");
+    expect(monthTitle(yearShadow)).toContain("2039");
+  });
+
+  it("toggles a 24-hour time row and reports time changes", async () => {
+    const host = await mount(
+      `<anga-calendar
+        locale="en-GB"
+        with-time
+        time="09:05"
+        value="2026-12-15"
+      ></anga-calendar>`,
+    );
+    const el = host.querySelector("anga-calendar") as AngaCalendar;
+    const shadow = shadowOf(el);
+    const changes: Array<{ value: string; date: Date; time?: string }> = [];
+    const times: Array<{ time: string }> = [];
+    el.addEventListener("change", (event) =>
+      changes.push((event as CustomEvent<{ value: string; date: Date; time?: string }>).detail),
+    );
+    el.addEventListener("time-change", (event) =>
+      times.push((event as CustomEvent<{ time: string }>).detail),
+    );
+
+    expect(shadow.querySelector('[part="time"]')?.hasAttribute("hidden")).toBe(false);
+    const hour = shadow.querySelector<HTMLSelectElement>('[part="hour"]')!;
+    const minute = shadow.querySelector<HTMLSelectElement>('[part="minute"]')!;
+    const period = shadow.querySelector<HTMLSelectElement>('[part="period"]')!;
+    expect(hour.value).toBe("9");
+    expect(minute.value).toBe("5");
+    expect(period.closest("label")?.hasAttribute("hidden")).toBe(true);
+
+    hour.value = "14";
+    hour.dispatchEvent(new Event("change"));
+    await settle(host);
+    expect(el.time).toBe("14:05");
+    expect(times.at(-1)).toEqual({ time: "14:05" });
+
+    minute.value = "30";
+    minute.dispatchEvent(new Event("change"));
+    await settle(host);
+    expect(el.time).toBe("14:30");
+    expect(times.at(-1)).toEqual({ time: "14:30" });
+
+    dayFor(shadow, "2026-12-20").click();
+    await settle(host);
+    expect(changes.at(-1)?.value).toBe("2026-12-20");
+    expect(changes.at(-1)?.time).toBe("14:30");
+  });
+
+  it("uses a 12-hour clock with a localized day period", async () => {
+    const host = await mount(
+      `<anga-calendar locale="en-US" with-time time="13:05" view="day"></anga-calendar>`,
+    );
+    const el = host.querySelector("anga-calendar") as AngaCalendar;
+    const shadow = shadowOf(el);
+    const hour = shadow.querySelector<HTMLSelectElement>('[part="hour"]')!;
+    const period = shadow.querySelector<HTMLSelectElement>('[part="period"]')!;
+
+    expect(period.closest("label")?.hasAttribute("hidden")).toBe(false);
+    expect(hour.value).toBe("1");
+    expect(period.value).toBe("pm");
+
+    period.value = "am";
+    period.dispatchEvent(new Event("change"));
+    await settle(host);
+    expect(el.time).toBe("01:05");
+
+    hour.value = "12";
+    hour.dispatchEvent(new Event("change"));
+    await settle(host);
+    expect(el.time).toBe("00:05");
+    expect(period.options[0]?.textContent).toBe("AM");
+    expect(period.options[1]?.textContent).toBe("PM");
+  });
+
+  it("supports seconds and stepped options", async () => {
+    const host = await mount(
+      `<anga-calendar
+        locale="en-GB"
+        with-time
+        show-seconds
+        minute-step="15"
+        second-step="10"
+        time="10:07:30"
+      ></anga-calendar>`,
+    );
+    const el = host.querySelector("anga-calendar") as AngaCalendar;
+    const shadow = shadowOf(el);
+    const minute = shadow.querySelector<HTMLSelectElement>('[part="minute"]')!;
+    const second = shadow.querySelector<HTMLSelectElement>('[part="second"]')!;
+    const minutes = Array.from(minute.options).map((option) => Number(option.value));
+    const seconds = Array.from(second.options).map((option) => Number(option.value));
+
+    expect(minutes).toEqual([0, 7, 15, 30, 45]);
+    expect(seconds).toEqual([0, 10, 20, 30, 40, 50]);
+    expect(second.closest("label")?.hasAttribute("hidden")).toBe(false);
+
+    second.value = "40";
+    second.dispatchEvent(new Event("change"));
+    await settle(host);
+    expect(el.time).toBe("10:07:40");
+  });
+
+  it("disables the time controls with the calendar", async () => {
+    const host = await mount(`<anga-calendar with-time time="09:05" disabled></anga-calendar>`);
+    const el = host.querySelector("anga-calendar") as AngaCalendar;
+    const shadow = shadowOf(el);
+
+    expect(shadow.querySelector<HTMLSelectElement>('[part="hour"]')?.disabled).toBe(true);
+    expect(shadow.querySelector<HTMLSelectElement>('[part="minute"]')?.disabled).toBe(true);
+    expect(shadow.querySelector<HTMLSelectElement>('[part="second"]')?.disabled).toBe(true);
+    expect(shadow.querySelector<HTMLSelectElement>('[part="period"]')?.disabled).toBe(true);
+  });
+
+  it("disables whole months and years outside min and max", async () => {
+    const host = await mount(
+      `<anga-calendar
+        precision="month"
+        value="2026-06"
+        min="2026-05-01"
+        max="2026-08-31"
+        locale="en-US"
+      ></anga-calendar>`,
+    );
+    const el = host.querySelector("anga-calendar") as AngaCalendar;
+    const shadow = shadowOf(el);
+    const monthDisabled = (month: number): boolean =>
+      shadow.querySelector<HTMLButtonElement>(`button[data-month="${month}"]`)!.disabled;
+
+    expect(monthDisabled(4)).toBe(true);
+    expect(monthDisabled(5)).toBe(false);
+    expect(monthDisabled(8)).toBe(false);
+    expect(monthDisabled(9)).toBe(true);
+    expect(shadow.querySelector<HTMLButtonElement>('[part="prev"]')?.disabled).toBe(true);
+    expect(shadow.querySelector<HTMLButtonElement>('[part="next"]')?.disabled).toBe(true);
+  });
+
+  it("clamps the view to the precision", async () => {
+    const host = await mount(
+      `<anga-calendar precision="year" view="day" value="2024" locale="en-US"></anga-calendar>`,
+    );
+    const el = host.querySelector("anga-calendar") as AngaCalendar;
+    expect(el.view).toBe("year");
+    expect(el.getAttribute("view")).toBe("year");
+    expect(shadowOf(el).querySelectorAll('td[part="year"]')).toHaveLength(10);
+  });
+
+  it("follows an external view change", async () => {
+    const host = await mount(`<anga-calendar value="2026-12-15" locale="en-US"></anga-calendar>`);
+    const el = host.querySelector("anga-calendar") as AngaCalendar;
+
+    el.view = "year";
+    await settle(host);
+    expect(shadowOf(el).querySelectorAll('td[part="year"]')).toHaveLength(10);
+    expect(monthTitle(shadowOf(el))).toContain("2020");
+
+    el.view = "day";
+    await settle(host);
+    expect(monthTitle(shadowOf(el))).toContain("December");
+  });
+
+  it("accepts month and year bounds and a longer value", async () => {
+    const host = await mount(
+      `<anga-calendar
+        precision="month"
+        value="2026-08-20"
+        min="2026-05"
+        max="2026-08"
+        locale="en-US"
+      ></anga-calendar>`,
+    );
+    const el = host.querySelector("anga-calendar") as AngaCalendar;
+    const shadow = shadowOf(el);
+    const monthDisabled = (month: number): boolean =>
+      shadow.querySelector<HTMLButtonElement>(`button[data-month="${month}"]`)!.disabled;
+
+    expect(el.view).toBe("month");
+    expect(
+      shadow.querySelector('button[data-month="8"]')?.closest("td")?.getAttribute("aria-selected"),
+    ).toBe("true");
+    expect(monthDisabled(4)).toBe(true);
+    expect(monthDisabled(5)).toBe(false);
+    expect(monthDisabled(8)).toBe(false);
+    expect(monthDisabled(9)).toBe(true);
+  });
+
+  it("keeps the time row hidden by default", async () => {
+    const host = await mount(`<anga-calendar value="2026-12-15"></anga-calendar>`);
+    const el = host.querySelector("anga-calendar") as AngaCalendar;
+    const shadow = shadowOf(el);
+
+    expect(shadow.querySelector('[part="time"]')?.hasAttribute("hidden")).toBe(true);
+    expect(shadow.querySelector('[part="hour"]')).toBeTruthy();
+  });
 });

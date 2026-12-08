@@ -666,7 +666,12 @@ const cases: Case[] = [
   },
   {
     tag: "anga-calendar",
-    template: html`<anga-calendar value="2024-03-15" locale="en-US"></anga-calendar>`,
+    template: html`<anga-calendar
+      value="2024-03-15"
+      locale="en-US"
+      with-time
+      time="09:30"
+    ></anga-calendar>`,
     contains: [
       'part="root"',
       'part="header"',
@@ -677,6 +682,12 @@ const cases: Case[] = [
       'part="week"',
       'part="day"',
       'part="button"',
+      'part="time"',
+      'part="hour"',
+      'part="minute"',
+      'part="second"',
+      'part="period"',
+      "selected",
       "March",
       "2024",
     ],

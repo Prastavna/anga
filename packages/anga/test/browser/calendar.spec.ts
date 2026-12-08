@@ -127,3 +127,73 @@ test("the calendar has no serious axe violations", async ({ page }) => {
   );
   expect(serious).toEqual([]);
 });
+
+test("drills through day, month and year in a real browser", async ({ page }) => {
+  await mountCalendar(page, {
+    locale: "en-US",
+    value: "2026-12-15",
+    today: "2026-12-08",
+  });
+
+  const host = page.locator("anga-calendar[data-test]");
+  await host.locator('[part="title"]').click();
+  await expect(host).toHaveAttribute("view", "month");
+  await expect(host.locator('[part="title"]')).toHaveText("2026");
+  await expect(host.locator('td[part="month"]')).toHaveCount(12);
+
+  await host.locator('[part="title"]').click();
+  await expect(host).toHaveAttribute("view", "year");
+  await expect(host.locator('td[part="year"]')).toHaveCount(10);
+
+  await host.locator('button[data-year="2021"]').click();
+  await expect(host).toHaveAttribute("view", "month");
+  await expect(host.locator('[part="title"]')).toHaveText("2021");
+
+  await host.locator('button[data-month="4"]').click();
+  await expect(host).toHaveAttribute("view", "day");
+  await expect(host.locator('[part="title"]')).toContainText("April");
+  await expect(host.locator('[part="title"]')).toContainText("2021");
+});
+
+test("selects a time and reports it with the change", async ({ page }) => {
+  await mountCalendar(page, {
+    locale: "en-GB",
+    value: "2026-12-15",
+    today: "2026-12-08",
+    "with-time": "",
+    time: "09:05",
+  });
+
+  await page.evaluate(() => {
+    const el = document.querySelector("anga-calendar[data-test]") as HTMLElement;
+    (window as unknown as { calendarChanges: unknown[] }).calendarChanges = [];
+    el.addEventListener("change", (event) => {
+      (window as unknown as { calendarChanges: unknown[] }).calendarChanges.push(
+        (event as CustomEvent).detail,
+      );
+    });
+  });
+
+  const host = page.locator("anga-calendar[data-test]");
+  await host.locator('[part="hour"]').selectOption("14");
+  await host.locator('[part="minute"]').selectOption("30");
+
+  const state = await page.evaluate(() => {
+    const el = document.querySelector("anga-calendar[data-test]") as HTMLElement & {
+      time: string;
+    };
+    const shadow = el.shadowRoot!;
+    return {
+      time: el.time,
+      hour: (shadow.querySelector('[part="hour"]') as HTMLSelectElement).value,
+      minute: (shadow.querySelector('[part="minute"]') as HTMLSelectElement).value,
+    };
+  });
+  expect(state).toEqual({ time: "14:30", hour: "14", minute: "30" });
+
+  await host.locator('button[data-date="2026-12-20"]').click();
+  const changes = await page.evaluate(
+    () => (window as unknown as { calendarChanges: Array<{ time?: string }> }).calendarChanges,
+  );
+  expect(changes.at(-1)?.time).toBe("14:30");
+});

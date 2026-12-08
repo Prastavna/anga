@@ -41,6 +41,11 @@ export interface CalendarIntl {
   dayNumber: Intl.DateTimeFormat;
   dayLabel: Intl.DateTimeFormat;
   monthName: Intl.DateTimeFormat;
+  monthShort: Intl.DateTimeFormat;
+  number: Intl.NumberFormat;
+  paddedNumber: Intl.NumberFormat;
+  hourCycle: "h12" | "h23";
+  periodNames: { am: string; pm: string };
 }
 
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -150,6 +155,29 @@ export function textDirection(locale: string): "ltr" | "rtl" {
   return RTL_LANGUAGES.has(language) ? "rtl" : "ltr";
 }
 
+/** Hour cycle for a locale: 12-hour with a day period, or 24-hour. */
+function hourCycleFor(locale: string): "h12" | "h23" {
+  try {
+    const cycle = new Intl.DateTimeFormat(locale, { hour: "numeric" }).resolvedOptions().hourCycle;
+    return cycle === "h11" || cycle === "h12" ? "h12" : "h23";
+  } catch {
+    return "h23";
+  }
+}
+
+function periodName(locale: string, hour: number, fallback: string): string {
+  try {
+    const parts = new Intl.DateTimeFormat(locale, {
+      hour: "numeric",
+      hour12: true,
+      timeZone: "UTC",
+    }).formatToParts(new Date(Date.UTC(2024, 0, 1, hour)));
+    return parts.find((part) => part.type === "dayPeriod")?.value ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 /** All formatters a calendar needs, built once per locale. */
 export function createCalendarIntl(locale?: string): CalendarIntl {
   const resolved = gregorianLocale(locale);
@@ -163,6 +191,28 @@ export function createCalendarIntl(locale?: string): CalendarIntl {
     }
   };
 
+  const number = (() => {
+    try {
+      return new Intl.NumberFormat(resolved, { useGrouping: false });
+    } catch {
+      return new Intl.NumberFormat("en-US", { useGrouping: false });
+    }
+  })();
+
+  const paddedNumber = (() => {
+    try {
+      return new Intl.NumberFormat(resolved, {
+        minimumIntegerDigits: 2,
+        useGrouping: false,
+      });
+    } catch {
+      return new Intl.NumberFormat("en-US", {
+        minimumIntegerDigits: 2,
+        useGrouping: false,
+      });
+    }
+  })();
+
   return {
     locale: resolved,
     direction: textDirection(resolved),
@@ -174,6 +224,14 @@ export function createCalendarIntl(locale?: string): CalendarIntl {
     dayNumber: build({ day: "numeric" }),
     dayLabel: build({ dateStyle: "full" }),
     monthName: build({ month: "long" }),
+    monthShort: build({ month: "short" }),
+    number,
+    paddedNumber,
+    hourCycle: hourCycleFor(resolved),
+    periodNames: {
+      am: periodName(resolved, 9, "AM"),
+      pm: periodName(resolved, 21, "PM"),
+    },
   };
 }
 

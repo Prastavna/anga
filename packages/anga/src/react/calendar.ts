@@ -11,7 +11,9 @@ export const Calendar = createComponent({
   react: React,
   displayName: "Calendar",
   events: {
-    onChange: "change" as EventName<CustomEvent<{ value: string; date: Date }>>,
+    onChange: "change" as EventName<CustomEvent<{ value: string; date: Date; time?: string }>>,
     onMonthChange: "month-change" as EventName<CustomEvent<{ month: string }>>,
+    onViewChange: "view-change" as EventName<CustomEvent<{ view: string }>>,
+    onTimeChange: "time-change" as EventName<CustomEvent<{ time: string }>>,
   },
 });

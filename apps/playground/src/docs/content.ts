@@ -3998,10 +3998,10 @@ const items = [
   {
     slug: "calendar",
     title: "Calendar",
-    lede: "A single-month Gregorian date grid with Intl locale data and a roving keyboard model.",
+    lede: "A Gregorian calendar with day, month and year views, optional time selection and Intl locale data.",
     intro: [
-      "`anga-calendar` shows one month and selects one date. `value` is a `YYYY-MM-DD` string.",
-      "`Intl` supplies the week start, the weekend, the text direction, the month and weekday names and the digits. The grid is always Gregorian, so `fa-IR` and `ar-SA` stay aligned with the civil dates in `value`.",
+      "`anga-calendar` selects a day, a month or a year. `precision` sets the value format and the lowest view: `YYYY-MM-DD`, `YYYY-MM` or `YYYY`.",
+      "The title drills up: day to month, month to year. `view` sets the visible view, and a change emits `view-change`. `Intl` supplies the week start, weekend, direction, names, digits and hour cycle; the grid stays Gregorian.",
     ],
     manifests: ["anga-calendar"],
     demo: `<div class="docs-demo__grid">
@@ -4011,12 +4011,15 @@ const items = [
     locale="en-GB"
     today="2026-12-08"
     fixed-weeks
+    with-time
+    time="09:30"
   ></anga-calendar>
   <anga-calendar
     label="تاريخ التقرير"
     locale="ar-EG"
+    precision="month"
     today="2026-12-08"
-    value="2026-12-08"
+    value="2026-12"
   ></anga-calendar>
   <output id="demo-calendar-status" class="docs-demo__status" aria-live="polite"></output>
 </div>`,
@@ -4043,13 +4046,20 @@ const items = [
   locale="en-GB"
   today="2026-12-08"
   fixed-weeks
+  with-time
+  time="09:30"
 ></anga-calendar>
 
 <script type="module">
   const calendar = document.querySelector("#date");
   calendar.month = "2026-12";
   calendar.value = "2026-12-08";
-  calendar.addEventListener("change", (event) => console.log(event.detail.value));
+  calendar.addEventListener("change", (event) => {
+    console.log(event.detail.value, event.detail.time);
+  });
+  calendar.addEventListener("time-change", (event) => {
+    console.log(event.detail.time);
+  });
 </script>`,
       },
       {
@@ -4068,6 +4078,8 @@ export function ReportDate() {
       today="2026-12-08"
       month="2026-12"
       fixedWeeks
+      withTime
+      time="09:30"
       value={date}
       onChange={(event) => setDate(event.detail.value)}
     />
@@ -4092,14 +4104,24 @@ const date = ref("2026-12-08");
     today="2026-12-08"
     month="2026-12"
     fixed-weeks
+    with-time
+    time="09:30"
   />
 </template>`,
       },
     ],
     notes: [
       {
+        title: "Three views, three precisions",
+        body: "Click the title to drill from day to month, or from month to year. `view` sets the visible view. `precision` sets the value format and the lowest view: `day` keeps all three, `month` keeps month and year with a `YYYY-MM` value, `year` keeps the year view with a `YYYY` value.",
+      },
+      {
         title: "Locale, not a language switch",
-        body: "`locale` is a BCP 47 tag. Empty uses the document language, then the runtime language. The week start, the weekend, the direction and the digits follow the locale; `first-day-of-week` overrides the week start.",
+        body: "`locale` is a BCP 47 tag. Empty uses the document language, then the runtime language. The week start, the weekend, the direction, the digits and the hour cycle follow the locale; `first-day-of-week` and `hour-cycle` override them.",
+      },
+      {
+        title: "Optional time",
+        body: "`with-time` adds a labelled time row with hour, minute and day-period selects. `show-seconds` adds seconds, `minute-step` and `second-step` limit the options, and `hour-cycle` switches between 12 and 24 hours. Time is a wall time: `time-zone` does not convert it. A time change emits `time-change` and leaves the date value alone; the next date `change` includes the current `time`.",
       },
       {
         title: "Civil dates",
@@ -4111,15 +4133,15 @@ const date = ref("2026-12-08");
       },
       {
         title: "Fixed weeks and outside days",
-        body: "`fixed-weeks` keeps six rows so the panel height does not jump. With `show-outside-days` off, leading and trailing cells are empty and not focusable.",
+        body: "`fixed-weeks` keeps six day-view rows so the panel height does not jump. With `show-outside-days` off, leading and trailing cells are empty and not focusable.",
       },
       {
         title: "Roving focus",
-        body: "One enabled day button stays in the tab order. Arrow keys follow the text direction, Home and End move within the locale week, PageUp and PageDown change the month, and Shift with PageUp or PageDown changes the year.",
+        body: "One enabled cell stays in the tab order per view. Arrow keys follow the text direction. In the day view, Home and End move within the locale week and PageUp and PageDown change the month. In the month view, PageUp and PageDown change the year. In the year view, they change the decade. Enter selects the focused cell, and the title in the day and month views is the drill-up control.",
       },
       {
-        title: "Disabled days",
-        body: "`min`, `max` and `disabled-dates` disable days. A fully blocked neighbouring month disables its month button. `disabled` disables the whole calendar.",
+        title: "Blocked periods",
+        body: "`min`, `max` and `disabled-dates` disable days. A month or year is disabled when the whole period is out of range. A fully blocked neighbouring period disables its navigation button. `disabled` disables every control, including the time row.",
       },
     ],
   },
