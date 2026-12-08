@@ -14,10 +14,19 @@ import { dialogManifest } from "./web/dialog/manifest.ts";
 import { disclosureManifest } from "./web/disclosure/manifest.ts";
 import { emptyManifest } from "./web/empty/manifest.ts";
 import { errorSummaryManifest } from "./web/error-summary/manifest.ts";
+import { fieldManifest } from "./web/field/manifest.ts";
 import { inputManifest } from "./web/input/manifest.ts";
+import { inputGroupManifest } from "./web/input-group/manifest.ts";
+import { inputOtpManifest } from "./web/input-otp/manifest.ts";
 import { labelManifest } from "./web/label/manifest.ts";
 import { markerManifest } from "./web/marker/manifest.ts";
-import { menuItemManifest, menuManifest, menuSeparatorManifest } from "./web/menu/manifest.ts";
+import {
+  menuGroupManifest,
+  menuItemManifest,
+  menuLabelManifest,
+  menuManifest,
+  menuSeparatorManifest,
+} from "./web/menu/manifest.ts";
 import { messageManifest } from "./web/message/manifest.ts";
 import { messageItemManifest, messageScrollerManifest } from "./web/message-scroller/manifest.ts";
 import { popoverManifest } from "./web/popover/manifest.ts";
@@ -27,13 +36,38 @@ import { radioGroupManifest } from "./web/radio-group/manifest.ts";
 import { selectManifest } from "./web/select/manifest.ts";
 import { separatorManifest } from "./web/separator/manifest.ts";
 import { skeletonManifest } from "./web/skeleton/manifest.ts";
+import { sliderManifest } from "./web/slider/manifest.ts";
 import { spinnerManifest } from "./web/spinner/manifest.ts";
 import { switchManifest } from "./web/switch/manifest.ts";
 import { tabManifest, tabPanelManifest, tabsManifest } from "./web/tabs/manifest.ts";
 import { textareaManifest } from "./web/textarea/manifest.ts";
+import { toggleManifest } from "./web/toggle/manifest.ts";
+import { toggleGroupManifest } from "./web/toggle-group/manifest.ts";
 import { tooltipManifest } from "./web/tooltip/manifest.ts";
 import { traceManifest } from "./web/trace/manifest.ts";
 import { traceItemManifest } from "./web/trace-item/manifest.ts";
+
+import { tableManifest } from "./web/table/manifest.ts";
+import { dataTableManifest } from "./web/data-table/manifest.ts";
+import { paginationManifest } from "./web/pagination/manifest.ts";
+import { breadcrumbManifest } from "./web/breadcrumb/manifest.ts";
+import { calendarManifest } from "./web/calendar/manifest.ts";
+import { datePickerManifest } from "./web/date-picker/manifest.ts";
+import { commandManifest } from "./web/command/manifest.ts";
+import { proseManifest } from "./web/prose/manifest.ts";
+import { kbdManifest } from "./web/kbd/manifest.ts";
+import { itemManifest } from "./web/item/manifest.ts";
+import { aspectRatioManifest } from "./web/aspect-ratio/manifest.ts";
+import { directionManifest } from "./web/direction/manifest.ts";
+import { chartManifest } from "./web/chart/manifest.ts";
+import { toastManifest } from "./web/toast/manifest.ts";
+import { toasterManifest } from "./web/toaster/manifest.ts";
+import { sheetManifest } from "./web/sheet/manifest.ts";
+import { alertDialogManifest } from "./web/alert-dialog/manifest.ts";
+import { drawerManifest } from "./web/drawer/manifest.ts";
+import { hoverCardManifest } from "./web/hover-card/manifest.ts";
+import { contextMenuManifest } from "./web/context-menu/manifest.ts";
+import { menubarManifest } from "./web/menubar/manifest.ts";
 
 export interface AdapterEntry {
   manifest: ComponentManifest;
@@ -72,6 +106,8 @@ export const adapters: AdapterEntry[] = [
     entry: "menu/separator-element.ts",
     className: "AngaMenuSeparator",
   },
+  { manifest: menuLabelManifest, entry: "menu/label-element.ts", className: "AngaMenuLabel" },
+  { manifest: menuGroupManifest, entry: "menu/group-element.ts", className: "AngaMenuGroup" },
   { manifest: tooltipManifest, entry: "tooltip/element.ts", className: "AngaTooltip" },
   {
     manifest: errorSummaryManifest,
@@ -112,4 +148,39 @@ export const adapters: AdapterEntry[] = [
   { manifest: labelManifest, entry: "label/element.ts", className: "AngaLabel" },
   { manifest: separatorManifest, entry: "separator/element.ts", className: "AngaSeparator" },
   { manifest: skeletonManifest, entry: "skeleton/element.ts", className: "AngaSkeleton" },
+  { manifest: fieldManifest, entry: "field/element.ts", className: "AngaField" },
+  { manifest: sliderManifest, entry: "slider/element.ts", className: "AngaSlider" },
+  { manifest: toggleManifest, entry: "toggle/element.ts", className: "AngaToggle" },
+  {
+    manifest: toggleGroupManifest,
+    entry: "toggle-group/element.ts",
+    className: "AngaToggleGroup",
+  },
+  { manifest: inputOtpManifest, entry: "input-otp/element.ts", className: "AngaInputOtp" },
+  {
+    manifest: inputGroupManifest,
+    entry: "input-group/element.ts",
+    className: "AngaInputGroup",
+  },
+  { manifest: tableManifest, entry: "table/element.ts", className: "AngaTable" },
+  { manifest: dataTableManifest, entry: "data-table/element.ts", className: "AngaDataTable" },
+  { manifest: paginationManifest, entry: "pagination/element.ts", className: "AngaPagination" },
+  { manifest: breadcrumbManifest, entry: "breadcrumb/element.ts", className: "AngaBreadcrumb" },
+  { manifest: calendarManifest, entry: "calendar/element.ts", className: "AngaCalendar" },
+  { manifest: datePickerManifest, entry: "date-picker/element.ts", className: "AngaDatePicker" },
+  { manifest: commandManifest, entry: "command/element.ts", className: "AngaCommand" },
+  { manifest: proseManifest, entry: "prose/element.ts", className: "AngaProse" },
+  { manifest: kbdManifest, entry: "kbd/element.ts", className: "AngaKbd" },
+  { manifest: itemManifest, entry: "item/element.ts", className: "AngaItem" },
+  { manifest: aspectRatioManifest, entry: "aspect-ratio/element.ts", className: "AngaAspectRatio" },
+  { manifest: directionManifest, entry: "direction/element.ts", className: "AngaDirection" },
+  { manifest: chartManifest, entry: "chart/element.ts", className: "AngaChart" },
+  { manifest: toastManifest, entry: "toast/element.ts", className: "AngaToast" },
+  { manifest: toasterManifest, entry: "toaster/element.ts", className: "AngaToaster" },
+  { manifest: sheetManifest, entry: "sheet/element.ts", className: "AngaSheet" },
+  { manifest: alertDialogManifest, entry: "alert-dialog/element.ts", className: "AngaAlertDialog" },
+  { manifest: drawerManifest, entry: "drawer/element.ts", className: "AngaDrawer" },
+  { manifest: hoverCardManifest, entry: "hover-card/element.ts", className: "AngaHoverCard" },
+  { manifest: contextMenuManifest, entry: "context-menu/element.ts", className: "AngaContextMenu" },
+  { manifest: menubarManifest, entry: "menubar/element.ts", className: "AngaMenubar" },
 ];

@@ -3022,6 +3022,504 @@ export function Composer() {
       note: "`--anga-chat-bubble-radius` inherits into the shadow root; `::part(bubble)` reaches the surface for structural styling.",
     },
   },
+  {
+    slug: "card",
+    title: "Card",
+    lede: "A surface that groups a title, description, content and actions.",
+    intro: [
+      "`anga-card` is a presentation surface, not a layout engine. It provides the frame, the header rhythm and named regions for media, title, description, actions, body and footer.",
+      "Empty regions collapse. Put a real heading in the title slot so readers can navigate to the card.",
+    ],
+    manifests: ["anga-card"],
+    demo: `<div class="docs-demo__grid">
+  <anga-card>
+    <h3 slot="title">Quarterly report</h3>
+    <p slot="description">Revenue and churn for the last quarter.</p>
+    <p>Revenue grew 12%. Churn stayed flat at 2.1%.</p>
+    <anga-button slot="footer" size="sm">Open report</anga-button>
+  </anga-card>
+  <anga-card variant="elevated">
+    <h3 slot="title">Elevated</h3>
+    <p>Use for a card that floats above the page.</p>
+  </anga-card>
+  <anga-card variant="accent" interactive>
+    <h3 slot="title">Interactive</h3>
+    <p>Hover and focus feedback for a card that leads somewhere.</p>
+  </anga-card>
+</div>`,
+    examples: [
+      {
+        framework: "Vanilla",
+        language: "html",
+        code: `<anga-card>
+  <h3 slot="title">Quarterly report</h3>
+  <p slot="description">Revenue and churn</p>
+  <p>Body copy</p>
+  <anga-button slot="footer" size="sm">Open report</anga-button>
+</anga-card>`,
+      },
+      {
+        framework: "React",
+        language: "tsx",
+        code: `import { Card } from "@prastavna/anga/react/card";
+import { Button } from "@prastavna/anga/react/button";
+
+export function Report() {
+  return (
+    <Card>
+      <h3 slot="title">Quarterly report</h3>
+      <p slot="description">Revenue and churn</p>
+      <p>Body copy</p>
+      <Button slot="footer" size="sm">Open report</Button>
+    </Card>
+  );
+}`,
+      },
+      {
+        framework: "Vue",
+        language: "vue",
+        code: `<script setup lang="ts">
+import { Card } from "@prastavna/anga/vue/card";
+import { Button } from "@prastavna/anga/vue/button";
+</script>
+
+<template>
+  <Card>
+    <h3 slot="title">Quarterly report</h3>
+    <p slot="description">Revenue and churn</p>
+    <p>Body copy</p>
+    <Button slot="footer" size="sm">Open report</Button>
+  </Card>
+</template>`,
+      },
+    ],
+    notes: [
+      {
+        title: "Regions are slots",
+        body: "Use `media`, `title`, `description`, `actions`, the default slot for the body and `footer`. The `header` slot replaces title and description when you need full control.",
+      },
+      {
+        title: "Variants",
+        body: "`outline` is the default. `elevated` adds a shadow, `accent` uses the subtle surface and `ghost` removes the frame. `size` and `orientation` change padding and the media position.",
+      },
+    ],
+  },
+  {
+    slug: "badge",
+    title: "Badge",
+    lede: "A compact label for status, counts and categories.",
+    intro: [
+      "`anga-badge` is static text with a small surface. It carries no role and is not focusable.",
+      "The `dot` is decorative. Put the meaning in the label, not in the colour alone.",
+    ],
+    manifests: ["anga-badge"],
+    demo: `<div class="docs-demo__row">
+  <anga-badge>Default</anga-badge>
+  <anga-badge variant="secondary">Secondary</anga-badge>
+  <anga-badge variant="outline">Outline</anga-badge>
+  <anga-badge variant="success" dot>Deployed</anga-badge>
+  <anga-badge variant="warning" dot>Pending</anga-badge>
+  <anga-badge variant="danger">Failed</anga-badge>
+  <anga-badge pill>Pill</anga-badge>
+</div>`,
+    examples: [
+      {
+        framework: "Vanilla",
+        language: "html",
+        code: `<anga-badge variant="success" dot>Deployed</anga-badge>
+<anga-badge variant="danger" size="sm">Failed</anga-badge>`,
+      },
+      {
+        framework: "React",
+        language: "tsx",
+        code: `import { Badge } from "@prastavna/anga/react/badge";
+
+export function Status() {
+  return (
+    <>
+      <Badge variant="success" dot>Deployed</Badge>
+      <Badge variant="danger" size="sm">Failed</Badge>
+    </>
+  );
+}`,
+      },
+      {
+        framework: "Vue",
+        language: "vue",
+        code: `<script setup lang="ts">
+import { Badge } from "@prastavna/anga/vue/badge";
+</script>
+
+<template>
+  <Badge variant="success" dot>Deployed</Badge>
+  <Badge variant="danger" size="sm">Failed</Badge>
+</template>`,
+      },
+    ],
+    notes: [
+      {
+        title: "Not a live region",
+        body: "A badge never announces a change by itself. Put the change in an alert or a live region when the reader must notice it.",
+      },
+    ],
+  },
+  {
+    slug: "avatar",
+    title: "Avatar",
+    lede: "A user image with initials fallback and an optional presence dot.",
+    intro: [
+      "`anga-avatar` renders one accessible image. Pass `name` for the initials fallback and `alt` for the accessible name.",
+      "The presence dot is decorative; repeat the presence in text when it matters.",
+    ],
+    manifests: ["anga-avatar"],
+    demo: `<div class="docs-demo__row">
+  <anga-avatar name="Ada Lovelace"></anga-avatar>
+  <anga-avatar name="Grace Hopper" status="online" size="lg"></anga-avatar>
+  <anga-avatar name="Alan Turing" status="busy" shape="square" size="lg"></anga-avatar>
+  <anga-avatar name="Katherine Johnson" size="xl" src="https://i.pravatar.cc/96?img=5"></anga-avatar>
+</div>`,
+    examples: [
+      {
+        framework: "Vanilla",
+        language: "html",
+        code: `<anga-avatar name="Ada Lovelace" src="/ada.png" status="online"></anga-avatar>`,
+      },
+      {
+        framework: "React",
+        language: "tsx",
+        code: `import { Avatar } from "@prastavna/anga/react/avatar";
+
+export function User() {
+  return <Avatar name="Ada Lovelace" src="/ada.png" status="online" />;
+}`,
+      },
+      {
+        framework: "Vue",
+        language: "vue",
+        code: `<script setup lang="ts">
+import { Avatar } from "@prastavna/anga/vue/avatar";
+</script>
+
+<template>
+  <Avatar name="Ada Lovelace" src="/ada.png" status="online" />
+</template>`,
+      },
+    ],
+    notes: [
+      {
+        title: "One name",
+        body: 'The frame carries `role="img"` and the accessible name; the inner image has an empty alt. A broken image returns to the initials.',
+      },
+    ],
+  },
+  {
+    slug: "skeleton",
+    title: "Skeleton",
+    lede: "A placeholder shape shown while content loads.",
+    intro: [
+      "`anga-skeleton` is always hidden from assistive technology. Announce loading on the region that owns the content, or with a labelled spinner.",
+      "Match the shape of the final content so the layout does not jump.",
+    ],
+    manifests: ["anga-skeleton"],
+    demo: `<div class="docs-demo__grid">
+  <anga-skeleton height="1.25rem" width="60%"></anga-skeleton>
+  <anga-skeleton variant="text"></anga-skeleton>
+  <anga-skeleton variant="text" width="40%"></anga-skeleton>
+  <div class="docs-demo__row">
+    <anga-skeleton variant="circle"></anga-skeleton>
+    <anga-skeleton variant="circle" animation="wave"></anga-skeleton>
+  </div>
+</div>`,
+    examples: [
+      {
+        framework: "Vanilla",
+        language: "html",
+        code: `<anga-skeleton variant="text" width="40%"></anga-skeleton>
+<anga-skeleton variant="circle" animation="wave"></anga-skeleton>`,
+      },
+      {
+        framework: "React",
+        language: "tsx",
+        code: `import { Skeleton } from "@prastavna/anga/react/skeleton";
+
+export function LoadingRow() {
+  return (
+    <>
+      <Skeleton variant="text" width="40%" />
+      <Skeleton variant="circle" animation="wave" />
+    </>
+  );
+}`,
+      },
+      {
+        framework: "Vue",
+        language: "vue",
+        code: `<script setup lang="ts">
+import { Skeleton } from "@prastavna/anga/vue/skeleton";
+</script>
+
+<template>
+  <Skeleton variant="text" width="40%" />
+  <Skeleton variant="circle" animation="wave" />
+</template>`,
+      },
+    ],
+    notes: [
+      {
+        title: "Motion",
+        body: "`pulse` is the default, `wave` sweeps a highlight and `none` is still. Reduced-motion preferences stop the animation.",
+      },
+    ],
+  },
+  {
+    slug: "separator",
+    title: "Separator",
+    lede: "A hairline rule between regions, with an optional inline label.",
+    intro: [
+      "A separator is decorative by default: it has no role and no orientation for assistive technology.",
+      'Set `decorative="false"` (property `decorative = false`) when the break carries meaning.',
+    ],
+    manifests: ["anga-separator"],
+    demo: `<div class="docs-demo__grid">
+  <p>Above the rule</p>
+  <anga-separator></anga-separator>
+  <p>Below the rule</p>
+  <anga-separator label="Today"></anga-separator>
+  <div class="docs-demo__row" style="block-size: 3rem">
+    <span>Left</span>
+    <anga-separator orientation="vertical"></anga-separator>
+    <span>Right</span>
+  </div>
+</div>`,
+    examples: [
+      {
+        framework: "Vanilla",
+        language: "html",
+        code: `<anga-separator></anga-separator>
+<anga-separator label="Today"></anga-separator>
+<anga-separator orientation="vertical"></anga-separator>`,
+      },
+      {
+        framework: "React",
+        language: "tsx",
+        code: `import { Separator } from "@prastavna/anga/react/separator";
+
+export function Rules() {
+  return (
+    <>
+      <Separator />
+      <Separator label="Today" />
+      <Separator orientation="vertical" />
+    </>
+  );
+}`,
+      },
+      {
+        framework: "Vue",
+        language: "vue",
+        code: `<script setup lang="ts">
+import { Separator } from "@prastavna/anga/vue/separator";
+</script>
+
+<template>
+  <Separator />
+  <Separator label="Today" />
+  <Separator orientation="vertical" />
+</template>`,
+      },
+    ],
+    notes: [],
+  },
+  {
+    slug: "label",
+    title: "Label",
+    lede: "A standalone field label, with required and disabled states.",
+    intro: [
+      "`anga-label` renders a native label and forwards a click to the control named by `for`.",
+      "A `for` attribute cannot cross a shadow boundary, so the element focuses the target itself. Controls that own their label should keep using their built-in `label` prop.",
+    ],
+    manifests: ["anga-label"],
+    demo: `<div class="docs-demo__grid">
+  <anga-label for="demo-label-input" required>Email</anga-label>
+  <input id="demo-label-input" type="email" placeholder="ada@example.com" />
+  <anga-label for="demo-label-input" size="sm">Small label</anga-label>
+</div>`,
+    examples: [
+      {
+        framework: "Vanilla",
+        language: "html",
+        code: `<anga-label for="email" required>Email</anga-label>
+<input id="email" type="email" />`,
+      },
+      {
+        framework: "React",
+        language: "tsx",
+        code: `import { Label } from "@prastavna/anga/react/label";
+
+export function EmailField() {
+  return (
+    <>
+      <Label for="email" required>Email</Label>
+      <input id="email" type="email" />
+    </>
+  );
+}`,
+      },
+      {
+        framework: "Vue",
+        language: "vue",
+        code: `<script setup lang="ts">
+import { Label } from "@prastavna/anga/vue/label";
+</script>
+
+<template>
+  <Label for="email" required>Email</Label>
+  <input id="email" type="email" />
+</template>`,
+      },
+    ],
+    notes: [
+      {
+        title: "Required is visual",
+        body: "The marker is decorative. The control must also set `required` or `aria-required`.",
+      },
+    ],
+  },
+  {
+    slug: "empty",
+    title: "Empty",
+    lede: "An empty-state block with media, title, description and actions.",
+    intro: [
+      "`anga-empty` gives an empty list, table or search result a clear next step.",
+      "Say what the reader can do, not only that the list is empty.",
+    ],
+    manifests: ["anga-empty"],
+    demo: `<anga-empty
+  bordered
+  title="No projects yet"
+  description="Create a project to start tracking work."
+>
+  <anga-button slot="actions" size="sm">Create project</anga-button>
+</anga-empty>`,
+    examples: [
+      {
+        framework: "Vanilla",
+        language: "html",
+        code: `<anga-empty title="No projects yet" description="Create a project to start.">
+  <anga-button slot="actions" size="sm">Create project</anga-button>
+</anga-empty>`,
+      },
+      {
+        framework: "React",
+        language: "tsx",
+        code: `import { Empty } from "@prastavna/anga/react/empty";
+import { Button } from "@prastavna/anga/react/button";
+
+export function NoProjects() {
+  return (
+    <Empty title="No projects yet" description="Create a project to start.">
+      <Button slot="actions" size="sm">Create project</Button>
+    </Empty>
+  );
+}`,
+      },
+      {
+        framework: "Vue",
+        language: "vue",
+        code: `<script setup lang="ts">
+import { Empty } from "@prastavna/anga/vue/empty";
+import { Button } from "@prastavna/anga/vue/button";
+</script>
+
+<template>
+  <Empty title="No projects yet" description="Create a project to start.">
+    <Button slot="actions" size="sm">Create project</Button>
+  </Empty>
+</template>`,
+      },
+    ],
+    notes: [
+      {
+        title: "After an action",
+        body: "When the empty state replaces content after a search or a delete, put it in a live region or move focus to its heading.",
+      },
+    ],
+  },
+  {
+    slug: "alert",
+    title: "Alert",
+    lede: "An inline message for information, success, warning and danger.",
+    intro: [
+      "`anga-alert` is an inline message. It stays in the flow; use a toast for a short-lived notice.",
+      "`live` makes the alert a live region after it appears. A message present at load does not need it.",
+    ],
+    manifests: ["anga-alert"],
+    demo: `<div class="docs-demo__grid">
+  <anga-alert variant="info" title="Heads up" description="Your plan renews on 1 May."></anga-alert>
+  <anga-alert variant="success" title="Saved" description="The report is up to date."></anga-alert>
+  <anga-alert variant="warning" title="Trial ending" description="Two days left."></anga-alert>
+  <anga-alert variant="danger" title="Upload failed" description="Check the file and try again." dismissible></anga-alert>
+</div>`,
+    examples: [
+      {
+        framework: "Vanilla",
+        language: "html",
+        code: `<anga-alert
+  variant="danger"
+  live
+  dismissible
+  title="Upload failed"
+  description="Check the file and try again."
+></anga-alert>`,
+      },
+      {
+        framework: "React",
+        language: "tsx",
+        code: `import { Alert } from "@prastavna/anga/react/alert";
+
+export function UploadError() {
+  return (
+    <Alert
+      variant="danger"
+      live
+      dismissible
+      title="Upload failed"
+      description="Check the file and try again."
+      onDismiss={() => {}}
+    />
+  );
+}`,
+      },
+      {
+        framework: "Vue",
+        language: "vue",
+        code: `<script setup lang="ts">
+import { Alert } from "@prastavna/anga/vue/alert";
+</script>
+
+<template>
+  <Alert
+    variant="danger"
+    live
+    dismissible
+    title="Upload failed"
+    description="Check the file and try again."
+    @dismiss="() => {}"
+  />
+</template>`,
+      },
+    ],
+    notes: [
+      {
+        title: "Live, not chatty",
+        body: '`live` uses `role="status"` for polite messages and `role="alert"` for danger. Do not put a live alert around content that changes on every keystroke.',
+      },
+      {
+        title: "Dismiss does not remove",
+        body: "The close button emits `dismiss`. The author removes the alert and keeps focus predictable.",
+      },
+    ],
+  },
 ];
 
 export function pageFor(slug: string): DocsPage | undefined {

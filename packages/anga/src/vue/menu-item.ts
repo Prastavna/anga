@@ -9,6 +9,11 @@ export const MenuItem = defineVueElement({
   props: {
     value: String,
     disabled: Boolean,
+    type: String,
+    checked: Boolean,
+    name: String,
+    shortcut: String,
+    description: String,
   },
-  events: [],
+  events: ["change"],
 });

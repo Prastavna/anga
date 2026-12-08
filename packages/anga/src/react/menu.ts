@@ -11,6 +11,6 @@ export const Menu = createComponent({
   react: React,
   displayName: "Menu",
   events: {
-    onSelect: "select" as EventName<CustomEvent<{ value: string }>>,
+    onSelect: "select" as EventName<CustomEvent<{ value: string; checked?: boolean }>>,
   },
 });

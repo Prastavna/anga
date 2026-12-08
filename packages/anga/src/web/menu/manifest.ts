@@ -4,7 +4,7 @@ export const menuManifest = defineManifest({
   tag: "anga-menu",
   name: "Menu",
   summary: "A menu button and its top-layer menu, with roving focus and typeahead.",
-  status: "experimental",
+  status: "stable",
   props: [
     {
       name: "open",
@@ -33,13 +33,17 @@ export const menuManifest = defineManifest({
     {
       name: "select",
       react: "onSelect",
-      detail: "{ value: string }",
+      detail: "{ value: string, checked?: boolean }",
       description: "Fired when an enabled item is chosen.",
     },
   ],
   slots: [
     { name: "trigger", description: "The button that opens the menu. Required." },
-    { name: "", description: "(default) <anga-menu-item> and <anga-menu-separator> children." },
+    {
+      name: "",
+      description:
+        "(default) <anga-menu-item>, <anga-menu-label>, <anga-menu-group> and <anga-menu-separator> children.",
+    },
   ],
   parts: [
     { name: "trigger", description: "Wrapper around the trigger slot." },
@@ -74,7 +78,7 @@ export const menuItemManifest = defineManifest({
   tag: "anga-menu-item",
   name: "MenuItem",
   summary: "A single command in an <anga-menu>.",
-  status: "experimental",
+  status: "stable",
   props: [
     { name: "value", type: "string", description: "Value reported by the menu's select event." },
     {
@@ -84,16 +88,100 @@ export const menuItemManifest = defineManifest({
       default: false,
       description: "Skips the item in keyboard navigation and ignores clicks.",
     },
+    {
+      name: "type",
+      type: "string",
+      reflect: true,
+      default: "item",
+      description: "item | checkbox | radio. Checkbox and radio items expose the checked state.",
+    },
+    {
+      name: "checked",
+      type: "boolean",
+      reflect: true,
+      default: false,
+      description: "Checked state for a checkbox or radio item.",
+    },
+    {
+      name: "name",
+      type: "string",
+      description: "Group name for radio items. Items with the same name are exclusive.",
+    },
+    {
+      name: "shortcut",
+      type: "string",
+      description: "Keyboard hint shown at the end of the row. It does not bind the shortcut.",
+    },
+    { name: "description", type: "string", description: "Secondary text under the label." },
   ],
-  events: [],
+  events: [
+    {
+      name: "change",
+      react: "onChange",
+      detail: "{ value: string, checked: boolean }",
+      description: "Fired by a checkbox or radio item when its checked state changes.",
+    },
+  ],
   slots: [{ name: "", description: "(default) Item label and any inline content." }],
-  parts: [],
-  tokens: [{ name: "--anga-color-bg-subtle", description: "Focused item background." }],
+  parts: [
+    { name: "indicator", description: "Check or radio mark for a stateful item." },
+    { name: "text", description: "Label and description column." },
+    { name: "description", description: "Secondary text." },
+    { name: "shortcut", description: "Keyboard hint." },
+  ],
+  tokens: [
+    { name: "--anga-color-bg-subtle", description: "Focused item background." },
+    { name: "--anga-color-fg-muted", description: "Indicator, description and shortcut." },
+    { name: "--anga-font-size-xs", description: "Description and shortcut size." },
+    { name: "--anga-font-mono", description: "Shortcut face." },
+  ],
   a11y: {
-    role: "menuitem",
-    aria: ["aria-disabled"],
+    role: "menuitem, menuitemcheckbox or menuitemradio",
+    aria: ["aria-disabled", "aria-checked"],
     keyboard: [{ keys: "Managed by parent", action: "See <anga-menu>." }],
-    notes: ["Do not add tabindex yourself; the menu owns roving focus."],
+    notes: [
+      "Do not add tabindex yourself; the menu owns roving focus.",
+      "A checkbox item toggles itself and emits change before the menu emits select. A radio item clears its siblings with the same name.",
+    ],
+  },
+});
+
+export const menuLabelManifest = defineManifest({
+  tag: "anga-menu-label",
+  name: "MenuLabel",
+  summary: "A non-focusable label for a group of menu items.",
+  status: "stable",
+  props: [],
+  events: [],
+  slots: [{ name: "", description: "(default) Label text." }],
+  parts: [{ name: "label", description: "The label text." }],
+  tokens: [
+    { name: "--anga-color-fg-muted", description: "Label colour." },
+    { name: "--anga-font-size-xs", description: "Label size." },
+  ],
+  a11y: {
+    role: "presentation",
+    aria: ["aria-hidden"],
+    keyboard: [{ keys: "None", action: "Not focusable and skipped by the menu." }],
+    notes: ["Use a label to name a run of items; it is hidden from assistive technology."],
+  },
+});
+
+export const menuGroupManifest = defineManifest({
+  tag: "anga-menu-group",
+  name: "MenuGroup",
+  summary: "A labelled group of related menu items.",
+  status: "stable",
+  props: [{ name: "label", type: "string", description: "Accessible name for the group." }],
+  events: [],
+  slots: [{ name: "", description: "(default) Menu items." }],
+  parts: [{ name: "group", description: "The group wrapper." }],
+  tokens: [],
+  a11y: {
+    role: "group",
+    aria: ["aria-label"],
+    keyboard: [{ keys: "Managed by parent", action: "See <anga-menu>." }],
+    notes: [],
   },
 });
 

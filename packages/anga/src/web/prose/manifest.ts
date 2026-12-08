@@ -1,0 +1,70 @@
+import { defineManifest } from "../../core/manifest.ts";
+
+export const proseManifest = defineManifest({
+  tag: "anga-prose",
+  name: "Prose",
+  summary: "A typographic container for slotted rich text.",
+  status: "stable",
+  props: [
+    {
+      name: "size",
+      type: "string",
+      reflect: true,
+      default: "md",
+      description: "sm | md | lg. Changes the base text size.",
+    },
+    {
+      name: "measure",
+      type: "string",
+      default: "",
+      description: "Any CSS length for max-inline-size, such as `65ch`.",
+    },
+    {
+      name: "variant",
+      type: "string",
+      reflect: true,
+      default: "body",
+      description: "body | article | compact. Compact tightens the vertical rhythm.",
+    },
+  ],
+  events: [],
+  slots: [
+    {
+      name: "(default)",
+      description: "Rich text: headings, paragraphs, lists, links, quotes, code and tables.",
+    },
+  ],
+  parts: [{ name: "root", description: "The typographic container." }],
+  tokens: [
+    { name: "--anga-prose-measure", description: "Default line measure." },
+    { name: "--anga-color-fg", description: "Body text." },
+    { name: "--anga-color-fg-muted", description: "Quotes and secondary text." },
+    { name: "--anga-color-accent", description: "Link text." },
+    { name: "--anga-color-bg-subtle", description: "Inline code and block surface." },
+    { name: "--anga-color-border", description: "Quotes, rules and table borders." },
+    { name: "--anga-border-width", description: "Rule and border weight." },
+    { name: "--anga-radius-sm", description: "Code and block radius." },
+    { name: "--anga-font-family", description: "Body font." },
+    { name: "--anga-font-heading", description: "Heading font." },
+    { name: "--anga-font-mono", description: "Code and figure font." },
+    { name: "--anga-font-size-xs", description: "Code size." },
+    { name: "--anga-font-size-sm", description: "Small text and table size." },
+    { name: "--anga-font-size-md", description: "Default body size." },
+    { name: "--anga-font-size-lg", description: "Large body and heading size." },
+    { name: "--anga-space-1", description: "Tight gap." },
+    { name: "--anga-space-2", description: "Small gap." },
+    { name: "--anga-space-3", description: "Medium gap." },
+    { name: "--anga-space-4", description: "Block gap." },
+    { name: "--anga-space-5", description: "Heading gap and list indent." },
+    { name: "--anga-space-6", description: "Large heading gap." },
+  ],
+  a11y: {
+    role: "none (typographic container)",
+    aria: [],
+    keyboard: [{ keys: "None", action: "Not focusable." }],
+    notes: [
+      "Use real heading elements in the slot so assistive technology can navigate the page.",
+      "The component styles slotted elements. It does not replace semantic markup.",
+    ],
+  },
+});

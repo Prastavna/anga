@@ -106,6 +106,14 @@
       "types": "./dist/web-menu-separator.d.mts",
       "default": "./dist/web-menu-separator.mjs"
     },
+    "./web/menu-label": {
+      "types": "./dist/web-menu-label.d.mts",
+      "default": "./dist/web-menu-label.mjs"
+    },
+    "./web/menu-group": {
+      "types": "./dist/web-menu-group.d.mts",
+      "default": "./dist/web-menu-group.mjs"
+    },
     "./web/tooltip": {
       "types": "./dist/web-tooltip.d.mts",
       "default": "./dist/web-tooltip.mjs"
@@ -202,6 +210,114 @@
       "types": "./dist/web-skeleton.d.mts",
       "default": "./dist/web-skeleton.mjs"
     },
+    "./web/field": {
+      "types": "./dist/web-field.d.mts",
+      "default": "./dist/web-field.mjs"
+    },
+    "./web/slider": {
+      "types": "./dist/web-slider.d.mts",
+      "default": "./dist/web-slider.mjs"
+    },
+    "./web/toggle": {
+      "types": "./dist/web-toggle.d.mts",
+      "default": "./dist/web-toggle.mjs"
+    },
+    "./web/toggle-group": {
+      "types": "./dist/web-toggle-group.d.mts",
+      "default": "./dist/web-toggle-group.mjs"
+    },
+    "./web/input-otp": {
+      "types": "./dist/web-input-otp.d.mts",
+      "default": "./dist/web-input-otp.mjs"
+    },
+    "./web/input-group": {
+      "types": "./dist/web-input-group.d.mts",
+      "default": "./dist/web-input-group.mjs"
+    },
+    "./web/table": {
+      "types": "./dist/web-table.d.mts",
+      "default": "./dist/web-table.mjs"
+    },
+    "./web/data-table": {
+      "types": "./dist/web-data-table.d.mts",
+      "default": "./dist/web-data-table.mjs"
+    },
+    "./web/pagination": {
+      "types": "./dist/web-pagination.d.mts",
+      "default": "./dist/web-pagination.mjs"
+    },
+    "./web/breadcrumb": {
+      "types": "./dist/web-breadcrumb.d.mts",
+      "default": "./dist/web-breadcrumb.mjs"
+    },
+    "./web/calendar": {
+      "types": "./dist/web-calendar.d.mts",
+      "default": "./dist/web-calendar.mjs"
+    },
+    "./web/date-picker": {
+      "types": "./dist/web-date-picker.d.mts",
+      "default": "./dist/web-date-picker.mjs"
+    },
+    "./web/command": {
+      "types": "./dist/web-command.d.mts",
+      "default": "./dist/web-command.mjs"
+    },
+    "./web/prose": {
+      "types": "./dist/web-prose.d.mts",
+      "default": "./dist/web-prose.mjs"
+    },
+    "./web/kbd": {
+      "types": "./dist/web-kbd.d.mts",
+      "default": "./dist/web-kbd.mjs"
+    },
+    "./web/item": {
+      "types": "./dist/web-item.d.mts",
+      "default": "./dist/web-item.mjs"
+    },
+    "./web/aspect-ratio": {
+      "types": "./dist/web-aspect-ratio.d.mts",
+      "default": "./dist/web-aspect-ratio.mjs"
+    },
+    "./web/direction": {
+      "types": "./dist/web-direction.d.mts",
+      "default": "./dist/web-direction.mjs"
+    },
+    "./web/chart": {
+      "types": "./dist/web-chart.d.mts",
+      "default": "./dist/web-chart.mjs"
+    },
+    "./web/toast": {
+      "types": "./dist/web-toast.d.mts",
+      "default": "./dist/web-toast.mjs"
+    },
+    "./web/toaster": {
+      "types": "./dist/web-toaster.d.mts",
+      "default": "./dist/web-toaster.mjs"
+    },
+    "./web/sheet": {
+      "types": "./dist/web-sheet.d.mts",
+      "default": "./dist/web-sheet.mjs"
+    },
+    "./web/alert-dialog": {
+      "types": "./dist/web-alert-dialog.d.mts",
+      "default": "./dist/web-alert-dialog.mjs"
+    },
+    "./web/drawer": {
+      "types": "./dist/web-drawer.d.mts",
+      "default": "./dist/web-drawer.mjs"
+    },
+    "./web/hover-card": {
+      "types": "./dist/web-hover-card.d.mts",
+      "default": "./dist/web-hover-card.mjs"
+    },
+    "./web/context-menu": {
+      "types": "./dist/web-context-menu.d.mts",
+      "default": "./dist/web-context-menu.mjs"
+    },
+    "./web/menubar": {
+      "types": "./dist/web-menubar.d.mts",
+      "default": "./dist/web-menubar.mjs"
+    },
     "./react": {
       "types": "./dist/react.d.mts",
       "default": "./dist/react.mjs"
@@ -269,6 +385,14 @@
     "./react/menu-separator": {
       "types": "./dist/react-menu-separator.d.mts",
       "default": "./dist/react-menu-separator.mjs"
+    },
+    "./react/menu-label": {
+      "types": "./dist/react-menu-label.d.mts",
+      "default": "./dist/react-menu-label.mjs"
+    },
+    "./react/menu-group": {
+      "types": "./dist/react-menu-group.d.mts",
+      "default": "./dist/react-menu-group.mjs"
     },
     "./react/tooltip": {
       "types": "./dist/react-tooltip.d.mts",
@@ -366,6 +490,114 @@
       "types": "./dist/react-skeleton.d.mts",
       "default": "./dist/react-skeleton.mjs"
     },
+    "./react/field": {
+      "types": "./dist/react-field.d.mts",
+      "default": "./dist/react-field.mjs"
+    },
+    "./react/slider": {
+      "types": "./dist/react-slider.d.mts",
+      "default": "./dist/react-slider.mjs"
+    },
+    "./react/toggle": {
+      "types": "./dist/react-toggle.d.mts",
+      "default": "./dist/react-toggle.mjs"
+    },
+    "./react/toggle-group": {
+      "types": "./dist/react-toggle-group.d.mts",
+      "default": "./dist/react-toggle-group.mjs"
+    },
+    "./react/input-otp": {
+      "types": "./dist/react-input-otp.d.mts",
+      "default": "./dist/react-input-otp.mjs"
+    },
+    "./react/input-group": {
+      "types": "./dist/react-input-group.d.mts",
+      "default": "./dist/react-input-group.mjs"
+    },
+    "./react/table": {
+      "types": "./dist/react-table.d.mts",
+      "default": "./dist/react-table.mjs"
+    },
+    "./react/data-table": {
+      "types": "./dist/react-data-table.d.mts",
+      "default": "./dist/react-data-table.mjs"
+    },
+    "./react/pagination": {
+      "types": "./dist/react-pagination.d.mts",
+      "default": "./dist/react-pagination.mjs"
+    },
+    "./react/breadcrumb": {
+      "types": "./dist/react-breadcrumb.d.mts",
+      "default": "./dist/react-breadcrumb.mjs"
+    },
+    "./react/calendar": {
+      "types": "./dist/react-calendar.d.mts",
+      "default": "./dist/react-calendar.mjs"
+    },
+    "./react/date-picker": {
+      "types": "./dist/react-date-picker.d.mts",
+      "default": "./dist/react-date-picker.mjs"
+    },
+    "./react/command": {
+      "types": "./dist/react-command.d.mts",
+      "default": "./dist/react-command.mjs"
+    },
+    "./react/prose": {
+      "types": "./dist/react-prose.d.mts",
+      "default": "./dist/react-prose.mjs"
+    },
+    "./react/kbd": {
+      "types": "./dist/react-kbd.d.mts",
+      "default": "./dist/react-kbd.mjs"
+    },
+    "./react/item": {
+      "types": "./dist/react-item.d.mts",
+      "default": "./dist/react-item.mjs"
+    },
+    "./react/aspect-ratio": {
+      "types": "./dist/react-aspect-ratio.d.mts",
+      "default": "./dist/react-aspect-ratio.mjs"
+    },
+    "./react/direction": {
+      "types": "./dist/react-direction.d.mts",
+      "default": "./dist/react-direction.mjs"
+    },
+    "./react/chart": {
+      "types": "./dist/react-chart.d.mts",
+      "default": "./dist/react-chart.mjs"
+    },
+    "./react/toast": {
+      "types": "./dist/react-toast.d.mts",
+      "default": "./dist/react-toast.mjs"
+    },
+    "./react/toaster": {
+      "types": "./dist/react-toaster.d.mts",
+      "default": "./dist/react-toaster.mjs"
+    },
+    "./react/sheet": {
+      "types": "./dist/react-sheet.d.mts",
+      "default": "./dist/react-sheet.mjs"
+    },
+    "./react/alert-dialog": {
+      "types": "./dist/react-alert-dialog.d.mts",
+      "default": "./dist/react-alert-dialog.mjs"
+    },
+    "./react/drawer": {
+      "types": "./dist/react-drawer.d.mts",
+      "default": "./dist/react-drawer.mjs"
+    },
+    "./react/hover-card": {
+      "types": "./dist/react-hover-card.d.mts",
+      "default": "./dist/react-hover-card.mjs"
+    },
+    "./react/context-menu": {
+      "types": "./dist/react-context-menu.d.mts",
+      "default": "./dist/react-context-menu.mjs"
+    },
+    "./react/menubar": {
+      "types": "./dist/react-menubar.d.mts",
+      "default": "./dist/react-menubar.mjs"
+    },
     "./vue": {
       "types": "./dist/vue.d.mts",
       "default": "./dist/vue.mjs"
@@ -433,6 +665,14 @@
     "./vue/menu-separator": {
       "types": "./dist/vue-menu-separator.d.mts",
       "default": "./dist/vue-menu-separator.mjs"
+    },
+    "./vue/menu-label": {
+      "types": "./dist/vue-menu-label.d.mts",
+      "default": "./dist/vue-menu-label.mjs"
+    },
+    "./vue/menu-group": {
+      "types": "./dist/vue-menu-group.d.mts",
+      "default": "./dist/vue-menu-group.mjs"
     },
     "./vue/tooltip": {
       "types": "./dist/vue-tooltip.d.mts",
@@ -529,6 +769,114 @@
     "./vue/skeleton": {
       "types": "./dist/vue-skeleton.d.mts",
       "default": "./dist/vue-skeleton.mjs"
+    },
+    "./vue/field": {
+      "types": "./dist/vue-field.d.mts",
+      "default": "./dist/vue-field.mjs"
+    },
+    "./vue/slider": {
+      "types": "./dist/vue-slider.d.mts",
+      "default": "./dist/vue-slider.mjs"
+    },
+    "./vue/toggle": {
+      "types": "./dist/vue-toggle.d.mts",
+      "default": "./dist/vue-toggle.mjs"
+    },
+    "./vue/toggle-group": {
+      "types": "./dist/vue-toggle-group.d.mts",
+      "default": "./dist/vue-toggle-group.mjs"
+    },
+    "./vue/input-otp": {
+      "types": "./dist/vue-input-otp.d.mts",
+      "default": "./dist/vue-input-otp.mjs"
+    },
+    "./vue/input-group": {
+      "types": "./dist/vue-input-group.d.mts",
+      "default": "./dist/vue-input-group.mjs"
+    },
+    "./vue/table": {
+      "types": "./dist/vue-table.d.mts",
+      "default": "./dist/vue-table.mjs"
+    },
+    "./vue/data-table": {
+      "types": "./dist/vue-data-table.d.mts",
+      "default": "./dist/vue-data-table.mjs"
+    },
+    "./vue/pagination": {
+      "types": "./dist/vue-pagination.d.mts",
+      "default": "./dist/vue-pagination.mjs"
+    },
+    "./vue/breadcrumb": {
+      "types": "./dist/vue-breadcrumb.d.mts",
+      "default": "./dist/vue-breadcrumb.mjs"
+    },
+    "./vue/calendar": {
+      "types": "./dist/vue-calendar.d.mts",
+      "default": "./dist/vue-calendar.mjs"
+    },
+    "./vue/date-picker": {
+      "types": "./dist/vue-date-picker.d.mts",
+      "default": "./dist/vue-date-picker.mjs"
+    },
+    "./vue/command": {
+      "types": "./dist/vue-command.d.mts",
+      "default": "./dist/vue-command.mjs"
+    },
+    "./vue/prose": {
+      "types": "./dist/vue-prose.d.mts",
+      "default": "./dist/vue-prose.mjs"
+    },
+    "./vue/kbd": {
+      "types": "./dist/vue-kbd.d.mts",
+      "default": "./dist/vue-kbd.mjs"
+    },
+    "./vue/item": {
+      "types": "./dist/vue-item.d.mts",
+      "default": "./dist/vue-item.mjs"
+    },
+    "./vue/aspect-ratio": {
+      "types": "./dist/vue-aspect-ratio.d.mts",
+      "default": "./dist/vue-aspect-ratio.mjs"
+    },
+    "./vue/direction": {
+      "types": "./dist/vue-direction.d.mts",
+      "default": "./dist/vue-direction.mjs"
+    },
+    "./vue/chart": {
+      "types": "./dist/vue-chart.d.mts",
+      "default": "./dist/vue-chart.mjs"
+    },
+    "./vue/toast": {
+      "types": "./dist/vue-toast.d.mts",
+      "default": "./dist/vue-toast.mjs"
+    },
+    "./vue/toaster": {
+      "types": "./dist/vue-toaster.d.mts",
+      "default": "./dist/vue-toaster.mjs"
+    },
+    "./vue/sheet": {
+      "types": "./dist/vue-sheet.d.mts",
+      "default": "./dist/vue-sheet.mjs"
+    },
+    "./vue/alert-dialog": {
+      "types": "./dist/vue-alert-dialog.d.mts",
+      "default": "./dist/vue-alert-dialog.mjs"
+    },
+    "./vue/drawer": {
+      "types": "./dist/vue-drawer.d.mts",
+      "default": "./dist/vue-drawer.mjs"
+    },
+    "./vue/hover-card": {
+      "types": "./dist/vue-hover-card.d.mts",
+      "default": "./dist/vue-hover-card.mjs"
+    },
+    "./vue/context-menu": {
+      "types": "./dist/vue-context-menu.d.mts",
+      "default": "./dist/vue-context-menu.mjs"
+    },
+    "./vue/menubar": {
+      "types": "./dist/vue-menubar.d.mts",
+      "default": "./dist/vue-menubar.mjs"
     },
     "./ssr": {
       "types": "./dist/ssr.d.mts",

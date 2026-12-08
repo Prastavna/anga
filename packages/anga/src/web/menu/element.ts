@@ -81,8 +81,8 @@ export class AngaMenu extends AngaElement {
   }
 
   private get items(): AngaMenuItem[] {
-    return Array.from(this.children).filter(
-      (el): el is AngaMenuItem => el.localName === "anga-menu-item",
+    return Array.from(this.querySelectorAll<AngaMenuItem>("anga-menu-item")).filter(
+      (item) => item.closest("anga-menu") === this,
     );
   }
 
@@ -161,9 +161,39 @@ export class AngaMenu extends AngaElement {
 
   private select(item: AngaMenuItem): void {
     if (item.disabled) return;
-    this.emit("select", { value: item.value });
+
+    if (item.type === "checkbox") {
+      item.checked = !item.checked;
+      this.emitItemChange(item);
+    } else if (item.type === "radio") {
+      if (!item.checked) {
+        for (const other of this.items) {
+          if (other !== item && other.type === "radio" && other.name === item.name) {
+            other.checked = false;
+          }
+        }
+        item.checked = true;
+        this.emitItemChange(item);
+      }
+    }
+
+    this.emit(
+      "select",
+      item.type === "item" ? { value: item.value } : { value: item.value, checked: item.checked },
+    );
     this.typeahead = "";
     if (this.closeOnSelect) this.closeMenu(true);
+  }
+
+  /** Bubbling change on the item, so an author can bind one item. */
+  private emitItemChange(item: AngaMenuItem): void {
+    item.dispatchEvent(
+      new CustomEvent("change", {
+        detail: { value: item.value, checked: item.checked },
+        bubbles: true,
+        composed: true,
+      }),
+    );
   }
 
   private onTriggerClick = (event: MouseEvent): void => {

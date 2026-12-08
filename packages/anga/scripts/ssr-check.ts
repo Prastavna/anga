@@ -395,6 +395,18 @@ const cases: Case[] = [
     contains: ['role="separator"'],
   },
   {
+    tag: "anga-menu-label",
+    template: html`<anga-menu-label>Actions</anga-menu-label>`,
+    contains: ['part="label"', "Actions"],
+  },
+  {
+    tag: "anga-menu-group",
+    template: html`<anga-menu-group label="Edit">
+      <anga-menu-item value="copy">Copy</anga-menu-item>
+    </anga-menu-group>`,
+    contains: ['part="group"', 'role="group"', 'aria-label="Edit"', "Copy"],
+  },
+  {
     tag: "anga-alert",
     template: html`<anga-alert
       variant="warning"
@@ -494,6 +506,395 @@ const cases: Case[] = [
     tag: "anga-skeleton",
     template: html`<anga-skeleton variant="circle" animation="wave" width="64px"></anga-skeleton>`,
     contains: ['part="skeleton"', "64px"],
+  },
+  {
+    tag: "anga-field",
+    template: html`<anga-field label="Email" hint="Receipts only" error="Enter an email" required>
+      <input type="email" />
+    </anga-field>`,
+    contains: [
+      'part="root"',
+      'part="label"',
+      'part="control"',
+      'part="hint"',
+      'part="error"',
+      "Email",
+      "Receipts only",
+      "Enter an email",
+    ],
+  },
+  {
+    tag: "anga-slider",
+    template: html`<anga-slider label="Volume" value="40" min="0" max="100" show-value>
+    </anga-slider>`,
+    contains: [
+      'part="root"',
+      'part="label"',
+      'part="control"',
+      'part="input"',
+      'part="value"',
+      'type="range"',
+      'for="',
+      "40",
+    ],
+  },
+  {
+    tag: "anga-toggle",
+    template: html`<anga-toggle pressed value="bold">Bold</anga-toggle>`,
+    contains: ['part="button"', 'part="label"', 'aria-pressed="true"', "Bold"],
+  },
+  {
+    tag: "anga-toggle-group",
+    template: html`<anga-toggle-group label="Text style" value="bold">
+      <anga-toggle value="bold">Bold</anga-toggle>
+      <anga-toggle value="italic">Italic</anga-toggle>
+    </anga-toggle-group>`,
+    contains: ['part="root"', 'part="group"', 'role="group"', 'aria-label="Text style"'],
+  },
+  {
+    tag: "anga-input-otp",
+    template: html`<anga-input-otp
+      label="Code"
+      length="4"
+      value="12"
+      separator="-"
+    ></anga-input-otp>`,
+    contains: [
+      'part="root"',
+      'part="label"',
+      'part="group"',
+      'part="input"',
+      'part="separator"',
+      'role="group"',
+      "Code",
+      "12",
+    ],
+  },
+  {
+    tag: "anga-input-group",
+    template: html`<anga-input-group label="Website">
+      <span slot="prefix">https://</span>
+      <input type="text" />
+    </anga-input-group>`,
+    contains: ['part="root"', 'part="prefix"', 'part="control"', 'part="suffix"', 'role="group"'],
+  },
+  {
+    tag: "anga-table",
+    template: html`<anga-table
+      caption="Rates"
+      selectable
+      .columns=${[
+        { key: "name", label: "Name", sortable: true },
+        { key: "value", label: "Value", align: "end" },
+      ]}
+      .rows=${[{ id: "a", name: "Ada", value: 1 }]}
+    ></anga-table>`,
+    contains: [
+      'part="root"',
+      "<table",
+      'part="caption"',
+      'part="thead"',
+      'part="tbody"',
+      'part="header-cell"',
+      'part="sort"',
+      'part="row"',
+      'part="cell"',
+      'part="checkbox"',
+      "Rates",
+      "Ada",
+    ],
+  },
+  {
+    tag: "anga-data-table",
+    template: html`<anga-data-table
+      caption="Rates"
+      searchable
+      page-size="5"
+      .columns=${[
+        { key: "name", label: "Name" },
+        { key: "value", label: "Value" },
+      ]}
+      .rows=${[{ id: "a", name: "Ada", value: 1 }]}
+    ></anga-data-table>`,
+    contains: [
+      'part="root"',
+      'part="toolbar"',
+      'part="search"',
+      'part="table"',
+      'part="row"',
+      'part="cell"',
+      'part="footer"',
+      'part="pagination"',
+      "Search",
+      "Ada",
+    ],
+  },
+  {
+    tag: "anga-pagination",
+    template: html`<anga-pagination page="2" page-count="5"></anga-pagination>`,
+    contains: [
+      'part="root"',
+      'part="list"',
+      'part="item"',
+      'part="button"',
+      "button current",
+      'aria-current="page"',
+      "Previous",
+      "Next",
+    ],
+  },
+  {
+    tag: "anga-breadcrumb",
+    template: html`<anga-breadcrumb
+      .items=${[
+        { label: "Home", href: "/" },
+        { label: "Projects", href: "/projects" },
+        { label: "Report" },
+      ]}
+    ></anga-breadcrumb>`,
+    contains: [
+      'part="root"',
+      'part="list"',
+      'part="item"',
+      'part="link"',
+      'part="current"',
+      'part="separator"',
+      'aria-current="page"',
+      "Projects",
+      "Report",
+    ],
+  },
+  {
+    tag: "anga-calendar",
+    template: html`<anga-calendar value="2024-03-15"></anga-calendar>`,
+    contains: [
+      'part="root"',
+      'part="header"',
+      'part="title"',
+      'part="grid"',
+      'role="grid"',
+      'part="weekday"',
+      'part="week"',
+      'part="day"',
+      'part="button"',
+      "March",
+      "2024",
+    ],
+  },
+  {
+    tag: "anga-date-picker",
+    template: html`<anga-date-picker label="Start date" value="2024-03-15"></anga-date-picker>`,
+    contains: [
+      'part="root"',
+      'part="label"',
+      'part="control"',
+      'part="button"',
+      'part="value"',
+      'part="panel"',
+      'part="calendar"',
+      'part="hint"',
+      'part="error"',
+      "Start date",
+    ],
+  },
+  {
+    tag: "anga-command",
+    template: html`<anga-command
+      label="Command"
+      .items=${[
+        { value: "new", label: "New file", group: "File" },
+        { value: "open", label: "Open file", group: "File" },
+      ]}
+    ></anga-command>`,
+    contains: [
+      'part="root"',
+      'part="search"',
+      'part="input"',
+      'part="list"',
+      'part="group"',
+      'part="item"',
+      'role="listbox"',
+      "New file",
+    ],
+  },
+  {
+    tag: "anga-prose",
+    template: html`<anga-prose measure="60ch">
+      <h2>Heading</h2>
+      <p>Body copy.</p>
+    </anga-prose>`,
+    contains: ['part="root"', "60ch", "Heading", "Body copy."],
+  },
+  {
+    tag: "anga-kbd",
+    template: html`<anga-kbd>Ctrl</anga-kbd>`,
+    contains: ['part="kbd"', "<kbd", "Ctrl"],
+  },
+  {
+    tag: "anga-item",
+    template: html`<anga-item href="/project">
+      <span slot="title">Project</span>
+      <span slot="description">Updated today</span>
+    </anga-item>`,
+    contains: [
+      'part="root"',
+      'part="media"',
+      'part="content"',
+      'part="title"',
+      'part="description"',
+      'part="actions"',
+      'href="/project"',
+      "Project",
+    ],
+  },
+  {
+    tag: "anga-aspect-ratio",
+    template: html`<anga-aspect-ratio ratio="1.5">
+      <img src="/cover.png" alt="" />
+    </anga-aspect-ratio>`,
+    contains: ['part="root"', "aspect-ratio"],
+  },
+  {
+    tag: "anga-direction",
+    template: html`<anga-direction dir="rtl">
+      <p>مرحبا</p>
+    </anga-direction>`,
+    contains: ['part="root"', 'dir="rtl"'],
+  },
+  {
+    tag: "anga-chart",
+    template: html`<anga-chart
+      label="Revenue"
+      .values=${[3, 5, 4, 8]}
+      .labels=${["Q1", "Q2", "Q3", "Q4"]}
+    ></anga-chart>`,
+    contains: [
+      'part="root"',
+      'part="svg"',
+      'part="grid"',
+      'part="line"',
+      'part="bars"',
+      'part="axis"',
+      'role="img"',
+      'aria-label="Revenue"',
+      "Q1",
+      "Q4",
+    ],
+  },
+  {
+    tag: "anga-toast",
+    template: html`<anga-toast
+      title="Saved"
+      description="The report is up to date."
+      variant="success"
+      action-label="Undo"
+    ></anga-toast>`,
+    contains: [
+      'part="root"',
+      'part="icon"',
+      'part="content"',
+      'part="title"',
+      'part="description"',
+      'part="action"',
+      'part="close"',
+      'part="progress"',
+      'role="status"',
+      "Saved",
+      "Undo",
+    ],
+  },
+  {
+    tag: "anga-toaster",
+    template: html`<anga-toaster label="Notifications"></anga-toaster>`,
+    contains: ['part="root"', 'part="region"', 'role="region"', 'aria-label="Notifications"'],
+  },
+  {
+    tag: "anga-sheet",
+    template: html`<anga-sheet label="Filters" open side="left">
+      <p>Filter body</p>
+    </anga-sheet>`,
+    contains: [
+      "<dialog",
+      'part="dialog"',
+      'part="panel"',
+      'part="header"',
+      'part="title"',
+      'part="body"',
+      'part="footer"',
+      'part="close"',
+      'part="backdrop"',
+      "Filters",
+    ],
+  },
+  {
+    tag: "anga-alert-dialog",
+    template: html`<anga-alert-dialog
+      label="Delete project"
+      title="Delete project"
+      description="This cannot be undone."
+      variant="danger"
+      open
+    ></anga-alert-dialog>`,
+    contains: [
+      "<dialog",
+      'part="dialog"',
+      'part="panel"',
+      'part="icon"',
+      'part="title"',
+      'part="description"',
+      'part="body"',
+      'part="actions"',
+      'part="cancel"',
+      'part="confirm"',
+      "Delete project",
+      "Cancel",
+      "Confirm",
+    ],
+  },
+  {
+    tag: "anga-drawer",
+    template: html`<anga-drawer label="Details" open>
+      <p>Drawer body</p>
+    </anga-drawer>`,
+    contains: [
+      "<dialog",
+      'part="dialog"',
+      'part="backdrop"',
+      'part="panel"',
+      'part="handle"',
+      'part="header"',
+      'part="title"',
+      'part="body"',
+      'part="footer"',
+      'part="close"',
+      "Details",
+    ],
+  },
+  {
+    tag: "anga-hover-card",
+    template: html`<anga-hover-card label="Preview">
+      <a href="/ada" slot="trigger">Ada</a>
+      <p>Mathematician.</p>
+    </anga-hover-card>`,
+    contains: ['part="trigger"', 'part="panel"', "Ada", "Mathematician."],
+  },
+  {
+    tag: "anga-context-menu",
+    template: html`<anga-context-menu label="Row actions">
+      <div>Right-click me</div>
+      <anga-menu-item slot="items" value="copy">Copy</anga-menu-item>
+    </anga-context-menu>`,
+    contains: ['part="trigger"', 'part="panel"', 'role="menu"', "Right-click me", "Copy"],
+  },
+  {
+    tag: "anga-menubar",
+    template: html`<anga-menubar label="Main">
+      <anga-menu label="File">
+        <button slot="trigger" type="button">File</button>
+        <anga-menu-item value="new">New</anga-menu-item>
+      </anga-menu>
+    </anga-menubar>`,
+    contains: ['part="root"', 'role="menubar"', 'aria-label="Main"', "File"],
   },
 ];
 
