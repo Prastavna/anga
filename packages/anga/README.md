@@ -312,31 +312,30 @@ Override any token on `:root` or on a subtree:
 
 ### Palettes
 
-Four colour palettes ship as token files. Load them and pick one with the
+Three colour palettes ship as token files. Load them and pick one with the
 `data-anga-palette` attribute:
 
 ```ts
 import "@prastavna/anga/styles.css";
 import "@prastavna/anga/palettes/neutral.css";
-import "@prastavna/anga/palettes/ocean.css";
-import "@prastavna/anga/palettes/violet.css";
+import "@prastavna/anga/palettes/vibrant.css";
 import "@prastavna/anga/palettes/funky.css";
 ```
 
 ```html
-<html data-anga-palette="ocean">
+<html data-anga-palette="vibrant">
 ```
 
 - `neutral` — slate-blue ink on paper. The default.
-- `ocean` — cool blue ink on pale blue paper.
-- `violet` — deep purple ink on pale lavender paper.
+- `vibrant` — indigo, emerald, amber, magenta and coral on clean paper.
 - `funky` — riso pink, fluorescent ink and hard offset shadows.
 
 A palette changes colour and surface treatment only; geometry, type and spacing
-stay on the Morning Edition. The attribute also works on a subtree. To write
-your own, copy a palette's selector block and set the colour tokens you care
-about; see [`docs/theming.md`](../../docs/theming.md) for the contract and a
-worked example.
+stay on the Morning Edition. Vibrant keeps its surfaces clean and spends colour
+on actions, success, pending, carbon and danger. The attribute also works on a
+subtree. To write your own, copy a palette's selector block and set the colour
+tokens you care about; see [`docs/theming.md`](../../docs/theming.md) for the
+contract and a worked example.
 
 Two editorial utilities live outside the shadow roots:
 `.anga-eyebrow` (11px uppercase, `0.12em` tracking) and `.anga-figure` (mono,

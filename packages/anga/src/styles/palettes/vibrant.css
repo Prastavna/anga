@@ -1,0 +1,111 @@
+/*
+ * Vibrant — multi-hue ink on clean paper.
+ *
+ * Indigo actions, emerald success, amber pending, magenta carbon and coral
+ * danger. Surfaces stay near-white (near-black in dark mode), so the colour
+ * lives in buttons, links, status and rules rather than in the page wash.
+ *
+ * A palette changes colour only; geometry, type and spacing stay on the
+ * Morning Edition. Load it after the base stylesheet and set the attribute on
+ * <html> (or a subtree):
+ *
+ *   import "@prastavna/anga/styles.css";
+ *   import "@prastavna/anga/palettes/vibrant.css";
+ *
+ *   <html data-anga-palette="vibrant">
+ */
+:root[data-anga-palette="vibrant"],
+[data-anga-palette="vibrant"] {
+  color-scheme: light;
+
+  --anga-color-fg: oklch(0.235 0.045 275);
+  --anga-color-fg-muted: oklch(0.46 0.04 275);
+  --anga-color-bg: oklch(0.99 0.006 90);
+  --anga-color-bg-subtle: oklch(0.955 0.014 275);
+  --anga-color-border: oklch(0.9 0.02 275);
+  --anga-color-border-strong: oklch(0.82 0.035 275);
+  --anga-color-track: oklch(0.82 0.035 275);
+  --anga-color-switch-thumb: oklch(1 0 0);
+  --anga-color-accent: oklch(0.5 0.21 275);
+  --anga-color-accent-fg: oklch(1 0 0);
+  --anga-color-danger: oklch(0.54 0.21 25);
+  --anga-color-danger-fg: oklch(1 0 0);
+  --anga-color-ring: oklch(0.56 0.17 275);
+
+  --anga-color-gain: oklch(0.5 0.15 155);
+  --anga-color-loss: var(--anga-color-danger);
+  --anga-color-pending: oklch(0.55 0.17 75);
+  --anga-color-pending-fg: oklch(0.2 0.04 75);
+  --anga-color-carbon: oklch(0.55 0.22 330);
+
+  --anga-focus-ring-color: color-mix(in oklab, var(--anga-color-ring) 50%, transparent);
+  --anga-focus-ring-danger: color-mix(in oklab, var(--anga-color-danger) 20%, transparent);
+
+  --anga-backdrop: oklch(0.235 0.045 275 / 0.45);
+  --anga-shadow-popover: 0 12px 32px -8px oklch(0.235 0.045 275 / 0.24);
+  --anga-shadow-dialog:
+    0 1px 2px oklch(0.235 0.045 275 / 0.08), 0 18px 48px -12px oklch(0.235 0.045 275 / 0.28);
+}
+
+:root[data-anga-palette="vibrant"][data-anga-theme="dark"],
+:root.dark[data-anga-palette="vibrant"],
+[data-anga-palette="vibrant"][data-anga-theme="dark"],
+.dark [data-anga-palette="vibrant"],
+[data-anga-theme="dark"] [data-anga-palette="vibrant"] {
+  color-scheme: dark;
+
+  --anga-color-fg: oklch(0.95 0.015 275);
+  --anga-color-fg-muted: oklch(0.75 0.03 275);
+  --anga-color-bg: oklch(0.17 0.03 275);
+  --anga-color-bg-subtle: oklch(0.23 0.04 275);
+  --anga-color-border: oklch(0.3 0.045 275);
+  --anga-color-border-strong: oklch(0.4 0.06 275);
+  --anga-color-track: oklch(0.4 0.06 275);
+  --anga-color-switch-thumb: oklch(0.75 0.03 275);
+  --anga-color-accent: oklch(0.76 0.17 275);
+  --anga-color-accent-fg: oklch(0.16 0.03 275);
+  --anga-color-danger: oklch(0.72 0.19 25);
+  --anga-color-danger-fg: oklch(0.16 0.03 25);
+  --anga-color-ring: oklch(0.72 0.15 275);
+
+  --anga-color-gain: oklch(0.78 0.17 155);
+  --anga-color-loss: var(--anga-color-danger);
+  --anga-color-pending: oklch(0.82 0.15 75);
+  --anga-color-pending-fg: oklch(0.16 0.03 75);
+  --anga-color-carbon: oklch(0.78 0.18 330);
+
+  --anga-backdrop: oklch(0 0 0 / 0.6);
+  --anga-shadow-popover: 0 12px 32px -8px oklch(0 0 0 / 0.5);
+  --anga-shadow-dialog: 0 1px 2px oklch(0 0 0 / 0.4), 0 18px 48px -12px oklch(0 0 0 / 0.6);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-anga-palette="vibrant"]:not(.light):not([data-anga-theme="light"]),
+  :root:not(.light):not([data-anga-theme="light"]) [data-anga-palette="vibrant"] {
+    color-scheme: dark;
+
+    --anga-color-fg: oklch(0.95 0.015 275);
+    --anga-color-fg-muted: oklch(0.75 0.03 275);
+    --anga-color-bg: oklch(0.17 0.03 275);
+    --anga-color-bg-subtle: oklch(0.23 0.04 275);
+    --anga-color-border: oklch(0.3 0.045 275);
+    --anga-color-border-strong: oklch(0.4 0.06 275);
+    --anga-color-track: oklch(0.4 0.06 275);
+    --anga-color-switch-thumb: oklch(0.75 0.03 275);
+    --anga-color-accent: oklch(0.76 0.17 275);
+    --anga-color-accent-fg: oklch(0.16 0.03 275);
+    --anga-color-danger: oklch(0.72 0.19 25);
+    --anga-color-danger-fg: oklch(0.16 0.03 25);
+    --anga-color-ring: oklch(0.72 0.15 275);
+
+    --anga-color-gain: oklch(0.78 0.17 155);
+    --anga-color-loss: var(--anga-color-danger);
+    --anga-color-pending: oklch(0.82 0.15 75);
+    --anga-color-pending-fg: oklch(0.16 0.03 75);
+    --anga-color-carbon: oklch(0.78 0.18 330);
+
+    --anga-backdrop: oklch(0 0 0 / 0.6);
+    --anga-shadow-popover: 0 12px 32px -8px oklch(0 0 0 / 0.5);
+    --anga-shadow-dialog: 0 1px 2px oklch(0 0 0 / 0.4), 0 18px 48px -12px oklch(0 0 0 / 0.6);
+  }
+}

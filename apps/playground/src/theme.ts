@@ -11,18 +11,23 @@
 const PALETTE_KEY = "anga-demo:palette";
 const MODE_KEY = "anga-demo:mode";
 
-export type Palette = "neutral" | "ocean" | "violet" | "funky";
+export type Palette = "neutral" | "vibrant" | "funky";
 export type Mode = "light" | "dark";
 
 const palettes: Record<Palette, { note: string }> = {
   neutral: { note: "Neutral — ink on paper, the house palette." },
-  ocean: { note: "Ocean — cool blue ink on pale blue paper." },
-  violet: { note: "Violet — deep purple ink on lavender paper." },
+  vibrant: { note: "Vibrant — indigo, emerald, amber and magenta on clean paper." },
   funky: { note: "Funky — riso pink, fluorescent accents, hard shadows." },
 };
 
 function isPalette(value: string | undefined): value is Palette {
-  return value === "neutral" || value === "ocean" || value === "violet" || value === "funky";
+  return value === "neutral" || value === "vibrant" || value === "funky";
+}
+
+/** Older stored choices from the Ocean/Violet pair now resolve to Vibrant. */
+function normalizePalette(value: string | undefined): Palette | undefined {
+  if (value === "ocean" || value === "violet") return "vibrant";
+  return isPalette(value) ? value : undefined;
 }
 
 export interface ThemeControls {
@@ -38,9 +43,14 @@ export function initTheme({ note, radios = [], themeButton }: ThemeControls = {}
   const root = document.documentElement;
   const paletteRadios = Array.from(radios);
 
+  // Migrate a stale Ocean/Violet attribute before the first render.
+  const normalized = normalizePalette(root.dataset.angaPalette);
+  if (normalized && normalized !== root.dataset.angaPalette) {
+    root.dataset.angaPalette = normalized;
+  }
+
   function currentPalette(): Palette {
-    const value = root.dataset.angaPalette;
-    return isPalette(value) ? value : "neutral";
+    return normalizePalette(root.dataset.angaPalette) ?? "neutral";
   }
 
   function syncPalette(): void {

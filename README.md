@@ -97,8 +97,8 @@ the manifest, one spec and one registry entry — the adapters, per-component
 exports and contract checks follow.
 
 A palette is the same idea applied to colour: a file of `--anga-*` custom
-properties plus one attribute. Neutral is the default; `ocean`, `violet` and the
-riso-print `funky` ship as palettes, and light/dark is a separate
+properties plus one attribute. Neutral is the default; the multi-hue `vibrant`
+and riso-print `funky` ship as palettes, and light/dark is a separate
 `data-anga-theme` toggle. The playground can switch both live. Tailwind apps can
 load `@prastavna/anga/tailwind.css` to map the same tokens into utilities,
 token-setting utilities and `::part()` variants. See `docs/theming.md`.

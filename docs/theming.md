@@ -1,6 +1,6 @@
 # Theming ANGA
 
-ANGA has one component set, four colour palettes and a light/dark theme. A
+ANGA has one component set, three colour palettes and a light/dark theme. A
 palette is a block of CSS custom properties — not a fork, not a build flag, and
 not a second set of components.
 
@@ -27,38 +27,38 @@ pnpm add @fontsource-variable/red-hat-display @fontsource-variable/red-hat-text 
 
 ## Palettes
 
-Four palettes ship in the box. Load the stylesheets once, then choose with an
+Three palettes ship in the box. Load the stylesheets once, then choose with an
 attribute:
 
 ```ts
 import "@prastavna/anga/styles.css";
 import "@prastavna/anga/palettes/neutral.css";
-import "@prastavna/anga/palettes/ocean.css";
-import "@prastavna/anga/palettes/violet.css";
+import "@prastavna/anga/palettes/vibrant.css";
 import "@prastavna/anga/palettes/funky.css";
 ```
 
 ```html
-<html lang="en" data-anga-palette="ocean">
+<html lang="en" data-anga-palette="vibrant">
 ```
 
-| Attribute                                | Character                                           |
-| ---------------------------------------- | --------------------------------------------------- |
-| _(none)_ / `data-anga-palette="neutral"` | Slate-blue ink on paper. The default.               |
-| `data-anga-palette="ocean"`              | Cool blue ink on pale blue paper.                   |
-| `data-anga-palette="violet"`             | Deep purple ink on pale lavender paper.             |
-| `data-anga-palette="funky"`              | Riso pink, fluorescent ink and hard offset shadows. |
+| Attribute                                | Character                                                 |
+| ---------------------------------------- | --------------------------------------------------------- |
+| _(none)_ / `data-anga-palette="neutral"` | Slate-blue ink on paper. The default.                     |
+| `data-anga-palette="vibrant"`            | Indigo, emerald, amber, magenta and coral on clean paper. |
+| `data-anga-palette="funky"`              | Riso pink, fluorescent ink and hard offset shadows.       |
 
 A palette changes colour and surface treatment only. Geometry, type and spacing
 stay on the Morning Edition, so every palette has the same square corners and
-control scale. Funky also ships a hard shadow on popovers, dialogs and buttons
-through `--anga-shadow-*` and `--anga-button-shadow`.
+control scale. Vibrant keeps surfaces near-white (near-black in dark mode) and
+spends its colour on actions, success, pending, carbon and danger. Funky also
+ships a hard shadow on popovers, dialogs and buttons through `--anga-shadow-*`
+and `--anga-button-shadow`.
 
 The attribute works on a subtree too, so one page can show two palettes:
 
 ```html
-<section data-anga-palette="ocean">
-  <anga-input label="Blue here"></anga-input>
+<section data-anga-palette="vibrant">
+  <anga-input label="Colourful here"></anga-input>
 </section>
 ```
 
@@ -67,20 +67,21 @@ The attribute works on a subtree too, so one page can show two palettes:
 ```ts
 const root = document.documentElement;
 
-root.dataset.angaPalette = "ocean";
-localStorage.setItem("anga-demo:palette", "ocean");
+root.dataset.angaPalette = "vibrant";
+localStorage.setItem("anga-demo:palette", "vibrant");
 ```
 
 There is nothing to rebuild or re-render. The playground's switcher at the top
 of the page does exactly this: set the attribute, remember the choice, and update
-the live description.
+the live description. A saved `ocean` or `violet` choice from an earlier build
+resolves to `vibrant`, so an upgrade does not fall back to Neutral.
 
 ## Light and dark
 
 Palette and theme are independent. `data-anga-theme` switches the ink and paper:
 
 ```html
-<html lang="en" data-anga-palette="violet" data-anga-theme="dark">
+<html lang="en" data-anga-palette="vibrant" data-anga-theme="dark">
 ```
 
 - With no attribute, `prefers-color-scheme` decides.
@@ -283,11 +284,11 @@ The bridge adds variants for the states ANGA already exposes:
 
 ```html
 <p class="anga-dark:text-muted-foreground">Dark theme only.</p>
-<div class="anga-ocean:border-2">Thick borders in the Ocean palette.</div>
+<div class="anga-vibrant:border-2">Thick borders in the Vibrant palette.</div>
 ```
 
-`anga-dark`, `anga-neutral`, `anga-ocean`, `anga-violet` and `anga-funky` match
-the selectors in `styles.css` and the palette files.
+`anga-dark`, `anga-neutral`, `anga-vibrant` and `anga-funky` match the selectors
+in `styles.css` and the palette files.
 
 ### What not to do
 

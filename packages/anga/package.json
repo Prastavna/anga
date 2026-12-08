@@ -1010,8 +1010,7 @@
     "./tailwind.css": "./dist/tailwind.css",
     "./themes/shadcn.css": "./dist/shadcn.css",
     "./palettes/neutral.css": "./dist/palettes/neutral.css",
-    "./palettes/ocean.css": "./dist/palettes/ocean.css",
-    "./palettes/violet.css": "./dist/palettes/violet.css",
+    "./palettes/vibrant.css": "./dist/palettes/vibrant.css",
     "./palettes/funky.css": "./dist/palettes/funky.css",
     "./package.json": "./package.json"
   },

@@ -18,6 +18,9 @@ async function computedPalette(page: Page) {
     const track = document.querySelector("anga-switch")!.shadowRoot!.querySelector(".track")!;
     return {
       accent: root.getPropertyValue("--anga-color-accent").trim(),
+      gain: root.getPropertyValue("--anga-color-gain").trim(),
+      pending: root.getPropertyValue("--anga-color-pending").trim(),
+      carbon: root.getPropertyValue("--anga-color-carbon").trim(),
       radius: root.getPropertyValue("--anga-radius-md").trim(),
       controlHeight: root.getPropertyValue("--anga-control-height").trim(),
       borderWidth: root.getPropertyValue("--anga-border-width").trim(),
@@ -41,11 +44,14 @@ test("palette switcher re-themes the page and components from tokens", async ({ 
     .first()
     .evaluate((el) => el.outerHTML);
 
-  await page.getByRole("radio", { name: "Ocean" }).check();
-  await expect(root).toHaveAttribute("data-anga-palette", "ocean");
-  await expect(page.locator("#palette-note")).toContainText("Ocean");
+  await page.getByRole("radio", { name: "Vibrant" }).check();
+  await expect(root).toHaveAttribute("data-anga-palette", "vibrant");
+  await expect(page.locator("#palette-note")).toContainText("Vibrant");
   expect(await computedPalette(page)).toEqual({
-    accent: "oklch(0.5 0.15 245)",
+    accent: "oklch(0.5 0.21 275)",
+    gain: "oklch(0.5 0.15 155)",
+    pending: "oklch(0.55 0.17 75)",
+    carbon: "oklch(0.55 0.22 330)",
     radius: "0rem",
     controlHeight: "2.25rem",
     borderWidth: "1px",
@@ -54,11 +60,11 @@ test("palette switcher re-themes the page and components from tokens", async ({ 
     switchTrack: "0px",
   });
 
-  await page.getByRole("radio", { name: "Violet" }).check();
-  await expect(root).toHaveAttribute("data-anga-palette", "violet");
-  await expect(page.locator("#palette-note")).toContainText("Violet");
+  await page.getByRole("radio", { name: "Neutral" }).check();
+  await expect(root).toHaveAttribute("data-anga-palette", "neutral");
+  await expect(page.locator("#palette-note")).toContainText("Neutral");
   expect(await computedPalette(page)).toMatchObject({
-    accent: "oklch(0.49 0.16 295)",
+    accent: "oklch(0.289 0.062 263.9)",
     radius: "0rem",
     controlHeight: "2.25rem",
   });
@@ -144,7 +150,7 @@ test("every palette keeps readable contrast in light and dark modes", async ({ p
       };
     });
 
-  for (const palette of ["Neutral", "Ocean", "Violet", "Funky"]) {
+  for (const palette of ["Neutral", "Vibrant", "Funky"]) {
     await page.getByRole("radio", { name: palette }).check();
 
     await setMode(page, "light");
@@ -163,24 +169,37 @@ test("palette switcher keeps native radio keyboard behaviour", async ({ page }) 
   await page.getByRole("radio", { name: "Neutral" }).focus();
   await page.keyboard.press("ArrowRight");
 
-  await expect(page.getByRole("radio", { name: "Ocean" })).toBeChecked();
-  await expect(page.locator("html")).toHaveAttribute("data-anga-palette", "ocean");
+  await expect(page.getByRole("radio", { name: "Vibrant" })).toBeChecked();
+  await expect(page.locator("html")).toHaveAttribute("data-anga-palette", "vibrant");
 });
 
 test("palette and theme choices survive a reload", async ({ page }) => {
   const root = page.locator("html");
 
-  await page.getByRole("radio", { name: "Ocean" }).check();
+  await page.getByRole("radio", { name: "Vibrant" }).check();
   await page.locator("#theme").click();
   await expect(root).toHaveAttribute("data-anga-theme", "dark");
 
   await page.reload();
   await page.waitForFunction(() => customElements.get("anga-input") !== undefined);
 
-  await expect(page.getByRole("radio", { name: "Ocean" })).toBeChecked();
-  await expect(root).toHaveAttribute("data-anga-palette", "ocean");
+  await expect(page.getByRole("radio", { name: "Vibrant" })).toBeChecked();
+  await expect(root).toHaveAttribute("data-anga-palette", "vibrant");
   await expect(root).toHaveAttribute("data-anga-theme", "dark");
   await expect(page.locator("#theme")).toHaveAttribute("aria-pressed", "true");
+});
+
+test("old ocean and violet choices migrate to vibrant", async ({ page }) => {
+  const root = page.locator("html");
+
+  for (const legacy of ["ocean", "violet"]) {
+    await page.evaluate((value) => localStorage.setItem("anga-demo:palette", value), legacy);
+    await page.reload();
+    await page.waitForFunction(() => customElements.get("anga-input") !== undefined);
+
+    await expect(page.getByRole("radio", { name: "Vibrant" })).toBeChecked();
+    await expect(root).toHaveAttribute("data-anga-palette", "vibrant");
+  }
 });
 
 test("the theme toggle follows the system until the user chooses", async ({ page }) => {

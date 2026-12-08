@@ -10,9 +10,16 @@
       (() => {
         const root = document.documentElement;
         try {
+          const stored = localStorage.getItem("anga-demo:palette");
+          const legacy = localStorage.getItem("anga-demo:design");
           const palette =
-            localStorage.getItem("anga-demo:palette") ??
-            (localStorage.getItem("anga-demo:design") === "funky" ? "funky" : null);
+            stored === "ocean" || stored === "violet"
+              ? "vibrant"
+              : stored === "neutral" || stored === "vibrant" || stored === "funky"
+                ? stored
+                : legacy === "funky"
+                  ? "funky"
+                  : null;
           if (palette) root.dataset.angaPalette = palette;
           const mode = localStorage.getItem("anga-demo:mode");
           if (mode === "light" || mode === "dark") root.dataset.angaTheme = mode;
@@ -97,17 +104,10 @@
           </span>
         </label>
         <label class="segmented__option">
-          <input class="segmented__input" type="radio" name="palette" value="ocean" />
+          <input class="segmented__input" type="radio" name="palette" value="vibrant" />
           <span class="segmented__face">
-            <span class="swatch swatch--ocean" aria-hidden="true"></span
-            ><span class="segmented__label">Ocean</span>
-          </span>
-        </label>
-        <label class="segmented__option">
-          <input class="segmented__input" type="radio" name="palette" value="violet" />
-          <span class="segmented__face">
-            <span class="swatch swatch--violet" aria-hidden="true"></span
-            ><span class="segmented__label">Violet</span>
+            <span class="swatch swatch--vibrant" aria-hidden="true"></span
+            ><span class="segmented__label">Vibrant</span>
           </span>
         </label>
         <label class="segmented__option">
@@ -390,7 +390,7 @@
       <div class="colophon__rule"></div>
       <p class="anga-eyebrow">ANGA · the component desk · not advice</p>
       <p class="colophon__note">
-        One component set, four colour palettes and a light/dark toggle. Switch the palette at the
+        One component set, three colour palettes and a light/dark toggle. Switch the palette at the
         top; the markup never changes.
       </p>
     </footer>

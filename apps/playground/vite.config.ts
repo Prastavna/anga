@@ -47,12 +47,8 @@ export default defineConfig({
         replacement: `${root}../../packages/anga/src/styles/palettes/neutral.css`,
       },
       {
-        find: /^@prastavna\/anga\/palettes\/ocean\.css$/,
-        replacement: `${root}../../packages/anga/src/styles/palettes/ocean.css`,
-      },
-      {
-        find: /^@prastavna\/anga\/palettes\/violet\.css$/,
-        replacement: `${root}../../packages/anga/src/styles/palettes/violet.css`,
+        find: /^@prastavna\/anga\/palettes\/vibrant\.css$/,
+        replacement: `${root}../../packages/anga/src/styles/palettes/vibrant.css`,
       },
       {
         find: /^@prastavna\/anga\/palettes\/funky\.css$/,

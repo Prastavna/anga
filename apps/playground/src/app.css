@@ -13,8 +13,7 @@
 @import "tailwindcss" source(none);
 @import "@prastavna/anga/styles.css";
 @import "@prastavna/anga/palettes/neutral.css";
-@import "@prastavna/anga/palettes/ocean.css";
-@import "@prastavna/anga/palettes/violet.css";
+@import "@prastavna/anga/palettes/vibrant.css";
 @import "@prastavna/anga/palettes/funky.css";
 @import "@prastavna/anga/tailwind.css";
 
@@ -233,12 +232,15 @@
     background: oklch(0.289 0.062 263.9);
   }
 
-  .swatch--ocean {
-    background: oklch(0.5 0.15 245);
-  }
-
-  .swatch--violet {
-    background: oklch(0.49 0.16 295);
+  .swatch--vibrant {
+    background: conic-gradient(
+      from 210deg,
+      oklch(0.5 0.21 275),
+      oklch(0.5 0.15 155),
+      oklch(0.55 0.17 75),
+      oklch(0.55 0.22 330),
+      oklch(0.5 0.21 275)
+    );
   }
 
   .swatch--funky {
@@ -818,6 +820,44 @@
     .docs-footer {
       @apply px-8;
     }
+  }
+
+  /* Vibrant chrome: multi-hue accents on clean surfaces ------------------- */
+
+  [data-anga-palette="vibrant"] .palette-bar {
+    background-image: linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--anga-color-accent) 18%, transparent),
+      color-mix(in oklab, var(--anga-color-gain) 18%, transparent),
+      color-mix(in oklab, var(--anga-color-pending) 18%, transparent),
+      color-mix(in oklab, var(--anga-color-carbon) 18%, transparent)
+    );
+  }
+
+  [data-anga-palette="vibrant"] .docs-header {
+    border-bottom-color: transparent;
+    background-image: linear-gradient(
+      90deg,
+      var(--anga-color-accent),
+      var(--anga-color-gain),
+      var(--anga-color-pending),
+      var(--anga-color-carbon)
+    );
+    background-position: bottom;
+    background-repeat: no-repeat;
+    background-size: 100% 2px;
+  }
+
+  [data-anga-palette="vibrant"] .section__head {
+    border-bottom-color: color-mix(
+      in oklab,
+      var(--anga-color-accent) 55%,
+      var(--anga-color-border)
+    );
+  }
+
+  [data-anga-palette="vibrant"] .figures__item {
+    border-top-color: var(--anga-color-accent);
   }
 
   /* Funky palette chrome -------------------------------------------------- */

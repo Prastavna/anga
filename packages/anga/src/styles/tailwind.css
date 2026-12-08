@@ -78,6 +78,5 @@
 
 /* Colour palettes. Use these to make page chrome follow the switcher. */
 @custom-variant anga-neutral (&:where([data-anga-palette="neutral"], [data-anga-palette="neutral"] *));
-@custom-variant anga-ocean (&:where([data-anga-palette="ocean"], [data-anga-palette="ocean"] *));
-@custom-variant anga-violet (&:where([data-anga-palette="violet"], [data-anga-palette="violet"] *));
+@custom-variant anga-vibrant (&:where([data-anga-palette="vibrant"], [data-anga-palette="vibrant"] *));
 @custom-variant anga-funky (&:where([data-anga-palette="funky"], [data-anga-palette="funky"] *));

@@ -13,8 +13,7 @@ for (const file of [
   "tailwind.css",
   "shadcn.css",
   "palettes/neutral.css",
-  "palettes/ocean.css",
-  "palettes/violet.css",
+  "palettes/vibrant.css",
   "palettes/funky.css",
 ]) {
   const target = resolve(outDir, file);
