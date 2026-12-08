@@ -103,6 +103,27 @@ them live. Tailwind apps can load `@prastavna/anga/tailwind.css` to map the same
 tokens into utilities, token-setting utilities and `::part()` variants. See
 `docs/theming.md`.
 
+## Catalogue
+
+Every element below is registered, tested against the same conformance suite and
+exported from `/web`, `/react` and `/vue`, with a per-component subpath.
+
+| Family                | Components                                                                                                                                                                                  |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Foundation            | `card`, `badge`, `avatar`, `skeleton`, `separator`, `label`, `empty`, `item`, `kbd`, `prose`, `aspect-ratio`, `direction`                                                                   |
+| Buttons and actions   | `button`, `toggle`, `toggle-group`                                                                                                                                                          |
+| Forms                 | `input`, `input-group`, `input-otp`, `textarea`, `select`, `combobox`, `checkbox`, `checkbox-group`, `radio-group`, `switch`, `slider`, `field`, `error-summary`, `calendar`, `date-picker` |
+| Overlays              | `dialog`, `alert-dialog`, `sheet`, `drawer`, `popover`, `tooltip`, `hover-card`, `context-menu`                                                                                             |
+| Menus and navigation  | `menu`, `menu-item`, `menu-label`, `menu-group`, `menu-separator`, `menubar`, `command`, `navigation-menu`, `navigation-menu-item`, `breadcrumb`, `pagination`                              |
+| Disclosure and layout | `tabs`, `tab`, `tab-panel`, `accordion`, `accordion-item`, `collapsible`, `disclosure`, `scroll-area`, `resizable`, `carousel`                                                              |
+| Feedback and status   | `alert`, `toast`, `toaster`, `spinner`, `progress`, `marker`                                                                                                                                |
+| Data display          | `table`, `data-table`, `chart`                                                                                                                                                              |
+| AI surfaces           | `message`, `message-item`, `message-scroller`, `bubble`, `attachment`, `prompt-input`, `code-block`, `trace`, `trace-item`                                                                  |
+
+The reference pages at `/docs/` are generated from the same manifests, so the
+props, events, slots, parts, tokens and keyboard contract on a page cannot drift
+from the implementation.
+
 Per-component subpaths keep bundles small:
 
 ```ts

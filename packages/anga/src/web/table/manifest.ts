@@ -149,6 +149,7 @@ export const tableManifest = defineManifest({
     notes: [
       "Uses a native table, caption, header cells and body cells.",
       "A sort button cycles none, ascending and descending. aria-sort reflects the current state of the sorted header only.",
+      "The table does not reorder rows. It emits sort, and the app sorts the rows and passes them back. anga-data-table does this for you.",
       "Selection checkboxes have their own accessible names. Use the select event to store the selected keys.",
       "The empty row is always in the body and is hidden when rows exist.",
     ],

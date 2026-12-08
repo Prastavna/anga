@@ -3,6 +3,8 @@ import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
 import { baseStyles } from "../../core/styles.ts";
 import { tableManifest } from "./manifest.ts";
+
+export type { ColumnAlign, SortDirection, TableColumn, TableRow } from "./model.ts";
 import {
   ariaSortFor,
   cellText,

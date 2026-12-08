@@ -4,6 +4,8 @@ import { defineElement } from "../../core/define.ts";
 import { nextId } from "../../core/ids.ts";
 import { baseStyles } from "../../core/styles.ts";
 import { dataTableManifest } from "./manifest.ts";
+
+export type { ColumnAlign, SortDirection, TableColumn, TableRow } from "../table/model.ts";
 import {
   ariaSortFor,
   cellText,
