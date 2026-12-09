@@ -88,3 +88,4 @@ export { InfiniteScroll } from "./infinite-scroll.ts";
 export { MultiSelect } from "./multi-select.ts";
 export { Stepper } from "./stepper.ts";
 export { Timeline } from "./timeline.ts";
+export { Tour } from "./tour.ts";

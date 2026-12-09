@@ -80,6 +80,7 @@ export const families: ComponentFamily[] = [
       { slug: "tooltip", title: "Tooltip" },
       { slug: "hover-card", title: "HoverCard" },
       { slug: "context-menu", title: "ContextMenu" },
+      { slug: "tour", title: "Tour" },
     ],
   },
   {

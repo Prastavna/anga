@@ -9,6 +9,7 @@ import { infiniteScrollPage } from "./infinite-scroll.ts";
 import { multiSelectPage } from "./multi-select.ts";
 import { stepperPage } from "./stepper.ts";
 import { timelinePage } from "./timeline.ts";
+import { tourPage } from "./tour.ts";
 
 /**
  * Pages added after the original catalogue. Each page lives in its own module
@@ -25,4 +26,5 @@ export const newPages: DocsPage[] = [
   multiSelectPage,
   stepperPage,
   timelinePage,
+  tourPage,
 ];

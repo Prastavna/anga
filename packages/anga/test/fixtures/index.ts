@@ -12,6 +12,7 @@ import { infiniteScrollFixture } from "./infinite-scroll.ts";
 import { multiSelectFixture } from "./multi-select.ts";
 import { stepperFixture } from "./stepper.ts";
 import { timelineFixture } from "./timeline.ts";
+import { tourFixture } from "./tour.ts";
 
 export const fixtures: Record<string, Record<string, unknown>> = {
   "anga-time-input": timeInputFixture,
@@ -24,4 +25,5 @@ export const fixtures: Record<string, Record<string, unknown>> = {
   "anga-multi-select": multiSelectFixture,
   "anga-stepper": stepperFixture,
   "anga-timeline": timelineFixture,
+  "anga-tour": tourFixture,
 };

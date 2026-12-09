@@ -15,6 +15,7 @@ export { AngaMultiSelect } from "./multi-select/element.ts";
 export type { MultiSelectOption } from "./multi-select/element.ts";
 export { AngaStepper } from "./stepper/element.ts";
 export { AngaTimeline } from "./timeline/element.ts";
+export { AngaTour } from "./tour/element.ts";
 export { AngaSelect } from "./select/element.ts";
 export type { SelectOption } from "./select/element.ts";
 export { AngaCheckbox } from "./checkbox/element.ts";

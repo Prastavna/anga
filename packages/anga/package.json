@@ -1120,6 +1120,18 @@
     "./vue/timeline": {
       "types": "./dist/vue-timeline.d.mts",
       "default": "./dist/vue-timeline.mjs"
+    },
+    "./web/tour": {
+      "types": "./dist/web-tour.d.mts",
+      "default": "./dist/web-tour.mjs"
+    },
+    "./react/tour": {
+      "types": "./dist/react-tour.d.mts",
+      "default": "./dist/react-tour.mjs"
+    },
+    "./vue/tour": {
+      "types": "./dist/vue-tour.d.mts",
+      "default": "./dist/vue-tour.mjs"
     }
   },
   "publishConfig": {

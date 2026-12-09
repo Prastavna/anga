@@ -9,6 +9,7 @@ import { infiniteScrollCase } from "./infinite-scroll.ts";
 import { multiSelectCase } from "./multi-select.ts";
 import { stepperCase } from "./stepper.ts";
 import { timelineCase } from "./timeline.ts";
+import { tourCase } from "./tour.ts";
 
 /** SSR cases added after the original gate. One module per component. */
 export const extraCases: SsrCase[] = [
@@ -22,4 +23,5 @@ export const extraCases: SsrCase[] = [
   multiSelectCase,
   stepperCase,
   timelineCase,
+  tourCase,
 ];
