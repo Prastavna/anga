@@ -59,6 +59,7 @@ export const families: ComponentFamily[] = [
       { slug: "radio-group", title: "Radio group" },
       { slug: "switch", title: "Switch" },
       { slug: "slider", title: "Slider" },
+      { slug: "rating", title: "Rating" },
       { slug: "input-group", title: "InputGroup" },
       { slug: "input-otp", title: "InputOtp" },
       { slug: "field", title: "Field" },

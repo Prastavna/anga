@@ -1216,6 +1216,18 @@
     "./vue/avatar-group": {
       "types": "./dist/vue-avatar-group.d.mts",
       "default": "./dist/vue-avatar-group.mjs"
+    },
+    "./web/rating": {
+      "types": "./dist/web-rating.d.mts",
+      "default": "./dist/web-rating.mjs"
+    },
+    "./react/rating": {
+      "types": "./dist/react-rating.d.mts",
+      "default": "./dist/react-rating.mjs"
+    },
+    "./vue/rating": {
+      "types": "./dist/vue-rating.d.mts",
+      "default": "./dist/vue-rating.mjs"
     }
   },
   "publishConfig": {

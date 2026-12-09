@@ -1,0 +1,112 @@
+import { defineManifest } from "../../core/manifest.ts";
+
+export const ratingManifest = defineManifest({
+  tag: "anga-rating",
+  name: "Rating",
+  summary: "A star rating built on a native radio group with form participation.",
+  status: "experimental",
+  formAssociated: true,
+  props: [
+    {
+      name: "value",
+      type: "number",
+      model: true,
+      modelEvent: "change",
+      description: "Selected rating, from 0 to max. Zero means no rating.",
+    },
+    { name: "max", type: "number", default: 5, description: "Number of stars." },
+    { name: "label", type: "string", description: "Visible group label." },
+    { name: "hint", type: "string", description: "Helper text, exposed as the description." },
+    {
+      name: "error",
+      type: "string",
+      description: "Error message. Also marks the group invalid.",
+    },
+    { name: "name", type: "string", reflect: true, description: "Form field name." },
+    {
+      name: "required",
+      type: "boolean",
+      reflect: true,
+      default: false,
+      description: "Requires at least one star and prevents clearing.",
+    },
+    {
+      name: "disabled",
+      type: "boolean",
+      reflect: true,
+      default: false,
+      description: "Disables every star.",
+    },
+    {
+      name: "readonly",
+      type: "boolean",
+      reflect: true,
+      default: false,
+      description: "Shows a non-interactive display but keeps the form value.",
+    },
+    { name: "size", type: "string", reflect: true, default: "md", description: "sm | md | lg" },
+    {
+      name: "allowClear",
+      type: "boolean",
+      attribute: "allow-clear",
+      default: true,
+      description: "Clicking the current rating clears it when the field is optional.",
+    },
+  ],
+  events: [
+    {
+      name: "change",
+      react: "onChange",
+      detail: "{ value: number }",
+      description: "Fired when the rating changes or is cleared.",
+    },
+  ],
+  slots: [],
+  parts: [
+    { name: "field", description: "Outer wrapper." },
+    { name: "label", description: "The group label." },
+    { name: "control", description: "The radiogroup, or the readonly display." },
+    { name: "star", description: "The empty star mark." },
+    { name: "star-fill", description: "The filled star mark." },
+    { name: "hint", description: "Hint text." },
+    { name: "error", description: "Error text." },
+  ],
+  tokens: [
+    { name: "--anga-rating-star-size", description: "Width and height of one star." },
+    { name: "--anga-space-1", description: "Gap between stars." },
+    { name: "--anga-radius-sm", description: "Focus outline radius." },
+    { name: "--anga-color-border-strong", description: "Empty star colour." },
+    { name: "--anga-color-pending", description: "Filled star colour." },
+    { name: "--anga-focus-ring-width", description: "Focus ring width." },
+    { name: "--anga-focus-ring-color", description: "Focus ring colour." },
+  ],
+  a11y: {
+    role: "radiogroup",
+    aria: [
+      "aria-labelledby",
+      "aria-describedby",
+      "aria-invalid",
+      "aria-required",
+      "aria-disabled",
+      "aria-label",
+    ],
+    keyboard: [
+      {
+        keys: "ArrowRight / ArrowDown",
+        action: "Selects the next star, wrapping to the first.",
+      },
+      {
+        keys: "ArrowLeft / ArrowUp",
+        action: "Selects the previous star, wrapping to the last.",
+      },
+      { keys: "Home / End", action: "Selects the first or last star." },
+      { keys: "Space", action: "Selects the focused star." },
+      { keys: "Tab / Shift+Tab", action: "Moves into and out of the group." },
+    ],
+    notes: [
+      "One native radio per star gives the group its selection and form semantics; the radios are visually hidden behind the star marks.",
+      "Clicking the current star clears an optional rating when allowClear is set. A required rating cannot be cleared.",
+      "In readonly mode the same marks render as a single labelled image and the value still submits with the form.",
+    ],
+  },
+});

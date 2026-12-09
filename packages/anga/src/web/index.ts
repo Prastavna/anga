@@ -26,6 +26,7 @@ export { AngaSplitButton } from "./split-button/element.ts";
 export type { SplitButtonItem } from "./split-button/element.ts";
 export { AngaAvatarGroup } from "./avatar-group/element.ts";
 export type { AvatarGroupItem } from "./avatar-group/element.ts";
+export { AngaRating } from "./rating/element.ts";
 export { AngaSelect } from "./select/element.ts";
 export type { SelectOption } from "./select/element.ts";
 export { AngaCheckbox } from "./checkbox/element.ts";
