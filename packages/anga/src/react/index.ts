@@ -91,3 +91,4 @@ export { Timeline } from "./timeline.ts";
 export { Tour } from "./tour.ts";
 export { Descriptions } from "./descriptions.ts";
 export { Statistic } from "./statistic.ts";
+export { List } from "./list.ts";

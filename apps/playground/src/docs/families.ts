@@ -135,6 +135,7 @@ export const families: ComponentFamily[] = [
       { slug: "data-table", title: "DataTable" },
       { slug: "tree", title: "Tree" },
       { slug: "statistic", title: "Statistic" },
+      { slug: "list", title: "List" },
       { slug: "chart", title: "Chart" },
     ],
   },

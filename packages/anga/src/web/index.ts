@@ -18,6 +18,8 @@ export { AngaTimeline } from "./timeline/element.ts";
 export { AngaTour } from "./tour/element.ts";
 export { AngaDescriptions } from "./descriptions/element.ts";
 export { AngaStatistic } from "./statistic/element.ts";
+export { AngaList } from "./list/element.ts";
+export type { ListItem } from "./list/element.ts";
 export { AngaSelect } from "./select/element.ts";
 export type { SelectOption } from "./select/element.ts";
 export { AngaCheckbox } from "./checkbox/element.ts";

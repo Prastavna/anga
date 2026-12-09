@@ -93,6 +93,7 @@ import { timelineManifest } from "./web/timeline/manifest.ts";
 import { tourManifest } from "./web/tour/manifest.ts";
 import { descriptionsManifest } from "./web/descriptions/manifest.ts";
 import { statisticManifest } from "./web/statistic/manifest.ts";
+import { listManifest } from "./web/list/manifest.ts";
 
 export interface AdapterEntry {
   manifest: ComponentManifest;
@@ -266,4 +267,5 @@ export const adapters: AdapterEntry[] = [
     className: "AngaDescriptions",
   },
   { manifest: statisticManifest, entry: "statistic/element.ts", className: "AngaStatistic" },
+  { manifest: listManifest, entry: "list/element.ts", className: "AngaList" },
 ];

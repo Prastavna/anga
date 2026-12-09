@@ -1156,6 +1156,18 @@
     "./vue/statistic": {
       "types": "./dist/vue-statistic.d.mts",
       "default": "./dist/vue-statistic.mjs"
+    },
+    "./web/list": {
+      "types": "./dist/web-list.d.mts",
+      "default": "./dist/web-list.mjs"
+    },
+    "./react/list": {
+      "types": "./dist/react-list.d.mts",
+      "default": "./dist/react-list.mjs"
+    },
+    "./vue/list": {
+      "types": "./dist/vue-list.d.mts",
+      "default": "./dist/vue-list.mjs"
     }
   },
   "publishConfig": {

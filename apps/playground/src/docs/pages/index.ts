@@ -12,6 +12,7 @@ import { timelinePage } from "./timeline.ts";
 import { tourPage } from "./tour.ts";
 import { descriptionsPage } from "./descriptions.ts";
 import { statisticPage } from "./statistic.ts";
+import { listPage } from "./list.ts";
 
 /**
  * Pages added after the original catalogue. Each page lives in its own module
@@ -31,4 +32,5 @@ export const newPages: DocsPage[] = [
   tourPage,
   descriptionsPage,
   statisticPage,
+  listPage,
 ];
