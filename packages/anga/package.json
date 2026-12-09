@@ -1235,7 +1235,7 @@
     "registry": "https://npm.pkg.github.com"
   },
   "scripts": {
-    "gen": "vpx ./scripts/generate.ts",
+    "gen": "vpx ./scripts/generate.ts && vp fmt src/react src/vue",
     "build": "vp pack && node ./scripts/copy-css.mjs && node ./scripts/check-dist.mjs",
     "check:dist": "node ./scripts/check-dist.mjs",
     "dev": "vp pack --watch",
