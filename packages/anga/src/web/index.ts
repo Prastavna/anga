@@ -22,6 +22,8 @@ export { AngaList } from "./list/element.ts";
 export type { ListItem } from "./list/element.ts";
 export { AngaColorPicker } from "./color-picker/element.ts";
 export { AngaButtonGroup } from "./button-group/element.ts";
+export { AngaSplitButton } from "./split-button/element.ts";
+export type { SplitButtonItem } from "./split-button/element.ts";
 export { AngaSelect } from "./select/element.ts";
 export type { SelectOption } from "./select/element.ts";
 export { AngaCheckbox } from "./checkbox/element.ts";

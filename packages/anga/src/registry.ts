@@ -96,6 +96,7 @@ import { statisticManifest } from "./web/statistic/manifest.ts";
 import { listManifest } from "./web/list/manifest.ts";
 import { colorPickerManifest } from "./web/color-picker/manifest.ts";
 import { buttonGroupManifest } from "./web/button-group/manifest.ts";
+import { splitButtonManifest } from "./web/split-button/manifest.ts";
 
 export interface AdapterEntry {
   manifest: ComponentManifest;
@@ -276,4 +277,5 @@ export const adapters: AdapterEntry[] = [
     className: "AngaColorPicker",
   },
   { manifest: buttonGroupManifest, entry: "button-group/element.ts", className: "AngaButtonGroup" },
+  { manifest: splitButtonManifest, entry: "split-button/element.ts", className: "AngaSplitButton" },
 ];

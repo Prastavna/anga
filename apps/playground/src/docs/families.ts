@@ -41,6 +41,7 @@ export const families: ComponentFamily[] = [
       { slug: "toggle", title: "Toggle" },
       { slug: "toggle-group", title: "ToggleGroup" },
       { slug: "button-group", title: "ButtonGroup" },
+      { slug: "split-button", title: "SplitButton" },
     ],
   },
   {

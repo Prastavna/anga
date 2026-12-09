@@ -1192,6 +1192,18 @@
     "./vue/button-group": {
       "types": "./dist/vue-button-group.d.mts",
       "default": "./dist/vue-button-group.mjs"
+    },
+    "./web/split-button": {
+      "types": "./dist/web-split-button.d.mts",
+      "default": "./dist/web-split-button.mjs"
+    },
+    "./react/split-button": {
+      "types": "./dist/react-split-button.d.mts",
+      "default": "./dist/react-split-button.mjs"
+    },
+    "./vue/split-button": {
+      "types": "./dist/vue-split-button.d.mts",
+      "default": "./dist/vue-split-button.mjs"
     }
   },
   "publishConfig": {
