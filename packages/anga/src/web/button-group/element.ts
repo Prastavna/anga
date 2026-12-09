@@ -85,7 +85,6 @@ export class AngaButtonGroup extends AngaElement {
         class="root ${this.attached ? "attached" : ""}"
         role="group"
         aria-label=${this.label || nothing}
-        aria-orientation=${this.orientation}
       >
         <slot></slot>
       </div>

@@ -41,7 +41,7 @@ export const buttonGroupManifest = defineManifest({
   ],
   a11y: {
     role: "group",
-    aria: ["aria-label", "aria-orientation"],
+    aria: ["aria-label"],
     keyboard: [
       {
         keys: "Tab / Shift+Tab",
