@@ -14,6 +14,7 @@ import { stepperFixture } from "./stepper.ts";
 import { timelineFixture } from "./timeline.ts";
 import { tourFixture } from "./tour.ts";
 import { descriptionsFixture } from "./descriptions.ts";
+import { statisticFixture } from "./statistic.ts";
 
 export const fixtures: Record<string, Record<string, unknown>> = {
   "anga-time-input": timeInputFixture,
@@ -28,4 +29,5 @@ export const fixtures: Record<string, Record<string, unknown>> = {
   "anga-timeline": timelineFixture,
   "anga-tour": tourFixture,
   "anga-descriptions": descriptionsFixture,
+  "anga-statistic": statisticFixture,
 };

@@ -17,6 +17,7 @@ export { AngaStepper } from "./stepper/element.ts";
 export { AngaTimeline } from "./timeline/element.ts";
 export { AngaTour } from "./tour/element.ts";
 export { AngaDescriptions } from "./descriptions/element.ts";
+export { AngaStatistic } from "./statistic/element.ts";
 export { AngaSelect } from "./select/element.ts";
 export type { SelectOption } from "./select/element.ts";
 export { AngaCheckbox } from "./checkbox/element.ts";

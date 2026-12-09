@@ -90,3 +90,4 @@ export { Stepper } from "./stepper.ts";
 export { Timeline } from "./timeline.ts";
 export { Tour } from "./tour.ts";
 export { Descriptions } from "./descriptions.ts";
+export { Statistic } from "./statistic.ts";

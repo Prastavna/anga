@@ -1,0 +1,66 @@
+import { defineManifest } from "../../core/manifest.ts";
+
+export const statisticManifest = defineManifest({
+  tag: "anga-statistic",
+  name: "Statistic",
+  summary: "A presentational KPI block with an optional prefix, suffix and trend.",
+  status: "experimental",
+  props: [
+    { name: "label", type: "string", description: "Name of the measured value." },
+    { name: "value", type: "string", description: "Formatted value, supplied as text." },
+    { name: "prefix", type: "string", description: "Text before the value, such as a currency." },
+    { name: "suffix", type: "string", description: "Text after the value, such as a unit." },
+    {
+      name: "trend",
+      type: "string",
+      reflect: true,
+      default: "",
+      description: "up | down | flat. Empty hides the trend.",
+    },
+    {
+      name: "trendValue",
+      type: "string",
+      attribute: "trend-value",
+      description: "Text next to the trend arrow, such as 12%.",
+    },
+    { name: "description", type: "string", description: "Secondary note, such as a period." },
+    {
+      name: "tone",
+      type: "string",
+      reflect: true,
+      default: "default",
+      description: "default | gain | loss. Colours the value.",
+    },
+    { name: "size", type: "string", reflect: true, default: "md", description: "sm | md | lg" },
+  ],
+  events: [],
+  slots: [],
+  parts: [
+    { name: "root", description: "Outer wrapper." },
+    { name: "label", description: "The label." },
+    { name: "value", description: "The value row." },
+    { name: "prefix", description: "Text before the value." },
+    { name: "suffix", description: "Text after the value." },
+    { name: "trend", description: "Arrow and trend value." },
+    { name: "description", description: "Secondary note." },
+  ],
+  tokens: [
+    { name: "--anga-color-fg", description: "Label and value text." },
+    { name: "--anga-color-fg-muted", description: "Description and prefix/suffix text." },
+    { name: "--anga-color-gain", description: "Value and trend colour for gain." },
+    { name: "--anga-color-danger", description: "Value and trend colour for loss." },
+    { name: "--anga-font-size-sm", description: "Label text size." },
+    { name: "--anga-font-size-xs", description: "Description text size." },
+    { name: "--anga-space-1", description: "Gap inside the value row." },
+    { name: "--anga-space-2", description: "Gap between the blocks." },
+  ],
+  a11y: {
+    role: "group",
+    aria: ["aria-labelledby"],
+    keyboard: [],
+    notes: [
+      "The value is text, so the app controls formatting, locale and precision.",
+      "The trend arrow is decorative. A visually hidden word gives the direction to assistive technology.",
+    ],
+  },
+});

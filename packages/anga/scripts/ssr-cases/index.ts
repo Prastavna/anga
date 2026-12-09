@@ -11,6 +11,7 @@ import { stepperCase } from "./stepper.ts";
 import { timelineCase } from "./timeline.ts";
 import { tourCase } from "./tour.ts";
 import { descriptionsCase } from "./descriptions.ts";
+import { statisticCase } from "./statistic.ts";
 
 /** SSR cases added after the original gate. One module per component. */
 export const extraCases: SsrCase[] = [
@@ -26,4 +27,5 @@ export const extraCases: SsrCase[] = [
   timelineCase,
   tourCase,
   descriptionsCase,
+  statisticCase,
 ];

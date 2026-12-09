@@ -92,6 +92,7 @@ import { stepperManifest } from "./web/stepper/manifest.ts";
 import { timelineManifest } from "./web/timeline/manifest.ts";
 import { tourManifest } from "./web/tour/manifest.ts";
 import { descriptionsManifest } from "./web/descriptions/manifest.ts";
+import { statisticManifest } from "./web/statistic/manifest.ts";
 
 export interface AdapterEntry {
   manifest: ComponentManifest;
@@ -264,4 +265,5 @@ export const adapters: AdapterEntry[] = [
     entry: "descriptions/element.ts",
     className: "AngaDescriptions",
   },
+  { manifest: statisticManifest, entry: "statistic/element.ts", className: "AngaStatistic" },
 ];
