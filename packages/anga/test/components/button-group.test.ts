@@ -21,7 +21,8 @@ describe("anga-button-group", () => {
 
     expect(root.getAttribute("role")).toBe("group");
     expect(root.getAttribute("aria-label")).toBe("Actions");
-    expect(root.getAttribute("aria-orientation")).toBe("horizontal");
+    // Orientation is visual only. `aria-orientation` is not allowed on a group.
+    expect(root.getAttribute("aria-orientation")).toBeNull();
     expect(el.getAttribute("orientation")).toBe("horizontal");
   });
 
@@ -46,6 +47,6 @@ describe("anga-button-group", () => {
     const root = shadowOf(el).querySelector<HTMLElement>('[part="root"]')!;
 
     expect(el.getAttribute("orientation")).toBe("vertical");
-    expect(root.getAttribute("aria-orientation")).toBe("vertical");
+    expect(root.getAttribute("aria-orientation")).toBeNull();
   });
 });
