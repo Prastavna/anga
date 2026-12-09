@@ -109,6 +109,7 @@ export const families: ComponentFamily[] = [
       { slug: "resizable", title: "Resizable" },
       { slug: "carousel", title: "Carousel" },
       { slug: "sidebar", title: "Sidebar" },
+      { slug: "infinite-scroll", title: "InfiniteScroll" },
     ],
   },
   {

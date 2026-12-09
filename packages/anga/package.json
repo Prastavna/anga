@@ -1072,6 +1072,18 @@
     "./vue/tree": {
       "types": "./dist/vue-tree.d.mts",
       "default": "./dist/vue-tree.mjs"
+    },
+    "./web/infinite-scroll": {
+      "types": "./dist/web-infinite-scroll.d.mts",
+      "default": "./dist/web-infinite-scroll.mjs"
+    },
+    "./react/infinite-scroll": {
+      "types": "./dist/react-infinite-scroll.d.mts",
+      "default": "./dist/react-infinite-scroll.mjs"
+    },
+    "./vue/infinite-scroll": {
+      "types": "./dist/vue-infinite-scroll.d.mts",
+      "default": "./dist/vue-infinite-scroll.mjs"
     }
   },
   "publishConfig": {

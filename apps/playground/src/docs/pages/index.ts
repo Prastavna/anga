@@ -5,6 +5,7 @@ import { fileUploadPage } from "./file-upload.ts";
 import { numberInputPage } from "./number-input.ts";
 import { dataTablePage } from "./data-table.ts";
 import { treePage } from "./tree.ts";
+import { infiniteScrollPage } from "./infinite-scroll.ts";
 
 /**
  * Pages added after the original catalogue. Each page lives in its own module
@@ -17,4 +18,5 @@ export const newPages: DocsPage[] = [
   numberInputPage,
   dataTablePage,
   treePage,
+  infiniteScrollPage,
 ];

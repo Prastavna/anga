@@ -86,6 +86,7 @@ import { maskedInputManifest } from "./web/masked-input/manifest.ts";
 import { fileUploadManifest } from "./web/file-upload/manifest.ts";
 import { numberInputManifest } from "./web/number-input/manifest.ts";
 import { treeManifest } from "./web/tree/manifest.ts";
+import { infiniteScrollManifest } from "./web/infinite-scroll/manifest.ts";
 
 export interface AdapterEntry {
   manifest: ComponentManifest;
@@ -240,4 +241,9 @@ export const adapters: AdapterEntry[] = [
     className: "AngaNumberInput",
   },
   { manifest: treeManifest, entry: "tree/element.ts", className: "AngaTree" },
+  {
+    manifest: infiniteScrollManifest,
+    entry: "infinite-scroll/element.ts",
+    className: "AngaInfiniteScroll",
+  },
 ];

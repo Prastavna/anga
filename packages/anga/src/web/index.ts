@@ -10,6 +10,7 @@ export { AngaFileUpload } from "./file-upload/element.ts";
 export { AngaNumberInput } from "./number-input/element.ts";
 export { AngaTree } from "./tree/element.ts";
 export type { TreeItem } from "./tree/element.ts";
+export { AngaInfiniteScroll } from "./infinite-scroll/element.ts";
 export { AngaSelect } from "./select/element.ts";
 export type { SelectOption } from "./select/element.ts";
 export { AngaCheckbox } from "./checkbox/element.ts";
