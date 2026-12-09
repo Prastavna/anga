@@ -83,6 +83,7 @@ import { collapsibleManifest } from "./web/collapsible/manifest.ts";
 import { sidebarManifest } from "./web/sidebar/manifest.ts";
 import { timeInputManifest } from "./web/time-input/manifest.ts";
 import { maskedInputManifest } from "./web/masked-input/manifest.ts";
+import { fileUploadManifest } from "./web/file-upload/manifest.ts";
 
 export interface AdapterEntry {
   manifest: ComponentManifest;
@@ -230,4 +231,5 @@ export const adapters: AdapterEntry[] = [
     entry: "masked-input/element.ts",
     className: "AngaMaskedInput",
   },
+  { manifest: fileUploadManifest, entry: "file-upload/element.ts", className: "AngaFileUpload" },
 ];

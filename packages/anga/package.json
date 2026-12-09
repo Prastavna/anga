@@ -1036,6 +1036,18 @@
     "./vue/masked-input": {
       "types": "./dist/vue-masked-input.d.mts",
       "default": "./dist/vue-masked-input.mjs"
+    },
+    "./web/file-upload": {
+      "types": "./dist/web-file-upload.d.mts",
+      "default": "./dist/web-file-upload.mjs"
+    },
+    "./react/file-upload": {
+      "types": "./dist/react-file-upload.d.mts",
+      "default": "./dist/react-file-upload.mjs"
+    },
+    "./vue/file-upload": {
+      "types": "./dist/vue-file-upload.d.mts",
+      "default": "./dist/vue-file-upload.mjs"
     }
   },
   "publishConfig": {
