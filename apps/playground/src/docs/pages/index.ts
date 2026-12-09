@@ -7,6 +7,7 @@ import { dataTablePage } from "./data-table.ts";
 import { treePage } from "./tree.ts";
 import { infiniteScrollPage } from "./infinite-scroll.ts";
 import { multiSelectPage } from "./multi-select.ts";
+import { stepperPage } from "./stepper.ts";
 
 /**
  * Pages added after the original catalogue. Each page lives in its own module
@@ -21,4 +22,5 @@ export const newPages: DocsPage[] = [
   treePage,
   infiniteScrollPage,
   multiSelectPage,
+  stepperPage,
 ];

@@ -88,6 +88,7 @@ import { numberInputManifest } from "./web/number-input/manifest.ts";
 import { treeManifest } from "./web/tree/manifest.ts";
 import { infiniteScrollManifest } from "./web/infinite-scroll/manifest.ts";
 import { multiSelectManifest } from "./web/multi-select/manifest.ts";
+import { stepperManifest } from "./web/stepper/manifest.ts";
 
 export interface AdapterEntry {
   manifest: ComponentManifest;
@@ -252,4 +253,5 @@ export const adapters: AdapterEntry[] = [
     entry: "multi-select/element.ts",
     className: "AngaMultiSelect",
   },
+  { manifest: stepperManifest, entry: "stepper/element.ts", className: "AngaStepper" },
 ];

@@ -95,6 +95,7 @@ export const families: ComponentFamily[] = [
       { slug: "navigation-menu-item", title: "NavigationMenuItem" },
       { slug: "breadcrumb", title: "Breadcrumb" },
       { slug: "pagination", title: "Pagination" },
+      { slug: "stepper", title: "Stepper" },
     ],
   },
   {

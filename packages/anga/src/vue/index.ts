@@ -86,3 +86,4 @@ export { NumberInput } from "./number-input.ts";
 export { Tree } from "./tree.ts";
 export { InfiniteScroll } from "./infinite-scroll.ts";
 export { MultiSelect } from "./multi-select.ts";
+export { Stepper } from "./stepper.ts";

@@ -1096,6 +1096,18 @@
     "./vue/multi-select": {
       "types": "./dist/vue-multi-select.d.mts",
       "default": "./dist/vue-multi-select.mjs"
+    },
+    "./web/stepper": {
+      "types": "./dist/web-stepper.d.mts",
+      "default": "./dist/web-stepper.mjs"
+    },
+    "./react/stepper": {
+      "types": "./dist/react-stepper.d.mts",
+      "default": "./dist/react-stepper.mjs"
+    },
+    "./vue/stepper": {
+      "types": "./dist/vue-stepper.d.mts",
+      "default": "./dist/vue-stepper.mjs"
     }
   },
   "publishConfig": {
