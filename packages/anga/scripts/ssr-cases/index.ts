@@ -6,6 +6,7 @@ import { numberInputCase } from "./number-input.ts";
 import { dataTableCase } from "./data-table.ts";
 import { treeCase } from "./tree.ts";
 import { infiniteScrollCase } from "./infinite-scroll.ts";
+import { multiSelectCase } from "./multi-select.ts";
 
 /** SSR cases added after the original gate. One module per component. */
 export const extraCases: SsrCase[] = [
@@ -16,4 +17,5 @@ export const extraCases: SsrCase[] = [
   dataTableCase,
   treeCase,
   infiniteScrollCase,
+  multiSelectCase,
 ];

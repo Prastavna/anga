@@ -85,3 +85,4 @@ export { FileUpload } from "./file-upload.ts";
 export { NumberInput } from "./number-input.ts";
 export { Tree } from "./tree.ts";
 export { InfiniteScroll } from "./infinite-scroll.ts";
+export { MultiSelect } from "./multi-select.ts";

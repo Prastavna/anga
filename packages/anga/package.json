@@ -1084,6 +1084,18 @@
     "./vue/infinite-scroll": {
       "types": "./dist/vue-infinite-scroll.d.mts",
       "default": "./dist/vue-infinite-scroll.mjs"
+    },
+    "./web/multi-select": {
+      "types": "./dist/web-multi-select.d.mts",
+      "default": "./dist/web-multi-select.mjs"
+    },
+    "./react/multi-select": {
+      "types": "./dist/react-multi-select.d.mts",
+      "default": "./dist/react-multi-select.mjs"
+    },
+    "./vue/multi-select": {
+      "types": "./dist/vue-multi-select.d.mts",
+      "default": "./dist/vue-multi-select.mjs"
     }
   },
   "publishConfig": {

@@ -49,6 +49,7 @@ export const families: ComponentFamily[] = [
       { slug: "textarea", title: "Textarea" },
       { slug: "select", title: "Select" },
       { slug: "combobox", title: "Combobox" },
+      { slug: "multi-select", title: "MultiSelect" },
       { slug: "checkbox", title: "Checkbox" },
       { slug: "checkbox-group", title: "Checkbox group" },
       { slug: "radio-group", title: "Radio group" },

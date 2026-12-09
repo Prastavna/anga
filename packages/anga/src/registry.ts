@@ -87,6 +87,7 @@ import { fileUploadManifest } from "./web/file-upload/manifest.ts";
 import { numberInputManifest } from "./web/number-input/manifest.ts";
 import { treeManifest } from "./web/tree/manifest.ts";
 import { infiniteScrollManifest } from "./web/infinite-scroll/manifest.ts";
+import { multiSelectManifest } from "./web/multi-select/manifest.ts";
 
 export interface AdapterEntry {
   manifest: ComponentManifest;
@@ -245,5 +246,10 @@ export const adapters: AdapterEntry[] = [
     manifest: infiniteScrollManifest,
     entry: "infinite-scroll/element.ts",
     className: "AngaInfiniteScroll",
+  },
+  {
+    manifest: multiSelectManifest,
+    entry: "multi-select/element.ts",
+    className: "AngaMultiSelect",
   },
 ];

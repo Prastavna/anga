@@ -9,6 +9,7 @@ import { numberInputFixture } from "./number-input.ts";
 import { dataTableFixture } from "./data-table.ts";
 import { treeFixture } from "./tree.ts";
 import { infiniteScrollFixture } from "./infinite-scroll.ts";
+import { multiSelectFixture } from "./multi-select.ts";
 
 export const fixtures: Record<string, Record<string, unknown>> = {
   "anga-time-input": timeInputFixture,
@@ -18,4 +19,5 @@ export const fixtures: Record<string, Record<string, unknown>> = {
   "anga-data-table": dataTableFixture,
   "anga-tree": treeFixture,
   "anga-infinite-scroll": infiniteScrollFixture,
+  "anga-multi-select": multiSelectFixture,
 };
