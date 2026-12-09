@@ -89,6 +89,7 @@ import { treeManifest } from "./web/tree/manifest.ts";
 import { infiniteScrollManifest } from "./web/infinite-scroll/manifest.ts";
 import { multiSelectManifest } from "./web/multi-select/manifest.ts";
 import { stepperManifest } from "./web/stepper/manifest.ts";
+import { timelineManifest } from "./web/timeline/manifest.ts";
 
 export interface AdapterEntry {
   manifest: ComponentManifest;
@@ -254,4 +255,5 @@ export const adapters: AdapterEntry[] = [
     className: "AngaMultiSelect",
   },
   { manifest: stepperManifest, entry: "stepper/element.ts", className: "AngaStepper" },
+  { manifest: timelineManifest, entry: "timeline/element.ts", className: "AngaTimeline" },
 ];

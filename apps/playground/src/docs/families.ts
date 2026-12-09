@@ -122,6 +122,7 @@ export const families: ComponentFamily[] = [
       { slug: "toast", title: "Toast" },
       { slug: "toaster", title: "Toaster" },
       { slug: "progress", title: "Progress" },
+      { slug: "timeline", title: "Timeline" },
     ],
   },
   {

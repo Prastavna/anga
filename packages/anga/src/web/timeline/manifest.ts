@@ -1,0 +1,76 @@
+import { defineManifest } from "../../core/manifest.ts";
+
+export const timelineManifest = defineManifest({
+  tag: "anga-timeline",
+  name: "Timeline",
+  summary: "A chronological list of events with status markers, times and connecting lines.",
+  status: "experimental",
+  props: [
+    {
+      name: "items",
+      type: "array",
+      attribute: false,
+      description:
+        "Events as `{ id, title, description?, time?, status? }` objects. Status is default | success | warning | danger.",
+    },
+    {
+      name: "label",
+      type: "string",
+      default: "Timeline",
+      description: "Accessible name for the timeline list.",
+    },
+    {
+      name: "dense",
+      type: "boolean",
+      reflect: true,
+      default: false,
+      description: "Tightens spacing and text for compact contexts.",
+    },
+  ],
+  events: [],
+  slots: [],
+  parts: [
+    { name: "root", description: "Outer wrapper." },
+    { name: "list", description: "The ordered event list." },
+    { name: "item", description: "One event." },
+    { name: "marker", description: "The status dot." },
+    { name: "line", description: "The connector to the next event." },
+    { name: "content", description: "Title, time and description wrapper." },
+    { name: "title", description: "The event title." },
+    { name: "description", description: "The event description." },
+    { name: "time", description: "The event time, rendered as a `<time>` element." },
+    { name: "empty", description: "Message shown when there are no events." },
+  ],
+  tokens: [
+    {
+      name: "--anga-timeline-marker-size",
+      description: "Diameter of the status marker and the line offset.",
+    },
+    { name: "--anga-space-1", description: "Gap inside the content block." },
+    { name: "--anga-space-2", description: "Gap between title and time." },
+    { name: "--anga-space-3", description: "Gap between marker and content." },
+    { name: "--anga-space-5", description: "Space after an event." },
+    { name: "--anga-border-width", description: "Marker and line weight." },
+    { name: "--anga-color-border", description: "Default line colour." },
+    { name: "--anga-color-border-strong", description: "Default marker border." },
+    { name: "--anga-color-bg", description: "Default marker background." },
+    { name: "--anga-color-gain", description: "Success marker." },
+    { name: "--anga-color-pending", description: "Warning marker." },
+    { name: "--anga-color-danger", description: "Danger marker." },
+    { name: "--anga-color-fg", description: "Title text." },
+    { name: "--anga-color-fg-muted", description: "Time, description and empty text." },
+    { name: "--anga-radius-pill", description: "Marker radius." },
+    { name: "--anga-font-size-sm", description: "Title and description text." },
+    { name: "--anga-font-size-xs", description: "Time and dense text." },
+  ],
+  a11y: {
+    role: "list",
+    aria: ["aria-label"],
+    keyboard: [],
+    notes: [
+      "The events are an ordered list, so their order is available to assistive technology.",
+      "Status is carried by colour and by the event text; the marker itself is decorative.",
+      "The final event keeps its line node in the DOM and hides it with CSS.",
+    ],
+  },
+});

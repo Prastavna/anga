@@ -1108,6 +1108,18 @@
     "./vue/stepper": {
       "types": "./dist/vue-stepper.d.mts",
       "default": "./dist/vue-stepper.mjs"
+    },
+    "./web/timeline": {
+      "types": "./dist/web-timeline.d.mts",
+      "default": "./dist/web-timeline.mjs"
+    },
+    "./react/timeline": {
+      "types": "./dist/react-timeline.d.mts",
+      "default": "./dist/react-timeline.mjs"
+    },
+    "./vue/timeline": {
+      "types": "./dist/vue-timeline.d.mts",
+      "default": "./dist/vue-timeline.mjs"
     }
   },
   "publishConfig": {
