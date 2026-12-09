@@ -174,23 +174,63 @@ detail-typed path.
 - React requires ≥19 for native custom-element property/event handling, or the
   `@lit/react` wrapper (which is what we use).
 
+## Update — Phase 1 and Phase 2 (2026-12-09)
+
+The gap-closing phases added 18 elements and extended the data table. Each one
+follows the same contract: element, manifest, unit spec, manifest fixture, docs
+page and SSR case. The docs page, SSR case and fixture live in their own modules,
+so adding a component no longer edits a shared 7,000-line content file.
+
+New components:
+
+- **Forms:** `multi-select`, `file-upload`, `number-input`, `time-input`,
+  `masked-input`, `color-picker`, `rating`.
+- **Data and hierarchy:** `tree`, `descriptions`, `statistic`, `list`.
+- **Process and guidance:** `stepper`, `timeline`, `tour`, `infinite-scroll`.
+- **Actions and foundation:** `button-group`, `split-button`, `avatar-group`.
+
+`anga-data-table` now supports loading and error states, server-side paging,
+column visibility, pointer column resizing, a sticky first column and a fixed
+row-height virtual window. These are opt-in props, so the existing table
+behaviour is unchanged.
+
+The manifest grew an `object` prop type for `columnWidths`. The generator maps it
+to the same `Object` constructor as `array`, and `pnpm gen` now formats the
+generated React and Vue adapters after writing them, so generated output stays
+stable under `vp check`.
+
+Phase 3 remains separate: localization, an icon primitive, motion and z-index
+tokens, a full forced-colors and print audit, and broader browser coverage for
+the new composites.
+
 ## Deliberately deferred
 
-- **Combobox breadth.** Single-select only. Multi-select chips, option grouping,
-  async loading (`aria-busy`), and author-provided option renderers are follow-ups.
-  Each needs a design pass on how it interacts with the data-only options rule.
-- **Menu richness.** Commands only. Checkbox/radio items, submenus and a
-  `role="group"` label convention are deferred.
+- **Combobox breadth.** `anga-multi-select` covers multi-value chips. The
+  single-select combobox still lacks option grouping, async loading
+  (`aria-busy`) and author-provided option renderers.
+- **Menu richness.** Checkbox and radio items shipped. Submenus and a richer
+  section model are deferred.
+- **Data table depth.** Virtualization is fixed-row-height only. Column filters,
+  editable cells, keyboard column resizing, grouping and aggregation are
+  deferred.
+- **File transfer.** `anga-file-upload` is a picker and drop zone. It does not
+  perform network uploads; the app owns transport and progress.
+- **Colour depth.** `anga-color-picker` uses the native colour input, hex text
+  and presets. Eyedropper, alpha and full colour-model editing are deferred.
 - **Rich tooltips.** Text only; no slotted interactive content. (Interactive
   content belongs in a popover/dialog, not a tooltip.)
 - **Styled surface positioning details.** The helper flips and clamps but does not
   do full collision avoidance or auto-placement; `popover` covers the top-layer
   requirement without a positioning dependency.
+- **Platform features.** Localization/message catalog, an icon primitive, motion
+  and z-index tokens, density, print styles and a complete forced-colors audit
+  remain Phase 3 work.
 - **Browser coverage.** happy-dom does not implement `attachInternals`, form
   participation, focus trapping or top-layer behaviour. Playwright and axe-core
   cover Chromium, Firefox and WebKit: form submission, the dialog focus trap,
   tabs/combobox/menu keyboard navigation, top-layer visibility, DSD hydration
-  and serious/critical axe violations.
+  and serious/critical axe violations. The new reference pages add a live-render
+  and axe gate; complex keyboard paths still rely on the unit specs.
 - **SSR completeness for slotted ARIA.** The server renderer cannot reach
   light-DOM children, so tabs/menu items are fully wired at hydration, and
   data-driven tabs generate their tab strip on the client. Panels stay visible
