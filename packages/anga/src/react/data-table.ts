@@ -17,5 +17,17 @@ export const DataTable = createComponent({
     onRowClick: "row-click" as EventName<
       CustomEvent<{ key: string; row: Record<string, unknown>; index: number }>
     >,
+    onQuery: "query" as EventName<
+      CustomEvent<{
+        search: string;
+        sortKey: string;
+        sortDirection: string;
+        page: number;
+        pageSize: number;
+      }>
+    >,
+    onColumnsChange: "columns-change" as EventName<CustomEvent<{ hiddenColumns: string[] }>>,
+    onColumnResize: "column-resize" as EventName<CustomEvent<{ key: string; width: number }>>,
+    onRetry: "retry" as EventName<CustomEvent<void>>,
   },
 });

@@ -20,6 +20,26 @@ export const DataTable = defineVueElement({
     searchPlaceholder: String,
     emptyText: String,
     caption: String,
+    loading: Boolean,
+    error: String,
+    rowCount: Number,
+    serverSide: Boolean,
+    hiddenColumns: Object, // property only
+    columnToggle: Boolean,
+    resizableColumns: Boolean,
+    columnWidths: Object, // property only
+    stickyFirstColumn: Boolean,
+    virtual: Boolean,
+    rowHeight: Number,
   },
-  events: ["sort", "select", "page", "row-click"],
+  events: [
+    "sort",
+    "select",
+    "page",
+    "row-click",
+    "query",
+    "columns-change",
+    "column-resize",
+    "retry",
+  ],
 });

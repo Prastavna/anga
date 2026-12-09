@@ -3,6 +3,7 @@ import { timeInputCase } from "./time-input.ts";
 import { maskedInputCase } from "./masked-input.ts";
 import { fileUploadCase } from "./file-upload.ts";
 import { numberInputCase } from "./number-input.ts";
+import { dataTableCase } from "./data-table.ts";
 
 /** SSR cases added after the original gate. One module per component. */
 export const extraCases: SsrCase[] = [
@@ -10,4 +11,5 @@ export const extraCases: SsrCase[] = [
   maskedInputCase,
   fileUploadCase,
   numberInputCase,
+  dataTableCase,
 ];

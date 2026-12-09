@@ -3,6 +3,7 @@ import { timeInputPage } from "./time-input.ts";
 import { maskedInputPage } from "./masked-input.ts";
 import { fileUploadPage } from "./file-upload.ts";
 import { numberInputPage } from "./number-input.ts";
+import { dataTablePage } from "./data-table.ts";
 
 /**
  * Pages added after the original catalogue. Each page lives in its own module
@@ -13,4 +14,5 @@ export const newPages: DocsPage[] = [
   maskedInputPage,
   fileUploadPage,
   numberInputPage,
+  dataTablePage,
 ];

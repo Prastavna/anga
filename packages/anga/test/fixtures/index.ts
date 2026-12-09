@@ -6,10 +6,12 @@ import { timeInputFixture } from "./time-input.ts";
 import { maskedInputFixture } from "./masked-input.ts";
 import { fileUploadFixture } from "./file-upload.ts";
 import { numberInputFixture } from "./number-input.ts";
+import { dataTableFixture } from "./data-table.ts";
 
 export const fixtures: Record<string, Record<string, unknown>> = {
   "anga-time-input": timeInputFixture,
   "anga-masked-input": maskedInputFixture,
   "anga-file-upload": fileUploadFixture,
   "anga-number-input": numberInputFixture,
+  "anga-data-table": dataTableFixture,
 };

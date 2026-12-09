@@ -7167,5 +7167,7 @@ import { Sidebar } from "@prastavna/anga/vue/sidebar";
 ];
 
 export function pageFor(slug: string): DocsPage | undefined {
-  return pages.find((page) => page.slug === slug);
+  // Later pages win, so a component can replace an older reference page
+  // without deleting the original block.
+  return pages.findLast((page) => page.slug === slug);
 }

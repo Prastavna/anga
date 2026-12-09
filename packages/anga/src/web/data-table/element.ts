@@ -24,6 +24,19 @@ interface Entry {
   index: number;
 }
 
+interface WindowRange {
+  start: number;
+  end: number;
+  top: number;
+  bottom: number;
+}
+
+/** 4rem at the default root size. */
+const MIN_COLUMN_WIDTH = 64;
+const DEFAULT_ROW_HEIGHT = 40;
+const DEFAULT_VIEWPORT_HEIGHT = 320;
+const OVERSCAN = 3;
+
 /** A table with search, sorting, paging and row selection. */
 export class AngaDataTable extends AngaElement {
   static override manifest = dataTableManifest;
@@ -42,6 +55,17 @@ export class AngaDataTable extends AngaElement {
     searchPlaceholder: { type: String, attribute: "search-placeholder" },
     emptyText: { type: String, attribute: "empty-text" },
     caption: { type: String },
+    loading: { type: Boolean, reflect: true },
+    error: { type: String },
+    rowCount: { type: Number, attribute: "row-count" },
+    serverSide: { type: Boolean, attribute: "server-side", reflect: true },
+    hiddenColumns: { type: Array, attribute: false },
+    columnToggle: { type: Boolean, attribute: "column-toggle", reflect: true },
+    resizableColumns: { type: Boolean, attribute: "resizable-columns", reflect: true },
+    columnWidths: { type: Object, attribute: false },
+    stickyFirstColumn: { type: Boolean, attribute: "sticky-first-column", reflect: true },
+    virtual: { type: Boolean, reflect: true },
+    rowHeight: { type: Number, attribute: "row-height" },
   };
 
   declare columns: TableColumn[];
@@ -57,9 +81,23 @@ export class AngaDataTable extends AngaElement {
   declare searchPlaceholder: string;
   declare emptyText: string;
   declare caption: string;
+  declare loading: boolean;
+  declare error: string;
+  declare rowCount: number;
+  declare serverSide: boolean;
+  declare hiddenColumns: string[];
+  declare columnToggle: boolean;
+  declare resizableColumns: boolean;
+  declare columnWidths: Record<string, number>;
+  declare stickyFirstColumn: boolean;
+  declare virtual: boolean;
+  declare rowHeight: number;
 
   private readonly searchId = nextId("anga-data-table-search");
   private query = "";
+  private widths: Record<string, number> = {};
+  private virtualScrollTop = 0;
+  private viewportHeight = DEFAULT_VIEWPORT_HEIGHT;
 
   constructor() {
     super();
@@ -76,6 +114,17 @@ export class AngaDataTable extends AngaElement {
     this.searchPlaceholder = "Search";
     this.emptyText = "No rows";
     this.caption = "";
+    this.loading = false;
+    this.error = "";
+    this.rowCount = 0;
+    this.serverSide = false;
+    this.hiddenColumns = [];
+    this.columnToggle = false;
+    this.resizableColumns = false;
+    this.columnWidths = {};
+    this.stickyFirstColumn = false;
+    this.virtual = false;
+    this.rowHeight = DEFAULT_ROW_HEIGHT;
   }
 
   static override styles = [
@@ -90,6 +139,7 @@ export class AngaDataTable extends AngaElement {
       }
 
       .root {
+        position: relative;
         display: flex;
         flex-direction: column;
         inline-size: 100%;
@@ -129,8 +179,86 @@ export class AngaDataTable extends AngaElement {
         outline-offset: var(--anga-focus-ring-offset, 0);
       }
 
+      .column-toggle {
+        position: relative;
+        margin-inline-start: auto;
+      }
+
+      .column-toggle summary {
+        display: inline-flex;
+        align-items: center;
+        min-block-size: var(--anga-control-height, 2.25rem);
+        padding-inline: var(--anga-space-3, 0.75rem);
+        background: var(--anga-color-bg, oklch(1 0 0));
+        border: var(--anga-border-width, 1px) solid
+          var(--anga-color-border, oklch(0.891 0.016 266.3));
+        border-radius: var(--anga-radius-md, 0);
+        color: var(--anga-color-fg, oklch(0.251 0.05 265));
+        font-size: var(--anga-font-size-sm, 0.875rem);
+        cursor: pointer;
+        list-style: none;
+      }
+
+      .column-toggle summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .column-menu {
+        position: absolute;
+        inset-block-start: calc(100% + var(--anga-space-1, 0.25rem));
+        inset-inline-end: 0;
+        z-index: 4;
+        display: flex;
+        flex-direction: column;
+        gap: var(--anga-space-1, 0.25rem);
+        min-inline-size: 10rem;
+        padding: var(--anga-space-2, 0.5rem);
+        background: var(--anga-color-bg, oklch(1 0 0));
+        border: var(--anga-border-width, 1px) solid
+          var(--anga-color-border, oklch(0.891 0.016 266.3));
+        border-radius: var(--anga-radius-md, 0);
+        box-shadow: 0 8px 24px oklch(0 0 0 / 0.12);
+      }
+
+      .column-option {
+        display: flex;
+        align-items: center;
+        gap: var(--anga-space-2, 0.5rem);
+        font-size: var(--anga-font-size-sm, 0.875rem);
+        cursor: pointer;
+      }
+
+      .loading {
+        position: absolute;
+        inset: 0;
+        z-index: 5;
+        display: grid;
+        place-items: center;
+        padding: var(--anga-space-3, 0.75rem);
+        background: color-mix(in oklab, var(--anga-color-bg, oklch(1 0 0)) 70%, transparent);
+        color: var(--anga-color-fg-muted, oklch(0.475 0.048 265.2));
+        font-size: var(--anga-font-size-sm, 0.875rem);
+      }
+
+      .error {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--anga-space-3, 0.75rem);
+        padding: var(--anga-space-3, 0.75rem);
+        background: var(--anga-color-bg-subtle, oklch(0.927 0.012 264.5));
+        border-block-end: var(--anga-border-width, 1px) solid
+          var(--anga-color-border, oklch(0.891 0.016 266.3));
+        color: var(--anga-color-danger, oklch(0.53 0.207 22.3));
+        font-size: var(--anga-font-size-sm, 0.875rem);
+      }
+
       .content {
         overflow: auto;
+      }
+
+      .content.virtual {
+        max-block-size: 20rem;
       }
 
       .table {
@@ -161,12 +289,20 @@ export class AngaDataTable extends AngaElement {
       }
 
       .head-cell {
+        position: relative;
         color: var(--anga-color-fg-muted, oklch(0.475 0.048 265.2));
         font-size: var(--anga-font-size-xs, 0.75rem);
         font-weight: 600;
         letter-spacing: 0.04em;
         text-transform: uppercase;
         white-space: nowrap;
+      }
+
+      .sticky {
+        position: sticky;
+        inset-inline-start: 0;
+        z-index: 2;
+        background: var(--anga-color-bg, oklch(1 0 0));
       }
 
       .sort {
@@ -185,8 +321,13 @@ export class AngaDataTable extends AngaElement {
         cursor: pointer;
       }
 
-      .sort:hover {
+      .sort:hover:not(:disabled) {
         color: var(--anga-color-fg, oklch(0.251 0.05 265));
+      }
+
+      .sort:disabled {
+        cursor: not-allowed;
+        opacity: 0.55;
       }
 
       .sort:focus-visible {
@@ -219,6 +360,33 @@ export class AngaDataTable extends AngaElement {
         margin: 0;
         accent-color: var(--anga-color-accent, oklch(0.289 0.062 263.9));
         cursor: pointer;
+      }
+
+      .resizer {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-end: 0;
+        inline-size: var(--anga-space-2, 0.5rem);
+        cursor: col-resize;
+        touch-action: none;
+      }
+
+      .resizer::after {
+        content: "";
+        position: absolute;
+        inset-block: 0;
+        inset-inline-end: 0;
+        inline-size: var(--anga-border-width, 1px);
+        background: var(--anga-color-border, oklch(0.891 0.016 266.3));
+      }
+
+      .resizer:hover::after {
+        background: var(--anga-color-accent, oklch(0.289 0.062 263.9));
+      }
+
+      .spacer-cell {
+        padding: 0;
+        border: 0;
       }
 
       .empty {
@@ -285,7 +453,22 @@ export class AngaDataTable extends AngaElement {
     return Number.isFinite(this.pageSize) && this.pageSize > 0 ? Math.floor(this.pageSize) : 1;
   }
 
+  private get rowHeightValue(): number {
+    return Number.isFinite(this.rowHeight) && this.rowHeight > 0
+      ? this.rowHeight
+      : DEFAULT_ROW_HEIGHT;
+  }
+
+  private visibleColumns(): TableColumn[] {
+    const hidden = this.hiddenColumns ?? [];
+    return this.columns.filter((column) => !hidden.includes(column.key));
+  }
+
   private entries(): Entry[] {
+    if (this.serverSide) {
+      return this.rows.map((row, index) => ({ row, index }));
+    }
+
     const needle = this.query.trim().toLowerCase();
     const entries = this.rows
       .map((row, index) => ({ row, index }))
@@ -306,10 +489,18 @@ export class AngaDataTable extends AngaElement {
     return entries;
   }
 
+  private serverRowCount(): number {
+    return this.rowCount > 0 ? this.rowCount : this.rows.length;
+  }
+
   private pageInfo(): { entries: Entry[]; pageCount: number; page: number; visible: Entry[] } {
     const entries = this.entries();
-    const pageCount = pageCountFor(entries.length, this.pageSizeValue);
+    const total = this.serverSide ? this.serverRowCount() : entries.length;
+    const pageCount = pageCountFor(total, this.pageSizeValue);
     const page = clampPage(this.page, pageCount);
+    if (this.serverSide) {
+      return { entries, pageCount, page, visible: entries };
+    }
     const start = (page - 1) * this.pageSizeValue;
     return {
       entries,
@@ -319,16 +510,46 @@ export class AngaDataTable extends AngaElement {
     };
   }
 
+  private windowFor(total: number): WindowRange {
+    const rowHeight = this.rowHeightValue;
+    const viewport = this.viewportHeight > 0 ? this.viewportHeight : DEFAULT_VIEWPORT_HEIGHT;
+    const start = Math.max(
+      0,
+      Math.min(total, Math.floor(this.virtualScrollTop / rowHeight) - OVERSCAN),
+    );
+    const count = Math.ceil(viewport / rowHeight) + OVERSCAN * 2;
+    const end = Math.max(start, Math.min(total, start + count));
+    return {
+      start,
+      end,
+      top: start * rowHeight,
+      bottom: (total - end) * rowHeight,
+    };
+  }
+
   override willUpdate(): void {
-    const count = pageCountFor(this.entries().length, this.pageSizeValue);
+    const total = this.serverSide ? this.serverRowCount() : this.entries().length;
+    const count = pageCountFor(total, this.pageSizeValue);
     const next = clampPage(this.page, count);
     if (next !== this.page) this.page = next;
+  }
+
+  private emitQuery(): void {
+    if (!this.serverSide) return;
+    this.emit("query", {
+      search: this.query,
+      sortKey: this.sortKey,
+      sortDirection: this.sortDirection,
+      page: this.page,
+      pageSize: this.pageSizeValue,
+    });
   }
 
   private onSearch = (event: Event): void => {
     this.query = (event.target as HTMLInputElement).value;
     this.page = 1;
     this.requestUpdate();
+    this.emitQuery();
   };
 
   private onSort = (event: Event, key: string): void => {
@@ -337,6 +558,7 @@ export class AngaDataTable extends AngaElement {
     this.sortKey = next.key;
     this.sortDirection = next.direction;
     this.emit("sort", { key, direction: next.direction });
+    this.emitQuery();
   };
 
   private entriesSelected(entries: Entry[]): boolean {
@@ -378,26 +600,134 @@ export class AngaDataTable extends AngaElement {
   };
 
   private goTo(page: number): void {
-    const count = pageCountFor(this.entries().length, this.pageSizeValue);
+    const total = this.serverSide ? this.serverRowCount() : this.entries().length;
+    const count = pageCountFor(total, this.pageSizeValue);
     const next = clampPage(page, count);
     this.page = next;
     this.emit("page", { page: next, pageCount: count });
+    this.emitQuery();
   }
+
+  private onToggleColumn = (event: Event, key: string): void => {
+    event.stopPropagation();
+    const checked = (event.target as HTMLInputElement).checked;
+    const hidden = new Set(this.hiddenColumns);
+    if (checked) hidden.delete(key);
+    else hidden.add(key);
+    this.hiddenColumns = [...hidden];
+    this.emit("columns-change", { hiddenColumns: this.hiddenColumns });
+  };
+
+  private onRetry = (): void => {
+    this.emit("retry");
+  };
+
+  private onScroll = (event: Event): void => {
+    if (!this.virtual) return;
+    const element = event.currentTarget as HTMLElement;
+    this.virtualScrollTop = element.scrollTop;
+    this.viewportHeight = element.clientHeight || DEFAULT_VIEWPORT_HEIGHT;
+    this.requestUpdate();
+  };
+
+  private widthFor(key: string): number | null {
+    const tracked = this.widths[key];
+    if (typeof tracked === "number" && Number.isFinite(tracked)) {
+      return Math.max(MIN_COLUMN_WIDTH, tracked);
+    }
+    const initial = this.columnWidths?.[key];
+    const numeric = typeof initial === "number" ? initial : Number(initial);
+    if (Number.isFinite(numeric) && numeric > 0) return Math.max(MIN_COLUMN_WIDTH, numeric);
+    return null;
+  }
+
+  private columnStyle(column: TableColumn): string | typeof nothing {
+    const width = this.widthFor(column.key);
+    if (width !== null) return `inline-size: ${width}px`;
+    if (column.width) return `inline-size: ${column.width}`;
+    return nothing;
+  }
+
+  private onResizeStart = (event: PointerEvent, key: string): void => {
+    event.preventDefault();
+    event.stopPropagation();
+    const handle = event.currentTarget as HTMLElement | null;
+    const header = handle?.closest("th") as HTMLElement | null;
+    const startWidth = this.widthFor(key) ?? header?.getBoundingClientRect().width ?? 0;
+    const startX = event.clientX;
+
+    if (handle && typeof handle.setPointerCapture === "function" && event.pointerId !== undefined) {
+      try {
+        handle.setPointerCapture(event.pointerId);
+      } catch {
+        // Pointer capture is an optimisation; window listeners still work.
+      }
+    }
+
+    const onMove = (moveEvent: PointerEvent): void => {
+      const width = Math.max(MIN_COLUMN_WIDTH, Math.round(startWidth + moveEvent.clientX - startX));
+      this.widths = { ...this.widths, [key]: width };
+      this.requestUpdate();
+      this.emit("column-resize", { key, width });
+    };
+
+    const onEnd = (): void => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onEnd);
+      window.removeEventListener("pointercancel", onEnd);
+      if (
+        handle &&
+        typeof handle.releasePointerCapture === "function" &&
+        event.pointerId !== undefined
+      ) {
+        try {
+          handle.releasePointerCapture(event.pointerId);
+        } catch {
+          // The element may already be detached after a re-render.
+        }
+      }
+    };
+
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onEnd);
+    window.addEventListener("pointercancel", onEnd);
+  };
 
   override render() {
     const info = this.pageInfo();
-    const hasColumns = this.columns.length > 0;
-    const hasRows = info.visible.length > 0;
+    const columns = this.visibleColumns();
+    const hasColumns = columns.length > 0;
+    const hasError = this.error.length > 0;
+    const hasRows = info.visible.length > 0 && !hasError;
     const direction = normalizeDirection(this.sortDirection);
     const allSelected = this.entriesSelected(info.entries);
     const someSelected = info.entries.some(({ row, index }) =>
       this.selected.includes(rowKeyOf(row, this.rowKey, index)),
     );
-    const columnCount = Math.max(1, this.columns.length + (this.selectable ? 1 : 0));
+    const columnCount = Math.max(1, columns.length + (this.selectable ? 1 : 0));
+    const rowTotal = hasError ? 0 : info.visible.length;
+    const range = this.virtual
+      ? this.windowFor(rowTotal)
+      : { start: 0, end: rowTotal, top: 0, bottom: 0 };
+    const rendered = hasError
+      ? []
+      : this.virtual
+        ? info.visible.slice(range.start, range.end)
+        : info.visible;
+    const showEmpty = !hasError && !this.loading && !hasRows;
 
     return html`
       <div part="root" class="root">
-        <div part="toolbar" class="toolbar" ?hidden=${!this.searchable}>
+        <div
+          part="loading"
+          class="loading"
+          role="status"
+          aria-live="polite"
+          ?hidden=${!this.loading}
+        >
+          Loading…
+        </div>
+        <div part="toolbar" class="toolbar" ?hidden=${!(this.searchable || this.columnToggle)}>
           <label class="visually-hidden" for=${this.searchId}>Search rows</label>
           <input
             part="search"
@@ -407,19 +737,46 @@ export class AngaDataTable extends AngaElement {
             aria-label="Search rows"
             placeholder=${this.searchPlaceholder}
             .value=${this.query}
+            ?disabled=${this.loading}
             ?hidden=${!this.searchable}
             @input=${this.onSearch}
           />
+          <details part="column-toggle" class="column-toggle" ?hidden=${!this.columnToggle}>
+            <summary>Columns</summary>
+            <div part="column-menu" class="column-menu">
+              ${this.columns.map(
+                (column) => html`
+                  <label class="column-option">
+                    <input
+                      class="checkbox"
+                      type="checkbox"
+                      .checked=${!this.hiddenColumns.includes(column.key)}
+                      @change=${(event: Event) => this.onToggleColumn(event, column.key)}
+                    />
+                    <span>${column.label}</span>
+                  </label>
+                `,
+              )}
+            </div>
+          </details>
         </div>
-        <div class="content">
-          <table part="table" class="table">
+        <div part="error" class="error" role="alert" ?hidden=${!hasError}>
+          <span>${this.error}</span>
+          <button part="retry" class="page-button" type="button" @click=${this.onRetry}>
+            Retry
+          </button>
+        </div>
+        <div class="content ${this.virtual ? "virtual" : ""}" @scroll=${this.onScroll}>
+          <table part="table" class="table" aria-busy=${this.loading ? "true" : nothing}>
             <caption class="caption" ?hidden=${!this.caption}>
               ${this.caption}
             </caption>
             <thead part="thead" class="thead" ?hidden=${!hasColumns}>
               <tr part="row" class="head-row" ?hidden=${!hasColumns}>
                 <th
-                  part="header-cell"
+                  part=${
+                    this.stickyFirstColumn && this.selectable ? "header-cell sticky" : "header-cell"
+                  }
                   class="head-cell select-cell"
                   scope="col"
                   ?hidden=${!this.selectable}
@@ -431,17 +788,18 @@ export class AngaDataTable extends AngaElement {
                     aria-label="Select all rows"
                     .checked=${allSelected}
                     .indeterminate=${someSelected && !allSelected}
-                    ?disabled=${info.entries.length === 0}
+                    ?disabled=${this.loading || info.entries.length === 0}
                     @change=${this.onSelectAll}
                   />
                 </th>
-                ${this.columns.map(
-                  (column) => html`
+                ${columns.map((column, columnIndex) => {
+                  const sticky = this.stickyFirstColumn && !this.selectable && columnIndex === 0;
+                  return html`
                     <th
-                      part="header-cell"
+                      part=${sticky ? "header-cell sticky" : "header-cell"}
                       class="head-cell align-${column.align ?? "start"}"
                       scope="col"
-                      style=${column.width ? `inline-size: ${column.width}` : nothing}
+                      style=${this.columnStyle(column)}
                       aria-sort=${ariaSortFor(column.key, this.sortKey, direction) ?? nothing}
                     >
                       ${
@@ -451,6 +809,7 @@ export class AngaDataTable extends AngaElement {
                                 part="sort"
                                 class="sort"
                                 type="button"
+                                ?disabled=${this.loading}
                                 @click=${(event: Event) => this.onSort(event, column.key)}
                               >
                                 <span>${column.label}</span>
@@ -461,49 +820,101 @@ export class AngaDataTable extends AngaElement {
                             `
                           : html`<span>${column.label}</span>`
                       }
+                      ${
+                        this.resizableColumns
+                          ? html`
+                              <span
+                                part="resizer"
+                                class="resizer"
+                                role="separator"
+                                aria-orientation="vertical"
+                                aria-label="Resize ${column.label}"
+                                @pointerdown=${(event: PointerEvent) =>
+                                  this.onResizeStart(event, column.key)}
+                              ></span>
+                            `
+                          : nothing
+                      }
                     </th>
-                  `,
-                )}
+                  `;
+                })}
                 <th part="header-cell" class="head-cell" hidden aria-hidden="true">
                   <button part="sort" class="sort" type="button" tabindex="-1" hidden></button>
                 </th>
               </tr>
             </thead>
             <tbody part="tbody" class="tbody">
-              ${info.visible.map(({ row, index }) => {
+              ${
+                this.virtual
+                  ? html`
+                      <tr part="spacer" class="spacer" aria-hidden="true">
+                        <td
+                          class="spacer-cell"
+                          colspan=${columnCount}
+                          style=${`block-size: ${range.top}px`}
+                        ></td>
+                      </tr>
+                    `
+                  : nothing
+              }
+              ${rendered.map(({ row, index }) => {
                 const key = rowKeyOf(row, this.rowKey, index);
                 return html`
                   <tr
                     part="row"
                     class="row"
+                    style=${this.virtual ? `block-size: ${this.rowHeightValue}px` : nothing}
                     @click=${(event: MouseEvent) => this.onRowClick(event, index)}
                   >
-                    <td part="cell" class="cell select-cell" ?hidden=${!this.selectable}>
+                    <td
+                      part=${this.stickyFirstColumn && this.selectable ? "cell sticky" : "cell"}
+                      class="cell select-cell"
+                      ?hidden=${!this.selectable}
+                    >
                       <input
                         part="checkbox"
                         class="checkbox"
                         type="checkbox"
                         aria-label="Select row ${index + 1}"
                         .checked=${this.selected.includes(key)}
+                        ?disabled=${this.loading}
                         @change=${(event: Event) => this.onSelectRow(event, index)}
                       />
                     </td>
-                    ${this.columns.map(
-                      (column) => html`
-                        <td part="cell" class="cell align-${column.align ?? "start"}">
+                    ${columns.map((column, columnIndex) => {
+                      const sticky =
+                        this.stickyFirstColumn && !this.selectable && columnIndex === 0;
+                      return html`
+                        <td
+                          part=${sticky ? "cell sticky" : "cell"}
+                          class="cell align-${column.align ?? "start"}"
+                        >
                           ${cellText(row[column.key])}
                         </td>
-                      `,
-                    )}
+                      `;
+                    })}
                     <td part="cell" class="cell" hidden></td>
                   </tr>
                 `;
               })}
-              <tr part="row" class="row empty-row" ?hidden=${hasRows}>
+              <tr part="row" class="row empty-row" ?hidden=${!showEmpty}>
                 <td part="cell empty" class="cell empty" colspan=${columnCount}>
                   ${this.emptyText}
                 </td>
               </tr>
+              ${
+                this.virtual
+                  ? html`
+                      <tr part="spacer" class="spacer" aria-hidden="true">
+                        <td
+                          class="spacer-cell"
+                          colspan=${columnCount}
+                          style=${`block-size: ${range.bottom}px`}
+                        ></td>
+                      </tr>
+                    `
+                  : nothing
+              }
             </tbody>
           </table>
         </div>
@@ -513,7 +924,7 @@ export class AngaDataTable extends AngaElement {
               class="page-button"
               type="button"
               aria-label="Previous page"
-              ?disabled=${info.page <= 1}
+              ?disabled=${this.loading || info.page <= 1}
               @click=${() => this.goTo(info.page - 1)}
             >
               Previous
@@ -523,7 +934,7 @@ export class AngaDataTable extends AngaElement {
               class="page-button"
               type="button"
               aria-label="Next page"
-              ?disabled=${info.page >= info.pageCount}
+              ?disabled=${this.loading || info.page >= info.pageCount}
               @click=${() => this.goTo(info.page + 1)}
             >
               Next

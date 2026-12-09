@@ -1,0 +1,351 @@
+import { afterEach, describe, it } from "vite-plus/test";
+import "../../src/web/data-table/element.ts";
+import type { AngaDataTable } from "../../src/web/data-table/element.ts";
+import { cleanup, expect, mount, settle, shadowOf } from "./support.ts";
+
+afterEach(cleanup);
+
+const columns = [
+  { key: "name", label: "Name", sortable: true },
+  { key: "city", label: "City" },
+];
+
+const people = [
+  { id: "1", name: "Ann", city: "Pune" },
+  { id: "2", name: "Mia", city: "Delhi" },
+  { id: "3", name: "Zoe", city: "Goa" },
+];
+
+const many = Array.from({ length: 50 }, (_, index) => ({
+  id: String(index + 1),
+  name: `Person ${index + 1}`,
+  city: index % 2 === 0 ? "Pune" : "Delhi",
+}));
+
+type Fixture = {
+  element: AngaDataTable;
+  shadow: ShadowRoot;
+};
+
+async function fixture(props: Partial<AngaDataTable> = {}): Promise<Fixture> {
+  const host = await mount("<anga-data-table></anga-data-table>");
+  const element = host.querySelector("anga-data-table") as AngaDataTable;
+  Object.assign(element, props);
+  await settle();
+  return { element, shadow: shadowOf(element) };
+}
+
+function dataRows(shadow: ShadowRoot): HTMLTableRowElement[] {
+  return Array.from(shadow.querySelectorAll<HTMLTableRowElement>("tbody tr.row")).filter(
+    (row) => !row.classList.contains("empty-row"),
+  );
+}
+
+function firstColumn(shadow: ShadowRoot): string[] {
+  return dataRows(shadow).map((row) => {
+    const cell = Array.from(row.querySelectorAll<HTMLTableCellElement>('td[part~="cell"]')).find(
+      (node) => !node.closest("[hidden]") && !node.hasAttribute("hidden"),
+    );
+    return cell?.textContent?.trim() ?? "";
+  });
+}
+
+function statusText(shadow: ShadowRoot): string {
+  return (shadow.querySelector(".status")?.textContent ?? "").replace(/\s+/g, " ").trim();
+}
+
+function headerFor(shadow: ShadowRoot, label: string): HTMLTableCellElement | undefined {
+  return Array.from(shadow.querySelectorAll<HTMLTableCellElement>("th")).find((th) =>
+    th.textContent?.includes(label),
+  );
+}
+
+describe("anga-data-table advanced", () => {
+  it("renders the opt-in parts when every feature is on", async () => {
+    const { shadow } = await fixture({
+      columns,
+      rows: people,
+      loading: true,
+      error: "Unable to load",
+      columnToggle: true,
+      resizableColumns: true,
+      virtual: true,
+      stickyFirstColumn: true,
+      rowHeight: 40,
+    });
+
+    for (const name of [
+      "loading",
+      "error",
+      "retry",
+      "column-toggle",
+      "column-menu",
+      "resizer",
+      "spacer",
+      "sticky",
+    ]) {
+      expect(shadow.querySelector(`[part~="${name}"]`), name).toBeTruthy();
+    }
+
+    expect(shadow.querySelector<HTMLElement>('[part~="loading"]')?.hasAttribute("hidden")).toBe(
+      false,
+    );
+    expect(shadow.querySelector<HTMLElement>('[part~="error"]')?.hasAttribute("hidden")).toBe(
+      false,
+    );
+  });
+
+  it("shows a loading overlay, sets aria-busy and disables search, sort and paging", async () => {
+    const { shadow } = await fixture({
+      columns,
+      rows: many,
+      loading: true,
+      searchable: true,
+      pageSize: 5,
+      page: 2,
+    });
+
+    const loading = shadow.querySelector<HTMLElement>('[part~="loading"]')!;
+    expect(loading.hasAttribute("hidden")).toBe(false);
+    expect(loading.textContent?.trim()).toBe("Loading…");
+
+    const table = shadow.querySelector("table")!;
+    expect(table.getAttribute("aria-busy")).toBe("true");
+
+    expect(shadow.querySelector<HTMLInputElement>('[part~="search"]')!.disabled).toBe(true);
+    expect(shadow.querySelector<HTMLButtonElement>('[part~="sort"]')!.disabled).toBe(true);
+    expect(shadow.querySelector<HTMLButtonElement>('[aria-label="Previous page"]')!.disabled).toBe(
+      true,
+    );
+    expect(shadow.querySelector<HTMLButtonElement>('[aria-label="Next page"]')!.disabled).toBe(
+      true,
+    );
+
+    expect(firstColumn(shadow)).toHaveLength(5);
+  });
+
+  it("shows the error message, hides data rows and emits retry", async () => {
+    const { element, shadow } = await fixture({
+      columns,
+      rows: people,
+      error: "Unable to load",
+    });
+
+    const error = shadow.querySelector<HTMLElement>('[part~="error"]')!;
+    expect(error.hasAttribute("hidden")).toBe(false);
+    expect(error.textContent).toContain("Unable to load");
+    expect(dataRows(shadow)).toHaveLength(0);
+
+    let retries = 0;
+    element.addEventListener("retry", () => {
+      retries += 1;
+    });
+    shadow.querySelector<HTMLButtonElement>('[part~="retry"]')!.click();
+    await settle();
+    expect(retries).toBe(1);
+  });
+
+  it("renders server-side rows unchanged, uses rowCount and emits query", async () => {
+    const page = [
+      { id: "3", name: "Zoe", city: "Goa" },
+      { id: "1", name: "Ann", city: "Pune" },
+    ];
+    const { element, shadow } = await fixture({
+      columns,
+      rows: page,
+      serverSide: true,
+      rowCount: 10,
+      pageSize: 2,
+      searchable: true,
+    });
+
+    const queries: Array<{
+      search: string;
+      sortKey: string;
+      sortDirection: string;
+      page: number;
+      pageSize: number;
+    }> = [];
+    element.addEventListener("query", (event) => {
+      queries.push(
+        (
+          event as CustomEvent<{
+            search: string;
+            sortKey: string;
+            sortDirection: string;
+            page: number;
+            pageSize: number;
+          }>
+        ).detail,
+      );
+    });
+
+    expect(statusText(shadow)).toBe("Page 1 of 5");
+    expect(firstColumn(shadow)).toEqual(["Zoe", "Ann"]);
+
+    headerFor(shadow, "Name")!.querySelector<HTMLButtonElement>("button")!.click();
+    await settle();
+    expect(element.sortDirection).toBe("asc");
+    expect(queries.at(-1)).toEqual({
+      search: "",
+      sortKey: "name",
+      sortDirection: "asc",
+      page: 1,
+      pageSize: 2,
+    });
+    expect(firstColumn(shadow)).toEqual(["Zoe", "Ann"]);
+
+    shadow.querySelector<HTMLButtonElement>('[aria-label="Next page"]')!.click();
+    await settle();
+    expect(element.page).toBe(2);
+    expect(queries.at(-1)).toEqual({
+      search: "",
+      sortKey: "name",
+      sortDirection: "asc",
+      page: 2,
+      pageSize: 2,
+    });
+
+    const search = shadow.querySelector<HTMLInputElement>('[part~="search"]')!;
+    search.value = "ann";
+    search.dispatchEvent(new Event("input", { bubbles: true }));
+    await settle();
+    expect(element.page).toBe(1);
+    expect(queries.at(-1)).toEqual({
+      search: "ann",
+      sortKey: "name",
+      sortDirection: "asc",
+      page: 1,
+      pageSize: 2,
+    });
+  });
+
+  it("does not slice server-side rows and falls back to rows.length for the page count", async () => {
+    const { shadow } = await fixture({
+      columns,
+      rows: people,
+      serverSide: true,
+      pageSize: 2,
+    });
+
+    expect(dataRows(shadow)).toHaveLength(3);
+    expect(statusText(shadow)).toBe("Page 1 of 2");
+  });
+
+  it("hides columns through the column menu and emits columns-change", async () => {
+    const { element, shadow } = await fixture({
+      columns,
+      rows: people,
+      columnToggle: true,
+    });
+
+    const changes: string[][] = [];
+    element.addEventListener("columns-change", (event) => {
+      changes.push((event as CustomEvent<{ hiddenColumns: string[] }>).detail.hiddenColumns);
+    });
+
+    const boxes = Array.from(
+      shadow.querySelectorAll<HTMLInputElement>('[part~="column-menu"] input[type="checkbox"]'),
+    );
+    expect(boxes).toHaveLength(2);
+    expect(boxes.map((box) => box.checked)).toEqual([true, true]);
+
+    boxes[1].checked = false;
+    boxes[1].dispatchEvent(new Event("change", { bubbles: true }));
+    await settle();
+
+    expect(element.hiddenColumns).toEqual(["city"]);
+    expect(changes.at(-1)).toEqual(["city"]);
+    expect(headerFor(shadow, "City")).toBeUndefined();
+    expect(firstColumn(shadow)).toEqual(["Ann", "Mia", "Zoe"]);
+    expect(shadow.textContent).not.toContain("Delhi");
+  });
+
+  it("resizes a column with pointer events and emits column-resize", async () => {
+    const { element, shadow } = await fixture({
+      columns,
+      rows: people,
+      resizableColumns: true,
+      columnWidths: { name: 120 },
+    });
+
+    const widths: Array<{ key: string; width: number }> = [];
+    element.addEventListener("column-resize", (event) => {
+      widths.push((event as CustomEvent<{ key: string; width: number }>).detail);
+    });
+
+    const handle = headerFor(shadow, "Name")!.querySelector<HTMLElement>('[part~="resizer"]')!;
+    expect(handle).toBeTruthy();
+
+    handle.dispatchEvent(
+      new MouseEvent("pointerdown", { clientX: 100, bubbles: true, cancelable: true }),
+    );
+    window.dispatchEvent(new MouseEvent("pointermove", { clientX: 180 }));
+    window.dispatchEvent(new MouseEvent("pointerup"));
+    await settle();
+
+    expect(widths.at(-1)).toEqual({ key: "name", width: 200 });
+    expect(headerFor(shadow, "Name")!.getAttribute("style")).toContain("inline-size: 200px");
+
+    handle.dispatchEvent(
+      new MouseEvent("pointerdown", { clientX: 200, bubbles: true, cancelable: true }),
+    );
+    window.dispatchEvent(new MouseEvent("pointermove", { clientX: -1000 }));
+    window.dispatchEvent(new MouseEvent("pointerup"));
+    await settle();
+
+    expect(widths.at(-1)).toEqual({ key: "name", width: 64 });
+  });
+
+  it("marks the first header and body cell as sticky", async () => {
+    const { shadow } = await fixture({
+      columns,
+      rows: people,
+      stickyFirstColumn: true,
+    });
+
+    const firstHeader = Array.from(
+      shadow.querySelectorAll<HTMLTableCellElement>('thead th[scope="col"]'),
+    ).find((th) => !th.hasAttribute("hidden"))!;
+    expect(firstHeader.getAttribute("part")).toContain("sticky");
+    const firstCell = Array.from(
+      dataRows(shadow)[0].querySelectorAll<HTMLTableCellElement>("td"),
+    ).find((cell) => !cell.hasAttribute("hidden"))!;
+    expect(firstCell.getAttribute("part")).toContain("sticky");
+  });
+
+  it("renders a virtual window with spacers and keeps row-click working", async () => {
+    const { element, shadow } = await fixture({
+      columns,
+      rows: many,
+      virtual: true,
+      rowHeight: 40,
+      pageSize: 50,
+    });
+
+    expect(dataRows(shadow).length).toBeLessThan(50);
+    expect(shadow.querySelectorAll('[part~="spacer"]')).toHaveLength(2);
+    expect(firstColumn(shadow)[0]).toBe("Person 1");
+
+    const content = shadow.querySelector<HTMLElement>(".content")!;
+    content.scrollTop = 400;
+    content.dispatchEvent(new Event("scroll"));
+    await settle();
+
+    expect(firstColumn(shadow)[0]).toBe("Person 8");
+    const spacers = Array.from(shadow.querySelectorAll<HTMLElement>('[part~="spacer"] td'));
+    expect(spacers[0].getAttribute("style")).toContain("block-size: 280px");
+    expect(spacers[1].getAttribute("style")).toContain("block-size: 1160px");
+
+    const clicks: Array<{ key: string; row: unknown; index: number }> = [];
+    element.addEventListener("row-click", (event) => {
+      clicks.push((event as CustomEvent<{ key: string; row: unknown; index: number }>).detail);
+    });
+
+    const first = dataRows(shadow)[0];
+    const cell = first.querySelector<HTMLElement>("td")!;
+    cell.click();
+    await settle();
+    expect(clicks.at(-1)).toEqual({ key: "8", row: many[7], index: 7 });
+  });
+});
