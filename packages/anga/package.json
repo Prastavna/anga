@@ -1060,6 +1060,18 @@
     "./vue/number-input": {
       "types": "./dist/vue-number-input.d.mts",
       "default": "./dist/vue-number-input.mjs"
+    },
+    "./web/tree": {
+      "types": "./dist/web-tree.d.mts",
+      "default": "./dist/web-tree.mjs"
+    },
+    "./react/tree": {
+      "types": "./dist/react-tree.d.mts",
+      "default": "./dist/react-tree.mjs"
+    },
+    "./vue/tree": {
+      "types": "./dist/vue-tree.d.mts",
+      "default": "./dist/vue-tree.mjs"
     }
   },
   "publishConfig": {

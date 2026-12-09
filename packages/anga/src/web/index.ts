@@ -8,6 +8,8 @@ export { AngaTimeInput } from "./time-input/element.ts";
 export { AngaMaskedInput } from "./masked-input/element.ts";
 export { AngaFileUpload } from "./file-upload/element.ts";
 export { AngaNumberInput } from "./number-input/element.ts";
+export { AngaTree } from "./tree/element.ts";
+export type { TreeItem } from "./tree/element.ts";
 export { AngaSelect } from "./select/element.ts";
 export type { SelectOption } from "./select/element.ts";
 export { AngaCheckbox } from "./checkbox/element.ts";

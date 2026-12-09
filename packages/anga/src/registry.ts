@@ -85,6 +85,7 @@ import { timeInputManifest } from "./web/time-input/manifest.ts";
 import { maskedInputManifest } from "./web/masked-input/manifest.ts";
 import { fileUploadManifest } from "./web/file-upload/manifest.ts";
 import { numberInputManifest } from "./web/number-input/manifest.ts";
+import { treeManifest } from "./web/tree/manifest.ts";
 
 export interface AdapterEntry {
   manifest: ComponentManifest;
@@ -238,4 +239,5 @@ export const adapters: AdapterEntry[] = [
     entry: "number-input/element.ts",
     className: "AngaNumberInput",
   },
+  { manifest: treeManifest, entry: "tree/element.ts", className: "AngaTree" },
 ];
