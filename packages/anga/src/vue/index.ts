@@ -79,3 +79,4 @@ export { Accordion } from "./accordion.ts";
 export { AccordionItem } from "./accordion-item.ts";
 export { Collapsible } from "./collapsible.ts";
 export { Sidebar } from "./sidebar.ts";
+export { TimeInput } from "./time-input.ts";

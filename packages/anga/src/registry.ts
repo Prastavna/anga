@@ -81,6 +81,7 @@ import { accordionItemManifest } from "./web/accordion-item/manifest.ts";
 import { collapsibleManifest } from "./web/collapsible/manifest.ts";
 
 import { sidebarManifest } from "./web/sidebar/manifest.ts";
+import { timeInputManifest } from "./web/time-input/manifest.ts";
 
 export interface AdapterEntry {
   manifest: ComponentManifest;
@@ -222,4 +223,5 @@ export const adapters: AdapterEntry[] = [
   },
   { manifest: collapsibleManifest, entry: "collapsible/element.ts", className: "AngaCollapsible" },
   { manifest: sidebarManifest, entry: "sidebar/element.ts", className: "AngaSidebar" },
+  { manifest: timeInputManifest, entry: "time-input/element.ts", className: "AngaTimeInput" },
 ];

@@ -4,6 +4,7 @@ export type { ComboboxOption } from "./combobox/element.ts";
 export { AngaDialog } from "./dialog/element.ts";
 export { AngaInput } from "./input/element.ts";
 export { AngaTextarea } from "./textarea/element.ts";
+export { AngaTimeInput } from "./time-input/element.ts";
 export { AngaSelect } from "./select/element.ts";
 export type { SelectOption } from "./select/element.ts";
 export { AngaCheckbox } from "./checkbox/element.ts";

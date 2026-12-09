@@ -61,6 +61,7 @@ export const families: ComponentFamily[] = [
       { slug: "calendar", title: "Calendar" },
       { slug: "date-picker", title: "DatePicker" },
       { slug: "date-range-picker", title: "DateRangePicker" },
+      { slug: "time-input", title: "TimeInput" },
     ],
   },
   {

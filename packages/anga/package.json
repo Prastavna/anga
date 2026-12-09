@@ -1012,7 +1012,19 @@
     "./palettes/neutral.css": "./dist/palettes/neutral.css",
     "./palettes/vibrant.css": "./dist/palettes/vibrant.css",
     "./palettes/funky.css": "./dist/palettes/funky.css",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./web/time-input": {
+      "types": "./dist/web-time-input.d.mts",
+      "default": "./dist/web-time-input.mjs"
+    },
+    "./react/time-input": {
+      "types": "./dist/react-time-input.d.mts",
+      "default": "./dist/react-time-input.mjs"
+    },
+    "./vue/time-input": {
+      "types": "./dist/vue-time-input.d.mts",
+      "default": "./dist/vue-time-input.mjs"
+    }
   },
   "publishConfig": {
     "access": "public",
