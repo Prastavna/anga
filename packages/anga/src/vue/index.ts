@@ -89,3 +89,4 @@ export { MultiSelect } from "./multi-select.ts";
 export { Stepper } from "./stepper.ts";
 export { Timeline } from "./timeline.ts";
 export { Tour } from "./tour.ts";
+export { Descriptions } from "./descriptions.ts";

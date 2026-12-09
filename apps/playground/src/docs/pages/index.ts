@@ -10,6 +10,7 @@ import { multiSelectPage } from "./multi-select.ts";
 import { stepperPage } from "./stepper.ts";
 import { timelinePage } from "./timeline.ts";
 import { tourPage } from "./tour.ts";
+import { descriptionsPage } from "./descriptions.ts";
 
 /**
  * Pages added after the original catalogue. Each page lives in its own module
@@ -27,4 +28,5 @@ export const newPages: DocsPage[] = [
   stepperPage,
   timelinePage,
   tourPage,
+  descriptionsPage,
 ];

@@ -1132,6 +1132,18 @@
     "./vue/tour": {
       "types": "./dist/vue-tour.d.mts",
       "default": "./dist/vue-tour.mjs"
+    },
+    "./web/descriptions": {
+      "types": "./dist/web-descriptions.d.mts",
+      "default": "./dist/web-descriptions.mjs"
+    },
+    "./react/descriptions": {
+      "types": "./dist/react-descriptions.d.mts",
+      "default": "./dist/react-descriptions.mjs"
+    },
+    "./vue/descriptions": {
+      "types": "./dist/vue-descriptions.d.mts",
+      "default": "./dist/vue-descriptions.mjs"
     }
   },
   "publishConfig": {

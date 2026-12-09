@@ -30,6 +30,7 @@ export const families: ComponentFamily[] = [
       { slug: "prose", title: "Prose" },
       { slug: "aspect-ratio", title: "AspectRatio" },
       { slug: "direction", title: "Direction" },
+      { slug: "descriptions", title: "Descriptions" },
     ],
   },
   {
