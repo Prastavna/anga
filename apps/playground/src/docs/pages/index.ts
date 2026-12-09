@@ -2,9 +2,15 @@ import type { DocsPage } from "../content.ts";
 import { timeInputPage } from "./time-input.ts";
 import { maskedInputPage } from "./masked-input.ts";
 import { fileUploadPage } from "./file-upload.ts";
+import { numberInputPage } from "./number-input.ts";
 
 /**
  * Pages added after the original catalogue. Each page lives in its own module
  * so a component change touches one file, not the 7k-line content file.
  */
-export const newPages: DocsPage[] = [timeInputPage, maskedInputPage, fileUploadPage];
+export const newPages: DocsPage[] = [
+  timeInputPage,
+  maskedInputPage,
+  fileUploadPage,
+  numberInputPage,
+];

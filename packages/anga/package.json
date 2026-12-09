@@ -1048,6 +1048,18 @@
     "./vue/file-upload": {
       "types": "./dist/vue-file-upload.d.mts",
       "default": "./dist/vue-file-upload.mjs"
+    },
+    "./web/number-input": {
+      "types": "./dist/web-number-input.d.mts",
+      "default": "./dist/web-number-input.mjs"
+    },
+    "./react/number-input": {
+      "types": "./dist/react-number-input.d.mts",
+      "default": "./dist/react-number-input.mjs"
+    },
+    "./vue/number-input": {
+      "types": "./dist/vue-number-input.d.mts",
+      "default": "./dist/vue-number-input.mjs"
     }
   },
   "publishConfig": {

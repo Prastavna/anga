@@ -84,6 +84,7 @@ import { sidebarManifest } from "./web/sidebar/manifest.ts";
 import { timeInputManifest } from "./web/time-input/manifest.ts";
 import { maskedInputManifest } from "./web/masked-input/manifest.ts";
 import { fileUploadManifest } from "./web/file-upload/manifest.ts";
+import { numberInputManifest } from "./web/number-input/manifest.ts";
 
 export interface AdapterEntry {
   manifest: ComponentManifest;
@@ -232,4 +233,9 @@ export const adapters: AdapterEntry[] = [
     className: "AngaMaskedInput",
   },
   { manifest: fileUploadManifest, entry: "file-upload/element.ts", className: "AngaFileUpload" },
+  {
+    manifest: numberInputManifest,
+    entry: "number-input/element.ts",
+    className: "AngaNumberInput",
+  },
 ];

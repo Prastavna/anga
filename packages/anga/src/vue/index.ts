@@ -82,3 +82,4 @@ export { Sidebar } from "./sidebar.ts";
 export { TimeInput } from "./time-input.ts";
 export { MaskedInput } from "./masked-input.ts";
 export { FileUpload } from "./file-upload.ts";
+export { NumberInput } from "./number-input.ts";

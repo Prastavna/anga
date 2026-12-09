@@ -64,6 +64,7 @@ export const families: ComponentFamily[] = [
       { slug: "time-input", title: "TimeInput" },
       { slug: "masked-input", title: "MaskedInput" },
       { slug: "file-upload", title: "File upload" },
+      { slug: "number-input", title: "Number input" },
     ],
   },
   {
