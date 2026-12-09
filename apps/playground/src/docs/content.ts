@@ -1,4 +1,5 @@
 import { validateForm, type FormError } from "@prastavna/anga/web";
+import { newPages } from "./pages/index.ts";
 
 export interface DocsExample {
   framework: string;
@@ -7162,6 +7163,7 @@ import { Sidebar } from "@prastavna/anga/vue/sidebar";
       },
     ],
   },
+  ...newPages,
 ];
 
 export function pageFor(slug: string): DocsPage | undefined {

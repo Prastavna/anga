@@ -10,16 +10,12 @@ import { gzipSync } from "node:zlib";
 import { html } from "lit";
 import { manifests, renderToString } from "../src/ssr/index.ts";
 import { adapters } from "../src/registry.ts";
+import { extraCases } from "./ssr-cases/index.ts";
+import type { SsrCase } from "./ssr-cases/types.ts";
 
 const DSD = 'shadowrootmode="open"';
 
-interface Case {
-  tag: string;
-  template: ReturnType<typeof html>;
-  contains: string[];
-}
-
-const cases: Case[] = [
+const cases: SsrCase[] = [
   {
     tag: "anga-button",
     template: html`<anga-button type="submit" name="intent" value="save" variant="primary">
@@ -1080,6 +1076,8 @@ const cases: Case[] = [
     ],
   },
 ];
+
+cases.push(...extraCases);
 
 let failures = 0;
 

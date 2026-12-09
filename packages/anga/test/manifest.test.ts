@@ -2,6 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { manifests } from "../src/manifests.ts";
 import { adapters } from "../src/registry.ts";
 import * as web from "../src/web/index.ts";
+import { fixtures as extraFixtures } from "./fixtures/index.ts";
 
 /**
  * The manifest is the documented contract. Adapter generation enforces props
@@ -18,7 +19,7 @@ const INTERNAL_PROPS = new Set([
   "titleText",
 ]);
 
-const fixture: Record<string, Record<string, unknown>> = {
+const baseFixture: Record<string, Record<string, unknown>> = {
   "anga-button": { loading: true, name: "intent", value: "save" },
   "anga-input": { label: "Label", hint: "Hint", error: "Error" },
   "anga-textarea": { label: "Label", hint: "Hint", error: "Error" },
@@ -96,6 +97,8 @@ const fixture: Record<string, Record<string, unknown>> = {
   "anga-trace": { label: "Agent trace" },
   "anga-trace-item": { title: "Search", status: "running", duration: "1.2s" },
 };
+
+const fixture: Record<string, Record<string, unknown>> = { ...baseFixture, ...extraFixtures };
 
 const modules = (
   import.meta as ImportMeta & {
