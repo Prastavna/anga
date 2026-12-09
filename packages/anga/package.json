@@ -1168,6 +1168,18 @@
     "./vue/list": {
       "types": "./dist/vue-list.d.mts",
       "default": "./dist/vue-list.mjs"
+    },
+    "./web/color-picker": {
+      "types": "./dist/web-color-picker.d.mts",
+      "default": "./dist/web-color-picker.mjs"
+    },
+    "./react/color-picker": {
+      "types": "./dist/react-color-picker.d.mts",
+      "default": "./dist/react-color-picker.mjs"
+    },
+    "./vue/color-picker": {
+      "types": "./dist/vue-color-picker.d.mts",
+      "default": "./dist/vue-color-picker.mjs"
     }
   },
   "publishConfig": {

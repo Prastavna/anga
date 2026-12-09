@@ -13,6 +13,7 @@ import { tourCase } from "./tour.ts";
 import { descriptionsCase } from "./descriptions.ts";
 import { statisticCase } from "./statistic.ts";
 import { listCase } from "./list.ts";
+import { colorPickerCase } from "./color-picker.ts";
 
 /** SSR cases added after the original gate. One module per component. */
 export const extraCases: SsrCase[] = [
@@ -30,4 +31,5 @@ export const extraCases: SsrCase[] = [
   descriptionsCase,
   statisticCase,
   listCase,
+  colorPickerCase,
 ];
