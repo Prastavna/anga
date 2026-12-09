@@ -93,3 +93,4 @@ export { Descriptions } from "./descriptions.ts";
 export { Statistic } from "./statistic.ts";
 export { List } from "./list.ts";
 export { ColorPicker } from "./color-picker.ts";
+export { ButtonGroup } from "./button-group.ts";

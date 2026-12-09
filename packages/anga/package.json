@@ -1180,6 +1180,18 @@
     "./vue/color-picker": {
       "types": "./dist/vue-color-picker.d.mts",
       "default": "./dist/vue-color-picker.mjs"
+    },
+    "./web/button-group": {
+      "types": "./dist/web-button-group.d.mts",
+      "default": "./dist/web-button-group.mjs"
+    },
+    "./react/button-group": {
+      "types": "./dist/react-button-group.d.mts",
+      "default": "./dist/react-button-group.mjs"
+    },
+    "./vue/button-group": {
+      "types": "./dist/vue-button-group.d.mts",
+      "default": "./dist/vue-button-group.mjs"
     }
   },
   "publishConfig": {

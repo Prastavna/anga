@@ -14,6 +14,7 @@ import { descriptionsCase } from "./descriptions.ts";
 import { statisticCase } from "./statistic.ts";
 import { listCase } from "./list.ts";
 import { colorPickerCase } from "./color-picker.ts";
+import { buttonGroupCase } from "./button-group.ts";
 
 /** SSR cases added after the original gate. One module per component. */
 export const extraCases: SsrCase[] = [
@@ -32,4 +33,5 @@ export const extraCases: SsrCase[] = [
   statisticCase,
   listCase,
   colorPickerCase,
+  buttonGroupCase,
 ];

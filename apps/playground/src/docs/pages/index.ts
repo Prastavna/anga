@@ -14,6 +14,7 @@ import { descriptionsPage } from "./descriptions.ts";
 import { statisticPage } from "./statistic.ts";
 import { listPage } from "./list.ts";
 import { colorPickerPage } from "./color-picker.ts";
+import { buttonGroupPage } from "./button-group.ts";
 
 /**
  * Pages added after the original catalogue. Each page lives in its own module
@@ -35,4 +36,5 @@ export const newPages: DocsPage[] = [
   statisticPage,
   listPage,
   colorPickerPage,
+  buttonGroupPage,
 ];

@@ -17,6 +17,7 @@ import { descriptionsFixture } from "./descriptions.ts";
 import { statisticFixture } from "./statistic.ts";
 import { listFixture } from "./list.ts";
 import { colorPickerFixture } from "./color-picker.ts";
+import { buttonGroupFixture } from "./button-group.ts";
 
 export const fixtures: Record<string, Record<string, unknown>> = {
   "anga-time-input": timeInputFixture,
@@ -34,4 +35,5 @@ export const fixtures: Record<string, Record<string, unknown>> = {
   "anga-statistic": statisticFixture,
   "anga-list": listFixture,
   "anga-color-picker": colorPickerFixture,
+  "anga-button-group": buttonGroupFixture,
 };
