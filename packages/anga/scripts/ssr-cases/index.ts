@@ -1,5 +1,6 @@
 import type { SsrCase } from "./types.ts";
 import { timeInputCase } from "./time-input.ts";
+import { maskedInputCase } from "./masked-input.ts";
 
 /** SSR cases added after the original gate. One module per component. */
-export const extraCases: SsrCase[] = [timeInputCase];
+export const extraCases: SsrCase[] = [timeInputCase, maskedInputCase];

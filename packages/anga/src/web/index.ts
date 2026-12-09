@@ -5,6 +5,7 @@ export { AngaDialog } from "./dialog/element.ts";
 export { AngaInput } from "./input/element.ts";
 export { AngaTextarea } from "./textarea/element.ts";
 export { AngaTimeInput } from "./time-input/element.ts";
+export { AngaMaskedInput } from "./masked-input/element.ts";
 export { AngaSelect } from "./select/element.ts";
 export type { SelectOption } from "./select/element.ts";
 export { AngaCheckbox } from "./checkbox/element.ts";

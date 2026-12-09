@@ -1024,6 +1024,18 @@
     "./vue/time-input": {
       "types": "./dist/vue-time-input.d.mts",
       "default": "./dist/vue-time-input.mjs"
+    },
+    "./web/masked-input": {
+      "types": "./dist/web-masked-input.d.mts",
+      "default": "./dist/web-masked-input.mjs"
+    },
+    "./react/masked-input": {
+      "types": "./dist/react-masked-input.d.mts",
+      "default": "./dist/react-masked-input.mjs"
+    },
+    "./vue/masked-input": {
+      "types": "./dist/vue-masked-input.d.mts",
+      "default": "./dist/vue-masked-input.mjs"
     }
   },
   "publishConfig": {
