@@ -21,6 +21,7 @@ export const families: ComponentFamily[] = [
       { slug: "card", title: "Card" },
       { slug: "badge", title: "Badge" },
       { slug: "avatar", title: "Avatar" },
+      { slug: "avatar-group", title: "AvatarGroup" },
       { slug: "skeleton", title: "Skeleton" },
       { slug: "separator", title: "Separator" },
       { slug: "label", title: "Label" },

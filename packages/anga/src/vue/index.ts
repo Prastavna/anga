@@ -95,3 +95,4 @@ export { List } from "./list.ts";
 export { ColorPicker } from "./color-picker.ts";
 export { ButtonGroup } from "./button-group.ts";
 export { SplitButton } from "./split-button.ts";
+export { AvatarGroup } from "./avatar-group.ts";

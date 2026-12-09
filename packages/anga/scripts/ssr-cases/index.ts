@@ -16,6 +16,7 @@ import { listCase } from "./list.ts";
 import { colorPickerCase } from "./color-picker.ts";
 import { buttonGroupCase } from "./button-group.ts";
 import { splitButtonCase } from "./split-button.ts";
+import { avatarGroupCase } from "./avatar-group.ts";
 
 /** SSR cases added after the original gate. One module per component. */
 export const extraCases: SsrCase[] = [
@@ -36,4 +37,5 @@ export const extraCases: SsrCase[] = [
   colorPickerCase,
   buttonGroupCase,
   splitButtonCase,
+  avatarGroupCase,
 ];

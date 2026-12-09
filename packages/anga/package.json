@@ -1204,6 +1204,18 @@
     "./vue/split-button": {
       "types": "./dist/vue-split-button.d.mts",
       "default": "./dist/vue-split-button.mjs"
+    },
+    "./web/avatar-group": {
+      "types": "./dist/web-avatar-group.d.mts",
+      "default": "./dist/web-avatar-group.mjs"
+    },
+    "./react/avatar-group": {
+      "types": "./dist/react-avatar-group.d.mts",
+      "default": "./dist/react-avatar-group.mjs"
+    },
+    "./vue/avatar-group": {
+      "types": "./dist/vue-avatar-group.d.mts",
+      "default": "./dist/vue-avatar-group.mjs"
     }
   },
   "publishConfig": {
