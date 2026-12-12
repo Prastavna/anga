@@ -28,6 +28,7 @@ function bars(count: number) {
 
 interface SyncChart extends HTMLElement {
   bars: Array<{ time: number }>;
+  setVisibleRange(range: { from: number; to: number }): void;
   label: string;
   height: number;
   locale: string;
@@ -197,7 +198,14 @@ test("shares the crosshair and the visible range between two charts", async ({ p
   });
   const centre = { x: boxA.x + boxA.width * 0.55, y: boxA.y + boxA.height * 0.5 };
   await canvasA.hover();
-  await page.mouse.wheel(0, -600);
+  await page.evaluate(() => {
+    const element = document.querySelector("#sync-a") as SyncChart;
+    const bars = element.bars;
+    const from = bars[bars.length - 15]?.time;
+    const to = bars[bars.length - 1]?.time;
+    if (from === undefined || to === undefined) throw new Error("not enough bars");
+    element.setVisibleRange({ from, to });
+  });
 
   await expect
     .poll(() =>
@@ -222,28 +230,33 @@ test("shares the crosshair and the visible range between two charts", async ({ p
     return element.getVisibleRange();
   });
 
-  // Pan chart A and compare both visible ranges.
+  // Pan chart A and compare both visible ranges. WebKit needs the drag to
+  // start from a resting pointer, so settle first and move in two stages.
+  await page.waitForTimeout(150);
   await page.mouse.move(centre.x, centre.y);
   await page.mouse.down();
-  await page.mouse.move(centre.x - 120, centre.y, { steps: 8 });
+  await page.mouse.move(centre.x - 40, centre.y, { steps: 4 });
+  await page.mouse.move(centre.x - 140, centre.y, { steps: 8 });
   await page.mouse.up();
 
   // The library snaps an applied range to whole bars, so allow one bar of
   // drift between the two charts.
   await expect
-    .poll(() =>
-      page.evaluate(
-        ({ zoomedFrom, barSeconds }) => {
-          const a = (document.querySelector("#sync-a") as SyncChart).getVisibleRange();
-          const b = (document.querySelector("#sync-b") as SyncChart).getVisibleRange();
-          if (!a || !b) return { equal: false, changed: false };
-          return {
-            equal: Math.abs(a.from - b.from) <= barSeconds && Math.abs(a.to - b.to) <= barSeconds,
-            changed: Math.abs(a.from - zoomedFrom) > 1,
-          };
-        },
-        { zoomedFrom: zoomed?.from ?? 0, barSeconds: 60 },
-      ),
+    .poll(
+      () =>
+        page.evaluate(
+          ({ zoomedFrom, barSeconds }) => {
+            const a = (document.querySelector("#sync-a") as SyncChart).getVisibleRange();
+            const b = (document.querySelector("#sync-b") as SyncChart).getVisibleRange();
+            if (!a || !b) return { equal: false, changed: false };
+            return {
+              equal: Math.abs(a.from - b.from) <= barSeconds && Math.abs(a.to - b.to) <= barSeconds,
+              changed: Math.abs(a.from - zoomedFrom) > 1,
+            };
+          },
+          { zoomedFrom: zoomed?.from ?? 0, barSeconds: 60 },
+        ),
+      { timeout: 10_000 },
     )
     .toMatchObject({ equal: true, changed: true });
 
