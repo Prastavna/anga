@@ -394,7 +394,9 @@ market colours, with Morning Edition fallbacks when a variable is missing.
   `aria-selected`, menu-item roles before upgrade, tooltip `aria-describedby`) is
   applied on hydration. The declarative shadow DOM shell is valid, but the page
   is not fully wired until JS runs. See `docs/ssr.md`.
-- Automated axe-core checks and Firefox/WebKit runs are still missing.
+- Automated axe-core checks run in Chromium, Firefox and WebKit. Screenshot
+  baselines run in Chromium only, so pixel output is not compared in Firefox or
+  WebKit.
 - Per-component code splitting: `@prastavna/anga/web` registers all elements.
 - The composer does not upload files. `anga-prompt-input` reports `{ text, files }`
   and the app owns transport, upload progress and retry state.

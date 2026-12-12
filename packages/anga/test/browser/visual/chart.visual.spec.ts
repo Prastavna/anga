@@ -56,6 +56,17 @@ test("right-to-left line chart", async ({ page }) => {
   await expect(page.locator("#fixture")).toHaveAttribute("data-visual-dir", "rtl");
   await expectVisualTarget(page, "anga-chart");
   await expect(page.locator('anga-chart [part="root"]')).toHaveAttribute("dir", "rtl");
+
+  // The y-axis must sit on the visual right and keep a real gutter, without
+  // pushing the plot onto a second grid row.
+  const root = await page.locator('anga-chart [part="root"]').boundingBox();
+  const yAxis = await page.locator('anga-chart [part="y-axis"]').boundingBox();
+  const plot = await page.locator('anga-chart [part="plot"]').boundingBox();
+  expect(root && yAxis && plot).toBeTruthy();
+  expect(yAxis!.width).toBeGreaterThan(0);
+  expect(yAxis!.x + yAxis!.width / 2).toBeGreaterThan(root!.x + root!.width / 2);
+  expect(plot!.y).toBeCloseTo(yAxis!.y, 0);
+
   await expect(page.locator("#fixture")).toHaveScreenshot("chart-rtl.png");
 });
 

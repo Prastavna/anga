@@ -15,6 +15,7 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -54,6 +55,7 @@ jobs:
 
   interaction:
     name: interaction (${{ matrix.browser }})
+    needs: verify
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
@@ -97,6 +99,7 @@ jobs:
 
   visual:
     name: visual
+    needs: verify
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:

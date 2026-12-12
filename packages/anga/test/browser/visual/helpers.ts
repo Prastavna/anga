@@ -24,10 +24,34 @@ const TARGET_MARKERS: Record<string, string> = {
   "anga-depth-chart": "depth-chart",
 };
 
+/**
+ * Chart text must stay inside the host box. The screenshot target adds page
+ * padding, so a label that overflows the host would still look fine in the
+ * image while being clipped by any real card with `overflow: hidden`.
+ */
+export async function expectTextInsideTarget(page: Page, tag: string): Promise<void> {
+  const overflow = await page.evaluate((selector) => {
+    const host = document.querySelector(selector);
+    const root = host?.shadowRoot;
+    if (!host || !root) return [];
+    const bounds = host.getBoundingClientRect();
+    return Array.from(root.querySelectorAll<HTMLElement>(".y-axis-label, .axis-label"))
+      .map((label) => ({ text: label.textContent ?? "", box: label.getBoundingClientRect() }))
+      .filter(({ box }) => box.left < bounds.left - 1 || box.right > bounds.right + 1)
+      .map(
+        ({ text, box }) =>
+          `"${text}" at ${box.left.toFixed(1)}..${box.right.toFixed(1)} ` +
+          `outside host ${bounds.left.toFixed(1)}..${bounds.right.toFixed(1)}`,
+      );
+  }, tag);
+  expect(overflow, "labels must stay inside the host box").toEqual([]);
+}
+
 export async function expectVisualTarget(page: Page, tag: string): Promise<void> {
   const host = page.locator(tag);
   const marker = TARGET_MARKERS[tag];
   await expect(host).toBeVisible();
   if (marker) await expect(host).toHaveAttribute("data-visual-target", marker);
   await expect(host.locator('[part="svg"]')).toBeVisible();
+  await expectTextInsideTarget(page, tag);
 }

@@ -274,8 +274,8 @@ export const cases: Record<string, VisualCase> = {
   /**
    * Placeholder only. The financial chart draws on a canvas through the
    * upstream library, so its baseline waits until the drawing phase is
-   * reviewed. This case proves the fixture route works and is deliberately
-   * excluded from the screenshot specs.
+   * reviewed. This case proves the fixture route works; the financial spec
+   * asserts this shell and takes no screenshot.
    */
   financial: {
     width: 800,

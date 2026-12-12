@@ -251,6 +251,21 @@ export class AngaChart extends AngaElement {
         overflow: visible;
       }
 
+      /* The labels are absolute so they align to tick positions. This in-flow
+         copy reserves the widest label in the grid column; without it the auto
+         column collapses and the labels paint outside the host box. */
+      .y-axis-sizer {
+        display: block;
+        block-size: 0;
+        overflow: hidden;
+        visibility: hidden;
+        white-space: nowrap;
+      }
+
+      .y-axis-sizer > span {
+        display: block;
+      }
+
       .y-axis-label {
         position: absolute;
         inset-inline-end: 0;
@@ -387,6 +402,10 @@ export class AngaChart extends AngaElement {
     const xLabels = ready && showAxes ? this.xLabels(model) : [];
     const legendVisible = this.showLegend && !sparkline && model.series.length > 1;
     const decimals = tickDecimals(model.yTicks.map((tick) => tick.value));
+    const yTickLabels = yLabels.map((tick, index) => ({
+      y: tick.y,
+      text: this.tickText(tick.value, decimals, index),
+    }));
     const table = this.tableModel(model);
     const areaMarks = model.lines.filter((mark) => mark.area !== null);
     const lineMarks = model.lines;
@@ -400,15 +419,18 @@ export class AngaChart extends AngaElement {
             aria-hidden="true"
             ?hidden=${yLabels.length === 0}
           >
-            ${yLabels.map(
-              (tick, index) => html`
+            ${yTickLabels.map(
+              (tick) => html`
                 <span
                   class="y-axis-label"
                   style=${styleMap({ top: `${(tick.y / model.height) * 100}%` })}
-                  >${this.tickText(tick.value, decimals, index)}</span
+                  >${tick.text}</span
                 >
               `,
             )}
+            <span class="y-axis-sizer" aria-hidden="true">
+              ${yTickLabels.map((tick) => html`<span>${tick.text}</span>`)}
+            </span>
           </div>
           <div
             part="plot"
