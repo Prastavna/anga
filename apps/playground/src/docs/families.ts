@@ -144,6 +144,7 @@ export const families: ComponentFamily[] = [
       { slug: "chart", title: "Chart" },
       { slug: "pie-chart", title: "PieChart" },
       { slug: "scatter-chart", title: "ScatterChart" },
+      { slug: "heatmap-chart", title: "HeatmapChart" },
       { slug: "depth-chart", title: "DepthChart" },
       { slug: "financial-chart", title: "FinancialChart" },
     ],

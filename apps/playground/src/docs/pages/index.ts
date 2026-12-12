@@ -23,6 +23,7 @@ import { pieChartPage } from "./pie-chart.ts";
 import { scatterChartPage } from "./scatter-chart.ts";
 import { depthChartPage } from "./depth-chart.ts";
 import { financialChartPage } from "./financial-chart.ts";
+import { heatmapChartPage } from "./heatmap-chart.ts";
 
 /**
  * Pages added after the original catalogue. Each page lives in its own module
@@ -53,4 +54,5 @@ export const newPages: DocsPage[] = [
   scatterChartPage,
   depthChartPage,
   financialChartPage,
+  heatmapChartPage,
 ];

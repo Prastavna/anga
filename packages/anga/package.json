@@ -302,6 +302,10 @@
       "types": "./dist/web-scatter-chart.d.mts",
       "default": "./dist/web-scatter-chart.mjs"
     },
+    "./web/heatmap-chart": {
+      "types": "./dist/web-heatmap-chart.d.mts",
+      "default": "./dist/web-heatmap-chart.mjs"
+    },
     "./web/financial-chart": {
       "types": "./dist/web-financial-chart.d.mts",
       "default": "./dist/web-financial-chart.mjs"
@@ -638,6 +642,10 @@
       "types": "./dist/react-scatter-chart.d.mts",
       "default": "./dist/react-scatter-chart.mjs"
     },
+    "./react/heatmap-chart": {
+      "types": "./dist/react-heatmap-chart.d.mts",
+      "default": "./dist/react-heatmap-chart.mjs"
+    },
     "./react/financial-chart": {
       "types": "./dist/react-financial-chart.d.mts",
       "default": "./dist/react-financial-chart.mjs"
@@ -973,6 +981,10 @@
     "./vue/scatter-chart": {
       "types": "./dist/vue-scatter-chart.d.mts",
       "default": "./dist/vue-scatter-chart.mjs"
+    },
+    "./vue/heatmap-chart": {
+      "types": "./dist/vue-heatmap-chart.d.mts",
+      "default": "./dist/vue-heatmap-chart.mjs"
     },
     "./vue/financial-chart": {
       "types": "./dist/vue-financial-chart.d.mts",

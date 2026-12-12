@@ -130,6 +130,8 @@ export type {
   PieSliceToggleDetail,
 } from "./pie-chart/element.ts";
 export { AngaScatterChart } from "./scatter-chart/element.ts";
+export { AngaHeatmapChart } from "./heatmap-chart/element.ts";
+export type { HeatmapCellSelectDetail } from "./heatmap-chart/element.ts";
 export { AngaFinancialChart } from "./financial-chart/element.ts";
 export type {
   Drawing,
