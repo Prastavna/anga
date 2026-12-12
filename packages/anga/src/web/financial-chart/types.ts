@@ -12,6 +12,8 @@ import type {
   ComparisonSpec,
   Drawing,
   DrawingChangeDetail,
+  DrawingPoint,
+  DrawingType,
   OverlaySpec,
   PaneSpec,
   SeriesMarkerSpec,
@@ -25,11 +27,16 @@ export type {
   ComparisonSpec,
   Drawing,
   DrawingChangeDetail,
+  DrawingPoint,
+  DrawingType,
   OverlaySpec,
   PaneSpec,
   SeriesMarkerSpec,
   TimeValue,
 };
+
+/** Tool armed for pointer drawing. */
+export type FinancialDrawingTool = "trendline" | "fib" | "horizontal" | null;
 
 /** Price axis presentation used for the candle series. */
 export type FinancialPriceFormatType = "price" | "volume" | "percent";

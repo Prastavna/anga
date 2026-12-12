@@ -36,7 +36,7 @@ export const financialChartManifest = defineManifest({
       type: "array",
       attribute: false,
       description:
-        "Horizontal levels render as price lines. Trendline and Fibonacci primitives are Phase 5.",
+        "Horizontal levels render as price lines. Trendlines and Fibonacci retracements use the candle series primitive. Invalid points and duplicate ids are normalised.",
     },
     {
       name: "markers",
@@ -120,7 +120,7 @@ export const financialChartManifest = defineManifest({
       reflect: true,
       default: false,
       description:
-        "Reserved for Phase 5 pointer drawing. No interactive drawing exists yet; the drawing methods work without it.",
+        "Arms pointer creation and moving of drawings. Use setDrawingTool to choose the tool.",
     },
   ],
   events: [
@@ -179,6 +179,7 @@ export const financialChartManifest = defineManifest({
     { name: "error", description: "Engine failure message." },
     { name: "summary", description: "Visible data summary." },
     { name: "instructions", description: "Keyboard instructions for screen readers." },
+    { name: "drawing-list", description: "Hidden descriptive list of drawings." },
     { name: "live", description: "Polite live region mirroring chart announcements." },
     { name: "data-table", description: "Capped hidden table alternative." },
     {
@@ -195,6 +196,7 @@ export const financialChartManifest = defineManifest({
     { name: "--anga-chart-up", description: "Up candle and volume colour." },
     { name: "--anga-chart-down", description: "Down candle and volume colour." },
     { name: "--anga-chart-muted", description: "Guide line and secondary series colour." },
+    { name: "--anga-chart-level", description: "Drawing and horizontal level colour." },
     { name: "--anga-chart-series-1", description: "Primary overlay colour." },
     { name: "--anga-color-bg", description: "Background fallback." },
     { name: "--anga-color-border", description: "Grid and border fallback." },
@@ -218,13 +220,15 @@ export const financialChartManifest = defineManifest({
       { keys: "Enter / Space", action: "Read a summary of the chart." },
       { keys: "T", action: "Open the table alternative." },
       { keys: "H", action: "Read the keyboard help." },
-      { keys: "Escape", action: "Clear the active point or close a panel." },
+      { keys: "Delete / Backspace", action: "Delete the selected drawing." },
+      { keys: "Escape", action: "Cancel a drawing tool, draft or selection, or close a panel." },
     ],
     notes: [
       "The accessibility plugin supplies keyboard navigation per pane. ANGA also renders a capped hidden table and a visible summary for clients that do not run the plugin.",
       "When the chart library fails, the table remains and an engine-error event reports the reason.",
-      "The visible keyboard instructions are referenced by aria-describedby.",
-      "editable is reserved for Phase 5. Programmatic drawing methods work without it.",
+      "The hidden keyboard instructions are referenced by aria-describedby and point to the hidden drawing list.",
+      "With editable set, pointer tools create and move drawings. Escape cancels; Delete or Backspace removes the selected drawing.",
+      "Keyboard drawing is not provided. The drawing list is the non-pointer alternative.",
     ],
   },
 });

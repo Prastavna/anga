@@ -19,17 +19,31 @@ export const financialChartCase: SsrCase = {
     .bars=${bars}
     .overlays=${[{ id: "sma", kind: "sma", period: 2 }]}
     .panes=${[{ id: "rsi", period: 2 }]}
+    .drawings=${[
+      {
+        id: "trend",
+        type: "trendline",
+        points: [
+          { time: 1736155800, price: 100 },
+          { time: 1736155920, price: 104 },
+        ],
+      },
+      { id: "level", type: "horizontal", points: [{ time: 1736155800, price: 102 }] },
+    ]}
   ></anga-financial-chart>`,
   contains: [
     'part="root"',
     'part="canvas"',
     'part="legend"',
     'part="data-table"',
+    'part="drawing-list"',
     'part="fallback"',
     'aria-busy="true"',
     'aria-label="Apple Inc"',
     "Apple Inc",
     "SMA 2",
     "Last close",
+    "Trend line",
+    "Horizontal level",
   ],
 };

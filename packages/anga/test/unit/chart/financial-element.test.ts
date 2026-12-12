@@ -23,6 +23,7 @@ import {
   type FakeBridge,
   type FakeSeries,
 } from "../../fixtures/financial-chart.ts";
+import type { DrawingPrimitiveFactory } from "../../../src/web/financial-chart/drawings.ts";
 
 afterEach(() => {
   document.body.innerHTML = "";
@@ -46,7 +47,10 @@ interface Harness {
   bars: ReturnType<typeof financialBars>;
 }
 
-function harness(overrides: Partial<FinancialRuntimeConfig> = {}): Harness {
+function harness(
+  overrides: Partial<FinancialRuntimeConfig> = {},
+  drawingFactory?: DrawingPrimitiveFactory,
+): Harness {
   const bridge = createFakeBridge();
   const queue: Array<() => void> = [];
   const events: Array<{ name: string; detail: unknown }> = [];
@@ -88,6 +92,7 @@ function harness(overrides: Partial<FinancialRuntimeConfig> = {}): Harness {
       return queue.length;
     },
     cancelSchedule: () => {},
+    drawingFactory,
     onStreamed: () => {
       streamed.count += 1;
     },
@@ -280,7 +285,206 @@ describe("financial chart runtime", () => {
     });
   });
 
-  it("leaves trendline and Fibonacci drawing to the Phase 5 primitive seam", () => {
+  it("ignores setDrawingTool until editing is enabled", () => {
+    const { bridge, runtime } = harness();
+    runtime.setDrawingTool("fib");
+    expect(runtime.getDrawingTool()).toBeNull();
+    expect(bridge.chart.appliedOptions.at(-1) ?? {}).not.toMatchObject({ handleScroll: false });
+
+    runtime.setEditable(true);
+    runtime.setDrawingTool("fib");
+    expect(runtime.getDrawingTool()).toBe("fib");
+    expect(bridge.chart.appliedOptions.at(-1)).toMatchObject({
+      handleScroll: false,
+      handleScale: false,
+    });
+
+    runtime.setEditable(false);
+    expect(runtime.getDrawingTool()).toBeNull();
+    expect(bridge.chart.appliedOptions.at(-1)).toMatchObject({
+      handleScroll: true,
+      handleScale: true,
+    });
+  });
+
+  it("cancels the tool, draft, drag and selection when editing is disabled", () => {
+    const { bridge, runtime, events } = harness();
+    runtime.setEditable(true);
+    runtime.selectDrawing("level");
+    runtime.setDrawingTool("trendline");
+    expect(runtime.pointerDown(120, 200)).toBe(true);
+    expect(bridge.chart.appliedOptions.at(-1)).toMatchObject({ handleScroll: false });
+
+    events.length = 0;
+    runtime.setEditable(false);
+    expect(runtime.getDrawingTool()).toBeNull();
+    expect(runtime.getSelectedDrawingId()).toBeNull();
+    expect(runtime.pointerUp()).toBe(false);
+    expect(bridge.chart.appliedOptions.at(-1)).toMatchObject({
+      handleScroll: true,
+      handleScale: true,
+    });
+    expect(runtime.getDrawings()).toHaveLength(1);
+  });
+
+  it("restores panning when a drag gesture throws", () => {
+    const { bridge, runtime } = harness({
+      drawings: [
+        {
+          id: "trend",
+          type: "trendline",
+          points: [
+            { time: 1_767_006_000, price: 100 },
+            { time: 1_767_006_600, price: 104 },
+          ],
+        },
+      ],
+    });
+    runtime.setEditable(true);
+    const start = { x: 100, y: 200 };
+    expect(runtime.pointerDown(start.x, start.y)).toBe(true);
+    expect(bridge.chart.appliedOptions.at(-1)).toMatchObject({ handleScroll: false });
+
+    const candle = seriesByKind(bridge, "candlestick")[0];
+    candle.coordinateToPrice = () => {
+      throw new Error("mapper failed");
+    };
+    expect(runtime.pointerMove(start.x + 10, start.y)).toBe("");
+    expect(bridge.chart.appliedOptions.at(-1)).toMatchObject({
+      handleScroll: true,
+      handleScale: true,
+    });
+    expect(runtime.getDrawings()[0].points[0].price).toBe(100);
+  });
+
+  it("rejects invalid drawings and makes repeated mutations idempotent", () => {
+    const { runtime, events } = harness();
+    events.length = 0;
+    const before = runtime.getDrawings().length;
+
+    expect(
+      runtime.addDrawing({
+        id: "bad",
+        type: "trendline",
+        points: [
+          { time: NaN, price: 100 },
+          { time: financialBars(2)[1].time, price: 101 },
+        ],
+      }),
+    ).toHaveLength(before);
+    expect(
+      runtime.addDrawing({
+        id: "short",
+        type: "fib",
+        points: [{ time: financialBars(1)[0].time, price: 100 }],
+      }),
+    ).toHaveLength(before);
+    expect(events).toHaveLength(0);
+
+    const level = {
+      id: "level",
+      type: "horizontal" as const,
+      points: [{ time: financialBars(1)[0].time, price: 105 }],
+      label: "Replaced",
+      width: 9,
+    };
+    expect(runtime.addDrawing(level)).toHaveLength(before);
+    expect(events.at(-1)).toMatchObject({
+      name: "drawing-change",
+      detail: { action: "update" },
+    });
+    expect(runtime.getDrawings()[0]).toMatchObject({ label: "Replaced", width: 4 });
+    expect(runtime.getDrawings()[0].points).toHaveLength(1);
+
+    events.length = 0;
+    const updated = {
+      ...level,
+      points: [{ time: financialBars(1)[0].time, price: 106 }],
+    };
+    runtime.updateDrawing(updated);
+    expect(events).toHaveLength(1);
+    runtime.updateDrawing(updated);
+    expect(events).toHaveLength(1);
+    expect(runtime.updateDrawing({ ...updated, id: "missing" })).toHaveLength(before);
+    expect(runtime.removeDrawing("missing")).toHaveLength(before);
+    expect(events).toHaveLength(1);
+  });
+
+  it("emits drawing-change select and deletes the selected drawing", () => {
+    const { runtime, events } = harness();
+    events.length = 0;
+    expect(runtime.selectDrawing("level")).toBe(true);
+    expect(events.at(-1)).toMatchObject({
+      name: "drawing-change",
+      detail: { action: "select" },
+    });
+    expect(runtime.selectDrawing("missing")).toBe(false);
+    expect(runtime.getSelectedDrawingId()).toBe("level");
+
+    expect(runtime.deleteSelectedDrawing()).toBe(true);
+    expect(runtime.getDrawings()).toHaveLength(0);
+    expect(events.at(-1)).toMatchObject({
+      name: "drawing-change",
+      detail: { action: "delete" },
+    });
+    expect(runtime.deleteSelectedDrawing()).toBe(false);
+  });
+
+  it("re-resolves drawing coordinates on range, stream, theme and pan changes", () => {
+    let refreshes = 0;
+    const bars = financialBars(24);
+    const { runtime, bridge, config, queue } = harness(
+      {
+        drawings: [
+          {
+            id: "trend",
+            type: "trendline",
+            points: [
+              { time: bars[2].time, price: 100 },
+              { time: bars[8].time, price: 104 },
+            ],
+          },
+        ],
+      },
+      () => ({
+        refresh() {
+          refreshes += 1;
+        },
+      }),
+    );
+
+    const base = refreshes;
+    runtime.applyRange("1M");
+    expect(refreshes).toBeGreaterThan(base);
+    expect(runtime.getDrawings()).toHaveLength(1);
+
+    const afterRange = refreshes;
+    bridge.chart.scale.handlers[0]?.({ from: bars[0].time, to: bars[3].time });
+    expect(refreshes).toBeGreaterThan(afterRange);
+    expect(runtime.getDrawings()[0].points[0].price).toBe(100);
+
+    const afterPan = refreshes;
+    runtime.setTheme({ ...baseTheme(), levelColor: "rgb(1, 2, 3)" });
+    expect(refreshes).toBeGreaterThan(afterPan);
+
+    const afterTheme = refreshes;
+    const last = bars[bars.length - 1];
+    runtime.appendBar({ ...last, time: last.time + 60, close: last.close + 1 });
+    queue.shift()!();
+    expect(refreshes).toBeGreaterThan(afterTheme);
+    expect(runtime.getDrawings()).toHaveLength(1);
+
+    runtime.popBars(1);
+    queue.shift()!();
+    expect(runtime.getDrawings()).toHaveLength(1);
+    expect(runtime.getDrawings()[0].points[0].price).toBe(100);
+
+    runtime.setBars(financialBars(6));
+    expect(runtime.getDrawings()).toHaveLength(1);
+    expect(config.drawings).toHaveLength(1);
+  });
+
+  it("attaches one primitive for every trendline and Fibonacci drawing", () => {
     const { bridge, runtime } = harness();
     const candles = seriesByKind(bridge, "candlestick")[0];
     runtime.addDrawing({
@@ -291,19 +495,28 @@ describe("financial chart runtime", () => {
         { time: financialBars(2)[1].time, price: 102 },
       ],
     });
+    runtime.addDrawing({
+      id: "fib",
+      type: "fib",
+      points: [
+        { time: financialBars(2)[0].time, price: 100 },
+        { time: financialBars(2)[1].time, price: 104 },
+      ],
+    });
     expect(candles.priceLines).toHaveLength(1);
-    expect(candles.primitives).toHaveLength(0);
+    expect(candles.primitives).toHaveLength(1);
   });
 
-  it("uses a supplied primitive factory without faking the drawing itself", () => {
+  it("uses a supplied primitive factory for vector drawings", () => {
     const bridge = createFakeBridge();
     const bars = financialBars(12);
+    const primitive = { refresh() {}, setHovered() {} };
     const runtime = new FinancialChartRuntime({
       chart: bridge.chart,
       modules: bridge.modules,
       a11y: bridge.a11y,
       theme: baseTheme(),
-      drawingFactory: () => ({ primitive: true }),
+      drawingFactory: () => primitive,
     });
     const config: FinancialRuntimeConfig = {
       ...defaultRuntimeConfig,
@@ -321,9 +534,11 @@ describe("financial chart runtime", () => {
     };
     runtime.start(config, bars);
     const candles = seriesByKind(bridge, "candlestick")[0];
-    expect(candles.primitives).toEqual([{ primitive: true }]);
-    runtime.removeDrawing("trend");
-    expect(candles.primitives).toHaveLength(0);
+    expect(candles.primitives).toEqual([primitive]);
+    runtime.setBars(financialBars(6));
+    const rebuilt = seriesByKind(bridge, "candlestick")[0];
+    expect(rebuilt.primitives).toEqual([primitive]);
+    expect(runtime.getDrawings()).toHaveLength(1);
   });
 
   it("applies pane heights on the following frame", () => {
@@ -502,6 +717,37 @@ describe("financial chart theme and options", () => {
   it("does not touch the document when normalisation has no document", () => {
     resetColorCache();
     expect(normalizeColor("oklch(0.5 0.1 20)", null)).toBe("oklch(0.5 0.1 20)");
+  });
+
+  it("resolves the drawing level token through oklch, color-mix and var", () => {
+    resetColorCache();
+    const context = {
+      fillStyle: "",
+      clearRect() {},
+      fillRect() {},
+      getImageData() {
+        return { data: new Uint8ClampedArray([10, 20, 30, 255]) };
+      },
+    };
+    const doc = {
+      createElement: () => ({ getContext: () => context }),
+    } as unknown as Document;
+
+    const themed = readTheme(document.createElement("div"), (value) => normalizeColor(value, doc));
+    expect(themed.levelColor).toBe("rgb(10, 20, 30)");
+
+    const unfallback = readTheme(document.createElement("div"), (value) => value);
+    expect(unfallback.levelColor).toBe("#25304a");
+
+    const mixed = mapThemeTokens((token, fallback) =>
+      token === "--anga-chart-level" ? "color-mix(in oklch, white, black)" : fallback,
+    );
+    expect(mixed.levelColor).toBe("color-mix(in oklch, white, black)");
+
+    const variable = readTheme(document.createElement("div"), (value) =>
+      value === "oklch(0.289 0.062 263.9)" ? "var(--anga-chart-level)" : value,
+    );
+    expect(variable.levelColor).toBe("#25304a");
   });
 
   it("memoises the dynamic engine import", async () => {

@@ -12,6 +12,7 @@ import type {
   ComparisonSpec,
   Drawing,
   DrawingChangeDetail,
+  DrawingPoint,
   OverlaySpec,
   PaneSpec,
   SeriesMarkerSpec,
@@ -31,14 +32,30 @@ import {
   timeToSeconds,
 } from "./data.ts";
 import type { BuiltPane, IndicatorColors, LinePoint, VolumePoint } from "./data.ts";
-import { defaultDrawingPrimitiveFactory, horizontalPriceLine, needsPrimitive } from "./drawings.ts";
-import type { DrawingPrimitiveFactory } from "./drawings.ts";
+import {
+  defaultDrawingPrimitiveFactory,
+  horizontalPriceLine,
+  hitTestLayouts,
+  layoutDrawings,
+  normalizeDrawing,
+  normalizeDrawingList,
+  sameDrawing,
+} from "./drawings.ts";
+import type {
+  DrawingHit,
+  DrawingLayout,
+  DrawingMappers,
+  DrawingOverlayOptions,
+  DrawingPrimitiveFactory,
+  DrawingPrimitiveLike,
+} from "./drawings.ts";
 import { chartOptions, priceFormatOptions, priceScaleOptions } from "./options.ts";
 import { safeColor } from "./theme.ts";
 import type { FinancialTheme } from "./theme.ts";
 import type {
   FinancialCrosshairMoveDetail,
   FinancialCrosshairOptions,
+  FinancialDrawingTool,
   FinancialPriceFormat,
   FinancialRangeChangeDetail,
   FinancialScaleMode,
@@ -59,12 +76,16 @@ export interface EngineSeries {
   attachPrimitive?(primitive: unknown): void;
   detachPrimitive?(primitive: unknown): void;
   priceScale?(): { applyOptions(options: Record<string, unknown>): void };
+  priceToCoordinate?(price: number): number | null;
+  coordinateToPrice?(coordinate: number): number | null;
 }
 
 export interface EngineTimeScale {
   fitContent(): void;
   setVisibleRange(range: { from: number; to: number }): void;
   getVisibleRange?(): { from: unknown; to: unknown } | null;
+  timeToCoordinate?(time: unknown): number | null;
+  coordinateToTime?(coordinate: number): unknown;
   subscribeVisibleTimeRangeChange(
     handler: (range: { from: unknown; to: unknown } | null) => void,
   ): void;
@@ -103,6 +124,7 @@ export interface EngineChart {
   unsubscribeClick(handler: (param: EngineCrosshairParam) => void): void;
   /** Optional so DOM shims and minimal fakes can omit pane geometry. */
   panes?(): EnginePane[];
+  paneSize?(paneIndex?: number): { width: number; height: number };
   takeScreenshot?(): { toDataURL(type?: string): string } | null;
 }
 
@@ -176,6 +198,7 @@ export interface FinancialRuntimeOptions {
   cancelSchedule?: (handle: unknown) => void;
   drawingFactory?: DrawingPrimitiveFactory;
   onStreamed?: (bars: readonly Candle[]) => void;
+  onDrawingsChange?: (drawings: Drawing[], selectedId: string | null) => void;
 }
 
 interface OverlayEntry {
@@ -214,6 +237,9 @@ export class FinancialChartRuntime {
   private readonly cancelSchedule: (handle: unknown) => void;
   private readonly drawingFactory: DrawingPrimitiveFactory;
   private readonly onStreamed: ((bars: readonly Candle[]) => void) | undefined;
+  private readonly onDrawingsChange:
+    | ((drawings: Drawing[], selectedId: string | null) => void)
+    | undefined;
 
   private theme: FinancialTheme;
   private config: FinancialRuntimeConfig = defaultRuntimeConfig;
@@ -225,6 +251,7 @@ export class FinancialChartRuntime {
   private lastPanes: readonly PaneSpec[] | null = null;
   private lastVolumeKey = "";
   private lastDrawings: readonly Drawing[] | null = null;
+  private lastDrawingsInput: readonly Drawing[] | null = null;
   private lastMarkers: readonly SeriesMarkerSpec[] | null = null;
   private lastOptionsKey = "";
   private lastPriceFormatKey = "";
@@ -239,7 +266,21 @@ export class FinancialChartRuntime {
   private panes = new Map<string, PaneEntry>();
   private markersApi: SeriesMarkersApi | null = null;
   private priceLines = new Map<string, unknown[]>();
-  private primitives = new Map<string, unknown[]>();
+  private horizontalLineKeys = new Map<string, string>();
+  private drawingPrimitive: DrawingPrimitiveLike | null = null;
+  private selectedDrawingId: string | null = null;
+  private hoveredDrawing: DrawingHit | null = null;
+  private drawingTool: FinancialDrawingTool = null;
+  private drawingDraft: Drawing | null = null;
+  private drawingDrag: {
+    id: string;
+    part: DrawingHit["part"];
+    origin: DrawingPoint;
+    original: Drawing;
+  } | null = null;
+  private drawingEditable = false;
+  private drawingSequence = 0;
+  private interactionLocked = false;
 
   private pending: Pending = "none";
   private frame: unknown = null;
@@ -261,6 +302,8 @@ export class FinancialChartRuntime {
     if (from === null || to === null) return;
     const detail: FinancialVisibleRangeDetail = { from, to };
     this.emit("visible-range-change", detail);
+    // Pan and zoom move the time axis, so every drawing coordinate re-resolves.
+    this.drawingPrimitive?.refresh?.();
   };
 
   constructor(options: FinancialRuntimeOptions) {
@@ -274,18 +317,21 @@ export class FinancialChartRuntime {
     this.cancelSchedule = options.cancelSchedule ?? defaultCancel;
     this.drawingFactory = options.drawingFactory ?? defaultDrawingPrimitiveFactory;
     this.onStreamed = options.onStreamed;
+    this.onDrawingsChange = options.onDrawingsChange;
   }
 
   /** Subscribe, apply the first configuration and paint the initial data. */
   start(config: FinancialRuntimeConfig, bars: readonly Candle[], initialRange?: ChartRange): void {
     if (this.started) return;
     this.started = true;
-    this.config = { ...config };
+    const drawings = normalizeDrawingList(config.drawings);
+    this.config = { ...config, drawings };
     this.lastOverlays = config.overlays;
     this.lastComparisons = config.comparisons;
     this.lastPanes = config.panes;
     this.lastVolumeKey = volumeKey(config.volume);
-    this.lastDrawings = config.drawings;
+    this.lastDrawingsInput = config.drawings;
+    this.lastDrawings = drawings;
     this.lastMarkers = config.markers;
     this.lastOptionsKey = optionsKey(config);
     this.lastPriceFormatKey = priceFormatKey(config.priceFormat);
@@ -305,7 +351,9 @@ export class FinancialChartRuntime {
   sync(config: FinancialRuntimeConfig, bars: readonly Candle[]): void {
     if (!this.started) return;
     const previous = this.config;
-    const nextOptionsKey = optionsKey(config);
+    const drawings = this.adoptDrawings(config.drawings);
+    const nextConfig: FinancialRuntimeConfig = { ...config, drawings };
+    const nextOptionsKey = optionsKey(nextConfig);
     const nextPriceFormatKey = priceFormatKey(config.priceFormat);
     const optionsChanged = nextOptionsKey !== this.lastOptionsKey;
     const priceFormatChanged = nextPriceFormatKey !== this.lastPriceFormatKey;
@@ -318,7 +366,7 @@ export class FinancialChartRuntime {
       volumeKey(config.volume) !== this.lastVolumeKey;
     const barsChanged = bars !== this.lastBarsInput;
 
-    this.config = { ...config };
+    this.config = nextConfig;
 
     if (barsChanged) this.setBarsInternal(bars);
     if (labelChanged) {
@@ -331,7 +379,7 @@ export class FinancialChartRuntime {
       this.lastPanes = config.panes;
       this.lastVolumeKey = volumeKey(config.volume);
       this.lastMarkers = config.markers;
-      this.lastDrawings = config.drawings;
+      this.lastDrawings = drawings;
       this.lastOptionsKey = nextOptionsKey;
       this.lastPriceFormatKey = nextPriceFormatKey;
       this.rebuildSeries();
@@ -353,10 +401,21 @@ export class FinancialChartRuntime {
       this.lastMarkers = config.markers;
       this.applyMarkers();
     }
-    if (config.drawings !== this.lastDrawings) {
-      this.lastDrawings = config.drawings;
+    if (drawings !== this.lastDrawings) {
+      this.lastDrawings = drawings;
       this.syncDrawings();
     }
+  }
+
+  /**
+   * Normalise a host list once per new array reference. Repeated `sync` calls
+   * with the same input reuse the stored drawings, so a streaming tick does no
+   * drawing work.
+   */
+  private adoptDrawings(input: readonly Drawing[]): readonly Drawing[] {
+    if (input === this.lastDrawingsInput) return this.config.drawings;
+    this.lastDrawingsInput = input;
+    return normalizeDrawingList(input);
   }
 
   /**
@@ -447,10 +506,12 @@ export class FinancialChartRuntime {
         this.emit("range-change", detail);
       }
     }
+    this.drawingPrimitive?.refresh?.();
   }
 
   fitContent(): void {
     this.chart.timeScale().fitContent();
+    this.drawingPrimitive?.refresh?.();
   }
 
   setTheme(theme: FinancialTheme): void {
@@ -470,6 +531,8 @@ export class FinancialChartRuntime {
     this.a11y?.applyOptions?.({ focusIndicatorColor: theme.accentColor });
     this.refreshComputedSeries(true);
     this.refreshPaneGuides();
+    this.syncDrawings();
+    this.drawingPrimitive?.refresh?.();
   }
 
   screenshot(): string {
@@ -481,40 +544,286 @@ export class FinancialChartRuntime {
     }
   }
 
+  /**
+   * Add a drawing. Invalid data is ignored and the current list is returned.
+   * An existing id is replaced, because two drawings with one id would share a
+   * price line handle.
+   */
   addDrawing(drawing: Drawing): Drawing[] {
-    const drawings = [...this.config.drawings, drawing];
-    this.config = { ...this.config, drawings };
-    this.lastDrawings = drawings;
-    if (this.started) this.applyDrawing(drawing);
-    this.emit("drawing-change", { action: "create", drawing } satisfies DrawingChangeDetail);
-    return drawings;
+    const normalised = normalizeDrawing(drawing);
+    if (!normalised) return this.getDrawings();
+    const exists = this.config.drawings.some((item) => item.id === normalised.id);
+    const drawings = exists
+      ? this.config.drawings.map((item) => (item.id === normalised.id ? normalised : item))
+      : [...this.config.drawings, normalised];
+    this.selectedDrawingId = normalised.id;
+    this.commitDrawings(drawings);
+    this.emit("drawing-change", {
+      action: exists ? "update" : "create",
+      drawing: normalised,
+    } satisfies DrawingChangeDetail);
+    return [...drawings];
   }
 
+  /**
+   * Replace a drawing by id. An unknown id or invalid data is a no-op, and an
+   * unchanged drawing emits nothing, so repeated calls are idempotent.
+   */
   updateDrawing(drawing: Drawing): Drawing[] {
-    const drawings = this.config.drawings.map((item) => (item.id === drawing.id ? drawing : item));
-    this.config = { ...this.config, drawings };
-    this.lastDrawings = drawings;
-    if (this.started) {
-      this.removeDrawingHandles(drawing.id);
-      this.applyDrawing(drawing);
-    }
-    this.emit("drawing-change", { action: "update", drawing } satisfies DrawingChangeDetail);
+    const normalised = normalizeDrawing(drawing);
+    if (!normalised) return this.getDrawings();
+    const index = this.config.drawings.findIndex((item) => item.id === normalised.id);
+    if (index < 0) return this.getDrawings();
+    if (sameDrawing(this.config.drawings[index], normalised)) return this.getDrawings();
+    const drawings = [...this.config.drawings];
+    drawings[index] = normalised;
+    this.commitDrawings(drawings);
+    this.emit("drawing-change", {
+      action: "update",
+      drawing: normalised,
+    } satisfies DrawingChangeDetail);
     return drawings;
   }
 
+  /** Remove a drawing by id. A missing id is a no-op and emits nothing. */
   removeDrawing(id: string): Drawing[] {
     const existing = this.config.drawings.find((item) => item.id === id);
+    if (!existing) return this.getDrawings();
     const drawings = this.config.drawings.filter((item) => item.id !== id);
-    this.config = { ...this.config, drawings };
-    this.lastDrawings = drawings;
-    if (this.started) this.removeDrawingHandles(id);
-    if (existing) {
-      this.emit("drawing-change", {
-        action: "delete",
-        drawing: existing,
-      } satisfies DrawingChangeDetail);
+    if (this.selectedDrawingId === id) this.selectedDrawingId = null;
+    if (this.drawingDrag?.id === id) {
+      this.drawingDrag = null;
+      this.applyInteractionOptions();
     }
+    this.commitDrawings(drawings);
+    this.emit("drawing-change", {
+      action: "delete",
+      drawing: existing,
+    } satisfies DrawingChangeDetail);
     return drawings;
+  }
+
+  /** A shallow copy. Points are immutable by contract, so they are shared. */
+  getDrawings(): Drawing[] {
+    return [...this.config.drawings];
+  }
+
+  getSelectedDrawingId(): string | null {
+    return this.selectedDrawingId;
+  }
+
+  getDrawingTool(): FinancialDrawingTool {
+    return this.drawingTool;
+  }
+
+  /** Enable pointer creation and dragging. Disabling cancels every gesture. */
+  setEditable(editable: boolean): void {
+    if (this.drawingEditable === editable) return;
+    this.drawingEditable = editable;
+    const hadSelection = this.selectedDrawingId !== null;
+    if (!editable) {
+      this.drawingTool = null;
+      this.drawingDraft = null;
+      this.drawingDrag = null;
+      this.setHovered(null);
+      this.selectedDrawingId = null;
+    }
+    this.applyInteractionOptions();
+    this.refreshDrawings();
+    if (hadSelection) this.notifyDrawings();
+  }
+
+  /**
+   * Arm pointer creation. The call is ignored when `editable` is false; the
+   * element remembers the request and re-applies it when editing is enabled.
+   * Disabling editing cancels the tool, draft, drag and selection.
+   */
+  setDrawingTool(tool: FinancialDrawingTool): void {
+    const next = tool === "trendline" || tool === "fib" || tool === "horizontal" ? tool : null;
+    if (next !== null && !this.drawingEditable) return;
+    if (this.drawingTool === next) return;
+    this.drawingTool = next;
+    this.drawingDraft = null;
+    this.drawingDrag = null;
+    this.setHovered(null);
+    this.applyInteractionOptions();
+    this.refreshDrawings();
+  }
+
+  selectDrawing(id: string | null): boolean {
+    const drawing = id ? this.config.drawings.find((item) => item.id === id) : undefined;
+    if (id && !drawing) return false;
+    const nextId = drawing?.id ?? null;
+    if (this.selectedDrawingId === nextId) return true;
+    this.selectedDrawingId = nextId;
+    this.refreshDrawings();
+    this.notifyDrawings();
+    if (drawing) {
+      this.emit("drawing-change", { action: "select", drawing } satisfies DrawingChangeDetail);
+    }
+    return true;
+  }
+
+  deleteSelectedDrawing(): boolean {
+    if (!this.selectedDrawingId) return false;
+    this.removeDrawing(this.selectedDrawingId);
+    return true;
+  }
+
+  /** Escape cancels a draft, then the armed tool, then the selection. */
+  cancelDrawing(): boolean {
+    if (this.drawingDraft) {
+      this.drawingDraft = null;
+      this.refreshDrawings();
+      this.notifyDrawings();
+      return true;
+    }
+    if (this.drawingTool) {
+      this.setDrawingTool(null);
+      return true;
+    }
+    if (this.selectedDrawingId) {
+      this.selectDrawing(null);
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * Start creation or a drag at pane coordinates. Returns true when the pointer
+   * event belongs to a drawing; the caller then suppresses chart panning.
+   *
+   * A thrown mapper must not leave panning locked, so a failed gesture rolls
+   * back the draft and the drag before it reports that it consumed nothing.
+   */
+  pointerDown(x: number, y: number): boolean {
+    if (!this.started || !this.drawingEditable) return false;
+    try {
+      return this.pointerDownUnsafe(x, y);
+    } catch {
+      this.abandonPointerGesture();
+      return false;
+    }
+  }
+
+  private pointerDownUnsafe(x: number, y: number): boolean {
+    const point = this.pointAt(x, y);
+
+    if (this.drawingTool) {
+      if (!point) return false;
+      if (this.drawingTool === "horizontal") {
+        this.addDrawing({
+          id: this.nextDrawingId(),
+          type: "horizontal",
+          points: [point],
+        });
+        return true;
+      }
+      if (!this.drawingDraft) {
+        this.drawingDraft = {
+          id: this.nextDrawingId(),
+          type: this.drawingTool,
+          points: [point, point],
+        };
+        this.applyInteractionOptions();
+        this.refreshDrawings();
+        this.notifyDrawings();
+        return true;
+      }
+      const first = this.drawingDraft.points[0] ?? point;
+      const drawing: Drawing = {
+        ...this.drawingDraft,
+        points: [first, point],
+      };
+      this.drawingDraft = null;
+      this.addDrawing(drawing);
+      return true;
+    }
+
+    const hit = this.hitTest(x, y);
+    if (!hit) {
+      if (this.selectedDrawingId) this.selectDrawing(null);
+      return false;
+    }
+    const drawing = this.config.drawings.find((item) => item.id === hit.id);
+    if (!drawing || !point) return false;
+    this.selectDrawing(hit.id);
+    this.drawingDrag = {
+      id: hit.id,
+      part: hit.part,
+      origin: point,
+      original: cloneDrawing(drawing),
+    };
+    this.applyInteractionOptions();
+    return true;
+  }
+
+  /** Move a drag or draft. Returns the cursor the host should show. */
+  pointerMove(x: number, y: number): string {
+    if (!this.started) return "";
+    try {
+      return this.pointerMoveUnsafe(x, y);
+    } catch {
+      this.abandonPointerGesture();
+      return "";
+    }
+  }
+
+  private pointerMoveUnsafe(x: number, y: number): string {
+    if (this.drawingDrag) {
+      const point = this.pointAt(x, y);
+      if (!point) return "grabbing";
+      const drawing = this.config.drawings.find((item) => item.id === this.drawingDrag?.id);
+      if (!drawing) {
+        this.drawingDrag = null;
+        this.applyInteractionOptions();
+        return "";
+      }
+      const next =
+        this.drawingDrag.part === "body"
+          ? moveDrawing(drawing, this.drawingDrag.original, this.drawingDrag.origin, point)
+          : moveEndpoint(drawing, this.drawingDrag.part, point);
+      this.updateDrawing(next);
+      return "grabbing";
+    }
+
+    if (this.drawingDraft) {
+      const point = this.pointAt(x, y);
+      if (point) {
+        this.drawingDraft = {
+          ...this.drawingDraft,
+          points: [this.drawingDraft.points[0] ?? point, point],
+        };
+        this.refreshDrawings();
+        this.notifyDrawings();
+      }
+      return "crosshair";
+    }
+
+    if (this.drawingTool) return "crosshair";
+    if (!this.drawingEditable) return "";
+    const hit = this.hitTest(x, y);
+    this.setHovered(hit);
+    return hit?.cursorStyle ?? "";
+  }
+
+  pointerUp(): boolean {
+    if (!this.drawingDrag) return false;
+    this.drawingDrag = null;
+    this.applyInteractionOptions();
+    return true;
+  }
+
+  /** A cancelled pointer ends the drag and restores panning when no tool is armed. */
+  pointerCancel(): void {
+    this.drawingDrag = null;
+    this.applyInteractionOptions();
+  }
+
+  private abandonPointerGesture(): void {
+    this.drawingDraft = null;
+    this.drawingDrag = null;
+    this.applyInteractionOptions();
   }
 
   /** Detach the plugin, unsubscribe and remove the chart. Safe to call twice. */
@@ -533,6 +842,13 @@ export class FinancialChartRuntime {
     }
     this.pending = "none";
     this.tailUpdates.clear();
+    this.drawingTool = null;
+    this.drawingDraft = null;
+    this.drawingDrag = null;
+    this.hoveredDrawing = null;
+    this.selectedDrawingId = null;
+    this.drawingEditable = false;
+    this.interactionLocked = false;
     this.a11y?.detach();
     this.chart.unsubscribeCrosshairMove(this.handleCrosshair);
     this.chart.unsubscribeClick(this.handleClick);
@@ -541,6 +857,7 @@ export class FinancialChartRuntime {
     this.chart.remove();
     this.started = false;
     this.lastBarsInput = null;
+    this.lastDrawingsInput = null;
   }
 
   /* ---------------------------------------------------------------------- */
@@ -745,39 +1062,95 @@ export class FinancialChartRuntime {
     this.markersApi = this.modules.createSeriesMarkers(this.candleSeries, markers);
   }
 
-  private applyDrawing(drawing: Drawing): void {
+  private commitDrawings(drawings: Drawing[]): void {
+    this.config = { ...this.config, drawings };
+    this.lastDrawings = drawings;
+    this.lastDrawingsInput = drawings;
+    this.refreshDrawings();
+    this.notifyDrawings();
+  }
+
+  private notifyDrawings(): void {
+    this.onDrawingsChange?.([...this.config.drawings], this.selectedDrawingId);
+  }
+
+  private refreshDrawings(): void {
+    this.syncDrawings();
+    this.drawingPrimitive?.refresh?.();
+  }
+
+  private syncDrawings(): void {
     if (!this.candleSeries) return;
-    const line = horizontalPriceLine(drawing, this.theme.mutedColor);
-    if (line) {
+    const current = new Map<string, string>();
+    for (const drawing of this.config.drawings) {
+      if (drawing.type !== "horizontal") continue;
+      const line = horizontalPriceLine(drawing, this.theme.levelColor);
+      if (!line) continue;
+      current.set(drawing.id, JSON.stringify(line));
+    }
+    for (const id of Array.from(this.priceLines.keys())) {
+      if (!current.has(id)) {
+        this.removeDrawingHandles(id);
+        this.horizontalLineKeys.delete(id);
+      }
+    }
+    for (const drawing of this.config.drawings) {
+      if (drawing.type !== "horizontal") continue;
+      const line = horizontalPriceLine(drawing, this.theme.levelColor);
+      if (!line) continue;
+      const key = current.get(drawing.id) as string;
+      if (this.horizontalLineKeys.get(drawing.id) === key && this.priceLines.has(drawing.id)) {
+        continue;
+      }
+      this.removeDrawingHandles(drawing.id);
       try {
         const handle = this.candleSeries.createPriceLine?.(
           line as unknown as Record<string, unknown>,
         );
         if (handle !== undefined) {
-          const handles = this.priceLines.get(drawing.id) ?? [];
-          handles.push(handle);
-          this.priceLines.set(drawing.id, handles);
+          this.priceLines.set(drawing.id, [handle]);
+          this.horizontalLineKeys.set(drawing.id, key);
         }
       } catch {
         // Drawings must not take the chart down.
       }
-      return;
     }
+    if (
+      this.selectedDrawingId &&
+      !this.config.drawings.some((drawing) => drawing.id === this.selectedDrawingId)
+    ) {
+      this.selectedDrawingId = null;
+      this.onDrawingsChange?.([...this.config.drawings], null);
+    }
+    this.ensureDrawingPrimitive();
+  }
 
-    if (!needsPrimitive(drawing)) return;
-    const point = drawing.points[0];
-    if (!point) return;
+  private ensureDrawingPrimitive(): void {
+    if (!this.candleSeries?.attachPrimitive) return;
+    if (this.drawingPrimitive) return;
+    const options: DrawingOverlayOptions = {
+      getDrawings: () => this.config.drawings,
+      getSelected: () => this.selectedDrawingId,
+      getDraft: () => this.drawingDraft,
+      getColor: () => this.theme.levelColor,
+    };
     try {
-      const primitive = this.drawingFactory(drawing, { series: this.candleSeries, point });
-      if (primitive && this.candleSeries.attachPrimitive) {
-        this.candleSeries.attachPrimitive(primitive);
-        const handles = this.primitives.get(drawing.id) ?? [];
-        handles.push(primitive);
-        this.primitives.set(drawing.id, handles);
-      }
+      const primitive = this.drawingFactory(options);
+      this.drawingPrimitive = primitive;
+      this.candleSeries.attachPrimitive(primitive);
     } catch {
-      // Phase 5 owns the primitive. A failure here is not a chart failure.
+      this.drawingPrimitive = null;
     }
+  }
+
+  private detachDrawingPrimitive(): void {
+    if (!this.drawingPrimitive) return;
+    try {
+      this.candleSeries?.detachPrimitive?.(this.drawingPrimitive);
+    } catch {
+      // The series may already be gone.
+    }
+    this.drawingPrimitive = null;
   }
 
   private removeDrawingHandles(id: string): void {
@@ -790,26 +1163,68 @@ export class FinancialChartRuntime {
       }
     }
     this.priceLines.delete(id);
-
-    const primitives = this.primitives.get(id) ?? [];
-    for (const primitive of primitives) {
-      try {
-        this.candleSeries?.detachPrimitive?.(primitive);
-      } catch {
-        // The series may already be gone.
-      }
-    }
-    this.primitives.delete(id);
   }
 
-  private syncDrawings(): void {
-    const ids = new Set(this.config.drawings.map((drawing) => drawing.id));
-    for (const id of [...this.priceLines.keys(), ...this.primitives.keys()]) {
-      if (!ids.has(id)) this.removeDrawingHandles(id);
+  private drawingMappers(): DrawingMappers {
+    return {
+      timeToX: (time) => this.chart.timeScale().timeToCoordinate?.(time) ?? null,
+      priceToY: (price) => this.candleSeries?.priceToCoordinate?.(price) ?? null,
+    };
+  }
+
+  private drawingPaneWidth(): number {
+    return this.chart.paneSize?.(0)?.width ?? 0;
+  }
+
+  private drawingLayouts(): DrawingLayout[] {
+    return layoutDrawings(this.config.drawings, this.drawingMappers(), this.drawingPaneWidth());
+  }
+
+  private hitTest(x: number, y: number): DrawingHit | null {
+    return hitTestLayouts(this.drawingLayouts(), x, y);
+  }
+
+  private setHovered(hit: DrawingHit | null): void {
+    const before = this.hoveredDrawing;
+    if (before?.id === hit?.id && before?.part === hit?.part) return;
+    this.hoveredDrawing = hit;
+    this.drawingPrimitive?.setHovered?.(hit);
+  }
+
+  private pointAt(x: number, y: number): DrawingPoint | null {
+    const size = this.chart.paneSize?.(0);
+    if (size && (x < 0 || y < 0 || x > size.width || y > size.height)) return null;
+    const time = this.chart.timeScale().coordinateToTime?.(x);
+    const price = this.candleSeries?.coordinateToPrice?.(y);
+    const seconds = timeToSeconds(time);
+    if (seconds === null || price === null || price === undefined || !Number.isFinite(price)) {
+      return null;
     }
-    for (const drawing of this.config.drawings) {
-      this.removeDrawingHandles(drawing.id);
-      this.applyDrawing(drawing);
+    return { time: seconds, price };
+  }
+
+  private nextDrawingId(): string {
+    let id: string;
+    do {
+      this.drawingSequence += 1;
+      id = `drawing-${this.drawingSequence}`;
+    } while (this.config.drawings.some((drawing) => drawing.id === id));
+    return id;
+  }
+
+  private applyInteractionOptions(): void {
+    const locked =
+      this.drawingEditable &&
+      (this.drawingTool !== null || this.drawingDrag !== null || this.drawingDraft !== null);
+    if (locked === this.interactionLocked) return;
+    const previous = this.interactionLocked;
+    this.interactionLocked = locked;
+    try {
+      this.chart.applyOptions({ handleScroll: !locked, handleScale: !locked });
+    } catch {
+      // Retry the transition on the next gesture rather than reporting a lock
+      // the chart never received.
+      this.interactionLocked = previous;
     }
   }
 
@@ -931,6 +1346,7 @@ export class FinancialChartRuntime {
       this.rebuildSeries();
     }
     this.refreshComputedSeries();
+    this.drawingPrimitive?.refresh?.();
     this.onStreamed?.(this.bars);
   }
 
@@ -980,7 +1396,7 @@ export class FinancialChartRuntime {
     this.markersApi = null;
 
     for (const id of Array.from(this.priceLines.keys())) this.removeDrawingHandles(id);
-    for (const id of Array.from(this.primitives.keys())) this.removeDrawingHandles(id);
+    this.detachDrawingPrimitive();
 
     const all: EngineSeries[] = [];
     if (this.candleSeries) all.push(this.candleSeries);
@@ -1000,6 +1416,7 @@ export class FinancialChartRuntime {
     this.candleSeries = null;
     this.volumeSeries = null;
     this.volumePaneIndex = null;
+    this.horizontalLineKeys.clear();
     this.overlays.clear();
     this.comparisons.clear();
     this.panes.clear();
@@ -1024,6 +1441,41 @@ function optionsKey(config: FinancialRuntimeConfig): string {
 
 function priceFormatKey(format: FinancialPriceFormat | undefined): string {
   return `${format?.type ?? ""}|${format?.precision ?? ""}|${format?.minMove ?? ""}`;
+}
+
+function cloneDrawing(drawing: Drawing): Drawing {
+  return {
+    ...drawing,
+    points: drawing.points.map((point) => ({ time: point.time, price: point.price })),
+  };
+}
+
+/** Move every point by the delta between the drag origin and the pointer. */
+function moveDrawing(
+  drawing: Drawing,
+  original: Drawing,
+  origin: DrawingPoint,
+  pointer: DrawingPoint,
+): Drawing {
+  const deltaTime = pointer.time - origin.time;
+  const deltaPrice = pointer.price - origin.price;
+  return {
+    ...drawing,
+    points: original.points.map((point) => ({
+      time: drawing.type === "horizontal" ? point.time : point.time + deltaTime,
+      price: point.price + deltaPrice,
+    })),
+  };
+}
+
+function moveEndpoint(drawing: Drawing, part: "start" | "end", point: DrawingPoint): Drawing {
+  const index = part === "start" ? 0 : 1;
+  return {
+    ...drawing,
+    points: drawing.points.map((item, position) =>
+      position === index ? { time: point.time, price: point.price } : item,
+    ),
+  };
 }
 
 // Kept local so the module has no library import, even type-only.

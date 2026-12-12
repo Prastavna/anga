@@ -16,6 +16,13 @@ import type {
 import type { Candle } from "../../src/web/financial-chart/types.ts";
 import { candles } from "./chart-data.ts";
 
+export interface FakeProjection {
+  timeToX(time: number): number | null;
+  xToTime(x: number): unknown;
+  priceToY(price: number): number | null;
+  yToPrice(y: number): number | null;
+}
+
 export interface FakeSeries extends EngineSeries {
   kind: string;
   paneIndex: number;
@@ -43,6 +50,7 @@ export interface FakeChart extends EngineChart {
   removed: boolean;
   resized: Array<{ width: number; height: number }>;
   paneHeights: Array<{ index: number; height: number }>;
+  projection: FakeProjection;
   scale: FakeTimeScale;
 }
 
@@ -67,7 +75,7 @@ export interface FakeBridge extends EngineBridge {
   markers: FakeMarkersApi;
 }
 
-function fakeSeries(kind: string, paneIndex: number): FakeSeries {
+function fakeSeries(kind: string, paneIndex: number, projection: FakeProjection): FakeSeries {
   const series: FakeSeries = {
     kind,
     paneIndex,
@@ -110,11 +118,32 @@ function fakeSeries(kind: string, paneIndex: number): FakeSeries {
         },
       };
     },
+    priceToCoordinate(price) {
+      return projection.priceToY(price);
+    },
+    coordinateToPrice(coordinate) {
+      return projection.yToPrice(coordinate);
+    },
   };
   return series;
 }
 
-export function createFakeChart(): FakeChart {
+export const defaultProjection: FakeProjection = {
+  timeToX(time) {
+    return Number.isFinite(time) ? (time - 1_767_000_000) / 60 : null;
+  },
+  xToTime(x) {
+    return 1_767_000_000 + Math.round(x) * 60;
+  },
+  priceToY(price) {
+    return 400 - price * 2;
+  },
+  yToPrice(y) {
+    return (400 - y) / 2;
+  },
+};
+
+export function createFakeChart(projection: FakeProjection = defaultProjection): FakeChart {
   const scale: FakeTimeScale = {
     fitCount: 0,
     visibleRanges: [],
@@ -130,10 +159,11 @@ export function createFakeChart(): FakeChart {
     removed: false,
     resized: [],
     paneHeights: [],
+    projection,
     scale,
     addSeries(definition, options, paneIndex = 0) {
       const kind = (definition as { kind?: string }).kind ?? "unknown";
-      const series = fakeSeries(kind, paneIndex);
+      const series = fakeSeries(kind, paneIndex, projection);
       if (options) series.options.push({ ...options });
       chart.series.push(series);
       return series;
@@ -162,6 +192,12 @@ export function createFakeChart(): FakeChart {
           const last = scale.visibleRanges.at(-1);
           return last ?? null;
         },
+        timeToCoordinate(time) {
+          return projection.timeToX(time as number);
+        },
+        coordinateToTime(x) {
+          return projection.xToTime(x);
+        },
         subscribeVisibleTimeRangeChange(handler) {
           scale.handlers.push(handler);
         },
@@ -188,6 +224,9 @@ export function createFakeChart(): FakeChart {
           chart.paneHeights.push({ index, height });
         },
       }));
+    },
+    paneSize() {
+      return { width: 800, height: 400 };
     },
     takeScreenshot() {
       return { toDataURL: () => "data:image/png;base64,FAKE" };
@@ -248,8 +287,8 @@ export function createFakeModules(): {
   return { modules, markers, onA11y };
 }
 
-export function createFakeBridge(): FakeBridge {
-  const chart = createFakeChart();
+export function createFakeBridge(projection: FakeProjection = defaultProjection): FakeBridge {
+  const chart = createFakeChart(projection);
   const { modules, markers } = createFakeModules();
   const a11y = {
     detachCount: 0,

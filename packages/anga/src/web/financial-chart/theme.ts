@@ -16,6 +16,8 @@ export interface FinancialTheme {
   downColor: string;
   accentColor: string;
   mutedColor: string;
+  /** Colour for drawings and horizontal levels. */
+  levelColor: string;
   fontFamily: string;
   fontSize: number;
   /** Series palette used for overlays and comparisons, in order. */
@@ -55,6 +57,7 @@ const SAFE = {
   gain: "#1d8a4a",
   danger: "#c23333",
   muted: "#6b7280",
+  level: "#25304a",
 } as const;
 
 const UNSUPPORTED =
@@ -109,6 +112,12 @@ const TOKENS: readonly ThemeTokenSpec[] = [
     fallbackToken: "--anga-color-fg-muted",
     fallback: FALLBACK.muted,
   },
+  {
+    key: "levelColor",
+    token: "--anga-chart-level",
+    fallbackToken: "--anga-chart-series-1",
+    fallback: FALLBACK.accent,
+  },
 ];
 
 const SERIES_TOKENS = [
@@ -149,6 +158,7 @@ export function mapThemeTokens(read: ThemeTokenReader): FinancialTheme {
     downColor: values.downColor,
     accentColor: values.accentColor,
     mutedColor: values.mutedColor,
+    levelColor: values.levelColor,
     fontFamily: read("--anga-font-family", "system-ui, sans-serif") || "system-ui, sans-serif",
     fontSize: Number.isFinite(size) && size > 0 ? size : 12,
     series,
@@ -244,6 +254,7 @@ export function readTheme(
     downColor: safe(theme.downColor, SAFE.danger),
     accentColor: safe(theme.accentColor, SAFE.accent),
     mutedColor: safe(theme.mutedColor, SAFE.muted),
+    levelColor: safe(theme.levelColor, SAFE.level),
     series: theme.series.map((colour, index) => safe(colour, safeSeries(index))),
   };
 }

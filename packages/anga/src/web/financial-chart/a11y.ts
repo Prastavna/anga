@@ -8,7 +8,7 @@
 
 import type { DataTableModel } from "../chart/core/a11y.ts";
 import { formatDate, formatValue } from "../chart/core/format.ts";
-import type { Candle } from "../chart/core/types.ts";
+import type { Candle, Drawing } from "../chart/core/types.ts";
 import { normalizeCandles } from "../chart/core/financial.ts";
 import type { BuiltComparison, BuiltOverlay, BuiltPane } from "./data.ts";
 import type { FinancialPriceFormat } from "./types.ts";
@@ -119,6 +119,30 @@ export function buildFinancialTable(
     columns,
     rows,
   };
+}
+
+/** One line for the hidden drawing list and announcements. */
+export function describeDrawing(
+  drawing: Drawing,
+  options: Pick<FinancialTextOptions, "locale" | "timeZone" | "priceFormat"> = {},
+): string {
+  const locale = options.locale ?? "";
+  const timeZone = options.timeZone ?? "";
+  const price = priceOptions(options.priceFormat, locale);
+  const kind =
+    drawing.type === "trendline"
+      ? "Trend line"
+      : drawing.type === "fib"
+        ? "Fibonacci retracement"
+        : "Horizontal level";
+  const first = drawing.points[0];
+  if (!first) return kind;
+  const start = `${timeLabel(first.time, locale, timeZone)} ${formatValue(first.price, price)}`;
+  // A horizontal level has no span, even if a host supplies a second point.
+  const last = drawing.type === "horizontal" ? undefined : drawing.points[1];
+  return last
+    ? `${kind}, ${start} to ${timeLabel(last.time, locale, timeZone)} ${formatValue(last.price, price)}`
+    : `${kind}, ${start}`;
 }
 
 /** One visible summary sentence for sighted users and the live region. */

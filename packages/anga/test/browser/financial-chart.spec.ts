@@ -148,6 +148,137 @@ test("streams a new bar, announces it, and applies a range preset", async ({ pag
     .toBe("1M");
 });
 
+test("creates, drags and deletes a trendline with the pointer", async ({ page }) => {
+  await mount(page);
+  await page.evaluate(() => {
+    const element = document.querySelector("#financial") as HTMLElement & {
+      editable: boolean;
+      setDrawingTool: (tool: string | null) => void;
+      getDrawings: () => Array<{ points: Array<{ time: number; price: number }> }>;
+    };
+    (window as unknown as { drawingEvents: string[] }).drawingEvents = [];
+    element.addEventListener("drawing-change", (event) => {
+      (window as unknown as { drawingEvents: string[] }).drawingEvents.push(
+        (event as CustomEvent<{ action: string }>).detail.action,
+      );
+    });
+    element.editable = true;
+    element.setDrawingTool("trendline");
+  });
+
+  const canvas = page.locator('#financial [part~="canvas"]');
+  const box = await canvas.boundingBox();
+  if (!box) throw new Error("no canvas box");
+  const xs = await page.evaluate(() => {
+    const element = document.querySelector("#financial") as unknown as {
+      bars: Array<{ time: number }>;
+      chart: { timeScale(): { timeToCoordinate(time: number): number | null } };
+    };
+    const scale = element.chart.timeScale();
+    const width = document.querySelector("#financial")!.getBoundingClientRect().width;
+    return {
+      first: scale.timeToCoordinate(element.bars[2].time) ?? width * 0.28,
+      second: scale.timeToCoordinate(element.bars[8].time) ?? width * 0.62,
+    };
+  });
+  const first = { x: box.x + xs.first, y: box.y + box.height * 0.35 };
+  const second = { x: box.x + xs.second, y: box.y + box.height * 0.6 };
+
+  const flagsWhileArmed = await page.evaluate(() => {
+    const chart = (
+      document.querySelector("#financial") as unknown as {
+        chart: { options(): { handleScroll: unknown; handleScale: unknown } };
+      }
+    ).chart;
+    const disabled = (value: unknown): boolean =>
+      typeof value === "boolean"
+        ? !value
+        : Object.values(value as Record<string, unknown>).every((entry) =>
+            typeof entry === "boolean" ? !entry : disabled(entry),
+          );
+    return {
+      scroll: disabled(chart.options().handleScroll),
+      scale: disabled(chart.options().handleScale),
+    };
+  });
+  expect(flagsWhileArmed).toEqual({ scroll: true, scale: true });
+
+  await page.mouse.click(first.x, first.y);
+  await page.mouse.click(second.x, second.y);
+  const host = page.locator("#financial");
+  await expect(host.locator('[part~="drawing-list"]')).toContainText("Trend line");
+  await expect(host.locator('[part~="drawing-list"] li').first()).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+
+  const before = await page.evaluate(() => {
+    const element = document.querySelector("#financial") as unknown as {
+      getDrawings: () => Array<{ points: Array<{ price: number }> }>;
+    };
+    return element.getDrawings()[0].points.map((point) => point.price);
+  });
+
+  await page.evaluate(() => {
+    const element = document.querySelector("#financial") as unknown as {
+      setDrawingTool: (tool: string | null) => void;
+    };
+    element.setDrawingTool(null);
+  });
+
+  const end = { x: box.x + box.width * 0.72, y: box.y + box.height * 0.48 };
+  await page.mouse.move(second.x, second.y);
+  await page.mouse.down();
+  await page.mouse.move(end.x, end.y, { steps: 6 });
+  await page.mouse.up();
+
+  const after = await page.evaluate(() => {
+    const element = document.querySelector("#financial") as unknown as {
+      getDrawings: () => Array<{ points: Array<{ price: number }> }>;
+    };
+    return element.getDrawings()[0].points.map((point) => point.price);
+  });
+  expect(after).not.toEqual(before);
+
+  const actions = await page.evaluate(
+    () => (window as unknown as { drawingEvents: string[] }).drawingEvents,
+  );
+  expect(actions).toContain("create");
+  expect(actions).toContain("update");
+
+  await page.evaluate(() => {
+    document
+      .querySelector("#financial")!
+      .dispatchEvent(new KeyboardEvent("keydown", { key: "Delete", bubbles: true }));
+  });
+  await expect(host.locator('[part~="drawing-list"]')).toContainText("No drawings");
+
+  await page.evaluate(() => {
+    const element = document.querySelector("#financial") as unknown as {
+      setDrawingTool: (tool: string | null) => void;
+    };
+    element.setDrawingTool(null);
+  });
+  const flagsDisarmed = await page.evaluate(() => {
+    const chart = (
+      document.querySelector("#financial") as unknown as {
+        chart: { options(): { handleScroll: unknown; handleScale: unknown } };
+      }
+    ).chart;
+    const disabled = (value: unknown): boolean =>
+      typeof value === "boolean"
+        ? !value
+        : Object.values(value as Record<string, unknown>).every((entry) =>
+            typeof entry === "boolean" ? !entry : disabled(entry),
+          );
+    return {
+      scroll: disabled(chart.options().handleScroll),
+      scale: disabled(chart.options().handleScale),
+    };
+  });
+  expect(flagsDisarmed).toEqual({ scroll: false, scale: false });
+});
+
 test("reapplies token colours on refreshTheme", async ({ page }) => {
   await mount(page);
   const result = await page.evaluate(() => {
@@ -159,4 +290,202 @@ test("reapplies token colours on refreshTheme", async ({ page }) => {
     return Boolean(element.shadowRoot?.querySelector('[part~="canvas"] canvas'));
   });
   expect(result).toBe(true);
+});
+
+async function handleFlags(page: Page): Promise<{ scroll: boolean; scale: boolean }> {
+  return page.evaluate(() => {
+    const chart = (
+      document.querySelector("#financial") as unknown as {
+        chart: { options(): { handleScroll: unknown; handleScale: unknown } };
+      }
+    ).chart;
+    const disabled = (value: unknown): boolean =>
+      typeof value === "boolean"
+        ? !value
+        : Object.values(value as Record<string, unknown>).every((entry) =>
+            typeof entry === "boolean" ? !entry : disabled(entry),
+          );
+    return {
+      scroll: disabled(chart.options().handleScroll),
+      scale: disabled(chart.options().handleScale),
+    };
+  });
+}
+
+async function enableDrawing(page: Page, tool: string | null = null): Promise<void> {
+  await page.evaluate((nextTool) => {
+    const element = document.querySelector("#financial") as HTMLElement & {
+      editable: boolean;
+      setDrawingTool: (tool: string | null) => void;
+    };
+    element.editable = true;
+    element.setDrawingTool(nextTool);
+  }, tool);
+}
+
+test("keeps a selected drawing when Delete is pressed in a page input", async ({ page }) => {
+  await mount(page);
+  await enableDrawing(page);
+  const box = await page.locator('#financial [part~="canvas"]').boundingBox();
+  if (!box) throw new Error("no canvas box");
+
+  await page.evaluate(() => {
+    const element = document.querySelector("#financial") as unknown as {
+      addDrawing: (drawing: unknown) => void;
+      bars: Array<{ time: number }>;
+    };
+    element.addDrawing({
+      id: "level",
+      type: "horizontal",
+      points: [{ time: element.bars[3].time, price: 101 }],
+    });
+  });
+  const host = page.locator("#financial");
+  await expect(host.locator('[part~="drawing-list"] li').first()).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+
+  const input = page.locator("#page-input");
+  await page.evaluate(() => {
+    const field = document.createElement("input");
+    field.id = "page-input";
+    field.value = "hello";
+    document.body.append(field);
+  });
+  await input.focus();
+  await input.press("Backspace");
+  await input.press("Delete");
+  await expect(host.locator('[part~="drawing-list"]')).toContainText("Horizontal level");
+
+  await page.evaluate(() => {
+    document.body.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Delete", bubbles: true, cancelable: true }),
+    );
+  });
+  await expect(host.locator('[part~="drawing-list"]')).toContainText("No drawings");
+  expect(box.width).toBeGreaterThan(0);
+});
+
+test("creates a horizontal level and drags it vertically only", async ({ page }) => {
+  await mount(page);
+  await enableDrawing(page, "horizontal");
+  const canvas = page.locator('#financial [part~="canvas"]');
+  const box = await canvas.boundingBox();
+  if (!box) throw new Error("no canvas box");
+
+  const x = box.x + box.width * 0.45;
+  const y = box.y + box.height * 0.4;
+  await page.mouse.click(x, y);
+  await expect(page.locator('#financial [part~="drawing-list"]')).toContainText("Horizontal level");
+
+  const before = await page.evaluate(() => {
+    const element = document.querySelector("#financial") as unknown as {
+      getDrawings: () => Array<{ points: Array<{ time: number; price: number }> }>;
+    };
+    return element.getDrawings()[0].points[0];
+  });
+  await enableDrawing(page, null);
+
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 90, y + 60, { steps: 6 });
+  await page.mouse.up();
+
+  const after = await page.evaluate(() => {
+    const element = document.querySelector("#financial") as unknown as {
+      getDrawings: () => Array<{ points: Array<{ time: number; price: number }> }>;
+    };
+    return element.getDrawings()[0].points[0];
+  });
+  expect(after.time).toBe(before.time);
+  expect(after.price).not.toBeCloseTo(before.price, 3);
+  await expect.poll(() => handleFlags(page)).toEqual({ scroll: false, scale: false });
+});
+
+test("walks Escape from draft to tool to selection and keeps drawings through zoom", async ({
+  page,
+}) => {
+  await mount(page);
+  await enableDrawing(page, "fib");
+  const box = await page.locator('#financial [part~="canvas"]').boundingBox();
+  if (!box) throw new Error("no canvas box");
+  const canvas = page.locator('#financial [part~="canvas"]');
+
+  await page.mouse.click(box.x + box.width * 0.4, box.y + box.height * 0.4);
+  expect(await handleFlags(page)).toEqual({ scroll: true, scale: true });
+  await page.keyboard.press("Escape");
+  expect(await handleFlags(page)).toEqual({ scroll: true, scale: true });
+  await page.keyboard.press("Escape");
+  expect(await handleFlags(page)).toEqual({ scroll: false, scale: false });
+
+  await page.evaluate(() => {
+    const element = document.querySelector("#financial") as unknown as {
+      addDrawing: (drawing: unknown) => void;
+      bars: Array<{ time: number }>;
+    };
+    element.addDrawing({
+      id: "trend",
+      type: "trendline",
+      points: [
+        { time: element.bars[2].time, price: 100 },
+        { time: element.bars[8].time, price: 104 },
+      ],
+    });
+  });
+  const host = page.locator("#financial");
+  await expect(host.locator('[part~="drawing-list"] li').first()).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+
+  await page.keyboard.press("Escape");
+  await expect(host.locator('[part~="drawing-list"] li').first()).not.toHaveAttribute(
+    "aria-current",
+  );
+  await expect(host.locator('[part~="drawing-list"]')).toContainText("Trend line");
+
+  const before = await page.evaluate(() => {
+    const element = document.querySelector("#financial") as unknown as {
+      getDrawings: () => unknown[];
+    };
+    return element.getDrawings();
+  });
+  await page.evaluate(() => {
+    (window as unknown as { zoomEvents: number }).zoomEvents = 0;
+    document.querySelector("#financial")!.addEventListener("visible-range-change", () => {
+      (window as unknown as { zoomEvents: number }).zoomEvents += 1;
+    });
+  });
+  await canvas.hover();
+  await page.mouse.wheel(0, -240);
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { zoomEvents: number }).zoomEvents))
+    .toBeGreaterThan(0);
+  const after = await page.evaluate(() => {
+    const element = document.querySelector("#financial") as unknown as {
+      getDrawings: () => unknown[];
+    };
+    return element.getDrawings();
+  });
+  expect(after).toEqual(before);
+  await expect(host.locator('[part~="drawing-list"]')).toContainText("Trend line");
+});
+
+test("locks panning for a drag without a tool and restores on pointerup", async ({ page }) => {
+  await mount(page);
+  await enableDrawing(page, "trendline");
+  const box = await page.locator('#financial [part~="canvas"]').boundingBox();
+  if (!box) throw new Error("no canvas box");
+  const first = { x: box.x + box.width * 0.3, y: box.y + box.height * 0.35 };
+  const second = { x: box.x + box.width * 0.6, y: box.y + box.height * 0.55 };
+  await page.mouse.click(first.x, first.y);
+  await page.mouse.click(second.x, second.y);
+  await enableDrawing(page, null);
+
+  await page.mouse.move(first.x, first.y);
+  await page.mouse.down();
+  expect(await handleFlags(page)).toEqual({ scroll: true, scale: true });
+  await page.mouse.up();
+  expect(await handleFlags(page)).toEqual({ scroll: false, scale: false });
 });
