@@ -31,7 +31,7 @@ function nextFrame(): Promise<void> {
 
 function paints(fixtureRoot: HTMLElement): boolean {
   const hosts = fixtureRoot.querySelectorAll<HTMLElement>(
-    "anga-chart, anga-pie-chart, anga-scatter-chart, anga-depth-chart",
+    "anga-chart, anga-pie-chart, anga-scatter-chart, anga-depth-chart, anga-financial-chart",
   );
   if (hosts.length === 0) return true;
   for (const host of hosts) {
@@ -52,9 +52,34 @@ function paints(fixtureRoot: HTMLElement): boolean {
       if (!root.querySelector('[part="mark"]')) return false;
     } else if (host.localName === "anga-depth-chart") {
       if (!root.querySelector('[part="bid-area"], [part="ask-area"]')) return false;
+    } else if (host.localName === "anga-financial-chart") {
+      const canvas = root.querySelector("canvas");
+      if (!canvas || canvas.clientWidth < 1 || canvas.clientHeight < 1) return false;
     }
   }
   return true;
+}
+
+type FinancialHost = HTMLElement & {
+  chart: unknown;
+  refreshTheme(): void;
+};
+
+async function waitForFinancial(root: HTMLElement): Promise<void> {
+  const element = root.querySelector<FinancialHost>("anga-financial-chart");
+  if (!element) return;
+  for (let frame = 0; frame < 240; frame += 1) {
+    if (element.chart) break;
+    await nextFrame();
+  }
+  if (!element.chart) throw new Error("Financial chart did not become ready");
+  await nextFrame();
+  await nextFrame();
+  // Fonts can load after the engine creates its canvas. Reapply the theme so
+  // canvas text uses the loaded family, then wait for one more paint.
+  element.refreshTheme();
+  await nextFrame();
+  await nextFrame();
 }
 
 async function settle(fixtureRoot: HTMLElement): Promise<void> {
@@ -76,6 +101,8 @@ async function settle(fixtureRoot: HTMLElement): Promise<void> {
   await document.fonts.ready;
   await nextFrame();
   await nextFrame();
+
+  await waitForFinancial(fixtureRoot);
 
   if (!paints(fixtureRoot)) {
     throw new Error("Visual fixture rendered without chart marks");

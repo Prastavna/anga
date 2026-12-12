@@ -3,6 +3,7 @@ import {
   depthAsks,
   depthBids,
   donutSlices,
+  financialBars,
   groupedBarSeries,
   monthLabels,
   pieSlices,
@@ -54,6 +55,12 @@ interface ScatterHost extends HTMLElement {
 interface DepthHost extends HTMLElement {
   bids: unknown[];
   asks: unknown[];
+  height: number;
+}
+
+interface FinancialHost extends HTMLElement {
+  bars: unknown[];
+  volume: unknown;
   height: number;
 }
 
@@ -272,22 +279,24 @@ export const cases: Record<string, VisualCase> = {
   },
 
   /**
-   * Placeholder only. The financial chart draws on a canvas through the
-   * upstream library, so its baseline waits until the drawing phase is
-   * reviewed. This case proves the fixture route works; the financial spec
-   * asserts this shell and takes no screenshot.
+   * The financial chart draws on a canvas through the upstream library. The
+   * fixture waits for `anga-ready` before the ready marker, then captures one
+   * stable frame. Panes and drawings stay out of the baseline to keep it small.
    */
   financial: {
     width: 800,
     height: 380,
     render(root) {
       heading(root, "Financial chart");
-      const shell = document.createElement("div");
-      shell.className = "financial-shell";
-      shell.setAttribute("data-financial-shell", "pending-drawing-phase");
-      shell.innerHTML =
-        "<div><p>BTC-USD daily bars, volume and SMA.</p><p>Screenshot baseline lands after the drawing phase is reviewed.</p></div>";
-      root.append(shell);
+      const element = document.createElement("anga-financial-chart") as FinancialHost;
+      element.className = "fixture-chart";
+      element.setAttribute("label", "BTC-USD");
+      element.setAttribute("data-visual-target", "financial");
+      element.setAttribute("range", "all");
+      element.height = 300;
+      element.bars = financialBars();
+      element.volume = { visible: true, pane: false };
+      root.append(element);
     },
   },
 };

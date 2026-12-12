@@ -86,3 +86,24 @@ export function depthAsks() {
     size: Math.round((1 + ((index * 53) % 11) * 0.7) * 1000) / 1000,
   }));
 }
+
+/** Deterministic OHLC bars. The formula replaces a random walk. */
+export function financialBars() {
+  const start = Date.UTC(2026, 0, 5, 9, 30) / 1000;
+  const out: Array<Record<string, number>> = [];
+  let close = 182;
+  for (let index = 0; index < 90; index += 1) {
+    const open = close;
+    const change = Math.sin(index / 6) * 1.4 + Math.cos(index / 2.5) * 0.7;
+    close = Math.max(1, open + change);
+    out.push({
+      time: start + index * 300,
+      open: Math.round(open * 100) / 100,
+      high: Math.round((Math.max(open, close) + 0.6) * 100) / 100,
+      low: Math.round((Math.min(open, close) - 0.6) * 100) / 100,
+      close: Math.round(close * 100) / 100,
+      volume: Math.round(700 + Math.abs(change) * 500),
+    });
+  }
+  return out;
+}
