@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -52,8 +52,84 @@ jobs:
       - name: Build
         run: pnpm build
 
-      - name: Install browsers
-        run: pnpm --filter @prastavna/anga exec playwright install --with-deps chromium firefox webkit
+  interaction:
+    name: interaction (${{ matrix.browser }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6.1.1
+        with:
+          run_install: false
+
+      - name: Setup Node
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Install browser
+        run: pnpm --filter @prastavna/anga exec playwright install --with-deps ${{ matrix.browser }}
 
       - name: Browser tests
-        run: pnpm test:e2e
+        run: pnpm --filter @prastavna/anga exec playwright test --project=${{ matrix.browser }}
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-${{ matrix.browser }}
+          path: |
+            packages/anga/playwright-report
+            packages/anga/test-results
+          if-no-files-found: ignore
+          retention-days: 7
+
+  visual:
+    name: visual
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6.1.1
+        with:
+          run_install: false
+
+      - name: Setup Node
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Chromium
+        run: pnpm --filter @prastavna/anga exec playwright install --with-deps chromium
+
+      - name: Visual tests
+        run: pnpm --filter @prastavna/anga exec playwright test --project=visual
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-visual
+          path: |
+            packages/anga/playwright-report
+            packages/anga/test-results
+          if-no-files-found: ignore
+          retention-days: 7

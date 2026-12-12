@@ -69,7 +69,7 @@ export const chartStyles = css`
   }
 
   .y-axis--right {
-    grid-column: 3;
+    grid-column: 1;
     align-items: flex-start;
   }
 

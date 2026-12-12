@@ -1,4 +1,4 @@
-import { css, html, nothing } from "lit";
+import { css, html, nothing, svg } from "lit";
 import { styleMap } from "lit/directives/style-map.js";
 import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
@@ -253,7 +253,8 @@ export class AngaChart extends AngaElement {
 
       .y-axis-label {
         position: absolute;
-        inset-inline: 0;
+        inset-inline-end: 0;
+        inline-size: max-content;
         transform: translateY(-50%);
         text-align: end;
         white-space: nowrap;
@@ -440,7 +441,7 @@ export class AngaChart extends AngaElement {
                 ?hidden=${!this.showGrid || !showAxes || yLabels.length === 0}
               >
                 ${yLabels.map(
-                  (tick) => html`
+                  (tick) => svg`
                     <line
                       x1=${model.plot.x}
                       y1=${tick.y}
@@ -452,7 +453,7 @@ export class AngaChart extends AngaElement {
               </g>
               <g part="area" class="areas" ?hidden=${areaMarks.length === 0}>
                 ${areaMarks.map(
-                  (mark) => html`
+                  (mark) => svg`
                     <path
                       class="area"
                       data-tone=${mark.tone}
@@ -464,7 +465,7 @@ export class AngaChart extends AngaElement {
               </g>
               <g part="line" class="lines" ?hidden=${lineMarks.length === 0}>
                 ${lineMarks.map(
-                  (mark) => html`
+                  (mark) => svg`
                     <path
                       part="line"
                       class="line"
@@ -478,7 +479,7 @@ export class AngaChart extends AngaElement {
               </g>
               <g part="bars" class="bars" ?hidden=${model.bars.length === 0}>
                 ${model.bars.map(
-                  (mark) => html`
+                  (mark) => svg`
                     <path
                       class="bar"
                       data-tone=${mark.tone}

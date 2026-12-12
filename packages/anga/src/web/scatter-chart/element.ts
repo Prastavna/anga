@@ -1,4 +1,4 @@
-import { css, html, nothing } from "lit";
+import { css, html, nothing, svg } from "lit";
 import { styleMap } from "lit/directives/style-map.js";
 import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
@@ -607,7 +607,7 @@ export class AngaScatterChart extends AngaElement {
     const gridLines = this.showGrid
       ? [
           ...layout.xTicks.map(
-            (tick) => html`
+            (tick) => svg`
               <line
                 x1=${layout.xMap(tick)}
                 y1=${layout.box.y}
@@ -617,7 +617,7 @@ export class AngaScatterChart extends AngaElement {
             `,
           ),
           ...layout.yTicks.map(
-            (tick) => html`
+            (tick) => svg`
               <line
                 x1=${layout.box.x}
                 y1=${layout.yMap(tick)}
@@ -633,7 +633,7 @@ export class AngaScatterChart extends AngaElement {
       layout.tier === "circles"
         ? layout.visible.map((point) => {
             const group = groupByName.get(point.group);
-            return html`
+            return svg`
               <circle
                 part="mark"
                 class="mark"
@@ -652,7 +652,7 @@ export class AngaScatterChart extends AngaElement {
       layout.tier === "path"
         ? [...groupPoints(layout.visible)].map(([name, points]) => {
             const group = groupByName.get(name);
-            return html`
+            return svg`
               <path
                 part="mark"
                 class="mark path-mark"
@@ -682,7 +682,7 @@ export class AngaScatterChart extends AngaElement {
             this.maxRadius,
           ).map((bin) => {
             const group = groupByName.get(bin.group);
-            return html`
+            return svg`
               <circle
                 part="mark"
                 class="mark bin"
@@ -752,7 +752,7 @@ export class AngaScatterChart extends AngaElement {
                   y2=${layout.box.y + layout.box.height}
                 ></line>
                 ${layout.xTicks.map(
-                  (tick) => html`
+                  (tick) => svg`
                     <text
                       class="tick"
                       x=${layout.xMap(tick)}
@@ -764,7 +764,7 @@ export class AngaScatterChart extends AngaElement {
                   `,
                 )}
                 ${layout.yTicks.map(
-                  (tick) => html`
+                  (tick) => svg`
                     <text
                       class="tick"
                       x=${layout.box.x - 8}

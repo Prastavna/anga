@@ -1,0 +1,293 @@
+import {
+  areaSeries,
+  depthAsks,
+  depthBids,
+  donutSlices,
+  groupedBarSeries,
+  monthLabels,
+  pieSlices,
+  quarterlyLabels,
+  revenueSeries,
+  scatterGroups,
+  scatterPoints,
+  sparklineValues,
+  stackedBarSeries,
+} from "./fixtures.ts";
+
+/**
+ * One named fixture. The screenshot target is `#fixture`, so `width` and
+ * `height` fix the captured box. A case may set a theme or direction; the
+ * runtime applies it to the fixture before anything renders.
+ */
+export interface VisualCase {
+  width: number;
+  height: number;
+  theme?: "dark";
+  dir?: "rtl";
+  render(root: HTMLElement): void;
+}
+
+/** The subset of chart properties the fixtures set. */
+interface ChartHost extends HTMLElement {
+  labels: string[];
+  series: unknown[];
+  values: (number | null)[];
+  type: string;
+  height: number;
+  showGrid: boolean;
+  locale: string;
+}
+
+interface PieHost extends HTMLElement {
+  data: unknown[];
+  innerRadius: number;
+  height: number;
+  centerLabel: string;
+}
+
+interface ScatterHost extends HTMLElement {
+  points: unknown[];
+  groups: unknown[];
+  height: number;
+}
+
+interface DepthHost extends HTMLElement {
+  bids: unknown[];
+  asks: unknown[];
+  height: number;
+}
+
+function heading(root: HTMLElement, text: string): void {
+  const title = document.createElement("p");
+  title.className = "fixture-title";
+  title.textContent = text;
+  root.append(title);
+}
+
+function chart(
+  root: HTMLElement,
+  label: string,
+  type: string,
+  height: number,
+  options: { grid?: boolean; labels?: string[]; series?: unknown[]; values?: (number | null)[] },
+): ChartHost {
+  const element = document.createElement("anga-chart") as ChartHost;
+  element.className = "fixture-chart";
+  element.setAttribute("label", label);
+  element.setAttribute("type", type);
+  element.setAttribute("data-visual-target", "chart");
+  element.type = type;
+  element.height = height;
+  element.locale = "en-GB";
+  element.showGrid = options.grid ?? false;
+  element.labels = options.labels ?? [];
+  element.series = options.series ?? [];
+  element.values = options.values ?? [];
+  root.append(element);
+  return element;
+}
+
+function pie(
+  root: HTMLElement,
+  label: string,
+  data: unknown[],
+  attributes: Record<string, string> = {},
+): PieHost {
+  const element = document.createElement("anga-pie-chart") as PieHost;
+  element.className = "fixture-chart";
+  element.setAttribute("label", label);
+  element.setAttribute("data-visual-target", "pie-chart");
+  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+  element.height = 240;
+  element.data = data;
+  root.append(element);
+  return element;
+}
+
+function scatter(root: HTMLElement): ScatterHost {
+  const element = document.createElement("anga-scatter-chart") as ScatterHost;
+  element.className = "fixture-chart";
+  element.setAttribute("label", "Spend and revenue");
+  element.setAttribute("x-label", "Spend");
+  element.setAttribute("y-label", "Revenue");
+  element.setAttribute("show-grid", "");
+  element.setAttribute("data-visual-target", "scatter-chart");
+  element.height = 300;
+  element.points = scatterPoints;
+  element.groups = scatterGroups;
+  root.append(element);
+  return element;
+}
+
+function depth(root: HTMLElement): DepthHost {
+  const element = document.createElement("anga-depth-chart") as DepthHost;
+  element.className = "fixture-chart";
+  element.setAttribute("label", "BTC-USD order book");
+  element.setAttribute("price-precision", "2");
+  element.setAttribute("quantity-precision", "3");
+  element.setAttribute("show-spread", "");
+  element.setAttribute("data-visual-target", "depth-chart");
+  element.height = 240;
+  element.bids = depthBids();
+  element.asks = depthAsks();
+  root.append(element);
+  return element;
+}
+
+const CHART_SIZE = { width: 760, height: 380 };
+
+export const cases: Record<string, VisualCase> = {
+  "chart-line": {
+    ...CHART_SIZE,
+    render(root) {
+      heading(root, "Revenue and cost");
+      chart(root, "Revenue and cost", "line", 240, {
+        grid: true,
+        labels: monthLabels,
+        series: revenueSeries,
+      });
+    },
+  },
+
+  "chart-area": {
+    ...CHART_SIZE,
+    render(root) {
+      heading(root, "Storage and egress");
+      chart(root, "Storage and egress", "area", 240, {
+        grid: true,
+        labels: monthLabels,
+        series: areaSeries,
+      });
+    },
+  },
+
+  "chart-bar": {
+    ...CHART_SIZE,
+    render(root) {
+      heading(root, "Tickets by state");
+      chart(root, "Tickets by state", "bar", 240, {
+        grid: true,
+        labels: quarterlyLabels,
+        series: groupedBarSeries,
+      });
+    },
+  },
+
+  "chart-stacked-bar": {
+    ...CHART_SIZE,
+    render(root) {
+      heading(root, "Issues by priority");
+      chart(root, "Issues by priority", "stacked-bar", 240, {
+        grid: true,
+        labels: quarterlyLabels,
+        series: stackedBarSeries,
+      });
+    },
+  },
+
+  "chart-sparkline": {
+    width: 400,
+    height: 160,
+    render(root) {
+      heading(root, "Requests per minute");
+      chart(root, "Requests per minute", "sparkline", 64, { values: sparklineValues });
+    },
+  },
+
+  "chart-dark": {
+    ...CHART_SIZE,
+    theme: "dark",
+    render(root) {
+      heading(root, "Revenue and cost");
+      chart(root, "Revenue and cost", "line", 240, {
+        grid: true,
+        labels: monthLabels,
+        series: revenueSeries,
+      });
+    },
+  },
+
+  "chart-rtl": {
+    ...CHART_SIZE,
+    dir: "rtl",
+    render(root) {
+      heading(root, "Projected revenue");
+      chart(root, "Projected revenue", "line", 240, {
+        grid: true,
+        labels: monthLabels,
+        series: areaSeries,
+      });
+    },
+  },
+
+  "chart-narrow": {
+    width: 360,
+    height: 380,
+    render(root) {
+      heading(root, "Revenue and cost");
+      chart(root, "Revenue and cost", "line", 240, {
+        labels: monthLabels,
+        series: revenueSeries,
+      });
+    },
+  },
+
+  pie: {
+    width: 480,
+    height: 420,
+    render(root) {
+      heading(root, "Traffic sources");
+      pie(root, "Traffic sources", pieSlices, { "start-angle": "0" });
+    },
+  },
+
+  donut: {
+    width: 480,
+    height: 420,
+    render(root) {
+      heading(root, "Portfolio allocation");
+      pie(root, "Portfolio allocation", donutSlices, {
+        "inner-radius": "0.6",
+        "center-label": "Portfolio",
+      });
+    },
+  },
+
+  "scatter-groups": {
+    width: 800,
+    height: 440,
+    render(root) {
+      heading(root, "Spend and revenue");
+      scatter(root);
+    },
+  },
+
+  depth: {
+    width: 800,
+    height: 380,
+    render(root) {
+      heading(root, "BTC-USD order book");
+      depth(root);
+    },
+  },
+
+  /**
+   * Placeholder only. The financial chart draws on a canvas through the
+   * upstream library, so its baseline waits until the drawing phase is
+   * reviewed. This case proves the fixture route works and is deliberately
+   * excluded from the screenshot specs.
+   */
+  financial: {
+    width: 800,
+    height: 380,
+    render(root) {
+      heading(root, "Financial chart");
+      const shell = document.createElement("div");
+      shell.className = "financial-shell";
+      shell.setAttribute("data-financial-shell", "pending-drawing-phase");
+      shell.innerHTML =
+        "<div><p>BTC-USD daily bars, volume and SMA.</p><p>Screenshot baseline lands after the drawing phase is reviewed.</p></div>";
+      root.append(shell);
+    },
+  },
+};

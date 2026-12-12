@@ -1,4 +1,4 @@
-import { css, html, nothing } from "lit";
+import { css, html, nothing, svg } from "lit";
 import { styleMap } from "lit/directives/style-map.js";
 import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
@@ -472,7 +472,7 @@ export class AngaPieChart extends AngaElement {
 
     const slices = model.slices.map((slice) => {
       const hidden = !this.isVisible(slice.id) || slice.value <= 0;
-      return html`
+      return svg`
         <path
           part="slice"
           class="slice"
@@ -500,7 +500,7 @@ export class AngaPieChart extends AngaElement {
       const position = pointAt(geometry.cx, geometry.cy, labelRadius, slice.mid);
       const side = Math.sin(slice.mid);
       const anchor = side > 0.25 ? "start" : side < -0.25 ? "end" : "middle";
-      return html`
+      return svg`
         <text
           part="label"
           class="label"

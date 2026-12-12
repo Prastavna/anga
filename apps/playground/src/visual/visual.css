@@ -1,0 +1,67 @@
+/*
+ * Visual regression fixtures.
+ *
+ * The page is deliberately plain: the fixture owns a fixed box, the chart
+ * element fills it, and no application chrome can shift the screenshot. Data
+ * is fixed in `fixtures.ts`; nothing here reads the clock, storage or a random
+ * source.
+ */
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--anga-color-bg, #ffffff);
+  color: var(--anga-color-fg, #191c2b);
+  font-family: var(--anga-font-family, sans-serif);
+}
+
+body {
+  min-height: 100vh;
+}
+
+#fixture {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--anga-space-3, 0.75rem);
+  padding: 24px;
+  overflow: hidden;
+  background: var(--anga-color-bg, #ffffff);
+}
+
+#fixture[data-visual-theme="dark"] {
+  background: var(--anga-color-bg, #1c2033);
+  color: var(--anga-color-fg, #eef0f6);
+}
+
+.fixture-title {
+  margin: 0;
+  font-family: var(--anga-font-heading, sans-serif);
+  font-size: 1rem;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+}
+
+.fixture-chart {
+  inline-size: 100%;
+}
+
+.financial-shell {
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--anga-color-border-strong, #b9bdcd);
+  background: var(--anga-color-bg-subtle, #eceef3);
+  color: var(--anga-color-fg-muted, #5c6178);
+  font-size: 0.8125rem;
+  text-align: center;
+  padding: 24px;
+}
+
+.financial-shell p {
+  margin: 0 0 0.35rem;
+}
+
+.financial-shell p:last-child {
+  margin: 0;
+}

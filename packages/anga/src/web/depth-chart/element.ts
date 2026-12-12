@@ -1,4 +1,4 @@
-import { css, html, nothing, type PropertyValues } from "lit";
+import { css, html, nothing, svg, type PropertyValues } from "lit";
 import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
 import { getDirection } from "../../core/direction.ts";
@@ -720,7 +720,7 @@ export class AngaDepthChart extends AngaElement {
             >
               <g part="grid" class="grid" ?hidden=${!hasChart}>
                 ${geometry.quantityTicks.map(
-                  (tick) => html`
+                  (tick) => svg`
                     <line
                       x1="0"
                       y1=${geometry.cumulativeToY(tick)}
@@ -730,7 +730,7 @@ export class AngaDepthChart extends AngaElement {
                   `,
                 )}
                 ${geometry.priceTicks.map(
-                  (tick) => html`
+                  (tick) => svg`
                     <line
                       x1=${geometry.priceToX(tick)}
                       y1="0"
@@ -784,7 +784,7 @@ export class AngaDepthChart extends AngaElement {
               <g part="crosshair" class="crosshair" ?hidden=${!active}>
                 ${
                   active
-                    ? html`
+                    ? svg`
                         <line
                           class="crosshair-line"
                           x1=${crossX}
