@@ -140,6 +140,7 @@ export type {
 } from "./radar-chart/element.ts";
 export { AngaFootprintChart } from "./footprint-chart/element.ts";
 export type { FootprintBar, FootprintLevel, FootprintMode } from "./footprint-chart/element.ts";
+export { AngaGaugeChart } from "./gauge-chart/element.ts";
 export { AngaFinancialChart } from "./financial-chart/element.ts";
 export type {
   Drawing,

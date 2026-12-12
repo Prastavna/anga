@@ -5,6 +5,7 @@ import {
   DepthChart,
   FinancialChart,
   FootprintChart,
+  GaugeChart,
   HeatmapChart,
   PieChart,
   RadarChart,
@@ -14,6 +15,7 @@ import type { AngaChart } from "../src/web/chart/element.ts";
 import type { AngaDepthChart } from "../src/web/depth-chart/element.ts";
 import type { AngaFinancialChart } from "../src/web/financial-chart/element.ts";
 import type { AngaFootprintChart } from "../src/web/footprint-chart/element.ts";
+import type { AngaGaugeChart } from "../src/web/gauge-chart/element.ts";
 import type { AngaHeatmapChart } from "../src/web/heatmap-chart/element.ts";
 import type { AngaPieChart } from "../src/web/pie-chart/element.ts";
 import type { AngaRadarChart } from "../src/web/radar-chart/element.ts";
@@ -95,6 +97,18 @@ describe("vue chart adapters", () => {
     pieWrapper.unmount();
     scatterWrapper.unmount();
     depthWrapper.unmount();
+  });
+
+  it("binds gauge value and target", async () => {
+    active = mount(GaugeChart, {
+      attachTo: document.body,
+      props: { label: "Capacity", value: 72, target: 80 },
+    });
+    const element = active.element as AngaGaugeChart;
+    await flush(element);
+
+    expect(element.value).toBe(72);
+    expect(element.target).toBe(80);
   });
 
   it("binds footprint bars", async () => {

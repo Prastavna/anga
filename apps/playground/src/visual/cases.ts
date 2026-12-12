@@ -311,6 +311,37 @@ export const cases: Record<string, VisualCase> = {
     },
   },
 
+  gauge: {
+    width: 440,
+    height: 380,
+    render(root) {
+      heading(root, "Capacity used");
+      const element = document.createElement("anga-gauge-chart") as HTMLElement & {
+        value: number;
+        min: number;
+        max: number;
+        target: number;
+        zones: unknown[];
+        valueLabel: string;
+      };
+      element.className = "fixture-chart";
+      element.setAttribute("label", "Capacity used");
+      element.setAttribute("format", "percent");
+      element.setAttribute("data-visual-target", "gauge-chart");
+      element.min = 0;
+      element.max = 1;
+      element.value = 0.72;
+      element.target = 0.8;
+      element.valueLabel = "Utilisation";
+      element.zones = [
+        { from: 0, to: 0.6, tone: "gain", label: "Healthy" },
+        { from: 0.6, to: 0.85, tone: "pending", label: "Watch" },
+        { from: 0.85, to: 1, tone: "danger", label: "Critical" },
+      ];
+      root.append(element);
+    },
+  },
+
   radar: {
     width: 560,
     height: 460,
