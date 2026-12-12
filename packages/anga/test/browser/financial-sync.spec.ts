@@ -67,14 +67,18 @@ async function mount(page: Page): Promise<void> {
       element.syncGroup = "browser-crosshair";
       element.syncCrosshair = true;
       element.bars = data;
+      element.addEventListener("ready", () => {
+        element.dataset.engineReady = "true";
+      });
       document.body.append(element);
     }
   }, bars(30));
 
   await page.waitForFunction(() => {
     for (const id of ["sync-a", "sync-b"]) {
-      const element = document.querySelector(`#${id}`);
+      const element = document.querySelector<HTMLElement>(`#${id}`);
       if (!element?.shadowRoot?.querySelector('[part~="canvas"] canvas')) return false;
+      if (element.dataset.engineReady !== "true") return false;
     }
     return true;
   });
@@ -134,17 +138,25 @@ test("shares the crosshair and the visible range between two charts", async ({ p
   if (!boxA) throw new Error("no chart A canvas box");
 
   // Chart A reports the crosshair time. Chart B applies it through the library.
+  // Enter the canvas first: WebKit does not always emit a crosshair move when
+  // the pointer jumps straight to a bar from outside the chart.
   const x1 = boxA.x + (await barX(page, "sync-a", 6));
-  await page.mouse.move(x1, boxA.y + boxA.height * 0.4);
+  const y1 = boxA.y + boxA.height * 0.4;
+
+  // The engine attaches its pointer handlers after the ready event. Move in a
+  // small loop until chart A reports a crosshair, instead of guessing a delay.
   await expect
-    .poll(() =>
-      page.evaluate(
-        () =>
-          (window as unknown as { syncLabels: SyncLabels }).syncLabels.crosshairTimes.at(-1) ??
-          null,
-      ),
+    .poll(
+      async () => {
+        await page.mouse.move(x1 - 1, y1);
+        await page.mouse.move(x1, y1);
+        return page.evaluate(
+          () => (window as unknown as { syncLabels: SyncLabels }).syncLabels.crosshairTimes.length,
+        );
+      },
+      { timeout: 15_000, intervals: [100, 200, 400] },
     )
-    .not.toBeNull();
+    .toBeGreaterThan(0);
 
   const firstTime = await page.evaluate(
     () =>
@@ -153,12 +165,18 @@ test("shares the crosshair and the visible range between two charts", async ({ p
   expect(Number.isFinite(firstTime)).toBe(true);
 
   const x2 = boxA.x + (await barX(page, "sync-a", 12));
-  await page.mouse.move(x2, boxA.y + boxA.height * 0.45);
   await expect
-    .poll(() =>
-      page.evaluate(() =>
-        (window as unknown as { syncLabels: SyncLabels }).syncLabels.crosshairTimes.at(-1),
-      ),
+    .poll(
+      async () => {
+        await page.mouse.move(x2 - 1, boxA.y + boxA.height * 0.45);
+        await page.mouse.move(x2, boxA.y + boxA.height * 0.45);
+        return page.evaluate(
+          () =>
+            (window as unknown as { syncLabels: SyncLabels }).syncLabels.crosshairTimes.at(-1) ??
+            null,
+        );
+      },
+      { timeout: 15_000, intervals: [100, 200, 400] },
     )
     .not.toBe(firstTime);
 

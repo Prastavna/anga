@@ -35,6 +35,8 @@ export const baseStyles = css`
     clip-path: inset(50%);
     white-space: nowrap;
     border: 0;
+    /* Hidden captions and tables must never take a pointer from the chart. */
+    pointer-events: none;
   }
 
   :focus-visible {

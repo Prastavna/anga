@@ -213,10 +213,15 @@ test("has no serious axe violations", async ({ page }) => {
 
 test("mounts and updates without console errors", async ({ page }) => {
   const errors: string[] = [];
+  // WebKit reports a ResizeObserver delivery loop as an error. The chart is
+  // already laid out at this point and the message is browser noise.
+  const benign = /ResizeObserver loop completed with undelivered notifications/;
   page.on("console", (message) => {
-    if (message.type() === "error") errors.push(message.text());
+    if (message.type() === "error" && !benign.test(message.text())) errors.push(message.text());
   });
-  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("pageerror", (error) => {
+    if (!benign.test(error.message)) errors.push(error.message);
+  });
 
   await mount(page, { series: twoAxisSeries() });
   await page.evaluate(() => {
