@@ -30,7 +30,7 @@ import {
   tickDecimals,
 } from "../../../src/web/chart/core/index.ts";
 import type { Candle } from "../../../src/web/chart/core/types.ts";
-import { candles, depthLevels, lineValues } from "../../fixtures/chart-data.ts";
+import { candles, lineValues } from "../../fixtures/chart-data.ts";
 
 describe("chart scales", () => {
   it("maps and inverts a linear scale", () => {
