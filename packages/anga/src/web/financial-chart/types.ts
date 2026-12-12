@@ -35,8 +35,8 @@ export type {
   TimeValue,
 };
 
-/** Tool armed for pointer drawing. */
-export type FinancialDrawingTool = "trendline" | "fib" | "horizontal" | null;
+/** Tool armed for pointer or keyboard drawing. */
+export type FinancialDrawingTool = DrawingType | null;
 
 /** Price axis presentation used for the candle series. */
 export type FinancialPriceFormatType = "price" | "volume" | "percent";

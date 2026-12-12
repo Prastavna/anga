@@ -11,6 +11,7 @@ import { formatDate, formatValue } from "../chart/core/format.ts";
 import type { Candle, Drawing } from "../chart/core/types.ts";
 import { normalizeCandles } from "../chart/core/financial.ts";
 import type { BuiltComparison, BuiltOverlay, BuiltPane } from "./data.ts";
+import { drawingTypeLabel } from "./drawings.ts";
 import type { FinancialPriceFormat } from "./types.ts";
 
 export interface FinancialTextOptions {
@@ -129,20 +130,25 @@ export function describeDrawing(
   const locale = options.locale ?? "";
   const timeZone = options.timeZone ?? "";
   const price = priceOptions(options.priceFormat, locale);
-  const kind =
-    drawing.type === "trendline"
-      ? "Trend line"
-      : drawing.type === "fib"
-        ? "Fibonacci retracement"
-        : "Horizontal level";
+  const kind = drawingTypeLabel(drawing.type);
   const first = drawing.points[0];
   if (!first) return kind;
   const start = `${timeLabel(first.time, locale, timeZone)} ${formatValue(first.price, price)}`;
+  if (drawing.type === "text") {
+    const text = drawing.label?.trim() ? drawing.label.trim().slice(0, 120) : "Text";
+    return `${kind}, ${text}, ${start}`;
+  }
   // A horizontal level has no span, even if a host supplies a second point.
   const last = drawing.type === "horizontal" ? undefined : drawing.points[1];
-  return last
-    ? `${kind}, ${start} to ${timeLabel(last.time, locale, timeZone)} ${formatValue(last.price, price)}`
-    : `${kind}, ${start}`;
+  if (!last) return `${kind}, ${start}`;
+  const end = `${timeLabel(last.time, locale, timeZone)} ${formatValue(last.price, price)}`;
+  if (drawing.type === "channel") {
+    const offset = drawing.points[2];
+    return offset
+      ? `${kind}, ${start} to ${end}, offset ${formatValue(offset.price, price)}`
+      : `${kind}, ${start} to ${end}`;
+  }
+  return `${kind}, ${start} to ${end}`;
 }
 
 /** One visible summary sentence for sighted users and the live region. */

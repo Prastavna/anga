@@ -164,7 +164,16 @@ export interface PaneSpec {
   period?: number;
 }
 
-export type DrawingType = "trendline" | "horizontal" | "fib";
+export type DrawingType =
+  | "trendline"
+  | "horizontal"
+  | "fib"
+  | "ray"
+  | "channel"
+  | "rectangle"
+  | "ellipse"
+  | "text"
+  | "measure";
 
 export interface DrawingPoint {
   /** UTC epoch seconds. */
@@ -172,6 +181,13 @@ export interface DrawingPoint {
   price: number;
 }
 
+/**
+ * A drawing in data space.
+ *
+ * `horizontal` and `text` need one point. `trendline`, `fib`, `ray`,
+ * `rectangle`, `ellipse` and `measure` need two. `channel` needs three: the
+ * base line from the first two points and a price offset for the third.
+ */
 export interface Drawing {
   id: string;
   type: DrawingType;

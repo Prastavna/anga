@@ -27,7 +27,7 @@ export const financialChartPage: DocsPage = {
   lede: "Candlesticks, volume, panes and live updates for trading.",
   intro: [
     "`anga-financial-chart` wraps TradingView Lightweight Charts in a custom element. It loads the engine only on the client, so the server renders a shell, a summary and a data table.",
-    "Pass OHLC `bars` in UTC seconds. Add `overlays` for SMA or EMA, `panes` for RSI or MACD, `comparisons` for a normalised second symbol, and `drawings` for horizontal levels, trendlines or Fibonacci retracements.",
+    "Pass OHLC `bars` in UTC seconds. Add `overlays` for SMA or EMA, `panes` for RSI or MACD, `comparisons` for a normalised second symbol, and `drawings` for levels, trendlines, Fibonacci, rays, channels, rectangles, ellipses, text and measures.",
   ],
   manifests: ["anga-financial-chart"],
   demo: `<anga-financial-chart
@@ -168,11 +168,15 @@ onBeforeUnmount(() => socket.close());
     },
     {
       title: "Drawing data",
-      body: "A drawing is `{ id, type, points, color?, width?, label? }`. A horizontal level needs one point; a trendline or Fibonacci needs two. Invalid points and duplicate ids are ignored or replaced predictably.",
+      body: "A drawing is `{ id, type, points, color?, width?, label? }`. `horizontal` and `text` need one point; `trendline`, `fib`, `ray`, `rectangle`, `ellipse` and `measure` need two; `channel` needs three, where the third price sets the parallel offset. Invalid points and duplicate ids are ignored or replaced predictably.",
     },
     {
       title: "Drawing interaction",
-      body: 'Set `editable`, then call `setDrawingTool("trendline" | "fib" | "horizontal" | null)`. One click creates a level; two clicks create a trendline or Fibonacci. Escape cancels the draft, then the tool, then the selection. Delete removes the selection only outside form controls.',
+      body: "Set `editable`, then call `setDrawingTool` with any type or `null`. One click creates a level or text; two clicks create a two-point drawing; three clicks create a channel. Channel start, end and offset handles drag independently. Escape cancels the draft, then the tool, then the selection. Delete removes the selection only outside form controls.",
+    },
+    {
+      title: "Keyboard drawing",
+      body: "With a tool armed, the plot is focusable. Arrow keys move a cursor snapped to the nearest bar and to 1/40 of the visible price span. Enter adds a point and completes at the required count. Escape cancels the cursor, then the draft, then the tool, then the selection. `getKeyboardCursor()` returns the cursor for tests.",
     },
     {
       title: "Drawing accessibility",

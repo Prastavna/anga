@@ -36,7 +36,7 @@ export const financialChartManifest = defineManifest({
       type: "array",
       attribute: false,
       description:
-        "Horizontal levels render as price lines. Trendlines and Fibonacci retracements use the candle series primitive. Invalid points and duplicate ids are normalised.",
+        "Drawing types: trendline, horizontal, fib, ray, channel, rectangle, ellipse, text and measure. Horizontal levels render as price lines; every other type uses the candle series primitive. Horizontal and text take one point, trendline, fib, ray, rectangle, ellipse and measure take two, channel takes three. Invalid points and duplicate ids are normalised.",
     },
     {
       name: "markers",
@@ -128,7 +128,7 @@ export const financialChartManifest = defineManifest({
       reflect: true,
       default: false,
       description:
-        "Arms pointer creation and moving of drawings. Use setDrawingTool to choose the tool.",
+        "Arms pointer and keyboard creation and moving of drawings. Use setDrawingTool to choose the tool. With a tool armed, the plot is focusable for arrow-key drawing.",
     },
   ],
   events: [
@@ -188,6 +188,10 @@ export const financialChartManifest = defineManifest({
     { name: "summary", description: "Visible data summary." },
     { name: "instructions", description: "Keyboard instructions for screen readers." },
     { name: "drawing-list", description: "Hidden descriptive list of drawings." },
+    {
+      name: "drawing-cursor",
+      description: "Visible keyboard drawing cursor, positioned through the chart mappers.",
+    },
     { name: "live", description: "Polite live region mirroring chart announcements." },
     { name: "data-table", description: "Capped hidden table alternative." },
     {
@@ -228,15 +232,29 @@ export const financialChartManifest = defineManifest({
       { keys: "Enter / Space", action: "Read a summary of the chart." },
       { keys: "T", action: "Open the table alternative." },
       { keys: "H", action: "Read the keyboard help." },
+      {
+        keys: "Arrow keys",
+        action:
+          "With a drawing tool armed, move the drawing cursor to the nearest bar and the next price step.",
+      },
+      {
+        keys: "Enter",
+        action:
+          "Add a drawing point at the cursor. The drawing completes at its required point count.",
+      },
       { keys: "Delete / Backspace", action: "Delete the selected drawing." },
-      { keys: "Escape", action: "Cancel a drawing tool, draft or selection, or close a panel." },
+      {
+        keys: "Escape",
+        action:
+          "Cancel the drawing cursor, then the draft, then the tool, then the selection, or close a panel.",
+      },
     ],
     notes: [
       "The accessibility plugin supplies keyboard navigation per pane. ANGA also renders a capped hidden table and a visible summary for clients that do not run the plugin.",
       "When the chart library fails, the table remains and an engine-error event reports the reason.",
       "The hidden keyboard instructions are referenced by aria-describedby and point to the hidden drawing list.",
       "With editable set, pointer tools create and move drawings. Escape cancels; Delete or Backspace removes the selected drawing.",
-      "Keyboard drawing is not provided. The drawing list is the non-pointer alternative.",
+      "With editable set and a tool armed, the plot is focusable. Arrow keys move a snapped cursor, Enter adds a point and Escape walks cursor, draft, tool and selection. The hidden drawing list describes every type and its point count.",
     ],
   },
 });

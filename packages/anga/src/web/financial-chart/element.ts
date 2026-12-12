@@ -9,10 +9,19 @@ import { normalizeCandles } from "../chart/core/financial.ts";
 import { chartStyles } from "../chart/core/styles.ts";
 import { getChartSyncGroup } from "../chart/core/timesync.ts";
 import type { ChartSyncGroup, TimeRange, TimeScaleMember } from "../chart/core/timesync.ts";
-import { buildFinancialTable, describeDrawing, financialSummary } from "./a11y.ts";
-import { buildComparison, buildIndicatorPane, buildOverlay } from "./data.ts";
+import { formatDate } from "../chart/core/format.ts";
+import { buildFinancialTable, financialSummary } from "./a11y.ts";
+import { buildComparison, buildIndicatorPane, buildOverlay, timeToSeconds } from "./data.ts";
 import type { BuiltComparison, BuiltOverlay, BuiltPane, IndicatorColors } from "./data.ts";
-import { normalizeDrawing, normalizeDrawingList } from "./drawings.ts";
+import {
+  describeDrawingText,
+  drawingPointCount,
+  hitTestLayouts,
+  layoutDrawings,
+  normalizeDrawing,
+  normalizeDrawingList,
+} from "./drawings.ts";
+import type { DrawingMappers } from "./drawings.ts";
 import { createFinancialEngine } from "./engine.ts";
 import type { EngineCreateOptions, EngineFactory } from "./engine.ts";
 import { financialChartManifest } from "./manifest.ts";
@@ -25,6 +34,8 @@ import type {
   ComparisonSpec,
   Drawing,
   DrawingChangeDetail,
+  DrawingPoint,
+  DrawingType,
   FinancialCrosshairOptions,
   FinancialDrawingTool,
   FinancialEngineErrorDetail,
@@ -76,6 +87,28 @@ const INTERACTIVE_SELECTOR = [
   "[role='tree']",
   "[role='treeitem']",
 ].join(",");
+
+/** Every type a host may arm as a pointer or keyboard tool. */
+const DRAWING_TOOLS: readonly DrawingType[] = [
+  "trendline",
+  "fib",
+  "horizontal",
+  "ray",
+  "channel",
+  "rectangle",
+  "ellipse",
+  "text",
+  "measure",
+];
+
+function isDrawingTool(value: unknown): value is DrawingType {
+  return typeof value === "string" && (DRAWING_TOOLS as readonly string[]).includes(value);
+}
+
+/** The runtime owns the original three tools. The element owns the rest. */
+function isRuntimeTool(tool: FinancialDrawingTool): tool is "trendline" | "fib" | "horizontal" {
+  return tool === "trendline" || tool === "fib" || tool === "horizontal";
+}
 
 /** True when the event started in a control that needs the key for itself. */
 export function isInteractiveEvent(event: KeyboardEvent): boolean {
@@ -174,6 +207,11 @@ export class AngaFinancialChart extends AngaElement {
   private interactionBound = false;
   private keyboardBound = false;
   private activePointer: number | null = null;
+  private keyboardCursor: { time: number; price: number } | null = null;
+  private cursorPosition: { x: number; y: number } | null = null;
+  private draftPoints: DrawingPoint[] = [];
+  private offsetDrag: { id: string } | null = null;
+  private elementSequence = 0;
   private announcementFrame: unknown = null;
   private pendingAnnouncement = "";
   private syncMembership: { group: ChartSyncGroup; detach: () => void; name: string } | null = null;
@@ -246,6 +284,19 @@ export class AngaFinancialChart extends AngaElement {
         outline-offset: var(--anga-focus-ring-offset, 2px);
       }
 
+      .drawing-cursor {
+        position: absolute;
+        inline-size: 10px;
+        block-size: 10px;
+        margin-inline-start: -5px;
+        margin-block-start: -5px;
+        border: 2px solid var(--anga-chart-level, var(--anga-color-accent));
+        border-radius: 50%;
+        background: var(--anga-chart-bg, var(--anga-color-bg));
+        pointer-events: none;
+        z-index: 4;
+      }
+
       .summary {
         margin: 0;
         color: var(--anga-chart-axis, var(--anga-color-fg-muted));
@@ -316,6 +367,10 @@ export class AngaFinancialChart extends AngaElement {
     this.pendingAnnouncement = "";
     this.selectedDrawingId = null;
     this.drawingTool = null;
+    this.keyboardCursor = null;
+    this.cursorPosition = null;
+    this.draftPoints = [];
+    this.offsetDrag = null;
     this.lastAppliedEditable = false;
     this.lastAppliedTool = null;
     this.runtime?.dispose();
@@ -333,6 +388,9 @@ export class AngaFinancialChart extends AngaElement {
       this.drawingTool = null;
       this.lastAppliedTool = null;
       this.activePointer = null;
+      this.offsetDrag = null;
+      this.draftPoints = [];
+      this.clearKeyboardCursor(false);
       const container = this.renderRoot.querySelector<HTMLElement>('[part="canvas"]');
       if (container) container.style.cursor = "";
     }
@@ -439,15 +497,26 @@ export class AngaFinancialChart extends AngaElement {
    * arms when editing is enabled and disarms when it is disabled.
    */
   setDrawingTool(tool: FinancialDrawingTool): void {
-    const next = tool === "trendline" || tool === "fib" || tool === "horizontal" ? tool : null;
+    const next = isDrawingTool(tool) ? tool : null;
     this.drawingTool = next;
-    this.runtime?.setDrawingTool(next);
+    this.clearKeyboardCursor(false);
+    this.draftPoints = [];
+    // The runtime only accepts its original three tools. The element creates
+    // the newer types itself, so a null runtime tool is correct here.
+    this.runtime?.setDrawingTool(isRuntimeTool(next) ? next : null);
     this.lastAppliedTool = this.runtime?.getDrawingTool() ?? null;
+    this.requestUpdate();
   }
 
-  /** The armed tool, or null when no pointer creation is active. */
+  /** The armed tool, or null when no pointer or keyboard creation is active. */
   getDrawingTool(): FinancialDrawingTool {
+    if (this.drawingTool && !isRuntimeTool(this.drawingTool)) return this.drawingTool;
     return this.runtime?.getDrawingTool() ?? this.drawingTool;
+  }
+
+  /** The keyboard drawing cursor, or null when it is not shown. */
+  getKeyboardCursor(): { time: number; price: number } | null {
+    return this.keyboardCursor ? { ...this.keyboardCursor } : null;
   }
 
   /** Select a drawing by id, or clear the selection with null. */
@@ -478,13 +547,32 @@ export class AngaFinancialChart extends AngaElement {
     return this.runtime?.deleteSelectedDrawing() ?? false;
   }
 
-  /** Escape order: draft, then tool, then selection. Reports whether it acted. */
+  /**
+   * Escape order: keyboard cursor, draft, tool, then selection. Reports
+   * whether it acted.
+   */
   cancelDrawing(): boolean {
-    if (!this.runtime) return false;
-    const acted = this.runtime.cancelDrawing();
-    this.drawingTool = this.runtime.getDrawingTool();
-    this.lastAppliedTool = this.drawingTool;
-    return acted;
+    if (this.clearKeyboardCursor(true)) return true;
+    if (this.draftPoints.length > 0) {
+      this.draftPoints = [];
+      this.requestUpdate();
+      return true;
+    }
+    if (this.drawingTool && !isRuntimeTool(this.drawingTool)) {
+      this.setDrawingTool(null);
+      return true;
+    }
+    if (this.runtime) {
+      const acted = this.runtime.cancelDrawing();
+      this.drawingTool = this.runtime.getDrawingTool();
+      this.lastAppliedTool = this.drawingTool;
+      return acted;
+    }
+    if (this.drawingTool) {
+      this.setDrawingTool(null);
+      return true;
+    }
+    return false;
   }
 
   getDrawings(): Drawing[] {
@@ -508,6 +596,10 @@ export class AngaFinancialChart extends AngaElement {
     const view = this.derived();
     const busy = this.loading;
     const showFallback = busy || (view.count === 0 && this.errorMessage.length === 0);
+    const focusable = this.editable && this.drawingTool !== null;
+    const cursor = this.keyboardCursor
+      ? (this.cursorPositionFor(this.keyboardCursor) ?? this.cursorPosition)
+      : null;
 
     return html`
       <div
@@ -546,7 +638,19 @@ export class AngaFinancialChart extends AngaElement {
         </div>
 
         <div class="plot-wrap">
-          <div part="canvas" class="financial-plot"></div>
+          <div
+            part="canvas"
+            class="financial-plot"
+            tabindex=${focusable ? "0" : nothing}
+            aria-label=${focusable ? `${this.label} drawing plot` : nothing}
+          ></div>
+          <div
+            part="drawing-cursor"
+            class="drawing-cursor"
+            aria-hidden="true"
+            ?hidden=${!cursor}
+            style=${cursor ? `left: ${cursor.x}px; top: ${cursor.y}px;` : ""}
+          ></div>
           <p part="fallback" class="empty state" ?hidden=${!showFallback}>
             ${busy ? "Loading chart" : "No data"}
           </p>
@@ -562,9 +666,10 @@ export class AngaFinancialChart extends AngaElement {
           aria-describedby="anga-financial-chart-drawings"
           class="visually-hidden"
         >
-          ${chartInstructions(this.direction === "rtl")} Drawings are listed after the summary.
-          Press Delete or Backspace to remove the selected drawing. Press Escape to cancel a drawing
-          tool, draft or selection.
+          ${chartInstructions(this.direction === "rtl")} Drawings are listed after the summary. With
+          a drawing tool armed, use the arrow keys to move the drawing cursor and Enter to add a
+          point. Press Delete or Backspace to remove the selected drawing. Press Escape to cancel
+          the drawing cursor, draft, tool or selection.
         </p>
         <div part="drawing-list" id="anga-financial-chart-drawings" class="visually-hidden">
           <h3>Drawings</h3>
@@ -806,7 +911,7 @@ export class AngaFinancialChart extends AngaElement {
   /** Coalesce create/update/delete chatter into one announcement per frame. */
   private queueDrawingAnnouncement(detail: DrawingChangeDetail): void {
     if (detail.action === "select") return;
-    const description = describeDrawing(detail.drawing, {
+    const description = describeDrawingText(detail.drawing, {
       locale: this.locale,
       timeZone: this.timeZone,
       priceFormat: this.priceFormat,
@@ -867,7 +972,7 @@ export class AngaFinancialChart extends AngaElement {
     };
     const drawingList = normalizeDrawingList(this.drawings);
     const drawingDescriptions = drawingList.map((drawing) =>
-      describeDrawing(drawing, {
+      describeDrawingText(drawing, {
         locale: this.locale,
         timeZone: this.timeZone,
         priceFormat: this.priceFormat,
@@ -943,23 +1048,49 @@ export class AngaFinancialChart extends AngaElement {
     if (event.pointerType === "touch" && event.isPrimary === false) return;
     try {
       const { x, y } = this.localPoint(event);
+      if (this.drawingTool && !isRuntimeTool(this.drawingTool)) {
+        if (this.startOwnedDrawing(x, y)) this.capturePointer(event);
+        return;
+      }
+      if (!this.drawingTool) {
+        const offset = this.hitOffsetHandle(x, y);
+        const drawing = offset
+          ? this.runtime.getDrawings().find((item) => item.id === offset.id)
+          : undefined;
+        if (drawing) {
+          this.runtime.selectDrawing(drawing.id);
+          this.offsetDrag = { id: drawing.id };
+          this.capturePointer(event);
+          return;
+        }
+      }
       if (!this.runtime.pointerDown(x, y)) return;
-      event.preventDefault();
-      event.stopPropagation();
-      this.activePointer = event.pointerId;
-      const container = this.renderRoot.querySelector<HTMLElement>('[part="canvas"]');
-      container?.setPointerCapture?.(event.pointerId);
+      this.capturePointer(event);
     } catch {
       this.activePointer = null;
+      this.offsetDrag = null;
       this.runtime.pointerCancel();
     }
   };
+
+  private capturePointer(event: PointerEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    this.activePointer = event.pointerId;
+    const container = this.renderRoot.querySelector<HTMLElement>('[part="canvas"]');
+    container?.setPointerCapture?.(event.pointerId);
+  }
 
   private readonly onPointerMove = (event: PointerEvent): void => {
     if (!this.runtime) return;
     if (!this.editable && this.activePointer === null) return;
     try {
       const { x, y } = this.localPoint(event);
+      if (this.offsetDrag) {
+        this.updateOffsetDrag(x, y);
+        if (this.activePointer === event.pointerId) event.preventDefault();
+        return;
+      }
       const cursor = this.runtime.pointerMove(x, y);
       const container = this.renderRoot.querySelector<HTMLElement>('[part="canvas"]');
       if (container) container.style.cursor = cursor;
@@ -967,12 +1098,18 @@ export class AngaFinancialChart extends AngaElement {
     } catch {
       this.runtime.pointerCancel();
       this.activePointer = null;
+      this.offsetDrag = null;
     }
   };
 
   private readonly onPointerUp = (event: PointerEvent): void => {
     if (!this.runtime) return;
     try {
+      if (this.offsetDrag) {
+        this.offsetDrag = null;
+        this.releasePointer(event);
+        return;
+      }
       const consumed = this.runtime.pointerUp();
       if (this.activePointer === event.pointerId) {
         this.activePointer = null;
@@ -985,16 +1122,423 @@ export class AngaFinancialChart extends AngaElement {
       }
     } catch {
       this.activePointer = null;
+      this.offsetDrag = null;
       this.runtime.pointerCancel();
     }
   };
 
+  private releasePointer(event: PointerEvent): void {
+    if (this.activePointer !== event.pointerId) return;
+    this.activePointer = null;
+    const container = this.renderRoot.querySelector<HTMLElement>('[part="canvas"]');
+    container?.releasePointerCapture?.(event.pointerId);
+    event.preventDefault();
+    event.stopPropagation();
+  }
+
   private readonly onPointerCancel = (): void => {
     this.activePointer = null;
+    this.offsetDrag = null;
     const container = this.renderRoot.querySelector<HTMLElement>('[part="canvas"]');
     if (container) container.style.cursor = "";
     this.runtime?.pointerCancel();
   };
+
+  /* ---------------------------------------------------------------------- */
+  /* Element-owned drawing tools                                             */
+  /* ---------------------------------------------------------------------- */
+
+  /** Add one point for a tool the runtime does not implement. */
+  private startOwnedDrawing(x: number, y: number): boolean {
+    const type = this.drawingTool;
+    if (!type || isRuntimeTool(type)) return false;
+    const point = this.dataPointAt(x, y);
+    if (!point) return false;
+    const total = drawingPointCount(type);
+    this.draftPoints = [...this.draftPoints, point].slice(0, total);
+    if (this.draftPoints.length >= total) {
+      this.commitDraft(type);
+    } else {
+      this.cursorPosition = { x, y };
+      this.requestUpdate();
+    }
+    return true;
+  }
+
+  private commitDraft(type: DrawingType): void {
+    const total = drawingPointCount(type);
+    const points = this.draftPoints.slice(0, total);
+    this.draftPoints = [];
+    if (points.length !== total) {
+      this.requestUpdate();
+      return;
+    }
+    this.addDrawing({ id: this.nextElementDrawingId(), type, points });
+  }
+
+  private nextElementDrawingId(): string {
+    let id: string;
+    do {
+      this.elementSequence += 1;
+      id = `drawing-tool-${this.elementSequence}`;
+    } while (this.drawings.some((drawing) => drawing.id === id));
+    return id;
+  }
+
+  /** Move only the third point of a channel. */
+  private updateOffsetDrag(x: number, y: number): void {
+    if (!this.runtime || !this.offsetDrag) return;
+    const point = this.dataPointAt(x, y);
+    if (!point) return;
+    const drawing = this.runtime.getDrawings().find((item) => item.id === this.offsetDrag?.id);
+    if (!drawing || drawing.type !== "channel") {
+      this.offsetDrag = null;
+      return;
+    }
+    const points = drawing.points.map((item, index) =>
+      index === 2 ? { time: item.time, price: point.price } : item,
+    );
+    this.runtime.updateDrawing({ ...drawing, points });
+  }
+
+  private hitOffsetHandle(x: number, y: number) {
+    if (!this.runtime) return null;
+    const layouts = layoutDrawings(
+      this.runtime.getDrawings(),
+      this.drawingMappers(),
+      this.paneWidth(),
+      {
+        selected: this.runtime.getSelectedDrawingId(),
+      },
+    );
+    const hit = hitTestLayouts(layouts, x, y);
+    return hit?.handle === "offset" ? hit : null;
+  }
+
+  private paneWidth(): number {
+    return this.chart?.paneSize?.(0)?.width ?? 0;
+  }
+
+  private drawingMappers(): DrawingMappers {
+    return {
+      timeToX: (time) => {
+        try {
+          return this.chart?.timeScale().timeToCoordinate?.(time) ?? null;
+        } catch {
+          return null;
+        }
+      },
+      priceToY: (price) => this.priceToY(price),
+    };
+  }
+
+  /** Convert pane coordinates to a data point for element-owned creation. */
+  private dataPointAt(x: number, y: number): DrawingPoint | null {
+    const chart = this.chart;
+    if (!chart) return null;
+    const size = chart.paneSize?.(0);
+    if (size && (x < 0 || y < 0 || x > size.width || y > size.height)) return null;
+    try {
+      const time = timeToSeconds(chart.timeScale().coordinateToTime?.(x));
+      const price = this.priceAtY(y);
+      if (time === null || price === null || !Number.isFinite(price)) return null;
+      return { time, price };
+    } catch {
+      return null;
+    }
+  }
+
+  private priceSeries(): {
+    priceToCoordinate?(price: number): number | null;
+    coordinateToPrice?(y: number): number | null;
+  } | null {
+    const chart = this.chart as unknown as {
+      panes?(): Array<{
+        getSeries?(): Array<{
+          priceToCoordinate?(price: number): number | null;
+          coordinateToPrice?(y: number): number | null;
+        }>;
+      }>;
+    };
+    try {
+      const series = chart.panes?.()[0]?.getSeries?.() ?? [];
+      for (const item of series) {
+        if (
+          typeof item.priceToCoordinate === "function" ||
+          typeof item.coordinateToPrice === "function"
+        ) {
+          return item;
+        }
+      }
+    } catch {
+      // Panes may not exist yet.
+    }
+    return null;
+  }
+
+  /** Visible price span from the right price scale, or the bar extremes. */
+  private visiblePriceRange(): { from: number; to: number } | null {
+    const chart = this.chart as unknown as {
+      priceScale?(id: string): { getVisibleRange?(): { from: number; to: number } | null };
+    };
+    try {
+      const range = chart?.priceScale?.("right")?.getVisibleRange?.();
+      if (
+        range &&
+        Number.isFinite(range.from) &&
+        Number.isFinite(range.to) &&
+        range.to > range.from
+      ) {
+        return { from: range.from, to: range.to };
+      }
+    } catch {
+      // The scale may not be ready.
+    }
+    const bars = normalizeCandles(this.bars);
+    if (bars.length === 0) return null;
+    let min = Number.POSITIVE_INFINITY;
+    let max = Number.NEGATIVE_INFINITY;
+    for (const bar of bars) {
+      min = Math.min(min, bar.low);
+      max = Math.max(max, bar.high);
+    }
+    if (!Number.isFinite(min) || !Number.isFinite(max) || max <= min) return null;
+    return { from: min, to: max };
+  }
+
+  private priceToY(price: number): number | null {
+    const series = this.priceSeries();
+    if (series?.priceToCoordinate) {
+      try {
+        const y = series.priceToCoordinate(price);
+        if (typeof y === "number" && Number.isFinite(y)) return y;
+      } catch {
+        // Fall through to the visible range estimate.
+      }
+    }
+    const range = this.visiblePriceRange();
+    const size = this.chart?.paneSize?.(0);
+    if (!range || !size || size.height <= 0) return null;
+    const margin = 0.08;
+    const top = size.height * margin;
+    const height = size.height * (1 - margin * 2);
+    if (height <= 0) return null;
+    if (this.scale === "log" && range.from > 0 && range.to > 0 && price > 0) {
+      const span = Math.log(range.to) - Math.log(range.from);
+      if (span === 0) return null;
+      return top + ((Math.log(range.to) - Math.log(price)) / span) * height;
+    }
+    if (range.to === range.from) return null;
+    return top + ((range.to - price) / (range.to - range.from)) * height;
+  }
+
+  private priceAtY(y: number): number | null {
+    const series = this.priceSeries();
+    if (series?.coordinateToPrice) {
+      try {
+        const price = series.coordinateToPrice(y);
+        if (typeof price === "number" && Number.isFinite(price)) return price;
+      } catch {
+        // Fall through to the visible range estimate.
+      }
+    }
+    const range = this.visiblePriceRange();
+    const size = this.chart?.paneSize?.(0);
+    if (!range || !size || size.height <= 0) return null;
+    const margin = 0.08;
+    const top = size.height * margin;
+    const height = size.height * (1 - margin * 2);
+    if (height <= 0) return null;
+    const fraction = (y - top) / height;
+    if (this.scale === "log" && range.from > 0 && range.to > 0) {
+      const span = Math.log(range.to) - Math.log(range.from);
+      if (span === 0) return null;
+      return Math.exp(Math.log(range.to) - fraction * span);
+    }
+    return range.to - fraction * (range.to - range.from);
+  }
+
+  /* ---------------------------------------------------------------------- */
+  /* Keyboard drawing                                                        */
+  /* ---------------------------------------------------------------------- */
+
+  private priceDigits(): number {
+    const format = this.priceFormat;
+    if (format && typeof format.precision === "number" && Number.isFinite(format.precision)) {
+      return Math.max(0, Math.min(20, Math.trunc(format.precision)));
+    }
+    if (format && typeof format.minMove === "number" && Number.isFinite(format.minMove)) {
+      const text = String(format.minMove);
+      const dot = text.indexOf(".");
+      if (dot >= 0) return Math.min(20, text.length - dot - 1);
+      return 0;
+    }
+    return 2;
+  }
+
+  private priceStep(): number | null {
+    const range = this.visiblePriceRange();
+    if (!range) return null;
+    const span = range.to - range.from;
+    if (!Number.isFinite(span) || span <= 0) return null;
+    const digits = this.priceDigits();
+    const minimum = Number((10 ** -digits).toFixed(digits));
+    const rounded = Number((span / 40).toFixed(digits));
+    if (!Number.isFinite(rounded) || rounded <= 0) return minimum;
+    return Math.max(rounded, minimum);
+  }
+
+  private quantizePrice(price: number, step: number): number {
+    const snapped = Math.round(price / step) * step;
+    return Number(snapped.toFixed(this.priceDigits()));
+  }
+
+  private ensureKeyboardCursor(): boolean {
+    if (this.keyboardCursor) return true;
+    const bars = normalizeCandles(this.bars);
+    if (bars.length === 0) return false;
+    const index = Math.floor((bars.length - 1) / 2);
+    const range = this.visiblePriceRange();
+    const step = this.priceStep();
+    const raw = range ? (range.from + range.to) / 2 : bars[index].close;
+    const price = step ? this.quantizePrice(raw, step) : Number(raw.toFixed(this.priceDigits()));
+    this.keyboardCursor = { time: bars[index].time, price };
+    return true;
+  }
+
+  private cursorPositionFor(point: {
+    time: number;
+    price: number;
+  }): { x: number; y: number } | null {
+    try {
+      const x = this.chart?.timeScale().timeToCoordinate?.(point.time);
+      const y = this.priceToY(point.price);
+      if (x === null || x === undefined || y === null) return null;
+      if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+      return { x, y };
+    } catch {
+      return null;
+    }
+  }
+
+  private moveKeyboardCursor(key: string): boolean {
+    const previous = this.keyboardCursor;
+    const previousPosition = this.cursorPosition;
+    const bars = normalizeCandles(this.bars);
+    if (bars.length === 0 || !this.ensureKeyboardCursor()) {
+      this.keyboardCursor = previous;
+      this.cursorPosition = previousPosition;
+      this.announceCursorUnavailable();
+      return true;
+    }
+    const current = this.keyboardCursor;
+    if (!current) return true;
+    let next: { time: number; price: number };
+    if (key === "ArrowLeft" || key === "ArrowRight") {
+      const index = nearestBarIndex(bars, current.time);
+      const delta = key === "ArrowLeft" ? -1 : 1;
+      const target = Math.max(0, Math.min(bars.length - 1, index + delta));
+      next = { time: bars[target].time, price: current.price };
+    } else {
+      const step = this.priceStep();
+      if (!step) {
+        this.announceCursorUnavailable();
+        return true;
+      }
+      const delta = key === "ArrowUp" ? step : -step;
+      next = { time: current.time, price: this.quantizePrice(current.price + delta, step) };
+    }
+    const position = this.cursorPositionFor(next);
+    if (!position) {
+      this.keyboardCursor = previous;
+      this.cursorPosition = previousPosition;
+      this.announceCursorUnavailable();
+      return true;
+    }
+    this.keyboardCursor = next;
+    this.cursorPosition = position;
+    this.requestUpdate();
+    this.announceCursor();
+    return true;
+  }
+
+  private addKeyboardPoint(): boolean {
+    if (!this.ensureKeyboardCursor()) {
+      this.announceCursorUnavailable();
+      return true;
+    }
+    const type = this.drawingTool;
+    const cursor = this.keyboardCursor;
+    if (!type || !cursor) return false;
+    const total = drawingPointCount(type);
+    this.draftPoints = [...this.draftPoints, { time: cursor.time, price: cursor.price }];
+    if (this.draftPoints.length >= total) {
+      this.commitDraft(type);
+    } else {
+      this.announceCursor();
+      this.requestUpdate();
+    }
+    return true;
+  }
+
+  /** Clear the cursor. Returns true when one was visible. */
+  private clearKeyboardCursor(render: boolean): boolean {
+    const had = this.keyboardCursor !== null;
+    this.keyboardCursor = null;
+    this.cursorPosition = null;
+    if (had && render) {
+      this.requestUpdate();
+      this.announce("Cursor cancelled.");
+    }
+    return had;
+  }
+
+  private announceCursor(): void {
+    const cursor = this.keyboardCursor;
+    if (!cursor) return;
+    const total = this.drawingTool ? drawingPointCount(this.drawingTool) : 0;
+    const remaining = Math.max(0, total - this.draftPoints.length);
+    const digits = this.priceDigits();
+    const time = formatDate(cursor.time * 1000, this.locale || "", {
+      timeZone: this.timeZone || undefined,
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    const price = new Intl.NumberFormat(this.locale || undefined, {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    }).format(cursor.price);
+    this.announce(
+      `Cursor ${time} at ${price}. ${remaining} ${remaining === 1 ? "point" : "points"} remaining.`,
+    );
+  }
+
+  private announceCursorUnavailable(): void {
+    this.announce("Cursor unavailable");
+  }
+
+  private isDrawingKey(key: string): boolean {
+    return (
+      key === "ArrowLeft" ||
+      key === "ArrowRight" ||
+      key === "ArrowUp" ||
+      key === "ArrowDown" ||
+      key === "Enter"
+    );
+  }
+
+  private handleDrawingKey(key: string): boolean {
+    if (!this.editable || !this.drawingTool) return false;
+    if (key === "Enter") return this.addKeyboardPoint();
+    return this.moveKeyboardCursor(key);
+  }
+
+  private eventInsideHost(event: KeyboardEvent): boolean {
+    const path = typeof event.composedPath === "function" ? event.composedPath() : [];
+    return path.includes(this as unknown as EventTarget);
+  }
 
   private readonly onKeyDown = (event: KeyboardEvent): void => {
     if (!this.runtime) return;
@@ -1003,9 +1547,14 @@ export class AngaFinancialChart extends AngaElement {
     // own Delete, Backspace and Escape, even when a drawing is selected.
     if (isInteractiveEvent(event)) return;
     if (event.key === "Escape") {
-      if (this.runtime.cancelDrawing()) {
-        this.drawingTool = this.runtime.getDrawingTool();
-        this.lastAppliedTool = this.drawingTool;
+      if (this.cancelDrawing()) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      return;
+    }
+    if (this.isDrawingKey(event.key) && this.eventInsideHost(event)) {
+      if (this.handleDrawingKey(event.key)) {
         event.preventDefault();
         event.stopPropagation();
       }
@@ -1068,6 +1617,20 @@ function toneFor(index: number): string {
 
 function upsert(bars: readonly Candle[], bar: Candle): Candle[] {
   return normalizeCandles([...bars.filter((item) => item.time !== bar.time), bar]);
+}
+
+/** Index of the bar whose time is closest to `time`. Bars are sorted. */
+function nearestBarIndex(bars: readonly Candle[], time: number): number {
+  let best = 0;
+  let bestDistance = Number.POSITIVE_INFINITY;
+  for (let index = 0; index < bars.length; index += 1) {
+    const distance = Math.abs(bars[index].time - time);
+    if (distance < bestDistance) {
+      best = index;
+      bestDistance = distance;
+    }
+  }
+  return best;
 }
 
 defineElement("anga-financial-chart", AngaFinancialChart);
