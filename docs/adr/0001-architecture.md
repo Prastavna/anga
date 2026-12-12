@@ -203,6 +203,42 @@ Phase 3 remains separate: localization, an icon primitive, motion and z-index
 tokens, a full forced-colors and print audit, and broader browser coverage for
 the new composites.
 
+## Update — Chart family (2026-12-12)
+
+Charts became a family rather than one element. The split follows the manifest
+contract: the manifest suite renders every documented part in one fixture, so a
+single chart element with unrelated data models would force every part into
+every fixture.
+
+- `anga-chart` stays native SVG and dependency-free. It covers line, area, bar,
+  grouped bar, stacked bar and sparkline, with a shared pure core for scales,
+  ticks, paths, formatting and decimation. The existing `values` and `labels`
+  API still works; `series` adds multi-series data.
+- `anga-pie-chart` and `anga-scatter-chart` are separate native SVG elements
+  because their data models are not `values` and `labels`.
+- `anga-depth-chart` renders cumulative bid and ask depth on one shared quantity
+  axis. Streaming paints paths once per frame and refreshes text on a trailing
+  render.
+- `anga-financial-chart` wraps TradingView Lightweight Charts. The engine and
+  its accessibility plugin are regular dependencies, externalised in the build
+  and loaded with a dynamic import. The server renders a shell, a summary and a
+  capped table; the canvas arrives after hydration. Drawing tools use price
+  lines for horizontal levels and a series primitive for trendlines and
+  Fibonacci. `oklch()` and `color-mix()` tokens are normalised through a 1×1
+  canvas before the library reads them.
+
+The shared core lives under `web/chart/core` and is pure. Chart rules:
+
+- Null is a gap, never a removed row, so labels, tooltips and tables stay
+  aligned.
+- Static charts expose `role="img"` and a hidden table. Interactive SVG charts
+  use `role="application"` on the plot, with instructions, a live region and a
+  keyboard cursor.
+- Canvas charts keep a DOM mirror: a capped table, a visible summary and a live
+  region. Canvas is never the only path.
+- Screenshot baselines run in Chromium only. Interaction and accessibility run
+  in Chromium, Firefox and WebKit.
+
 ## Deliberately deferred
 
 - **Combobox breadth.** `anga-multi-select` covers multi-value chips. The
