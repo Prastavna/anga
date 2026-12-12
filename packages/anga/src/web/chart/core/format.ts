@@ -66,9 +66,16 @@ export function formatValue(value: number | null | undefined, options: FormatOpt
 /** Format an axis tick to a fixed number of decimals. */
 export function formatTick(value: number, locale = "", decimals = 0, minimum?: number): string {
   if (!Number.isFinite(value)) return "";
+  const maximumFractionDigits = Number.isFinite(decimals)
+    ? Math.max(0, Math.min(20, Math.trunc(decimals)))
+    : 0;
+  const minimumFractionDigits =
+    minimum !== undefined && Number.isFinite(minimum)
+      ? Math.max(0, Math.min(maximumFractionDigits, Math.trunc(minimum)))
+      : maximumFractionDigits;
   return new Intl.NumberFormat(locale || undefined, {
-    minimumFractionDigits: minimum ?? decimals,
-    maximumFractionDigits: decimals,
+    minimumFractionDigits,
+    maximumFractionDigits,
   }).format(value);
 }
 

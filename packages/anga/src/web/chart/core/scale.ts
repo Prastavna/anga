@@ -28,7 +28,33 @@ export function clamp01(value: number): number {
 }
 
 export function round2(value: number): number {
-  return Math.round(value * 100) / 100;
+  if (!Number.isFinite(value) || value === 0) return value;
+  // Multiplying a huge value by 100 overflows. Keep it as it is; SVG accepts
+  // exponent notation and the value is already beyond useful pixel precision.
+  if (Math.abs(value) >= 1e12) return value;
+  const rounded = Math.round(value * 100) / 100;
+  return Object.is(rounded, -0) ? 0 : rounded;
+}
+
+/** Normalised position of `value` between `from` and `to`, overflow-safe. */
+function unitInterval(value: number, from: number, to: number): number {
+  if (to === from) return 0.5;
+  const span = to - from;
+  if (Number.isFinite(span)) {
+    const ratio = (value - from) / span;
+    if (Number.isFinite(ratio)) return ratio;
+  }
+  // Opposite-sign extremes make `to - from` infinite, and a value far outside
+  // the domain can overflow the subtraction. Halving first keeps the
+  // arithmetic finite.
+  return (value / 2 - from / 2) / (to / 2 - from / 2);
+}
+
+/** Linear interpolation that stays finite for opposite-sign extremes. */
+function interpolate(from: number, to: number, t: number): number {
+  if (t === 0) return from;
+  if (t === 1) return to;
+  return from * (1 - t) + to * t;
 }
 
 export function linearScale(
@@ -37,33 +63,45 @@ export function linearScale(
 ): Scale {
   const [d0, d1] = domain;
   const [r0, r1] = range;
-  const span = d1 - d0 || 1;
   return {
     domain,
     range,
-    map: (value) => r0 + ((value - d0) / span) * (r1 - r0),
-    invert: (pixel) => d0 + ((pixel - r0) / (r1 - r0 || 1)) * span,
+    map: (value) =>
+      Number.isFinite(value) ? interpolate(r0, r1, unitInterval(value, d0, d1)) : Number.NaN,
+    invert: (pixel) => {
+      if (!Number.isFinite(pixel)) return Number.NaN;
+      if (r1 === r0) return d0;
+      return interpolate(d0, d1, unitInterval(pixel, r0, r1));
+    },
   };
 }
 
-/** A log scale returns null when the domain is not strictly positive. */
+/** A log scale returns null when the domain is not a finite positive span. */
 export function logScale(
   domain: readonly [number, number],
   range: readonly [number, number],
 ): Scale | null {
   const [d0, d1] = domain;
+  if (!Number.isFinite(d0) || !Number.isFinite(d1)) return null;
   if (!(d0 > 0) || !(d1 > 0) || d1 === d0) return null;
   const [r0, r1] = range;
   const logMin = Math.log(d0);
   const logSpan = Math.log(d1) - logMin;
+  if (!Number.isFinite(logSpan) || logSpan === 0) return null;
   return {
     domain,
     range,
     map: (value) => {
-      if (!(value > 0)) return r0;
-      return r0 + ((Math.log(value) - logMin) / logSpan) * (r1 - r0);
+      if (value === Number.POSITIVE_INFINITY) return r1;
+      // Zero, negatives and NaN cannot be logged. Anchor them at the low end.
+      if (!Number.isFinite(value) || !(value > 0)) return r0;
+      return interpolate(r0, r1, (Math.log(value) - logMin) / logSpan);
     },
-    invert: (pixel) => d0 * Math.exp(((pixel - r0) / (r1 - r0 || 1)) * logSpan),
+    invert: (pixel) => {
+      if (!Number.isFinite(pixel)) return Number.NaN;
+      if (r1 === r0) return d0;
+      return Math.exp(logMin + unitInterval(pixel, r0, r1) * logSpan);
+    },
   };
 }
 
@@ -74,7 +112,7 @@ export function bandScale(
   paddingOuter = 0.14,
 ): BandScale {
   const [r0, r1] = range;
-  const safeCount = Math.max(1, count);
+  const safeCount = Number.isFinite(count) ? Math.max(1, Math.floor(count)) : 1;
   const width = r1 - r0;
   const step = width / Math.max(1, safeCount - paddingInner + paddingOuter * 2);
   const bandwidth = step * (1 - paddingInner);
@@ -150,17 +188,30 @@ export function resolveDomain(
   }
 
   if (autoBoth && options.pad && hi > lo) {
-    const pad = (hi - lo) * options.pad;
-    lo -= pad;
-    hi += pad;
+    // `hi - lo` can overflow when the data spans opposite-sign extremes.
+    const span = hi - lo;
+    const pad = Number.isFinite(span)
+      ? span * options.pad
+      : Math.max(Math.abs(lo), Math.abs(hi)) * options.pad;
+    if (Number.isFinite(pad) && pad > 0) {
+      lo -= pad;
+      hi += pad;
+    }
   }
 
   if (!Number.isFinite(lo)) lo = 0;
   if (!Number.isFinite(hi)) hi = lo + 1;
   if (hi <= lo) {
     const magnitude = Math.abs(lo);
-    const delta = magnitude > 0 ? magnitude * 0.1 : 1;
-    hi = lo + delta;
+    const delta = magnitude > 0 ? Math.max(magnitude * 0.1, Number.MIN_VALUE) : 1;
+    const next = lo + delta;
+    if (Number.isFinite(next) && next > lo) {
+      hi = next;
+    } else {
+      // At Number.MAX_VALUE there is no finite value above. Widen downward.
+      const lower = lo - delta;
+      if (Number.isFinite(lower) && lower < lo) lo = lower;
+    }
   }
 
   return [lo, hi];

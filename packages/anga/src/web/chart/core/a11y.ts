@@ -34,10 +34,12 @@ export function chartTable(
   options: TableOptions = {},
 ): DataTableModel {
   const labels = options.labels ?? [];
-  const length = Math.max(labels.length, ...series.map((item) => item.data.length), 0);
+  let length = labels.length;
+  for (const item of series) length = Math.max(length, item.data.length);
   const maxRows = Math.max(0, options.maxRows ?? 0);
   const start = maxRows > 0 && length > maxRows ? length - maxRows : 0;
   const capped = start > 0;
+  const emptyText = options.emptyText ?? "No data";
   const columns = ["Label", ...series.map((item, index) => item.name || `Series ${index + 1}`)];
   const rows: string[][] = [];
 
@@ -45,7 +47,7 @@ export function chartTable(
     const row = [labels[index] ?? String(index + 1)];
     for (const item of series) {
       const value = item.data[index] ?? null;
-      row.push(value === null ? "No data" : format(value));
+      row.push(value === null ? emptyText : format(value));
     }
     rows.push(row);
   }
@@ -84,10 +86,11 @@ export function depthSummary(
   quantityFormat: (value: number) => string,
 ): string {
   const spread = model.spread >= 0 ? model.spread : 0;
+  const spreadPercent = model.spreadPercent >= 0 ? model.spreadPercent : 0;
   const crossed = model.crossed ? " The book is crossed. " : " ";
   return (
     `Mid ${priceFormat(model.mid)}. Spread ${priceFormat(spread)}, ` +
-    `${model.spreadPercent.toFixed(4)} percent.${crossed}` +
+    `${spreadPercent.toFixed(4)} percent.${crossed}` +
     `Bids total ${quantityFormat(model.totalBid)} across ${model.bids.length} levels. ` +
     `Asks total ${quantityFormat(model.totalAsk)} across ${model.asks.length} levels.`
   );

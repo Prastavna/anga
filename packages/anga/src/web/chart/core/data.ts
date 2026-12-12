@@ -9,7 +9,8 @@ import { resolveDomain } from "./scale.ts";
 import type { ChartSeries, ChartTone, NormalizedSeries, SeriesType } from "./types.ts";
 
 export function toFiniteOrNull(value: unknown): number | null {
-  if (value === null || value === undefined || value === "") return null;
+  if (value === null || value === undefined) return null;
+  if (typeof value === "string" && value.trim() === "") return null;
   const number = typeof value === "number" ? value : Number(value);
   return Number.isFinite(number) ? number : null;
 }
@@ -55,9 +56,9 @@ export function normalizeSeries(
       ? [...series]
       : [{ data: values ?? [], type: base, tone: defaultTone }];
 
-  const length = Math.max(
+  const length = source.reduce(
+    (max, item) => Math.max(max, Array.isArray(item.data) ? item.data.length : 0),
     labels?.length ?? 0,
-    ...source.map((item) => (Array.isArray(item.data) ? item.data.length : 0)),
   );
 
   const forceStack = type === "stacked-bar";
@@ -65,7 +66,9 @@ export function normalizeSeries(
   return source.map((item, index) => {
     const data = Array.from({ length }, (_, position) => toFiniteOrNull(item.data?.[position]));
     const stackKey = forceStack
-      ? (item.stack ?? "default")
+      ? item.stack && item.stack.length > 0
+        ? item.stack
+        : "default"
       : item.stack && item.stack.length > 0
         ? item.stack
         : null;
@@ -108,7 +111,7 @@ export interface StackedSeries {
 export function stackSeries(series: readonly NormalizedSeries[]): StackedSeries[] {
   const result: StackedSeries[] = [];
   const groups = new Map<string, { positive: number[]; negative: number[] }>();
-  const length = series[0]?.data.length ?? 0;
+  const length = series.reduce((max, item) => Math.max(max, item.data.length), 0);
 
   for (const item of series) {
     const base: (number | null)[] = Array.from({ length }, () => null);
@@ -117,7 +120,7 @@ export function stackSeries(series: readonly NormalizedSeries[]): StackedSeries[
     if (!item.stack) {
       for (let index = 0; index < length; index += 1) {
         const value = item.data[index];
-        if (value === null) continue;
+        if (value === null || value === undefined || !Number.isFinite(value)) continue;
         base[index] = 0;
         top[index] = value;
       }
@@ -136,7 +139,7 @@ export function stackSeries(series: readonly NormalizedSeries[]): StackedSeries[
 
     for (let index = 0; index < length; index += 1) {
       const value = item.data[index];
-      if (value === null) continue;
+      if (value === null || value === undefined || !Number.isFinite(value)) continue;
       const positive = value >= 0;
       const bucket = positive ? group.positive : group.negative;
       const start = bucket[index];
@@ -168,7 +171,11 @@ export function domainForSeries(
 ): [number, number] {
   const shown = series.filter((item) => !item.hidden);
   if (shown.length === 0) {
-    return resolveDomain([], min, max, { includeZero: options.includeZero });
+    return resolveDomain([], min, max, {
+      includeZero: options.includeZero,
+      pad: options.pad,
+      log: options.log,
+    });
   }
 
   const stacked = shown.some((item) => item.stack !== null);
@@ -177,10 +184,14 @@ export function domainForSeries(
   if (stacked) {
     const stacks = stackSeries(shown);
     for (const entry of stacks) {
-      values.push(...entry.base, ...entry.top);
+      for (const value of entry.base) values.push(value);
+      for (const value of entry.top) values.push(value);
     }
   } else {
-    for (const item of shown) values.push(...item.data);
+    // A spread would overflow the argument limit on a very large series.
+    for (const item of shown) {
+      for (const value of item.data) values.push(value);
+    }
   }
 
   return resolveDomain(values, min, max, {
@@ -195,5 +206,7 @@ export function seriesLength(
   series: readonly NormalizedSeries[],
   labels: readonly string[] | undefined,
 ): number {
-  return Math.max(labels?.length ?? 0, ...series.map((item) => item.data.length));
+  let length = labels?.length ?? 0;
+  for (const item of series) length = Math.max(length, item.data.length);
+  return length;
 }

@@ -29,28 +29,36 @@ export interface TooltipBox {
 export const FALLBACK_WIDTH = 640;
 
 export function fallbackWidth(height: number, aspect = 0): number {
-  if (aspect > 0) return Math.round(height * aspect);
+  if (!Number.isFinite(height)) return FALLBACK_WIDTH;
+  if (Number.isFinite(aspect) && aspect > 0) return Math.max(0, Math.round(height * aspect));
   return FALLBACK_WIDTH;
 }
 
 export function plotBox(width: number, height: number, insets: Insets): PlotBox {
-  const w = Math.max(0, width - insets.left - insets.right);
-  const h = Math.max(0, height - insets.top - insets.bottom);
-  return { x: insets.left, y: insets.top, width: w, height: h };
+  const left = Number.isFinite(insets.left) ? insets.left : 0;
+  const right = Number.isFinite(insets.right) ? insets.right : 0;
+  const top = Number.isFinite(insets.top) ? insets.top : 0;
+  const bottom = Number.isFinite(insets.bottom) ? insets.bottom : 0;
+  const safeWidth = Number.isFinite(width) ? width : 0;
+  const safeHeight = Number.isFinite(height) ? height : 0;
+  const w = Math.max(0, safeWidth - left - right);
+  const h = Math.max(0, safeHeight - top - bottom);
+  return { x: left, y: top, width: w, height: h };
 }
 
 /** Approximate text width without a DOM. Used for label stride only. */
 export function approximateTextWidth(text: string, fontSize = 12): number {
+  const size = Number.isFinite(fontSize) && fontSize > 0 ? fontSize : 12;
   let units = 0;
   for (const character of text) {
     units += character.charCodeAt(0) > 0x2e80 ? 2 : 1;
   }
-  return units * fontSize * 0.55;
+  return units * size * 0.55;
 }
 
 /** How many labels fit before one must be skipped. */
 export function labelStride(labels: readonly string[], stepPx: number, fontSize = 12): number {
-  if (labels.length === 0 || stepPx <= 0) return 1;
+  if (labels.length === 0 || !Number.isFinite(stepPx) || stepPx <= 0) return 1;
   const widest = labels.reduce(
     (max, label) => Math.max(max, approximateTextWidth(label, fontSize)),
     0,
@@ -60,11 +68,12 @@ export function labelStride(labels: readonly string[], stepPx: number, fontSize 
 
 export function visibleLabelIndex(index: number, count: number, stride: number): boolean {
   if (index === 0 || index === count - 1) return true;
-  return index % stride === 0;
+  const safeStride = Number.isFinite(stride) && stride >= 1 ? Math.floor(stride) : 1;
+  return index % safeStride === 0;
 }
 
 export function mirrorX(x: number, width: number, rtl: boolean): number {
-  return rtl ? width - x : x;
+  return rtl && Number.isFinite(width) ? width - x : x;
 }
 
 /** Clamp a tooltip inside the plot. The anchor is the point, not the corner. */

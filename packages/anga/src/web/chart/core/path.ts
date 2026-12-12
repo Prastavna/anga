@@ -16,7 +16,7 @@ function runs(points: readonly (DataPoint | null)[], connectNulls: boolean): Dat
   const out: DataPoint[][] = [];
   let current: DataPoint[] = [];
   for (const point of points) {
-    if (point === null) {
+    if (point === null || !Number.isFinite(point.x) || !Number.isFinite(point.y)) {
       if (!connectNulls && current.length > 0) {
         out.push(current);
         current = [];
@@ -81,7 +81,16 @@ export interface Rect {
 
 export function rectPath(rect: Rect, radius = 0): string {
   const { x, y, width, height } = rect;
-  const r = Math.max(0, Math.min(radius, Math.abs(width) / 2, Math.abs(height) / 2));
+  if (
+    !Number.isFinite(x) ||
+    !Number.isFinite(y) ||
+    !Number.isFinite(width) ||
+    !Number.isFinite(height)
+  ) {
+    return "";
+  }
+  const safeRadius = Number.isFinite(radius) ? radius : 0;
+  const r = Math.max(0, Math.min(safeRadius, Math.abs(width) / 2, Math.abs(height) / 2));
   if (r === 0) {
     return `M${round2(x)},${round2(y)}H${round2(x + width)}V${round2(y + height)}H${round2(x)}Z`;
   }
@@ -101,6 +110,7 @@ export function rectPath(rect: Rect, radius = 0): string {
 
 /** A circle as a subpath, so a whole scatter group stays one node. */
 export function circlePath(cx: number, cy: number, radius: number): string {
+  if (!Number.isFinite(cx) || !Number.isFinite(cy) || !Number.isFinite(radius)) return "";
   const r = Math.max(0, radius);
   return (
     `M${round2(cx - r)},${round2(cy)}` +

@@ -7,6 +7,10 @@
 
 import type { Candle, ChartRange, TimeValue } from "./types.ts";
 
+function finiteOrNull(value: number | null | undefined): number | null {
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
+
 export function normalizeCandles(candles: readonly Candle[] | undefined): Candle[] {
   const map = new Map<number, Candle>();
   for (const candle of candles ?? []) {
@@ -42,7 +46,7 @@ export function sma(values: readonly (number | null)[], period: number): (number
   let count = 0;
 
   for (let index = 0; index < values.length; index += 1) {
-    const value = values[index];
+    const value = finiteOrNull(values[index]);
     if (value === null) {
       sum = 0;
       count = 0;
@@ -51,7 +55,7 @@ export function sma(values: readonly (number | null)[], period: number): (number
     sum += value;
     count += 1;
     if (count > size) {
-      const drop = values[index - size];
+      const drop = finiteOrNull(values[index - size]);
       if (drop !== null) sum -= drop;
       count = size;
     }
@@ -70,7 +74,7 @@ export function ema(values: readonly (number | null)[], period: number): (number
   let seedCount = 0;
 
   for (let index = 0; index < values.length; index += 1) {
-    const value = values[index];
+    const value = finiteOrNull(values[index]);
     if (value === null) {
       previous = null;
       seedSum = 0;
@@ -104,9 +108,14 @@ export function rsi(values: readonly (number | null)[], period = 14): (number | 
   let previous: number | null = null;
 
   for (let index = 0; index < values.length; index += 1) {
-    const value = values[index];
+    const value = finiteOrNull(values[index]);
     if (value === null) {
       previous = null;
+      seeded = 0;
+      gains = 0;
+      losses = 0;
+      avgGain = 0;
+      avgLoss = 0;
       continue;
     }
     if (previous === null) {
@@ -197,7 +206,6 @@ export function rangeWindow(
   if (range === "all") return { from: first, to: last };
   const duration = RANGE_SECONDS[range];
   const from = Math.max(first, last - duration);
-  if (last - from <= 0) return { from: first, to: last };
   let count = 0;
   for (let index = candles.length - 1; index >= 0; index -= 1) {
     if (candles[index].time < from) break;

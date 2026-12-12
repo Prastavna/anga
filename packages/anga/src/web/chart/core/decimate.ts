@@ -9,13 +9,14 @@ import type { DataPoint } from "./types.ts";
 
 export function lttb(points: readonly DataPoint[], threshold: number): DataPoint[] {
   const count = points.length;
-  if (threshold >= count || threshold <= 2) return [...points];
+  const limit = Number.isFinite(threshold) ? Math.floor(threshold) : count;
+  if (limit >= count || limit <= 2) return [...points];
 
   const sampled: DataPoint[] = [points[0]];
-  const bucketSize = (count - 2) / (threshold - 2);
+  const bucketSize = (count - 2) / (limit - 2);
   let a = 0;
 
-  for (let i = 0; i < threshold - 2; i += 1) {
+  for (let i = 0; i < limit - 2; i += 1) {
     const rangeStart = Math.floor((i + 1) * bucketSize) + 1;
     const rangeEnd = Math.min(Math.floor((i + 2) * bucketSize) + 1, count);
     let avgX = 0;
@@ -67,7 +68,8 @@ export function decimateValues(
   values: readonly (number | null)[],
   threshold: number,
 ): DecimatedValue[] {
-  if (values.length <= threshold || threshold < 3) {
+  const limit = Number.isFinite(threshold) ? Math.floor(threshold) : values.length;
+  if (values.length <= limit || limit < 3) {
     return values.map((value, index) => ({ index, value }));
   }
 
@@ -77,7 +79,7 @@ export function decimateValues(
   const flushRun = (end: number): void => {
     const length = end - runStart;
     if (length <= 0) return;
-    const budget = Math.max(3, Math.floor((threshold * length) / values.length));
+    const budget = Math.max(3, Math.floor((limit * length) / values.length));
     if (length <= budget) {
       for (let index = runStart; index < end; index += 1) {
         out.push({ index, value: values[index] });

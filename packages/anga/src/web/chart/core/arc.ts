@@ -39,9 +39,9 @@ export function pointAt(cx: number, cy: number, radius: number, angle: number): 
 export function sliceAngles(values: readonly number[], startAngle = 0, padAngle = 0): SliceAngle[] {
   const positive = values.filter((value) => Number.isFinite(value) && value > 0);
   const total = positive.reduce((sum, value) => sum + value, 0);
-  const pad = Math.max(0, padAngle);
+  const pad = Math.max(0, Number.isFinite(padAngle) ? padAngle : 0);
   const out: SliceAngle[] = [];
-  let cursor = startAngle;
+  let cursor = Number.isFinite(startAngle) ? startAngle : 0;
 
   for (let index = 0; index < values.length; index += 1) {
     const value = values[index];
@@ -86,6 +86,16 @@ export function arcPath(
   startAngle: number,
   endAngle: number,
 ): string {
+  if (
+    !Number.isFinite(cx) ||
+    !Number.isFinite(cy) ||
+    !Number.isFinite(outerRadius) ||
+    !Number.isFinite(innerRadius) ||
+    !Number.isFinite(startAngle) ||
+    !Number.isFinite(endAngle)
+  ) {
+    return "";
+  }
   const outer = Math.max(0, outerRadius);
   const inner = Math.max(0, Math.min(innerRadius, outer));
   const sweep = endAngle - startAngle;
@@ -122,10 +132,13 @@ export function limitSlices<T extends { value: number }>(
   maxSlices: number,
   makeOther: (value: number, count: number) => T,
 ): T[] {
-  if (maxSlices <= 0 || slices.length <= maxSlices) return [...slices];
+  if (!Number.isFinite(maxSlices)) return [...slices];
+  const limit = Math.floor(maxSlices);
+  if (limit <= 0 || slices.length <= limit) return [...slices];
+  const valueOf = (slice: T): number => (Number.isFinite(slice.value) ? slice.value : 0);
   const indexed = slices.map((slice, index) => ({ slice, index }));
-  indexed.sort((a, b) => b.slice.value - a.slice.value || a.index - b.index);
-  const keep = new Set(indexed.slice(0, Math.max(0, maxSlices - 1)).map((entry) => entry.index));
+  indexed.sort((a, b) => valueOf(b.slice) - valueOf(a.slice) || a.index - b.index);
+  const keep = new Set(indexed.slice(0, Math.max(0, limit - 1)).map((entry) => entry.index));
   const kept: T[] = [];
   let otherValue = 0;
   let otherCount = 0;
@@ -133,7 +146,7 @@ export function limitSlices<T extends { value: number }>(
     if (keep.has(index)) {
       kept.push(slice);
     } else {
-      otherValue += Math.max(0, slice.value);
+      otherValue += Math.max(0, valueOf(slice));
       otherCount += 1;
     }
   });
