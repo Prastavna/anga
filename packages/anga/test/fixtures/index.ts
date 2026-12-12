@@ -21,6 +21,10 @@ import { buttonGroupFixture } from "./button-group.ts";
 import { splitButtonFixture } from "./split-button.ts";
 import { avatarGroupFixture } from "./avatar-group.ts";
 import { ratingFixture } from "./rating.ts";
+import { chartFixture } from "./chart.ts";
+import { depthChartFixture } from "./depth-chart.ts";
+import { pieChartFixture } from "./pie-chart.ts";
+import { scatterChartFixture } from "./scatter-chart.ts";
 
 export const fixtures: Record<string, Record<string, unknown>> = {
   "anga-time-input": timeInputFixture,
@@ -42,4 +46,8 @@ export const fixtures: Record<string, Record<string, unknown>> = {
   "anga-split-button": splitButtonFixture,
   "anga-avatar-group": avatarGroupFixture,
   "anga-rating": ratingFixture,
+  "anga-chart": chartFixture,
+  "anga-depth-chart": depthChartFixture,
+  "anga-pie-chart": pieChartFixture,
+  "anga-scatter-chart": scatterChartFixture,
 };

@@ -2,7 +2,7 @@ import { defineManifest } from "../../core/manifest.ts";
 
 export const depthChartManifest = defineManifest({
   tag: "anga-depth-chart",
-  name: "Depth chart",
+  name: "DepthChart",
   summary: "An order-book depth chart with cumulative bid and ask steps.",
   status: "experimental",
   props: [

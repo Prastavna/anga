@@ -61,6 +61,9 @@ import { itemManifest } from "./web/item/manifest.ts";
 import { aspectRatioManifest } from "./web/aspect-ratio/manifest.ts";
 import { directionManifest } from "./web/direction/manifest.ts";
 import { chartManifest } from "./web/chart/manifest.ts";
+import { depthChartManifest } from "./web/depth-chart/manifest.ts";
+import { pieChartManifest } from "./web/pie-chart/manifest.ts";
+import { scatterChartManifest } from "./web/scatter-chart/manifest.ts";
 import { toastManifest } from "./web/toast/manifest.ts";
 import { toasterManifest } from "./web/toaster/manifest.ts";
 import { sheetManifest } from "./web/sheet/manifest.ts";
@@ -211,6 +214,13 @@ export const adapters: AdapterEntry[] = [
   { manifest: aspectRatioManifest, entry: "aspect-ratio/element.ts", className: "AngaAspectRatio" },
   { manifest: directionManifest, entry: "direction/element.ts", className: "AngaDirection" },
   { manifest: chartManifest, entry: "chart/element.ts", className: "AngaChart" },
+  { manifest: depthChartManifest, entry: "depth-chart/element.ts", className: "AngaDepthChart" },
+  { manifest: pieChartManifest, entry: "pie-chart/element.ts", className: "AngaPieChart" },
+  {
+    manifest: scatterChartManifest,
+    entry: "scatter-chart/element.ts",
+    className: "AngaScatterChart",
+  },
   { manifest: toastManifest, entry: "toast/element.ts", className: "AngaToast" },
   { manifest: toasterManifest, entry: "toaster/element.ts", className: "AngaToaster" },
   { manifest: sheetManifest, entry: "sheet/element.ts", className: "AngaSheet" },

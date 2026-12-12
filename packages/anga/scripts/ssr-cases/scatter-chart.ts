@@ -30,7 +30,7 @@ export const scatterChartCase: SsrCase = {
     'role="application"',
     'aria-hidden="true"',
     'role="status"',
-    'aria-label="Spend and revenue"',
+    'aria-label="Spend and revenue. Interactive chart."',
     "Spend",
     "Revenue",
   ],

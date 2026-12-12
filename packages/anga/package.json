@@ -290,6 +290,18 @@
       "types": "./dist/web-chart.d.mts",
       "default": "./dist/web-chart.mjs"
     },
+    "./web/depth-chart": {
+      "types": "./dist/web-depth-chart.d.mts",
+      "default": "./dist/web-depth-chart.mjs"
+    },
+    "./web/pie-chart": {
+      "types": "./dist/web-pie-chart.d.mts",
+      "default": "./dist/web-pie-chart.mjs"
+    },
+    "./web/scatter-chart": {
+      "types": "./dist/web-scatter-chart.d.mts",
+      "default": "./dist/web-scatter-chart.mjs"
+    },
     "./web/toast": {
       "types": "./dist/web-toast.d.mts",
       "default": "./dist/web-toast.mjs"
@@ -610,6 +622,18 @@
       "types": "./dist/react-chart.d.mts",
       "default": "./dist/react-chart.mjs"
     },
+    "./react/depth-chart": {
+      "types": "./dist/react-depth-chart.d.mts",
+      "default": "./dist/react-depth-chart.mjs"
+    },
+    "./react/pie-chart": {
+      "types": "./dist/react-pie-chart.d.mts",
+      "default": "./dist/react-pie-chart.mjs"
+    },
+    "./react/scatter-chart": {
+      "types": "./dist/react-scatter-chart.d.mts",
+      "default": "./dist/react-scatter-chart.mjs"
+    },
     "./react/toast": {
       "types": "./dist/react-toast.d.mts",
       "default": "./dist/react-toast.mjs"
@@ -929,6 +953,18 @@
     "./vue/chart": {
       "types": "./dist/vue-chart.d.mts",
       "default": "./dist/vue-chart.mjs"
+    },
+    "./vue/depth-chart": {
+      "types": "./dist/vue-depth-chart.d.mts",
+      "default": "./dist/vue-depth-chart.mjs"
+    },
+    "./vue/pie-chart": {
+      "types": "./dist/vue-pie-chart.d.mts",
+      "default": "./dist/vue-pie-chart.mjs"
+    },
+    "./vue/scatter-chart": {
+      "types": "./dist/vue-scatter-chart.d.mts",
+      "default": "./dist/vue-scatter-chart.mjs"
     },
     "./vue/toast": {
       "types": "./dist/vue-toast.d.mts",

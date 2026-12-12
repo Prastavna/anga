@@ -18,6 +18,10 @@ import { buttonGroupCase } from "./button-group.ts";
 import { splitButtonCase } from "./split-button.ts";
 import { avatarGroupCase } from "./avatar-group.ts";
 import { ratingCase } from "./rating.ts";
+import { chartCase } from "./chart.ts";
+import { depthChartCase } from "./depth-chart.ts";
+import { pieChartCase } from "./pie-chart.ts";
+import { scatterChartCase } from "./scatter-chart.ts";
 
 /** SSR cases added after the original gate. One module per component. */
 export const extraCases: SsrCase[] = [
@@ -40,4 +44,8 @@ export const extraCases: SsrCase[] = [
   splitButtonCase,
   avatarGroupCase,
   ratingCase,
+  chartCase,
+  depthChartCase,
+  pieChartCase,
+  scatterChartCase,
 ];

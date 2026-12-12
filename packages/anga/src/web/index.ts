@@ -93,6 +93,41 @@ export { AngaItem } from "./item/element.ts";
 export { AngaAspectRatio } from "./aspect-ratio/element.ts";
 export { AngaDirection } from "./direction/element.ts";
 export { AngaChart } from "./chart/element.ts";
+export type {
+  ChartAxis,
+  ChartLabelFormatter,
+  ChartPointDetail,
+  ChartRange,
+  ChartSeries,
+  ChartSeriesToggleDetail,
+  ChartTickFormatter,
+  ChartTone,
+  ChartType,
+  ChartValueContext,
+  ChartValueFormatter,
+  SeriesType,
+} from "./chart/element.ts";
+export { AngaDepthChart } from "./depth-chart/element.ts";
+export type { DepthChartGeometry, DepthHit, DepthTableRow } from "./depth-chart/element.ts";
+export { AngaPieChart } from "./pie-chart/element.ts";
+export type {
+  PieChartModel,
+  PieChartSlice,
+  PieChartSliceModel,
+  PieGeometry,
+  PieModelOptions,
+  PieSliceToggleDetail,
+} from "./pie-chart/element.ts";
+export { AngaScatterChart } from "./scatter-chart/element.ts";
+export type {
+  ScatterChartBinModel,
+  ScatterChartGroup,
+  ScatterChartGroupModel,
+  ScatterChartPoint,
+  ScatterChartPointModel,
+  ScatterPointSelection,
+  ScatterTier,
+} from "./scatter-chart/element.ts";
 export { AngaToast } from "./toast/element.ts";
 export { AngaToaster } from "./toaster/element.ts";
 export { toast, dismissToast } from "./toaster/element.ts";

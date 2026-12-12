@@ -9,13 +9,27 @@ export const Chart = defineVueElement({
   props: {
     values: Object, // property only
     labels: Object, // property only
+    series: Object, // property only
     type: String,
     height: Number,
+    aspect: Number,
     label: String,
     min: Number,
     max: Number,
     tone: String,
     showGrid: Boolean,
+    showLegend: Boolean,
+    maxPoints: Number,
+    interactive: Boolean,
+    loading: Boolean,
+    error: String,
+    emptyText: String,
+    locale: String,
+    format: String,
+    currency: String,
+    valueFormatter: Function, // property only
+    labelFormatter: Function, // property only
+    tickFormatter: Function, // property only
   },
-  events: [],
+  events: ["series-toggle", "point-hover", "point-leave", "point-select"],
 });
