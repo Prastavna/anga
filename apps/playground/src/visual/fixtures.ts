@@ -27,6 +27,29 @@ export const areaSeries = [
   { id: "egress", name: "Egress", data: [9, 13, 15, 14, 21, 26], tone: "series-3" },
 ];
 
+export const stackedAreaSeries = [
+  {
+    id: "storage",
+    name: "Storage",
+    data: [18, 24, 22, 31, 38, 47],
+    tone: "series-1",
+    stack: "cloud",
+  },
+  { id: "egress", name: "Egress", data: [9, 13, 15, 14, 21, 26], tone: "series-3", stack: "cloud" },
+];
+
+export const rightAxisSeries = [
+  { id: "revenue", name: "Revenue", data: [42, 58, 51, 74, 69, 88], tone: "series-1", type: "bar" },
+  {
+    id: "margin",
+    name: "Margin",
+    data: [0.18, 0.22, 0.2, 0.28, 0.31, 0.34],
+    tone: "gain",
+    type: "line",
+    axis: "right",
+  },
+];
+
 export const groupedBarSeries = [
   { id: "open", name: "Open", data: [12, 34, 8, 17], tone: "series-1" },
   { id: "closed", name: "Closed", data: [18, 22, 14, 11], tone: "series-3" },

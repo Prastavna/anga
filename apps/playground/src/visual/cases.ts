@@ -19,6 +19,8 @@ import {
   pieSlices,
   quarterlyLabels,
   revenueSeries,
+  rightAxisSeries,
+  stackedAreaSeries,
   scatterGroups,
   scatterPoints,
   sparklineValues,
@@ -183,6 +185,31 @@ export const cases: Record<string, VisualCase> = {
         labels: monthLabels,
         series: revenueSeries,
       });
+    },
+  },
+
+  "chart-stacked-area": {
+    ...CHART_SIZE,
+    render(root) {
+      heading(root, "Cloud usage");
+      chart(root, "Cloud usage", "stacked-area", 240, {
+        grid: true,
+        labels: monthLabels,
+        series: stackedAreaSeries,
+      });
+    },
+  },
+
+  "chart-right-axis": {
+    ...CHART_SIZE,
+    render(root) {
+      heading(root, "Revenue and margin");
+      const element = chart(root, "Revenue and margin", "bar", 240, {
+        grid: true,
+        labels: monthLabels,
+        series: rightAxisSeries,
+      });
+      element.setAttribute("format", "number");
     },
   },
 
