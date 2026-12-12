@@ -4,7 +4,7 @@ export const chartManifest = defineManifest({
   tag: "anga-chart",
   name: "Chart",
   summary:
-    "A native SVG line, area, bar or sparkline chart with real axes and an optional interactive layer.",
+    "A native SVG line, area, bar or sparkline chart with real axes, an optional right value axis and an interactive layer.",
   status: "stable",
   props: [
     {
@@ -25,14 +25,14 @@ export const chartManifest = defineManifest({
       type: "array",
       attribute: false,
       description:
-        "Multiple series. Wins over values when set. Each item is { id, name, data, type, tone, color, stack, axis, hidden, dashed }. This element has one value scale: axis is always left.",
+        "Multiple series. Wins over values when set. Each item is { id, name, data, type, tone, color, stack, axis, curve, hidden, dashed }. axis is honoured: right supports line and area only. Bars and stacks stay on the left scale, so a right bar is normalised to left. curve is linear (default) or step for line and area.",
     },
     {
       name: "type",
       type: "string",
       reflect: true,
       default: "line",
-      description: "line | area | bar | grouped-bar | stacked-bar | sparkline.",
+      description: "line | area | bar | grouped-bar | stacked-bar | stacked-area | sparkline.",
     },
     {
       name: "height",
@@ -64,6 +64,22 @@ export const chartManifest = defineManifest({
       type: "number",
       default: 0,
       description: "Maximum of the value range. 0 with min 0 computes the range from the data.",
+    },
+    {
+      name: "rightMin",
+      type: "number",
+      attribute: "right-min",
+      default: 0,
+      description:
+        "Minimum of the right value range. 0 with rightMax 0 computes the range from the right series.",
+    },
+    {
+      name: "rightMax",
+      type: "number",
+      attribute: "right-max",
+      default: 0,
+      description:
+        "Maximum of the right value range. 0 with rightMin 0 computes the range from the right series.",
     },
     {
       name: "tone",
@@ -202,7 +218,11 @@ export const chartManifest = defineManifest({
     { name: "line", description: "Line series paths." },
     { name: "bars", description: "Bar and column paths." },
     { name: "axis", description: "The HTML x-axis label row." },
-    { name: "y-axis", description: "The HTML y-axis label column." },
+    { name: "y-axis", description: "The HTML left value axis label column." },
+    {
+      name: "right-axis",
+      description: "The HTML right value axis label column. Hidden when no right series exists.",
+    },
     { name: "overlay", description: "Crosshair, focus marker and active point layer." },
     { name: "crosshair", description: "The vertical pointer guide." },
     { name: "active-dot", description: "The dot at the active point." },
@@ -278,7 +298,8 @@ export const chartManifest = defineManifest({
       "Static mode uses role img and a visually hidden table of the data.",
       "Interactive mode puts role application on the focusable plot, announces points in a polite live region and draws a visible focus marker.",
       "Null values stay in place as gaps. The element never filters them, so labels and table rows stay aligned.",
-      "All series use one left value scale. series[].axis = right is normalised to left.",
+      "Left series use the left value scale. Right line and area series use a second right value scale. Bars, stacks and the grid stay on the left scale.",
+      "When both axes exist, tooltip rows, announcements and table columns name the value axis.",
       "The chart honours prefers-reduced-motion. It has no animation by default.",
     ],
   },

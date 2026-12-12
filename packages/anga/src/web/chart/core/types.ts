@@ -23,7 +23,17 @@ export type ChartAxis = "left" | "right";
 
 export type SeriesType = "line" | "area" | "bar" | "scatter";
 
-export type ChartType = "line" | "area" | "bar" | "grouped-bar" | "stacked-bar" | "sparkline";
+/** Line and area joining style. Step uses the shared horizontal-then-vertical path. */
+export type ChartCurve = "linear" | "step";
+
+export type ChartType =
+  | "line"
+  | "area"
+  | "bar"
+  | "grouped-bar"
+  | "stacked-bar"
+  | "stacked-area"
+  | "sparkline";
 
 export interface ChartSeries {
   /** Stable key for legend toggles and events. Defaults to `series-${index}`. */
@@ -36,7 +46,10 @@ export interface ChartSeries {
   color?: string;
   /** Series with the same non-empty key stack together. */
   stack?: string;
+  /** Right axis needs a line or area series. Bars and stacks stay on the left. */
   axis?: ChartAxis;
+  /** Line and area joining style. Defaults to linear. */
+  curve?: ChartCurve;
   hidden?: boolean;
   /** Dash variant, so series differ without relying on colour alone. */
   dashed?: boolean;
@@ -50,6 +63,7 @@ export interface NormalizedSeries {
   color: string;
   stack: string | null;
   axis: ChartAxis;
+  curve: ChartCurve;
   hidden: boolean;
   dashed: boolean;
   /** Null is a gap. It is never removed, so labels and table rows stay aligned. */

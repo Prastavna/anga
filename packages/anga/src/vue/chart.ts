@@ -16,6 +16,8 @@ export const Chart = defineVueElement({
     label: String,
     min: Number,
     max: Number,
+    rightMin: Number,
+    rightMax: Number,
     tone: String,
     showGrid: Boolean,
     showLegend: Boolean,

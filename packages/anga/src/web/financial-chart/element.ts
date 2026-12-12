@@ -20,6 +20,7 @@ import {
 } from "./data.ts";
 import type { BuiltComparison, BuiltOverlay, BuiltPane, IndicatorColors } from "./data.ts";
 import {
+  barTimeIndex,
   describeDrawingText,
   drawingPointCount,
   hitTestLayouts,
@@ -42,6 +43,7 @@ import type {
   DrawingChangeDetail,
   DrawingPoint,
   DrawingType,
+  FinancialCrosshairMoveDetail,
   FinancialCrosshairOptions,
   FinancialDrawingTool,
   FinancialEngineErrorDetail,
@@ -157,6 +159,7 @@ export class AngaFinancialChart extends AngaElement {
     markers: { type: Array, attribute: false },
     range: { type: String, reflect: true },
     syncGroup: { type: String, attribute: "sync-group" },
+    syncCrosshair: { type: Boolean, attribute: "sync-crosshair", reflect: true },
     label: { type: String },
     height: { type: Number },
     locale: { type: String },
@@ -178,6 +181,7 @@ export class AngaFinancialChart extends AngaElement {
   declare markers: SeriesMarkerSpec[];
   declare range: ChartRange;
   declare syncGroup: string;
+  declare syncCrosshair: boolean;
   declare label: string;
   declare height: number;
   declare locale: string;
@@ -224,6 +228,8 @@ export class AngaFinancialChart extends AngaElement {
   private pendingAnnouncement = "";
   private syncMembership: { group: ChartSyncGroup; detach: () => void; name: string } | null = null;
   private applyingSync = false;
+  private applyingSyncCrosshair = false;
+  private lastPublishedCrosshair: number | null = null;
   private readonly syncMember: TimeScaleMember = {
     id: "anga-financial-chart",
     getVisibleRange: () => this.getVisibleRange(),
@@ -234,6 +240,15 @@ export class AngaFinancialChart extends AngaElement {
         this.setVisibleRange(range);
       } finally {
         this.applyingSync = false;
+      }
+    },
+    setCrosshairTime: (time) => {
+      if (this.applyingSyncCrosshair) return;
+      this.applyingSyncCrosshair = true;
+      try {
+        this.applyPeerCrosshair(time);
+      } finally {
+        this.applyingSyncCrosshair = false;
       }
     },
   };
@@ -248,6 +263,7 @@ export class AngaFinancialChart extends AngaElement {
     this.markers = [];
     this.range = "all";
     this.syncGroup = "";
+    this.syncCrosshair = true;
     this.label = "Financial chart";
     this.height = 320;
     this.locale = "";
@@ -787,6 +803,9 @@ export class AngaFinancialChart extends AngaElement {
           if (name === "visible-range-change") {
             this.publishVisibleRange(detail as FinancialVisibleRangeDetail);
           }
+          if (name === "crosshair-move") {
+            this.publishCrosshairTime((detail as FinancialCrosshairMoveDetail).time);
+          }
           if (name === "drawing-change") {
             this.queueDrawingAnnouncement(detail as DrawingChangeDetail);
           }
@@ -900,6 +919,7 @@ export class AngaFinancialChart extends AngaElement {
   }
 
   private leaveSyncGroup(): void {
+    this.lastPublishedCrosshair = null;
     if (!this.syncMembership) return;
     this.syncMembership.detach();
     this.syncMembership = null;
@@ -911,6 +931,39 @@ export class AngaFinancialChart extends AngaElement {
     if (!detail || !Number.isFinite(detail.from) || !Number.isFinite(detail.to)) return;
     if (detail.from >= detail.to) return;
     this.syncMembership.group.publish(this.syncMember, { from: detail.from, to: detail.to });
+  }
+
+  /**
+   * Forward a user crosshair. A peer-applied time must not echo back.
+   * A missing group or `syncCrosshair: false` turns the feature off.
+   */
+  private publishCrosshairTime(time: number | null): void {
+    if (!this.syncCrosshair || this.applyingSyncCrosshair || !this.syncMembership) return;
+    if (time !== null && !Number.isFinite(time)) return;
+    if (this.lastPublishedCrosshair === time) return;
+    this.lastPublishedCrosshair = time;
+    this.syncMembership.group.publishCrosshair(this.syncMember, time);
+  }
+
+  /**
+   * Apply a time from a peer. A time outside the local bars clears the local
+   * crosshair, because a chart cannot show a crosshair without data there.
+   */
+  private applyPeerCrosshair(time: number | null): void {
+    if (!this.syncCrosshair || !this.runtime) return;
+    if (time === null) {
+      this.runtime.setCrosshairTime(null);
+      return;
+    }
+    if (!Number.isFinite(time)) return;
+    const bars = normalizeCandles(this.bars);
+    const first = bars[0]?.time;
+    const last = bars[bars.length - 1]?.time;
+    if (first === undefined || last === undefined || time < first || time > last) {
+      this.runtime.setCrosshairTime(null);
+      return;
+    }
+    this.runtime.setCrosshairTime(time);
   }
 
   /** Redraw the table immediately. Announcement waits for the flushed frame. */
@@ -1224,12 +1277,14 @@ export class AngaFinancialChart extends AngaElement {
 
   private hitOffsetHandle(x: number, y: number) {
     if (!this.runtime) return null;
+    const bars = normalizeCandles(this.bars);
     const layouts = layoutDrawings(
       this.runtime.getDrawings(),
       this.drawingMappers(),
       this.paneWidth(),
       {
         selected: this.runtime.getSelectedDrawingId(),
+        timeIndex: (time) => barTimeIndex(bars, time),
       },
     );
     const hit = hitTestLayouts(layouts, x, y);

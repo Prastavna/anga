@@ -16,7 +16,7 @@ export function toFiniteOrNull(value: unknown): number | null {
 }
 
 export function baseSeriesType(type: string): SeriesType {
-  if (type === "area") return "area";
+  if (type === "area" || type === "stacked-area") return "area";
   if (type === "bar" || type === "grouped-bar" || type === "stacked-bar") return "bar";
   return "line";
 }
@@ -61,7 +61,7 @@ export function normalizeSeries(
     labels?.length ?? 0,
   );
 
-  const forceStack = type === "stacked-bar";
+  const forceStack = type === "stacked-bar" || type === "stacked-area";
 
   return source.map((item, index) => {
     const data = Array.from({ length }, (_, position) => toFiniteOrNull(item.data?.[position]));
@@ -83,6 +83,7 @@ export function normalizeSeries(
       color: item.color ?? "",
       stack: stackKey,
       axis: item.axis === "right" ? "right" : "left",
+      curve: item.curve === "step" ? "step" : "linear",
       hidden: Boolean(item.hidden),
       dashed: Boolean(item.dashed),
       data,

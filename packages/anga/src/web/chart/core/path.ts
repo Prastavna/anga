@@ -51,6 +51,108 @@ export function areaPath(
     .join("");
 }
 
+function stepRun(run: readonly DataPoint[]): string {
+  return run
+    .map((point, index) =>
+      index === 0 ? `M${format(point)}` : `H${round2(point.x)}V${round2(point.y)}`,
+    )
+    .join("");
+}
+
+/** A step area closes each run to the baseline with vertical-then-horizontal edges. */
+export function stepAreaPath(
+  points: readonly (DataPoint | null)[],
+  baseline: number,
+  connectNulls = false,
+): string {
+  return runs(points, connectNulls)
+    .map((run) => {
+      const top = stepRun(run);
+      const first = run[0];
+      return `${top}V${round2(baseline)}H${round2(first.x)}Z`;
+    })
+    .join("");
+}
+
+interface BandPair {
+  upper: DataPoint;
+  lower: DataPoint;
+}
+
+function bandRuns(
+  upper: readonly (DataPoint | null)[],
+  lower: readonly (DataPoint | null)[],
+  connectNulls: boolean,
+): BandPair[][] {
+  const out: BandPair[][] = [];
+  let current: BandPair[] = [];
+  const length = Math.max(upper.length, lower.length);
+  for (let index = 0; index < length; index += 1) {
+    const top = upper[index];
+    const bottom = lower[index];
+    const valid =
+      top !== null &&
+      bottom !== null &&
+      Number.isFinite(top.x) &&
+      Number.isFinite(top.y) &&
+      Number.isFinite(bottom.x) &&
+      Number.isFinite(bottom.y);
+    if (!valid) {
+      if (!connectNulls && current.length > 0) {
+        out.push(current);
+        current = [];
+      }
+      continue;
+    }
+    current.push({ upper: top, lower: bottom });
+  }
+  if (current.length > 0) out.push(current);
+  return out;
+}
+
+/**
+ * A closed band between an upper and lower edge.
+ *
+ * Stacked areas use this. Both edges share the x positions, so a null gap
+ * breaks the band instead of bridging it.
+ */
+export function bandAreaPath(
+  upper: readonly (DataPoint | null)[],
+  lower: readonly (DataPoint | null)[],
+  curve: "linear" | "step" = "linear",
+  connectNulls = false,
+): string {
+  return bandRuns(upper, lower, connectNulls)
+    .map((run) => {
+      const last = run[run.length - 1];
+      let path: string;
+      let bottom: string;
+
+      if (curve === "step") {
+        path = run
+          .map((pair, index) =>
+            index === 0
+              ? `M${format(pair.upper)}`
+              : `H${round2(pair.upper.x)}V${round2(pair.upper.y)}`,
+          )
+          .join("");
+        bottom = `V${round2(last.lower.y)}`;
+        for (let index = run.length - 2; index >= 0; index -= 1) {
+          bottom += `V${round2(run[index].lower.y)}H${round2(run[index].lower.x)}`;
+        }
+      } else {
+        path = run.map((pair, index) => `${index === 0 ? "M" : "L"}${format(pair.upper)}`).join("");
+        bottom = `L${format(last.lower)}`;
+        for (let index = run.length - 2; index >= 0; index -= 1) {
+          bottom += `L${format(run[index].lower)}`;
+        }
+      }
+
+      return `${path}${bottom}Z`;
+    })
+    .join("");
+}
+
 /** Horizontal-then-vertical step line, the usual depth-chart shape. */
 export function stepPath(
   points: readonly (DataPoint | null)[],

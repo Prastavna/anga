@@ -31,7 +31,7 @@ export type ChartTickFormatter = (value: number, index: number) => string;
 
 type ChartState = "ready" | "empty" | "loading" | "error";
 
-/** A native SVG line, area, bar, grouped-bar, stacked-bar or sparkline chart. */
+/** A native SVG line, area, bar, grouped-bar, stacked-bar, stacked-area or sparkline chart. */
 export class AngaChart extends AngaElement {
   static override manifest = chartManifest;
 
@@ -45,6 +45,8 @@ export class AngaChart extends AngaElement {
     label: { type: String },
     min: { type: Number },
     max: { type: Number },
+    rightMin: { type: Number, attribute: "right-min" },
+    rightMax: { type: Number, attribute: "right-max" },
     tone: { type: String, reflect: true },
     showGrid: { type: Boolean, attribute: "show-grid", reflect: true },
     showLegend: { type: Boolean, attribute: "show-legend", reflect: true },
@@ -70,6 +72,8 @@ export class AngaChart extends AngaElement {
   declare label: string;
   declare min: number;
   declare max: number;
+  declare rightMin: number;
+  declare rightMax: number;
   declare tone: string;
   declare showGrid: boolean;
   declare showLegend: boolean;
@@ -110,6 +114,8 @@ export class AngaChart extends AngaElement {
     this.label = "Chart";
     this.min = 0;
     this.max = 0;
+    this.rightMin = 0;
+    this.rightMax = 0;
     this.tone = "accent";
     this.showGrid = false;
     this.showLegend = true;
@@ -279,6 +285,19 @@ export class AngaChart extends AngaElement {
         text-align: start;
       }
 
+      /* The right value axis owns the third grid column. Grid placement, not
+         absolute positioning, reserves its gutter and keeps labels in-host. */
+      .right-axis {
+        grid-column: 3;
+        align-items: flex-start;
+      }
+
+      .right-axis .y-axis-label {
+        inset-inline-start: 0;
+        inset-inline-end: auto;
+        text-align: start;
+      }
+
       .axis {
         position: relative;
         display: block;
@@ -387,6 +406,8 @@ export class AngaChart extends AngaElement {
       tone: this.tone,
       min: this.min,
       max: this.max,
+      rightMin: this.rightMin,
+      rightMax: this.rightMax,
       width,
       height,
       rtl,
@@ -399,12 +420,20 @@ export class AngaChart extends AngaElement {
     const sparkline = this.type === "sparkline";
     const showAxes = !sparkline;
     const yLabels = ready && showAxes ? model.yTicks : [];
+    const rightLabels = ready && showAxes ? model.rightTicks : [];
     const xLabels = ready && showAxes ? this.xLabels(model) : [];
+    const showLeftAxis = showAxes && model.hasLeftAxis && yLabels.length > 0;
+    const showRightAxis = showAxes && model.hasRightAxis && rightLabels.length > 0;
     const legendVisible = this.showLegend && !sparkline && model.series.length > 1;
     const decimals = tickDecimals(model.yTicks.map((tick) => tick.value));
+    const rightDecimals = tickDecimals(model.rightTicks.map((tick) => tick.value));
     const yTickLabels = yLabels.map((tick, index) => ({
       y: tick.y,
       text: this.tickText(tick.value, decimals, index),
+    }));
+    const rightTickLabels = rightLabels.map((tick, index) => ({
+      y: tick.y,
+      text: this.tickText(tick.value, rightDecimals, index),
     }));
     const table = this.tableModel(model);
     const areaMarks = model.lines.filter((mark) => mark.area !== null);
@@ -417,7 +446,7 @@ export class AngaChart extends AngaElement {
             part="y-axis"
             class="y-axis ${rtl ? "y-axis--right" : ""}"
             aria-hidden="true"
-            ?hidden=${yLabels.length === 0}
+            ?hidden=${!showLeftAxis}
           >
             ${yTickLabels.map(
               (tick) => html`
@@ -430,6 +459,25 @@ export class AngaChart extends AngaElement {
             )}
             <span class="y-axis-sizer" aria-hidden="true">
               ${yTickLabels.map((tick) => html`<span>${tick.text}</span>`)}
+            </span>
+          </div>
+          <div
+            part="right-axis"
+            class="y-axis right-axis"
+            aria-hidden="true"
+            ?hidden=${!showRightAxis}
+          >
+            ${rightTickLabels.map(
+              (tick) => html`
+                <span
+                  class="y-axis-label"
+                  style=${styleMap({ top: `${(tick.y / model.height) * 100}%` })}
+                  >${tick.text}</span
+                >
+              `,
+            )}
+            <span class="y-axis-sizer" aria-hidden="true">
+              ${rightTickLabels.map((tick) => html`<span>${tick.text}</span>`)}
             </span>
           </div>
           <div
@@ -639,12 +687,19 @@ export class AngaChart extends AngaElement {
     return this.seriesName(item, index >= 0 ? index : 0);
   }
 
+  /** Name plus the value scale when the chart has two axes. */
+  private seriesLabelWithAxis(item: NormalizedSeries): string {
+    const label = this.seriesLabel(item);
+    if (!this.model?.hasRightAxis) return label;
+    return `${label} (${item.axis} axis)`;
+  }
+
   private tableModel(model: ChartModel): DataTableModel {
     const maxRows = 200;
     const length = model.length;
     const start = length > maxRows ? length - maxRows : 0;
     const capped = start > 0;
-    const columns = ["Label", ...model.visible.map((item) => this.seriesLabel(item))];
+    const columns = ["Label", ...model.visible.map((item) => this.seriesLabelWithAxis(item))];
     const rows: string[][] = [];
 
     for (let index = start; index < length; index += 1) {
@@ -961,7 +1016,8 @@ export class AngaChart extends AngaElement {
     const label = model.labels[index] ?? String(index + 1);
     const value = item.data[index] ?? null;
     const x = model.xCenters[index];
-    const y = value === null ? model.plot.y + model.plot.height / 2 : model.yForValue(value);
+    const y =
+      value === null ? model.plot.y + model.plot.height / 2 : model.yForAxis(item.axis, value);
 
     overlay.removeAttribute("hidden");
     crosshair.removeAttribute("hidden");
@@ -1002,7 +1058,7 @@ export class AngaChart extends AngaElement {
       this.announce(
         pointAnnouncement(
           tooltipTitle,
-          this.seriesLabel(item),
+          this.seriesLabelWithAxis(item),
           this.valueText(value, item, index),
           index,
           model.length,
@@ -1029,7 +1085,7 @@ export class AngaChart extends AngaElement {
       label,
       value,
       x: model.xCenters[index],
-      y: value === null ? model.plot.y + model.plot.height / 2 : model.yForValue(value),
+      y: value === null ? model.plot.y + model.plot.height / 2 : model.yForAxis(item.axis, value),
       source,
     };
   }
@@ -1062,7 +1118,7 @@ export class AngaChart extends AngaElement {
       const row = doc.createElement("div");
       row.className = "tooltip-row";
       const name = doc.createElement("span");
-      name.textContent = this.seriesLabel(item);
+      name.textContent = this.seriesLabelWithAxis(item);
       const formatted = doc.createElement("span");
       formatted.className = "tooltip-value";
       formatted.textContent = value === null ? "No data" : this.valueText(value, item, index);
@@ -1083,6 +1139,7 @@ defineElement("anga-chart", AngaChart);
 
 export type {
   ChartAxis,
+  ChartCurve,
   ChartPointDetail,
   ChartRange,
   ChartSeries,

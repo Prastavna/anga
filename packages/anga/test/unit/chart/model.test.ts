@@ -240,13 +240,16 @@ describe("chart model", () => {
     expect(unlimited.lines[0].points).toHaveLength(100);
   });
 
-  it("normalises a right axis to the one left scale", () => {
+  it("honours a right axis for a line series", () => {
     const built = model({
       values: [],
       labels: ["a", "b"],
       series: [{ id: "a", data: [1, 2], axis: "right" }],
     });
-    expect(built.series[0].axis).toBe("left");
+    expect(built.series[0].axis).toBe("right");
+    expect(built.hasRightAxis).toBe(true);
+    expect(built.rightDomain).not.toBeNull();
+    expect(built.rightTicks.length).toBeGreaterThan(0);
   });
 
   it("handles a series above the engine spread limit", () => {
@@ -256,5 +259,97 @@ describe("chart model", () => {
     expect(Number.isFinite(built.domain[1])).toBe(true);
     expect(built.lines[0].decimated).toBe(true);
     expect(built.lines[0].points.length).toBeLessThan(1000);
+  });
+
+  it("stacks stacked-area bands and paints the largest band first", () => {
+    const built = model({
+      type: "stacked-area",
+      values: [],
+      labels: ["a", "b"],
+      series: [
+        { id: "small", data: [1, 2] },
+        { id: "large", data: [10, 20] },
+      ],
+    });
+
+    expect(built.series.every((item) => item.type === "area" && item.stack !== null)).toBe(true);
+    expect(built.lines).toHaveLength(2);
+    expect(built.lines[0].id).toBe("large");
+    expect(built.lines[1].id).toBe("small");
+    for (const mark of built.lines) {
+      expect(mark.area).toContain("Z");
+      expect(mark.area!.match(/M/g)).toHaveLength(1);
+    }
+
+    const large = built.lines[0];
+    const small = built.lines[1];
+    expect(large.points[1]?.y).toBeLessThan(small.points[1]!.y);
+    expect(small.points[1]?.y).toBeCloseTo(built.yForValue(2));
+    expect(built.domain[1]).toBeGreaterThanOrEqual(22);
+  });
+
+  it("keeps null gaps in stacked-area bands", () => {
+    const built = model({
+      type: "stacked-area",
+      values: [],
+      labels: ["a", "b", "c"],
+      series: [
+        { id: "a", data: [1, null, 2] },
+        { id: "b", data: [1, 1, 1] },
+      ],
+    });
+
+    const mark = built.lines.find((item) => item.id === "a");
+    expect(mark?.area?.match(/M/g)).toHaveLength(2);
+    expect(mark?.points[1]).toBeNull();
+    expect(built.lines.find((item) => item.id === "b")?.area?.match(/M/g)).toHaveLength(1);
+  });
+
+  it("selects the step path for line and area series", () => {
+    const line = model({
+      values: [],
+      labels: ["a", "b"],
+      series: [{ id: "s", data: [1, 2], curve: "step" }],
+    });
+    expect(line.series[0].curve).toBe("step");
+    expect(line.lines[0].curve).toBe("step");
+    expect(line.lines[0].path).toContain("H");
+    expect(line.lines[0].path).not.toContain("L");
+
+    const area = model({
+      type: "area",
+      values: [],
+      labels: ["a", "b"],
+      series: [{ id: "s", data: [1, 2], curve: "step" }],
+    });
+    expect(area.lines[0].area).toContain("H");
+    expect(area.lines[0].area).toContain("Z");
+  });
+
+  it("normalises an unknown curve to linear", () => {
+    const built = model({
+      values: [],
+      labels: ["a"],
+      series: [
+        { id: "default", data: [1] },
+        { id: "bad", data: [1], curve: "smooth" as never },
+      ],
+    });
+    expect(built.series.map((item) => item.curve)).toEqual(["linear", "linear"]);
+    expect(built.lines[0].path).not.toContain("H");
+  });
+
+  it("keeps right-axis values out of the left domain", () => {
+    const built = model({
+      values: [],
+      labels: ["a", "b"],
+      series: [
+        { id: "left", data: [1, 2] },
+        { id: "right", data: [100, 200], axis: "right" },
+      ],
+    });
+    expect(built.domain[1]).toBeLessThan(100);
+    expect(built.rightDomain?.[1]).toBeGreaterThanOrEqual(200);
+    expect(built.rightTicks.length).toBe(built.yTicks.length);
   });
 });

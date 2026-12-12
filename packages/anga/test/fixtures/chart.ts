@@ -12,6 +12,8 @@ export const chartFixture: Record<string, unknown> = {
   label: "Weekly sign-ups",
   min: 0,
   max: 0,
+  rightMin: 0,
+  rightMax: 0,
   tone: "accent",
   showGrid: true,
   showLegend: true,
