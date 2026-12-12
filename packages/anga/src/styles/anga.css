@@ -79,6 +79,12 @@
   --anga-chat-meta-color: var(--anga-color-fg-muted);
   --anga-chat-marker-fg: var(--anga-color-fg-muted);
 
+  /* Charts. Colour overrides resolve inside each chart with palette fallbacks,
+     so a subtree palette still applies. These non-colour defaults are global. */
+  --anga-chart-area-opacity: 0.18;
+  --anga-chart-line-width: 2px;
+  --anga-chart-point-size: 3px;
+
   /* ring-3 ring-ring/50, the shadcn focus treatment. */
   --anga-focus-ring-width: 3px;
   --anga-focus-ring-offset: 0px;

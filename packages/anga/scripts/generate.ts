@@ -27,6 +27,7 @@ const ctors: Record<PropSpec["type"], string> = {
   boolean: "Boolean",
   array: "Object",
   object: "Object",
+  function: "Function",
 };
 
 function modelProp(manifest: ComponentManifest): PropSpec | undefined {

@@ -99,7 +99,7 @@ export { toast, dismissToast } from "./toaster/element.ts";
 export type { ToastOptions } from "./toaster/element.ts";
 export type { BreadcrumbItem } from "./breadcrumb/element.ts";
 export type { CommandItem } from "./command/element.ts";
-export { getDirection } from "./direction/element.ts";
+export { getDirection } from "../core/direction.ts";
 export type { SheetCloseReason } from "./sheet/element.ts";
 export type { ColumnAlign, SortDirection, TableColumn, TableRow } from "./table/model.ts";
 export { AngaSheet } from "./sheet/element.ts";
