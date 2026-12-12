@@ -44,6 +44,8 @@ export default defineConfig({
         "parse5",
         "@lit-labs/ssr",
         "@lit-labs/ssr-client",
+        "lightweight-charts",
+        "@tradingview/lwc-plugin-accessibility",
       ],
     },
   },
