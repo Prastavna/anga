@@ -132,6 +132,12 @@ export type {
 export { AngaScatterChart } from "./scatter-chart/element.ts";
 export { AngaHeatmapChart } from "./heatmap-chart/element.ts";
 export type { HeatmapCellSelectDetail } from "./heatmap-chart/element.ts";
+export { AngaRadarChart } from "./radar-chart/element.ts";
+export type {
+  RadarChartSeries,
+  RadarPointSelectDetail,
+  RadarSeriesToggleDetail,
+} from "./radar-chart/element.ts";
 export { AngaFinancialChart } from "./financial-chart/element.ts";
 export type {
   Drawing,

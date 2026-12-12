@@ -6,6 +6,7 @@ import {
   FinancialChart,
   HeatmapChart,
   PieChart,
+  RadarChart,
   ScatterChart,
 } from "../src/react/index.ts";
 import type { AngaChart } from "../src/web/chart/element.ts";
@@ -13,6 +14,7 @@ import type { AngaDepthChart } from "../src/web/depth-chart/element.ts";
 import type { AngaFinancialChart } from "../src/web/financial-chart/element.ts";
 import type { AngaHeatmapChart } from "../src/web/heatmap-chart/element.ts";
 import type { AngaPieChart } from "../src/web/pie-chart/element.ts";
+import type { AngaRadarChart } from "../src/web/radar-chart/element.ts";
 import type { AngaScatterChart } from "../src/web/scatter-chart/element.ts";
 
 const tick = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
@@ -70,6 +72,21 @@ describe("react chart adapters", () => {
     expect(scatter.points[0]).toMatchObject({ x: 1, y: 2, size: 3 });
     expect(depth.bids[0]).toEqual({ price: 1, size: 2 });
     expect(depth.asks[0]).toEqual({ price: 2, size: 3 });
+  });
+
+  it("binds radar axes and series", async () => {
+    const { container } = render(
+      <RadarChart
+        label="Profile"
+        axes={["Speed", "Power", "Range"]}
+        series={[{ id: "a", name: "A", data: [1, 2, 3] }]}
+      />,
+    );
+    const element = container.querySelector("anga-radar-chart") as AngaRadarChart;
+    await flush(element);
+
+    expect(element.axes).toEqual(["Speed", "Power", "Range"]);
+    expect(element.series[0].data).toEqual([1, 2, 3]);
   });
 
   it("binds heatmap rows, columns and cells", async () => {

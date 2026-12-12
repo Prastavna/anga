@@ -66,6 +66,7 @@ import { pieChartManifest } from "./web/pie-chart/manifest.ts";
 import { scatterChartManifest } from "./web/scatter-chart/manifest.ts";
 import { financialChartManifest } from "./web/financial-chart/manifest.ts";
 import { heatmapChartManifest } from "./web/heatmap-chart/manifest.ts";
+import { radarChartManifest } from "./web/radar-chart/manifest.ts";
 import { toastManifest } from "./web/toast/manifest.ts";
 import { toasterManifest } from "./web/toaster/manifest.ts";
 import { sheetManifest } from "./web/sheet/manifest.ts";
@@ -232,6 +233,11 @@ export const adapters: AdapterEntry[] = [
     manifest: heatmapChartManifest,
     entry: "heatmap-chart/element.ts",
     className: "AngaHeatmapChart",
+  },
+  {
+    manifest: radarChartManifest,
+    entry: "radar-chart/element.ts",
+    className: "AngaRadarChart",
   },
   { manifest: toastManifest, entry: "toast/element.ts", className: "AngaToast" },
   { manifest: toasterManifest, entry: "toaster/element.ts", className: "AngaToaster" },

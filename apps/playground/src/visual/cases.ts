@@ -8,6 +8,8 @@ import {
   heatmapColumns,
   heatmapRows,
   heatmapValues,
+  radarAxes,
+  radarSeries,
   monthLabels,
   pieSlices,
   quarterlyLabels,
@@ -71,6 +73,12 @@ interface HeatmapHost extends HTMLElement {
   rows: string[];
   columns: string[];
   values: (number | null)[][];
+  height: number;
+}
+
+interface RadarHost extends HTMLElement {
+  axes: string[];
+  series: unknown[];
   height: number;
 }
 
@@ -276,6 +284,22 @@ export const cases: Record<string, VisualCase> = {
     render(root) {
       heading(root, "Spend and revenue");
       scatter(root);
+    },
+  },
+
+  radar: {
+    width: 560,
+    height: 460,
+    render(root) {
+      heading(root, "Vehicle profile");
+      const element = document.createElement("anga-radar-chart") as RadarHost;
+      element.className = "fixture-chart";
+      element.setAttribute("label", "Vehicle profile");
+      element.setAttribute("data-visual-target", "radar-chart");
+      element.height = 320;
+      element.axes = radarAxes;
+      element.series = radarSeries;
+      root.append(element);
     },
   },
 

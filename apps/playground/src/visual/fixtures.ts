@@ -70,6 +70,12 @@ export const scatterGroups = [
   { name: "Watch", tone: "series-3" },
 ];
 
+export const radarAxes = ["Speed", "Power", "Range", "Comfort", "Safety"];
+export const radarSeries = [
+  { id: "model-a", name: "Model A", data: [72, 88, 64, 90, 76], tone: "series-1" },
+  { id: "model-b", name: "Model B", data: [90, 62, 82, 58, 68], tone: "series-3" },
+];
+
 export const heatmapRows = ["North", "South", "East", "West", "Central", "Coastal"];
 export const heatmapColumns = ["Q1", "Q2", "Q3", "Q4", "YTD"];
 export const heatmapValues = [
