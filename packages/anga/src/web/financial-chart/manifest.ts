@@ -128,7 +128,7 @@ export const financialChartManifest = defineManifest({
       name: "ready",
       react: "onReady",
       description: "The engine mounted and the first data set is painted.",
-      detail: "{ chart: EngineChart }",
+      detail: "{ chart: unknown }",
     },
     {
       name: "engine-error",
@@ -140,13 +140,15 @@ export const financialChartManifest = defineManifest({
       name: "crosshair-move",
       react: "onCrosshairMove",
       description: "The crosshair moved over a data point.",
-      detail: "FinancialCrosshairMoveDetail",
+      detail:
+        "{ time: number | null; point: { x: number; y: number } | null; series: Array<{ id: string; name: string; value: number | null }> }",
     },
     {
       name: "point-click",
       react: "onPointClick",
       description: "A data point was clicked.",
-      detail: "FinancialCrosshairMoveDetail",
+      detail:
+        "{ time: number | null; point: { x: number; y: number } | null; series: Array<{ id: string; name: string; value: number | null }> }",
     },
     {
       name: "visible-range-change",
@@ -158,13 +160,14 @@ export const financialChartManifest = defineManifest({
       name: "range-change",
       react: "onRangeChange",
       description: "A range preset was applied.",
-      detail: "{ range, from, to }",
+      detail: '{ range: "1D" | "1W" | "1M" | "3M" | "1Y" | "all"; from: number; to: number }',
     },
     {
       name: "drawing-change",
       react: "onDrawingChange",
       description: "A drawing was created, updated or removed.",
-      detail: "{ action, drawing }",
+      detail:
+        '{ action: "create" | "update" | "delete" | "select"; drawing: Record<string, unknown> }',
     },
   ],
   slots: [],

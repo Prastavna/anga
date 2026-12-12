@@ -64,6 +64,7 @@ import { chartManifest } from "./web/chart/manifest.ts";
 import { depthChartManifest } from "./web/depth-chart/manifest.ts";
 import { pieChartManifest } from "./web/pie-chart/manifest.ts";
 import { scatterChartManifest } from "./web/scatter-chart/manifest.ts";
+import { financialChartManifest } from "./web/financial-chart/manifest.ts";
 import { toastManifest } from "./web/toast/manifest.ts";
 import { toasterManifest } from "./web/toaster/manifest.ts";
 import { sheetManifest } from "./web/sheet/manifest.ts";
@@ -220,6 +221,11 @@ export const adapters: AdapterEntry[] = [
     manifest: scatterChartManifest,
     entry: "scatter-chart/element.ts",
     className: "AngaScatterChart",
+  },
+  {
+    manifest: financialChartManifest,
+    entry: "financial-chart/element.ts",
+    className: "AngaFinancialChart",
   },
   { manifest: toastManifest, entry: "toast/element.ts", className: "AngaToast" },
   { manifest: toasterManifest, entry: "toaster/element.ts", className: "AngaToaster" },

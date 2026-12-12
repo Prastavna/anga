@@ -25,6 +25,7 @@ import { chartFixture } from "./chart.ts";
 import { depthChartFixture } from "./depth-chart.ts";
 import { pieChartFixture } from "./pie-chart.ts";
 import { scatterChartFixture } from "./scatter-chart.ts";
+import { financialChartFixture } from "./financial-chart.ts";
 
 export const fixtures: Record<string, Record<string, unknown>> = {
   "anga-time-input": timeInputFixture,
@@ -50,4 +51,5 @@ export const fixtures: Record<string, Record<string, unknown>> = {
   "anga-depth-chart": depthChartFixture,
   "anga-pie-chart": pieChartFixture,
   "anga-scatter-chart": scatterChartFixture,
+  "anga-financial-chart": financialChartFixture,
 };

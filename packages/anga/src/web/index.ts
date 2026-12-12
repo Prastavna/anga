@@ -119,6 +119,21 @@ export type {
   PieSliceToggleDetail,
 } from "./pie-chart/element.ts";
 export { AngaScatterChart } from "./scatter-chart/element.ts";
+export { AngaFinancialChart } from "./financial-chart/element.ts";
+export type {
+  FinancialCrosshairMode,
+  FinancialCrosshairMoveDetail,
+  FinancialCrosshairOptions,
+  FinancialCrosshairSeriesValue,
+  FinancialEngineErrorDetail,
+  FinancialPointClickDetail,
+  FinancialPriceFormat,
+  FinancialPriceFormatType,
+  FinancialRangeChangeDetail,
+  FinancialScaleMode,
+  FinancialVisibleRangeDetail,
+  FinancialVolumeOptions,
+} from "./financial-chart/types.ts";
 export type {
   ScatterChartBinModel,
   ScatterChartGroup,

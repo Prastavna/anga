@@ -65,6 +65,7 @@ export { Chart } from "./chart.ts";
 export { DepthChart } from "./depth-chart.ts";
 export { PieChart } from "./pie-chart.ts";
 export { ScatterChart } from "./scatter-chart.ts";
+export { FinancialChart } from "./financial-chart.ts";
 export { Toast } from "./toast.ts";
 export { Toaster } from "./toaster.ts";
 export { Sheet } from "./sheet.ts";

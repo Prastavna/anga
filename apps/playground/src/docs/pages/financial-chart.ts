@@ -1,0 +1,159 @@
+import type { DocsPage } from "../content.ts";
+
+function demoBars(count = 140): Array<Record<string, number>> {
+  const out: Array<Record<string, number>> = [];
+  let close = 182;
+  for (let index = 0; index < count; index += 1) {
+    const open = close;
+    const change = Math.sin(index / 7) * 1.6 + Math.cos(index / 3) * 0.8;
+    close = Math.max(1, open + change);
+    out.push({
+      time: Date.UTC(2026, 0, 5, 9, 30) / 1000 + index * 300,
+      open: Math.round(open * 100) / 100,
+      high: Math.round((Math.max(open, close) + 0.7) * 100) / 100,
+      low: Math.round((Math.min(open, close) - 0.7) * 100) / 100,
+      close: Math.round(close * 100) / 100,
+      volume: Math.round(800 + Math.abs(change) * 600),
+    });
+  }
+  return out;
+}
+
+const bars = demoBars();
+
+export const financialChartPage: DocsPage = {
+  slug: "financial-chart",
+  title: "FinancialChart",
+  lede: "Candlesticks, volume, panes and live updates for trading.",
+  intro: [
+    "`anga-financial-chart` wraps TradingView Lightweight Charts in a custom element. It loads the engine only on the client, so the server renders a shell, a summary and a data table.",
+    "Pass OHLC `bars` in UTC seconds. Add `overlays` for SMA or EMA, `panes` for RSI or MACD, `comparisons` for a normalised second symbol, and `drawings` for horizontal levels.",
+  ],
+  manifests: ["anga-financial-chart"],
+  demo: `<anga-financial-chart
+  id="demo-financial"
+  label="AAPL"
+  height="360"
+  range="1M"
+  live
+></anga-financial-chart>`,
+  setup: (root) => {
+    const chart = root.querySelector<
+      HTMLElement & {
+        bars: unknown[];
+        overlays: unknown[];
+        panes: unknown[];
+        volume: unknown;
+        range: string;
+        scale: string;
+      }
+    >("#demo-financial");
+    if (!chart) return;
+    chart.bars = bars;
+    chart.volume = { visible: true, pane: false };
+    chart.overlays = [
+      { id: "sma20", name: "SMA 20", kind: "sma", period: 20, color: "var(--anga-color-pending)" },
+    ];
+    chart.panes = [{ id: "rsi", period: 14, height: 90 }];
+    chart.range = "1M";
+    chart.scale = "normal";
+  },
+  examples: [
+    {
+      framework: "Vanilla",
+      language: "html",
+      code: `<anga-financial-chart id="aapl" label="AAPL" height="360" volume live></anga-financial-chart>
+
+<script type="module">
+  const chart = document.querySelector("#aapl");
+  chart.bars = await fetch("/api/aapl/bars").then((response) => response.json());
+  chart.overlays = [{ name: "SMA 20", kind: "sma", period: 20 }];
+  chart.panes = [{ id: "rsi", period: 14 }];
+  chart.setRange("1M");
+
+  const socket = new WebSocket("/ws/aapl");
+  socket.addEventListener("message", (event) => {
+    chart.appendBar(JSON.parse(event.data));
+  });
+</script>`,
+    },
+    {
+      framework: "React",
+      language: "tsx",
+      code: `import { useEffect, useState } from "react";
+import { FinancialChart } from "@prastavna/anga/react/financial-chart";
+
+export function Aapl() {
+  const [bars, setBars] = useState([]);
+
+  useEffect(() => {
+    const socket = new WebSocket("/ws/aapl");
+    socket.addEventListener("message", (event) => {
+      const bar = JSON.parse(event.data);
+      setBars((current) => [...current.slice(-500), bar]);
+    });
+    return () => socket.close();
+  }, []);
+
+  return (
+    <FinancialChart
+      label="AAPL"
+      height={360}
+      bars={bars}
+      overlays={[{ name: "SMA 20", kind: "sma", period: 20 }]}
+      panes={[{ id: "rsi", period: 14 }]}
+      range="1M"
+      live
+      onCrosshairMove={(event) => console.log(event.detail)}
+    />
+  );
+}`,
+    },
+    {
+      framework: "Vue",
+      language: "vue",
+      code: `<script setup lang="ts">
+import { onBeforeUnmount, ref } from "vue";
+import { FinancialChart } from "@prastavna/anga/vue/financial-chart";
+
+const bars = ref([]);
+const socket = new WebSocket("/ws/aapl");
+socket.addEventListener("message", (event) => {
+  bars.value = [...bars.value.slice(-500), JSON.parse(event.data)];
+});
+onBeforeUnmount(() => socket.close());
+</script>
+
+<template>
+  <FinancialChart
+    label="AAPL"
+    :height="360"
+    :bars="bars"
+    :overlays="[{ name: 'SMA 20', kind: 'sma', period: 20 }]"
+    :panes="[{ id: 'rsi', period: 14 }]"
+    range="1M"
+    live
+    @crosshair-move="(detail) => console.log(detail)"
+  />
+</template>`,
+    },
+  ],
+  notes: [
+    {
+      title: "Client-only engine",
+      body: "The page renders a table and summary on the server. The chart engine loads after hydration. If it fails, the table stays and `engine-error` fires.",
+    },
+    {
+      title: "Streaming",
+      body: "`appendBar` and `updateBar` coalesce into one animation frame. The engine requires non-decreasing time; older corrections use `updateBar`.",
+    },
+    {
+      title: "Apache 2.0",
+      body: "The TradingView attribution logo stays visible. The package ships the required notice.",
+    },
+    {
+      title: "Drawing seam",
+      body: "Horizontal levels use native price lines. Trendlines and Fibonacci attach through the series primitive seam; they are not faked.",
+    },
+  ],
+};
