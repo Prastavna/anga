@@ -7,6 +7,8 @@ import {
   FootprintChart,
   GaugeChart,
   TreemapChart,
+  FunnelChart,
+  WaterfallChart,
   HeatmapChart,
   PieChart,
   RadarChart,
@@ -18,6 +20,8 @@ import type { AngaFinancialChart } from "../src/web/financial-chart/element.ts";
 import type { AngaFootprintChart } from "../src/web/footprint-chart/element.ts";
 import type { AngaGaugeChart } from "../src/web/gauge-chart/element.ts";
 import type { AngaTreemapChart } from "../src/web/treemap-chart/element.ts";
+import type { AngaFunnelChart } from "../src/web/funnel-chart/element.ts";
+import type { AngaWaterfallChart } from "../src/web/waterfall-chart/element.ts";
 import type { AngaHeatmapChart } from "../src/web/heatmap-chart/element.ts";
 import type { AngaPieChart } from "../src/web/pie-chart/element.ts";
 import type { AngaRadarChart } from "../src/web/radar-chart/element.ts";
@@ -99,6 +103,29 @@ describe("vue chart adapters", () => {
     pieWrapper.unmount();
     scatterWrapper.unmount();
     depthWrapper.unmount();
+  });
+
+  it("binds funnel stages and waterfall items", async () => {
+    const funnelWrapper = mount(FunnelChart, {
+      attachTo: document.body,
+      props: { label: "Funnel", stages: [{ id: "a", label: "Visitors", value: 100 }] },
+    });
+    const waterfallWrapper = mount(WaterfallChart, {
+      attachTo: document.body,
+      props: {
+        label: "Bridge",
+        items: [{ id: "a", label: "Revenue", value: 10, type: "increase" }],
+      },
+    });
+    const funnel = funnelWrapper.element as AngaFunnelChart;
+    const waterfall = waterfallWrapper.element as AngaWaterfallChart;
+    await Promise.all([flush(funnel), flush(waterfall)]);
+
+    expect(funnel.stages[0].value).toBe(100);
+    expect(waterfall.items[0].type).toBe("increase");
+
+    funnelWrapper.unmount();
+    waterfallWrapper.unmount();
   });
 
   it("binds treemap data", async () => {

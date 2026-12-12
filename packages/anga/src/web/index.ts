@@ -143,6 +143,10 @@ export type { FootprintBar, FootprintLevel, FootprintMode } from "./footprint-ch
 export { AngaGaugeChart } from "./gauge-chart/element.ts";
 export { AngaTreemapChart } from "./treemap-chart/element.ts";
 export type { TreemapNode, TreemapNodeSelectDetail } from "./treemap-chart/element.ts";
+export { AngaFunnelChart } from "./funnel-chart/element.ts";
+export type { FunnelStageSelectDetail } from "./funnel-chart/element.ts";
+export { AngaWaterfallChart } from "./waterfall-chart/element.ts";
+export type { WaterfallBarSelectDetail } from "./waterfall-chart/element.ts";
 export { AngaFinancialChart } from "./financial-chart/element.ts";
 export type {
   Drawing,

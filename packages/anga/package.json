@@ -322,6 +322,14 @@
       "types": "./dist/web-treemap-chart.d.mts",
       "default": "./dist/web-treemap-chart.mjs"
     },
+    "./web/funnel-chart": {
+      "types": "./dist/web-funnel-chart.d.mts",
+      "default": "./dist/web-funnel-chart.mjs"
+    },
+    "./web/waterfall-chart": {
+      "types": "./dist/web-waterfall-chart.d.mts",
+      "default": "./dist/web-waterfall-chart.mjs"
+    },
     "./web/financial-chart": {
       "types": "./dist/web-financial-chart.d.mts",
       "default": "./dist/web-financial-chart.mjs"
@@ -678,6 +686,14 @@
       "types": "./dist/react-treemap-chart.d.mts",
       "default": "./dist/react-treemap-chart.mjs"
     },
+    "./react/funnel-chart": {
+      "types": "./dist/react-funnel-chart.d.mts",
+      "default": "./dist/react-funnel-chart.mjs"
+    },
+    "./react/waterfall-chart": {
+      "types": "./dist/react-waterfall-chart.d.mts",
+      "default": "./dist/react-waterfall-chart.mjs"
+    },
     "./react/financial-chart": {
       "types": "./dist/react-financial-chart.d.mts",
       "default": "./dist/react-financial-chart.mjs"
@@ -1033,6 +1049,14 @@
     "./vue/treemap-chart": {
       "types": "./dist/vue-treemap-chart.d.mts",
       "default": "./dist/vue-treemap-chart.mjs"
+    },
+    "./vue/funnel-chart": {
+      "types": "./dist/vue-funnel-chart.d.mts",
+      "default": "./dist/vue-funnel-chart.mjs"
+    },
+    "./vue/waterfall-chart": {
+      "types": "./dist/vue-waterfall-chart.d.mts",
+      "default": "./dist/vue-waterfall-chart.mjs"
     },
     "./vue/financial-chart": {
       "types": "./dist/vue-financial-chart.d.mts",

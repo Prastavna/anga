@@ -28,6 +28,8 @@ import { radarChartPage } from "./radar-chart.ts";
 import { footprintChartPage } from "./footprint-chart.ts";
 import { gaugeChartPage } from "./gauge-chart.ts";
 import { treemapChartPage } from "./treemap-chart.ts";
+import { funnelChartPage } from "./funnel-chart.ts";
+import { waterfallChartPage } from "./waterfall-chart.ts";
 
 /**
  * Pages added after the original catalogue. Each page lives in its own module
@@ -63,4 +65,6 @@ export const newPages: DocsPage[] = [
   footprintChartPage,
   gaugeChartPage,
   treemapChartPage,
+  funnelChartPage,
+  waterfallChartPage,
 ];

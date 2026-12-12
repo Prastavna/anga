@@ -94,6 +94,21 @@ export const radarSeries = [
   { id: "model-b", name: "Model B", data: [90, 62, 82, 58, 68], tone: "series-3" },
 ];
 
+export const funnelStages = [
+  { id: "visit", label: "Visitors", value: 12_000, tone: "series-1" },
+  { id: "signup", label: "Sign-ups", value: 4_200, tone: "series-2" },
+  { id: "active", label: "Activated", value: 2_600, tone: "series-3" },
+  { id: "paid", label: "Paid", value: 900, tone: "series-4" },
+  { id: "renew", label: "Renewed", value: 520, tone: "gain" },
+];
+
+export const waterfallItems = [
+  { id: "start", label: "Revenue", value: 4_200, type: "increase" },
+  { id: "cost", label: "Cost", value: -1_800, type: "decrease" },
+  { id: "tax", label: "Tax", value: -600, type: "decrease" },
+  { id: "net", label: "Net", type: "total" },
+];
+
 export const treemapData = [
   {
     label: "Retail",

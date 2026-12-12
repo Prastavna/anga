@@ -6,6 +6,7 @@ import {
   donutSlices,
   financialBars,
   footprintBars,
+  funnelStages,
   groupedBarSeries,
   heatmapColumns,
   heatmapRows,
@@ -13,6 +14,7 @@ import {
   radarAxes,
   radarSeries,
   treemapData,
+  waterfallItems,
   monthLabels,
   pieSlices,
   quarterlyLabels,
@@ -308,6 +310,42 @@ export const cases: Record<string, VisualCase> = {
       element.setAttribute("data-visual-target", "footprint-chart");
       element.height = 320;
       element.bars = footprintBars();
+      root.append(element);
+    },
+  },
+
+  funnel: {
+    width: 760,
+    height: 440,
+    render(root) {
+      heading(root, "Sign-up funnel");
+      const element = document.createElement("anga-funnel-chart") as HTMLElement & {
+        stages: unknown[];
+        height: number;
+      };
+      element.className = "fixture-chart";
+      element.setAttribute("label", "Sign-up funnel");
+      element.setAttribute("data-visual-target", "funnel-chart");
+      element.height = 320;
+      element.stages = funnelStages;
+      root.append(element);
+    },
+  },
+
+  waterfall: {
+    width: 760,
+    height: 440,
+    render(root) {
+      heading(root, "Profit bridge");
+      const element = document.createElement("anga-waterfall-chart") as HTMLElement & {
+        items: unknown[];
+        height: number;
+      };
+      element.className = "fixture-chart";
+      element.setAttribute("label", "Profit bridge");
+      element.setAttribute("data-visual-target", "waterfall-chart");
+      element.height = 320;
+      element.items = waterfallItems;
       root.append(element);
     },
   },

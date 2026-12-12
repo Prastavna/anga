@@ -149,6 +149,8 @@ export const families: ComponentFamily[] = [
       { slug: "footprint-chart", title: "FootprintChart" },
       { slug: "gauge-chart", title: "GaugeChart" },
       { slug: "treemap-chart", title: "TreemapChart" },
+      { slug: "funnel-chart", title: "FunnelChart" },
+      { slug: "waterfall-chart", title: "WaterfallChart" },
       { slug: "depth-chart", title: "DepthChart" },
       { slug: "financial-chart", title: "FinancialChart" },
     ],

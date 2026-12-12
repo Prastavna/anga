@@ -30,6 +30,8 @@ import { footprintChartFixture } from "./footprint-chart.ts";
 import { heatmapChartFixture } from "./heatmap-chart.ts";
 import { gaugeChartFixture } from "./gauge-chart.ts";
 import { treemapChartFixture } from "./treemap-chart.ts";
+import { funnelChartFixture } from "./funnel-chart.ts";
+import { waterfallChartFixture } from "./waterfall-chart.ts";
 import { radarChartFixture } from "./radar-chart.ts";
 
 export const fixtures: Record<string, Record<string, unknown>> = {
@@ -62,4 +64,6 @@ export const fixtures: Record<string, Record<string, unknown>> = {
   "anga-radar-chart": radarChartFixture,
   "anga-gauge-chart": gaugeChartFixture,
   "anga-treemap-chart": treemapChartFixture,
+  "anga-funnel-chart": funnelChartFixture,
+  "anga-waterfall-chart": waterfallChartFixture,
 };
