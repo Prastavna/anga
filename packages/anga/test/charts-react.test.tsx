@@ -1,9 +1,17 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vite-plus/test";
-import { Chart, DepthChart, FinancialChart, PieChart, ScatterChart } from "../src/react/index.ts";
+import {
+  Chart,
+  DepthChart,
+  FinancialChart,
+  HeatmapChart,
+  PieChart,
+  ScatterChart,
+} from "../src/react/index.ts";
 import type { AngaChart } from "../src/web/chart/element.ts";
 import type { AngaDepthChart } from "../src/web/depth-chart/element.ts";
 import type { AngaFinancialChart } from "../src/web/financial-chart/element.ts";
+import type { AngaHeatmapChart } from "../src/web/heatmap-chart/element.ts";
 import type { AngaPieChart } from "../src/web/pie-chart/element.ts";
 import type { AngaScatterChart } from "../src/web/scatter-chart/element.ts";
 
@@ -62,6 +70,17 @@ describe("react chart adapters", () => {
     expect(scatter.points[0]).toMatchObject({ x: 1, y: 2, size: 3 });
     expect(depth.bids[0]).toEqual({ price: 1, size: 2 });
     expect(depth.asks[0]).toEqual({ price: 2, size: 3 });
+  });
+
+  it("binds heatmap rows, columns and cells", async () => {
+    const { container } = render(
+      <HeatmapChart label="Change" rows={["North"]} columns={["Q1", "Q2"]} values={[[1, null]]} />,
+    );
+    const element = container.querySelector("anga-heatmap-chart") as AngaHeatmapChart;
+    await flush(element);
+
+    expect(element.rows).toEqual(["North"]);
+    expect(element.values[0]).toEqual([1, null]);
   });
 
   it("binds financial bars and drawing changes", async () => {

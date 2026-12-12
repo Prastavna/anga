@@ -1,9 +1,17 @@
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vite-plus/test";
-import { Chart, DepthChart, FinancialChart, PieChart, ScatterChart } from "../src/vue/index.ts";
+import {
+  Chart,
+  DepthChart,
+  FinancialChart,
+  HeatmapChart,
+  PieChart,
+  ScatterChart,
+} from "../src/vue/index.ts";
 import type { AngaChart } from "../src/web/chart/element.ts";
 import type { AngaDepthChart } from "../src/web/depth-chart/element.ts";
 import type { AngaFinancialChart } from "../src/web/financial-chart/element.ts";
+import type { AngaHeatmapChart } from "../src/web/heatmap-chart/element.ts";
 import type { AngaPieChart } from "../src/web/pie-chart/element.ts";
 import type { AngaScatterChart } from "../src/web/scatter-chart/element.ts";
 
@@ -83,6 +91,23 @@ describe("vue chart adapters", () => {
     pieWrapper.unmount();
     scatterWrapper.unmount();
     depthWrapper.unmount();
+  });
+
+  it("binds heatmap rows, columns and cells", async () => {
+    active = mount(HeatmapChart, {
+      attachTo: document.body,
+      props: {
+        label: "Change",
+        rows: ["North"],
+        columns: ["Q1", "Q2"],
+        values: [[1, null]],
+      },
+    });
+    const element = active.element as AngaHeatmapChart;
+    await flush(element);
+
+    expect(element.rows).toEqual(["North"]);
+    expect(element.values[0]).toEqual([1, null]);
   });
 
   it("binds financial bars and emits drawing-change", async () => {

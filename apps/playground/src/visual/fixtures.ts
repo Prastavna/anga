@@ -70,6 +70,17 @@ export const scatterGroups = [
   { name: "Watch", tone: "series-3" },
 ];
 
+export const heatmapRows = ["North", "South", "East", "West", "Central", "Coastal"];
+export const heatmapColumns = ["Q1", "Q2", "Q3", "Q4", "YTD"];
+export const heatmapValues = [
+  [0.42, 0.18, -0.12, 0.35, 0.24],
+  [0.08, -0.34, -0.21, 0.12, -0.06],
+  [0.51, 0.4, 0.22, 0.47, 0.39],
+  [-0.28, -0.15, 0.05, -0.31, -0.2],
+  [0.12, 0.26, 0.31, 0.08, 0.19],
+  [-0.05, null, 0.14, 0.02, 0.04],
+];
+
 export const depthMidPrice = 42_150.5;
 
 /** Deterministic level sizes with no randomness; the modulus keeps them varied. */

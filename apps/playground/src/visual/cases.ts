@@ -5,6 +5,9 @@ import {
   donutSlices,
   financialBars,
   groupedBarSeries,
+  heatmapColumns,
+  heatmapRows,
+  heatmapValues,
   monthLabels,
   pieSlices,
   quarterlyLabels,
@@ -61,6 +64,13 @@ interface DepthHost extends HTMLElement {
 interface FinancialHost extends HTMLElement {
   bars: unknown[];
   volume: unknown;
+  height: number;
+}
+
+interface HeatmapHost extends HTMLElement {
+  rows: string[];
+  columns: string[];
+  values: (number | null)[][];
   height: number;
 }
 
@@ -266,6 +276,25 @@ export const cases: Record<string, VisualCase> = {
     render(root) {
       heading(root, "Spend and revenue");
       scatter(root);
+    },
+  },
+
+  heatmap: {
+    width: 800,
+    height: 400,
+    render(root) {
+      heading(root, "Regional change");
+      const element = document.createElement("anga-heatmap-chart") as HeatmapHost;
+      element.className = "fixture-chart";
+      element.setAttribute("label", "Regional change");
+      element.setAttribute("color-scale", "diverging");
+      element.setAttribute("format", "percent");
+      element.setAttribute("data-visual-target", "heatmap-chart");
+      element.height = 280;
+      element.rows = heatmapRows;
+      element.columns = heatmapColumns;
+      element.values = heatmapValues;
+      root.append(element);
     },
   },
 
