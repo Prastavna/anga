@@ -38,7 +38,7 @@ export const financialChartManifest = defineManifest({
       type: "array",
       attribute: false,
       description:
-        "Drawing types: trendline, horizontal, fib, ray, channel, rectangle, ellipse, text and measure. Horizontal levels render as price lines; every other type uses the candle series primitive. Horizontal and text take one point, trendline, fib, ray, rectangle, ellipse and measure take two, channel takes three. Invalid points and duplicate ids are normalised.",
+        "Drawing types: trendline, horizontal, fib, ray, channel, rectangle, ellipse, text and measure. Horizontal levels render as price lines; every other type uses the candle series primitive. Horizontal and text take one point, trendline, fib, ray, rectangle, ellipse and measure take two, channel takes three. Invalid points and duplicate ids are normalised. The runtime creates and previews the original trendline, fib and horizontal tools. The element creates the newer tools, so the runtime has no draft preview for them.",
     },
     {
       name: "markers",
@@ -59,7 +59,16 @@ export const financialChartManifest = defineManifest({
       attribute: "sync-group",
       default: "",
       description:
-        "Name of a chart sync group. Charts with the same non-empty name share one visible time window.",
+        "Name of a chart sync group. Charts with the same non-empty name share one visible time window and, by default, one crosshair time.",
+    },
+    {
+      name: "syncCrosshair",
+      type: "boolean",
+      attribute: "sync-crosshair",
+      reflect: true,
+      default: true,
+      description:
+        "Share the crosshair time with the other charts in the sync group. Set false to keep the crosshair local. Has no effect without a sync group.",
     },
     {
       name: "label",

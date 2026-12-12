@@ -533,6 +533,26 @@ describe("new drawing geometry", () => {
     expect(withoutBars?.bars).toBeNull();
   });
 
+  it("reports a known ten-bar measure span", () => {
+    const tenBar: Drawing = {
+      id: "ten-bar",
+      type: "measure",
+      points: [
+        { time: 1_100, price: 100 },
+        { time: 1_200, price: 110 },
+      ],
+    };
+    const index = (time: number): number | null =>
+      time === 1_100 ? 4 : time === 1_200 ? 14 : null;
+    const layout = layoutDrawing(tenBar, mappers, 800, { timeIndex: index });
+    expect(layout?.bars).toBe(10);
+    expect(layout?.label).toBe("10.00 (10.0%) · 10 bars");
+
+    const fallback = layoutDrawing(tenBar, mappers, 800);
+    expect(fallback?.bars).toBeNull();
+    expect(fallback?.label).toBe("10.00 (10.0%)");
+  });
+
   it("does not mirror geometry in RTL because drawings live in data space", () => {
     const reversed: Drawing = {
       id: "rect",
@@ -738,5 +758,52 @@ describe("primitive for the new types", () => {
     expect(() => primitive.render(context)).not.toThrow();
     expect(labels).toContain("Support");
     expect(labels).toContain("20.00 (20.0%)");
+  });
+
+  it("passes the time index callback into the primitive layouts", () => {
+    const labels: string[] = [];
+    const context = {
+      save() {},
+      restore() {},
+      beginPath() {},
+      closePath() {},
+      moveTo() {},
+      lineTo() {},
+      rect() {},
+      ellipse() {},
+      arc() {},
+      stroke() {},
+      fill() {},
+      fillText(value: string) {
+        labels.push(value);
+      },
+      setLineDash() {},
+      globalAlpha: 1,
+      strokeStyle: "",
+      fillStyle: "",
+      lineWidth: 1,
+      lineJoin: "",
+      lineCap: "",
+      textBaseline: "",
+      font: "",
+    } as unknown as CanvasRenderingContext2D;
+
+    const primitive = new DrawingOverlayPrimitive({
+      getDrawings: () => [measure],
+      getSelected: () => null,
+      getDraft: () => null,
+      getColor: () => "#123456",
+      timeIndex: measureIndex,
+    });
+    primitive.attached({
+      chart: {
+        timeScale: () => ({ timeToCoordinate: (time) => mappers.timeToX(time) }),
+        paneSize: () => ({ width: 800, height: 400 }),
+      },
+      series: { priceToCoordinate: (price) => mappers.priceToY(price) },
+    });
+
+    primitive.render(context);
+    expect(labels).toContain("20.00 (20.0%) · 14 bars");
   });
 });

@@ -951,6 +951,9 @@ export class AngaFinancialChart extends AngaElement {
    */
   private applyPeerCrosshair(time: number | null): void {
     if (!this.syncCrosshair || !this.runtime) return;
+    // Remember the applied time so a later local hover of the same time is not
+    // treated as a duplicate, and an asynchronous library echo is swallowed.
+    this.lastPublishedCrosshair = time;
     if (time === null) {
       this.runtime.setCrosshairTime(null);
       return;

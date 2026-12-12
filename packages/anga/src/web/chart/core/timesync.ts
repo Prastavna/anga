@@ -18,6 +18,8 @@ export interface TimeScaleMember {
   id?: string;
   getVisibleRange(): TimeRange | null;
   setVisibleRange(range: TimeRange): void;
+  /** Optional crosshair channel. `null` clears the shared crosshair. */
+  setCrosshairTime?(time: number | null): void;
 }
 
 /** Two ranges closer than this on both edges are treated as equal. */
@@ -36,7 +38,9 @@ export class ChartSyncGroup {
   private readonly members: TimeScaleMember[] = [];
   private readonly onEmpty: (() => void) | undefined;
   private lastRange: TimeRange | null = null;
+  private lastCrosshair: number | null = null;
   private applying = false;
+  private applyingCrosshair = false;
 
   constructor(name: string, onEmpty?: () => void) {
     this.name = name;
@@ -94,6 +98,47 @@ export class ChartSyncGroup {
       }
     } finally {
       this.applying = false;
+    }
+  }
+
+  /** The last crosshair time shared through this group, or null. */
+  getCrosshairTime(): number | null {
+    return this.lastCrosshair;
+  }
+
+  /** Record a crosshair time for tests without a fan-out call. */
+  setCrosshairTime(time: number | null): void {
+    if (time !== null && !Number.isFinite(time)) return;
+    this.lastCrosshair = time;
+  }
+
+  /**
+   * Share a crosshair time with every member except the source.
+   *
+   * `null` clears the crosshair on every other member. Non-finite times are
+   * ignored. The guard uses the same pattern as `publish`, so a member that
+   * sets its crosshair from its own setter cannot start a loop. One failed
+   * member cannot stop the rest.
+   */
+  publishCrosshair(source: TimeScaleMember, time: number | null): void {
+    if (time !== null && !Number.isFinite(time)) return;
+    if (this.applyingCrosshair) return;
+
+    this.lastCrosshair = time;
+    this.applyingCrosshair = true;
+    try {
+      const members = this.members.slice();
+      for (const member of members) {
+        if (member === source) continue;
+        if (!member.setCrosshairTime) continue;
+        try {
+          member.setCrosshairTime(time);
+        } catch {
+          // One failed peer must not break the rest of the group.
+        }
+      }
+    } finally {
+      this.applyingCrosshair = false;
     }
   }
 }

@@ -34,6 +34,7 @@ import {
 } from "./data.ts";
 import type { BuiltPane, IndicatorColors, LinePoint, VolumePoint } from "./data.ts";
 import {
+  barTimeIndex,
   defaultDrawingPrimitiveFactory,
   horizontalPriceLine,
   hitTestLayouts,
@@ -123,6 +124,9 @@ export interface EngineChart {
   unsubscribeCrosshairMove(handler: (param: EngineCrosshairParam) => void): void;
   subscribeClick(handler: (param: EngineCrosshairParam) => void): void;
   unsubscribeClick(handler: (param: EngineCrosshairParam) => void): void;
+  /** Optional so a minimal fake can omit the programmatic crosshair. */
+  setCrosshairPosition?(price: number, time: unknown, series: EngineSeries): void;
+  clearCrosshairPosition?(): void;
   /** Optional so DOM shims and minimal fakes can omit pane geometry. */
   panes?(): EnginePane[];
   paneSize?(paneIndex?: number): { width: number; height: number };
@@ -559,6 +563,43 @@ export class FinancialChartRuntime {
     this.drawingPrimitive?.refresh?.();
   }
 
+  /**
+   * Show or clear a crosshair from a peer chart.
+   *
+   * The price comes from the nearest bar close, because the library needs both
+   * a time and a price. A time outside the local bars clears the crosshair.
+   * Missing engine, series or library method is a no-op.
+   */
+  setCrosshairTime(time: number | null): void {
+    if (!this.started) return;
+    if (time === null) {
+      try {
+        this.chart.clearCrosshairPosition?.();
+      } catch {
+        // The library may already be gone.
+      }
+      return;
+    }
+    if (!Number.isFinite(time)) return;
+    const first = this.bars[0]?.time;
+    const last = this.bars[this.bars.length - 1]?.time;
+    if (first === undefined || last === undefined || time < first || time > last) {
+      this.setCrosshairTime(null);
+      return;
+    }
+    const series = this.candleSeries;
+    if (!series) return;
+    if (typeof this.chart.setCrosshairPosition !== "function") return;
+    const index = barTimeIndex(this.bars, time);
+    const bar = index === null ? undefined : this.bars[index];
+    if (!bar) return;
+    try {
+      this.chart.setCrosshairPosition(bar.close, time, series);
+    } catch {
+      // A peer crosshair is decorative and must not break this chart.
+    }
+  }
+
   fitContent(): void {
     this.chart.timeScale().fitContent();
     this.drawingPrimitive?.refresh?.();
@@ -687,6 +728,10 @@ export class FinancialChartRuntime {
    * Arm pointer creation. The call is ignored when `editable` is false; the
    * element remembers the request and re-applies it when editing is enabled.
    * Disabling editing cancels the tool, draft, drag and selection.
+   *
+   * Only trendline, fib and horizontal have a runtime draft. The element owns
+   * creation for the newer tools and passes null here, so no runtime preview
+   * exists for them. Pointer ownership is unchanged.
    */
   setDrawingTool(tool: FinancialDrawingTool): void {
     const next = tool === "trendline" || tool === "fib" || tool === "horizontal" ? tool : null;
@@ -1183,6 +1228,7 @@ export class FinancialChartRuntime {
       getSelected: () => this.selectedDrawingId,
       getDraft: () => this.drawingDraft,
       getColor: () => this.theme.levelColor,
+      timeIndex: (time) => barTimeIndex(this.bars, time),
     };
     try {
       const primitive = this.drawingFactory(options);

@@ -15,6 +15,7 @@ export const FinancialChart = defineVueElement({
     markers: Object, // property only
     range: String,
     syncGroup: String,
+    syncCrosshair: Boolean,
     label: String,
     height: Number,
     locale: String,

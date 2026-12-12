@@ -225,6 +225,34 @@ export function sameDrawing(a: Drawing, b: Drawing): boolean {
   );
 }
 
+/**
+ * Bar index for a time, by binary search.
+ *
+ * An exact time match wins. Otherwise the nearest index is returned, so a
+ * measure between two bars still reports a whole number of bars. A non-finite
+ * time or an empty list is null.
+ */
+export function barTimeIndex(bars: readonly { time: number }[], time: number): number | null {
+  if (bars.length === 0 || !Number.isFinite(time)) return null;
+  const first = bars[0].time;
+  const last = bars[bars.length - 1].time;
+  if (time <= first) return 0;
+  if (time >= last) return bars.length - 1;
+
+  let low = 0;
+  let high = bars.length - 1;
+  while (low <= high) {
+    const middle = (low + high) >> 1;
+    const value = bars[middle].time;
+    if (value === time) return middle;
+    if (value < time) low = middle + 1;
+    else high = middle - 1;
+  }
+  const before = bars[low - 1];
+  const after = bars[low];
+  return time - before.time <= after.time - time ? low - 1 : low;
+}
+
 export function fibRateLabel(ratio: number): string {
   return `${Math.round(ratio * 1000) / 10}%`;
 }
@@ -793,6 +821,8 @@ export interface DrawingOverlayOptions {
   getSelected: () => string | null;
   getDraft: () => Drawing | null;
   getColor: () => string;
+  /** Bar index for a time. A measure label uses it to report an exact count. */
+  timeIndex?: (time: number) => number | null;
 }
 
 export interface DrawingPrimitiveLike {
@@ -1083,6 +1113,7 @@ export class DrawingOverlayPrimitive implements DrawingPrimitiveLike {
       draft: this.options.getDraft(),
       color: this.options.getColor(),
       paneHeight: size?.height ?? 0,
+      timeIndex: this.options.timeIndex,
     });
   }
 }

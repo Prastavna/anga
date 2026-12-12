@@ -34,6 +34,41 @@ function peer(log: TimeRange[], id: string): TimeScaleMember & { log: TimeRange[
   };
 }
 
+function crosshairPeer(
+  log: Array<number | null> = [],
+  id = "crosshair-peer",
+): TimeScaleMember & { log: Array<number | null> } {
+  return {
+    id,
+    log,
+    getVisibleRange: () => null,
+    setVisibleRange: () => {},
+    setCrosshairTime: (time) => {
+      log.push(time);
+    },
+  };
+}
+
+function recordCrosshair(bridge: FakeBridge): {
+  set: Array<{ price: number; time: number; series: unknown }>;
+  clear: number;
+} {
+  const record = {
+    set: [] as Array<{ price: number; time: number; series: unknown }>,
+    clear: 0,
+  };
+  bridge.chart.setCrosshairPosition = (price, time, series) => {
+    record.set.push({ price, time: time as number, series });
+    for (const handler of bridge.chart.crosshairHandlers) {
+      handler({ time, seriesData: new Map([[series, { close: price }]]) });
+    }
+  };
+  bridge.chart.clearCrosshairPosition = () => {
+    record.clear += 1;
+  };
+  return record;
+}
+
 describe("financial chart sync membership", () => {
   it("joins a named group on connect and leaves on disconnect", async () => {
     releaseChartSyncGroup("membership");
@@ -149,6 +184,112 @@ describe("financial chart sync ranges", () => {
     });
 
     element.remove();
+  });
+
+  it("publishes the hovered crosshair time and clears it on leave", async () => {
+    releaseChartSyncGroup("crosshair-publish");
+    const bridge = createFakeBridge();
+    const element = createElement(bridge);
+    element.syncGroup = "crosshair-publish";
+    await mount(element);
+    const bars = financialBars(12);
+
+    const group = getChartSyncGroup("crosshair-publish");
+    const target = crosshairPeer([], "target");
+    group.add(target);
+
+    const handler = bridge.chart.crosshairHandlers[0];
+    handler({ time: bars[3].time, seriesData: new Map() });
+    expect(target.log).toEqual([bars[3].time]);
+
+    handler({ time: undefined, seriesData: new Map() });
+    expect(target.log).toEqual([bars[3].time, null]);
+
+    element.remove();
+    releaseChartSyncGroup("crosshair-publish");
+  });
+
+  it("applies a peer crosshair through the library and does not echo it", async () => {
+    releaseChartSyncGroup("crosshair-apply");
+    const bridge = createFakeBridge();
+    const element = createElement(bridge);
+    element.syncGroup = "crosshair-apply";
+    await mount(element);
+    const bars = financialBars(12);
+    const record = recordCrosshair(bridge);
+
+    const group = getChartSyncGroup("crosshair-apply");
+    const source = crosshairPeer([], "source");
+    const observer = crosshairPeer([], "observer");
+    group.add(source);
+    group.add(observer);
+
+    group.publishCrosshair(source, bars[5].time);
+    expect(record.set).toHaveLength(1);
+    expect(record.set[0].time).toBe(bars[5].time);
+    expect(record.set[0].price).toBe(bars[5].close);
+    expect(record.set[0].series).toBe(bridge.chart.series[0]);
+
+    // The fake setter fires the crosshair handler synchronously, like the
+    // library. The element must swallow that echo. The observer gets the
+    // original publication once; a second entry would be an echo.
+    expect(source.log).toEqual([]);
+    expect(observer.log).toEqual([bars[5].time]);
+
+    element.remove();
+    releaseChartSyncGroup("crosshair-apply");
+  });
+
+  it("clears the local crosshair when a peer time is outside the bars", async () => {
+    releaseChartSyncGroup("crosshair-clamp");
+    const bridge = createFakeBridge();
+    const element = createElement(bridge);
+    element.syncGroup = "crosshair-clamp";
+    await mount(element);
+    const bars = financialBars(12);
+    const record = recordCrosshair(bridge);
+
+    const group = getChartSyncGroup("crosshair-clamp");
+    const source = crosshairPeer([], "source");
+    group.add(source);
+
+    group.publishCrosshair(source, bars[bars.length - 1].time + 3_600);
+    expect(record.set).toEqual([]);
+    expect(record.clear).toBe(1);
+
+    group.publishCrosshair(source, bars[0].time - 3_600);
+    expect(record.set).toEqual([]);
+    expect(record.clear).toBe(2);
+
+    element.remove();
+    releaseChartSyncGroup("crosshair-clamp");
+  });
+
+  it("respects syncCrosshair false in both directions", async () => {
+    releaseChartSyncGroup("crosshair-off");
+    const bridge = createFakeBridge();
+    const element = createElement(bridge);
+    element.syncGroup = "crosshair-off";
+    element.syncCrosshair = false;
+    await mount(element);
+    const bars = financialBars(12);
+    const record = recordCrosshair(bridge);
+
+    const group = getChartSyncGroup("crosshair-off");
+    const target = crosshairPeer([], "target");
+    const source = crosshairPeer([], "source");
+    group.add(target);
+    group.add(source);
+
+    bridge.chart.crosshairHandlers[0]({ time: bars[2].time, seriesData: new Map() });
+    expect(target.log).toEqual([]);
+
+    group.publishCrosshair(source, bars[4].time);
+    expect(record.set).toEqual([]);
+    expect(record.clear).toBe(0);
+
+    element.remove();
+    releaseChartSyncGroup("crosshair-off");
   });
 
   it("returns the visible range and guards invalid input", async () => {

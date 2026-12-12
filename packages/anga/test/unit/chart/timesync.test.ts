@@ -17,6 +17,21 @@ function member(log: TimeRange[] = [], id = "member"): TimeScaleMember & { log: 
   };
 }
 
+function crosshairMember(
+  log: Array<number | null> = [],
+  id = "member",
+): TimeScaleMember & { log: Array<number | null> } {
+  return {
+    id,
+    log,
+    getVisibleRange: () => null,
+    setVisibleRange: () => {},
+    setCrosshairTime: (time) => {
+      log.push(time);
+    },
+  };
+}
+
 describe("ChartSyncGroup", () => {
   it("adds and removes members and keeps size in step", () => {
     const group = new ChartSyncGroup("layout");
@@ -126,6 +141,131 @@ describe("ChartSyncGroup", () => {
     expect(() => group.publish(source, { from: 10, to: 20 })).not.toThrow();
     expect(target.log).toEqual([{ from: 10, to: 20 }]);
     expect(group.size).toBe(3);
+  });
+});
+
+describe("ChartSyncGroup crosshair", () => {
+  it("publishes a crosshair time to every member except the source", () => {
+    const group = new ChartSyncGroup("layout");
+    const source = crosshairMember([], "source");
+    const a = crosshairMember([], "a");
+    const b = crosshairMember([], "b");
+    group.add(source);
+    group.add(a);
+    group.add(b);
+
+    group.publishCrosshair(source, 1_767_000_060);
+    expect(source.log).toEqual([]);
+    expect(a.log).toEqual([1_767_000_060]);
+    expect(b.log).toEqual([1_767_000_060]);
+    expect(group.getCrosshairTime()).toBe(1_767_000_060);
+  });
+
+  it("clears every other member with null", () => {
+    const group = new ChartSyncGroup("layout");
+    const source = crosshairMember([], "source");
+    const target = crosshairMember([], "target");
+    group.add(source);
+    group.add(target);
+
+    group.publishCrosshair(source, 42);
+    group.publishCrosshair(source, null);
+    expect(target.log).toEqual([42, null]);
+    expect(group.getCrosshairTime()).toBeNull();
+  });
+
+  it("ignores non-finite times", () => {
+    const group = new ChartSyncGroup("layout");
+    const source = crosshairMember([], "source");
+    const target = crosshairMember([], "target");
+    group.add(source);
+    group.add(target);
+
+    group.publishCrosshair(source, Number.NaN);
+    group.publishCrosshair(source, Number.POSITIVE_INFINITY);
+    group.publishCrosshair(source, Number.NEGATIVE_INFINITY);
+    expect(target.log).toEqual([]);
+    expect(group.getCrosshairTime()).toBeNull();
+  });
+
+  it("isolates a member that throws", () => {
+    const group = new ChartSyncGroup("layout");
+    const source = crosshairMember([], "source");
+    const target = crosshairMember([], "target");
+    const broken: TimeScaleMember = {
+      getVisibleRange: () => null,
+      setVisibleRange: () => {},
+      setCrosshairTime: () => {
+        throw new Error("broken peer");
+      },
+    };
+    group.add(source);
+    group.add(broken);
+    group.add(target);
+
+    expect(() => group.publishCrosshair(source, 7)).not.toThrow();
+    expect(target.log).toEqual([7]);
+    expect(group.size).toBe(3);
+  });
+
+  it("does not loop when a member republishes from its own setter", () => {
+    const group = new ChartSyncGroup("layout");
+    const outsider = crosshairMember([], "outsider");
+    const target = crosshairMember([], "target");
+    let calls = 0;
+    const reentrant: TimeScaleMember = {
+      getVisibleRange: () => null,
+      setVisibleRange: () => {},
+      setCrosshairTime: (time) => {
+        calls += 1;
+        group.publishCrosshair(reentrant, time);
+      },
+    };
+    group.add(outsider);
+    group.add(target);
+    group.add(reentrant);
+
+    group.publishCrosshair(outsider, 99);
+    expect(calls).toBe(1);
+    expect(target.log).toEqual([99]);
+  });
+
+  it("skips members without a crosshair setter", () => {
+    const group = new ChartSyncGroup("layout");
+    const source = crosshairMember([], "source");
+    const rangeOnly = member([], "range-only");
+    group.add(source);
+    group.add(rangeOnly);
+
+    expect(() => group.publishCrosshair(source, 5)).not.toThrow();
+    expect(group.size).toBe(2);
+  });
+
+  it("stores a crosshair time through the test setter", () => {
+    const group = new ChartSyncGroup("layout");
+    group.setCrosshairTime(1_234);
+    expect(group.getCrosshairTime()).toBe(1_234);
+    group.setCrosshairTime(Number.NaN);
+    expect(group.getCrosshairTime()).toBe(1_234);
+    group.setCrosshairTime(null);
+    expect(group.getCrosshairTime()).toBeNull();
+  });
+
+  it("drops the registry entry when the last crosshair member leaves", () => {
+    const group = getChartSyncGroup("crosshair-cleanup");
+    const a = crosshairMember([], "a");
+    const b = crosshairMember([], "b");
+    const offA = group.add(a);
+    const offB = group.add(b);
+
+    group.publishCrosshair(a, 10);
+    expect(b.log).toEqual([10]);
+
+    offA();
+    offB();
+    expect(group.size).toBe(0);
+    expect(getChartSyncGroup("crosshair-cleanup")).not.toBe(group);
+    releaseChartSyncGroup("crosshair-cleanup");
   });
 });
 

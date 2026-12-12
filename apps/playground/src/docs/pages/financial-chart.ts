@@ -217,7 +217,11 @@ onBeforeUnmount(() => socket.close());
     },
     {
       title: "Time-axis sync",
-      body: "Give several charts the same `sync-group` value. Pan or zoom on one chart and the others follow, clamped to their own bars. The source chart does not echo the range back. `getVisibleRange()` and `setVisibleRange()` give direct control.",
+      body: 'Give several charts the same `sync-group` value. Pan or zoom on one chart and the others follow, clamped to their own bars. A hovered crosshair time is shared too; set `sync-crosshair="false"` to keep it local. A peer time outside the local bars clears the local crosshair. The source chart does not echo the range or the crosshair back. `getVisibleRange()` and `setVisibleRange()` give direct control.',
+    },
+    {
+      title: "Measure labels",
+      body: "A measure label shows the price change and percent. It also shows the bar count when the drawing primitive can map both times to bars. The mapper uses an exact time match or the nearest bar index.",
     },
     {
       title: "Trade aggregation",
