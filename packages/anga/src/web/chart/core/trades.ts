@@ -255,15 +255,17 @@ export class TradeAggregator {
     if (current && bucket > bucketStart(current.time, this.interval)) {
       const closed = { ...current };
       const next = newBar(bucket, entry.price, entry.size);
-      this.barsHeld = [...this.barsHeld, next];
+      this.barsHeld.push(next);
       return { bar: { ...next }, closed };
     }
 
+    // Replace the open bar in place. Rebuilding the array on every trade is
+    // quadratic, which matters at 100k+ bars.
     const bar = mergeTradeIntoBar(current ?? undefined, entry, this.interval);
     if (current) {
-      this.barsHeld = [...this.barsHeld.slice(0, -1), bar];
+      this.barsHeld[this.barsHeld.length - 1] = bar;
     } else {
-      this.barsHeld = [bar];
+      this.barsHeld.push(bar);
     }
     return { bar: { ...bar }, closed: null };
   }

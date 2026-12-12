@@ -1373,6 +1373,7 @@
     "dev": "vp pack --watch",
     "test": "vp test run && pnpm test:ssr",
     "test:ssr": "vpx ./scripts/ssr-check.ts",
+    "bench:chart": "vpx ./scripts/bench-chart.ts --check",
     "test:e2e": "playwright test",
     "check": "vp check",
     "prepublishOnly": "pnpm build"
