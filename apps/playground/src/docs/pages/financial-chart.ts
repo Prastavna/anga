@@ -182,5 +182,13 @@ onBeforeUnmount(() => socket.close());
       title: "Drawing theme",
       body: "Drawing colour comes from `--anga-chart-level`, falling back to `--anga-chart-series-1` and then the accent palette token.",
     },
+    {
+      title: "Time-axis sync",
+      body: "Give several charts the same `sync-group` value. Pan or zoom on one chart and the others follow, clamped to their own bars. The source chart does not echo the range back. `getVisibleRange()` and `setVisibleRange()` give direct control.",
+    },
+    {
+      title: "Trade aggregation",
+      body: "The element consumes bars, not trades. Use `aggregateTrades(trades, { interval })` for a batch, or `TradeAggregator` for a stream. Both apply the same rules: UTC buckets, first open, last close, summed size and no invented volume. `fillGaps` adds flat bars for empty buckets.",
+    },
   ],
 };
