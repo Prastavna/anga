@@ -18,6 +18,10 @@ import { buttonGroupPage } from "./button-group.ts";
 import { splitButtonPage } from "./split-button.ts";
 import { avatarGroupPage } from "./avatar-group.ts";
 import { ratingPage } from "./rating.ts";
+import { chartPage } from "./chart.ts";
+import { pieChartPage } from "./pie-chart.ts";
+import { scatterChartPage } from "./scatter-chart.ts";
+import { depthChartPage } from "./depth-chart.ts";
 
 /**
  * Pages added after the original catalogue. Each page lives in its own module
@@ -43,4 +47,8 @@ export const newPages: DocsPage[] = [
   splitButtonPage,
   avatarGroupPage,
   ratingPage,
+  chartPage,
+  pieChartPage,
+  scatterChartPage,
+  depthChartPage,
 ];
