@@ -7,6 +7,8 @@ import type { DataTableModel } from "../chart/core/a11y.ts";
 import { chartInstructions } from "../chart/core/a11y.ts";
 import { normalizeCandles } from "../chart/core/financial.ts";
 import { chartStyles } from "../chart/core/styles.ts";
+import { getChartSyncGroup } from "../chart/core/timesync.ts";
+import type { ChartSyncGroup, TimeRange, TimeScaleMember } from "../chart/core/timesync.ts";
 import { buildFinancialTable, describeDrawing, financialSummary } from "./a11y.ts";
 import { buildComparison, buildIndicatorPane, buildOverlay } from "./data.ts";
 import type { BuiltComparison, BuiltOverlay, BuiltPane, IndicatorColors } from "./data.ts";
@@ -28,6 +30,7 @@ import type {
   FinancialEngineErrorDetail,
   FinancialPriceFormat,
   FinancialScaleMode,
+  FinancialVisibleRangeDetail,
   FinancialVolumeOptions,
   OverlaySpec,
   PaneSpec,
@@ -114,6 +117,7 @@ export class AngaFinancialChart extends AngaElement {
     drawings: { type: Array, attribute: false },
     markers: { type: Array, attribute: false },
     range: { type: String, reflect: true },
+    syncGroup: { type: String, attribute: "sync-group" },
     label: { type: String },
     height: { type: Number },
     locale: { type: String },
@@ -134,6 +138,7 @@ export class AngaFinancialChart extends AngaElement {
   declare drawings: Drawing[];
   declare markers: SeriesMarkerSpec[];
   declare range: ChartRange;
+  declare syncGroup: string;
   declare label: string;
   declare height: number;
   declare locale: string;
@@ -171,6 +176,21 @@ export class AngaFinancialChart extends AngaElement {
   private activePointer: number | null = null;
   private announcementFrame: unknown = null;
   private pendingAnnouncement = "";
+  private syncMembership: { group: ChartSyncGroup; detach: () => void; name: string } | null = null;
+  private applyingSync = false;
+  private readonly syncMember: TimeScaleMember = {
+    id: "anga-financial-chart",
+    getVisibleRange: () => this.getVisibleRange(),
+    setVisibleRange: (range) => {
+      if (this.applyingSync) return;
+      this.applyingSync = true;
+      try {
+        this.setVisibleRange(range);
+      } finally {
+        this.applyingSync = false;
+      }
+    },
+  };
 
   constructor() {
     super();
@@ -181,6 +201,7 @@ export class AngaFinancialChart extends AngaElement {
     this.drawings = [];
     this.markers = [];
     this.range = "all";
+    this.syncGroup = "";
     this.label = "Financial chart";
     this.height = 320;
     this.locale = "";
@@ -264,6 +285,7 @@ export class AngaFinancialChart extends AngaElement {
 
   override connectedCallback(): void {
     super.connectedCallback();
+    this.applySyncGroup();
     if (this.hasUpdated && !this.runtime && !this.enginePending && typeof window !== "undefined") {
       this.bindInteraction();
       this.startEngine();
@@ -280,6 +302,7 @@ export class AngaFinancialChart extends AngaElement {
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
+    this.leaveSyncGroup();
     this.disconnectThemeWatchers();
     this.unbindInteraction();
     this.activePointer = null;
@@ -303,6 +326,7 @@ export class AngaFinancialChart extends AngaElement {
   }
 
   protected override updated(changed: Map<PropertyKey, unknown>): void {
+    if (changed.has("syncGroup")) this.applySyncGroup();
     if (!this.runtime) return;
     this.runtime.sync(this.runtimeConfig(), this.bars);
     if (changed.has("editable") && !this.editable) {
@@ -362,6 +386,16 @@ export class AngaFinancialChart extends AngaElement {
 
   fitContent(): void {
     this.runtime?.fitContent();
+  }
+
+  /** The visible time window, or null before the engine mounts. */
+  getVisibleRange(): TimeRange | null {
+    return this.runtime?.getVisibleRange() ?? null;
+  }
+
+  /** Apply a visible window. Clamped to the data and ignored without an engine. */
+  setVisibleRange(range: TimeRange): void {
+    this.runtime?.setVisibleRange(range);
   }
 
   screenshot(): string {
@@ -637,6 +671,9 @@ export class AngaFinancialChart extends AngaElement {
         theme,
         emit: (name, detail) => {
           this.emit(name, detail);
+          if (name === "visible-range-change") {
+            this.publishVisibleRange(detail as FinancialVisibleRangeDetail);
+          }
           if (name === "drawing-change") {
             this.queueDrawingAnnouncement(detail as DrawingChangeDetail);
           }
@@ -714,6 +751,40 @@ export class AngaFinancialChart extends AngaElement {
       vertLine: value.vertLine !== false,
       horzLine: value.horzLine !== false,
     };
+  }
+
+  /**
+   * Join the group named by `syncGroup`, or leave then join the new name.
+   *
+   * A blank name means no membership. The call is idempotent, so the connect
+   * path and the property update path can both call it.
+   */
+  private applySyncGroup(): void {
+    if (!this.isConnected) {
+      this.leaveSyncGroup();
+      return;
+    }
+    const name = this.syncGroup.trim();
+    const desired = name.length > 0 ? name : null;
+    if ((this.syncMembership?.name ?? null) === desired) return;
+    this.leaveSyncGroup();
+    if (desired === null) return;
+    const group = getChartSyncGroup(desired);
+    this.syncMembership = { group, detach: group.add(this.syncMember), name: desired };
+  }
+
+  private leaveSyncGroup(): void {
+    if (!this.syncMembership) return;
+    this.syncMembership.detach();
+    this.syncMembership = null;
+  }
+
+  /** Forward a user pan or zoom. An applied peer range must not echo back. */
+  private publishVisibleRange(detail: FinancialVisibleRangeDetail): void {
+    if (this.applyingSync || !this.syncMembership) return;
+    if (!detail || !Number.isFinite(detail.from) || !Number.isFinite(detail.to)) return;
+    if (detail.from >= detail.to) return;
+    this.syncMembership.group.publish(this.syncMember, { from: detail.from, to: detail.to });
   }
 
   /** Redraw the table immediately. Announcement waits for the flushed frame. */

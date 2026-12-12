@@ -18,6 +18,7 @@ import type {
   SeriesMarkerSpec,
 } from "../chart/core/types.ts";
 import { normalizeCandles } from "../chart/core/financial.ts";
+import type { TimeRange } from "../chart/core/timesync.ts";
 import {
   buildComparison,
   buildIndicatorPane,
@@ -505,6 +506,55 @@ export class FinancialChartRuntime {
         const detail: FinancialRangeChangeDetail = { range, from, to };
         this.emit("range-change", detail);
       }
+    }
+    this.drawingPrimitive?.refresh?.();
+  }
+
+  /**
+   * Read the window the library currently shows, or null before mount.
+   *
+   * A library time value may be a number, a business day or a string, so it is
+   * converted through the shared helper. A missing or inverted window is null.
+   */
+  getVisibleRange(): TimeRange | null {
+    if (!this.started) return null;
+    try {
+      const range = this.chart.timeScale().getVisibleRange?.();
+      if (!range) return null;
+      const from = timeToSeconds(range.from);
+      const to = timeToSeconds(range.to);
+      if (from === null || to === null || from >= to) return null;
+      return { from, to };
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * Apply a window from a peer.
+   *
+   * The range is clamped to the first and last bar, so a peer cannot scroll this
+   * chart into empty space. A range with no overlap is ignored. Missing engine,
+   * non-finite values and inverted ranges are no-ops.
+   */
+  setVisibleRange(range: TimeRange): void {
+    if (!this.started) return;
+    if (!Number.isFinite(range.from) || !Number.isFinite(range.to)) return;
+    if (range.from >= range.to) return;
+
+    const first = this.bars[0]?.time;
+    const last = this.bars[this.bars.length - 1]?.time;
+    if (first === undefined || last === undefined) return;
+    if (range.to <= first || range.from >= last) return;
+
+    const from = Math.max(first, range.from);
+    const to = Math.min(last, range.to);
+    if (from >= to) return;
+
+    try {
+      this.chart.timeScale().setVisibleRange({ from, to });
+    } catch {
+      return;
     }
     this.drawingPrimitive?.refresh?.();
   }

@@ -10,4 +10,6 @@ export * from "./a11y.ts";
 export * from "./decimate.ts";
 export * from "./depth.ts";
 export * from "./financial.ts";
+export * from "./trades.ts";
+export * from "./timesync.ts";
 export { chartStyles } from "./styles.ts";

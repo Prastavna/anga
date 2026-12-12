@@ -107,6 +107,17 @@ export type {
   ChartValueFormatter,
   SeriesType,
 } from "./chart/element.ts";
+export {
+  TradeAggregator,
+  aggregateTrades,
+  bucketStart,
+  fillGaps,
+  mergeTradeIntoBar,
+  normalizeTrades,
+} from "./chart/core/index.ts";
+export type { Trade, TradeAggregate, TradeBarOptions } from "./chart/core/index.ts";
+export { ChartSyncGroup, getChartSyncGroup, releaseChartSyncGroup } from "./chart/core/index.ts";
+export type { TimeRange, TimeScaleMember } from "./chart/core/index.ts";
 export { AngaDepthChart } from "./depth-chart/element.ts";
 export type { DepthChartGeometry, DepthHit, DepthTableRow } from "./depth-chart/element.ts";
 export { AngaPieChart } from "./pie-chart/element.ts";

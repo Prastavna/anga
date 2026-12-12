@@ -52,6 +52,14 @@ export const financialChartManifest = defineManifest({
       description: "Visible range preset: 1D | 1W | 1M | 3M | 1Y | all.",
     },
     {
+      name: "syncGroup",
+      type: "string",
+      attribute: "sync-group",
+      default: "",
+      description:
+        "Name of a chart sync group. Charts with the same non-empty name share one visible time window.",
+    },
+    {
       name: "label",
       type: "string",
       default: "Financial chart",
