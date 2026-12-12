@@ -1,0 +1,1030 @@
+/**
+ * Financial chart runtime.
+ *
+ * Owns the library chart and is deliberately injected with a narrow structural
+ * API. The real adapter lives in `engine.ts`; tests supply a fake chart, which
+ * is the only way to cover behaviour in a DOM without a canvas.
+ */
+
+import type {
+  Candle,
+  ChartRange,
+  ComparisonSpec,
+  Drawing,
+  DrawingChangeDetail,
+  OverlaySpec,
+  PaneSpec,
+  SeriesMarkerSpec,
+} from "../chart/core/types.ts";
+import { normalizeCandles } from "../chart/core/financial.ts";
+import {
+  buildComparison,
+  buildIndicatorPane,
+  buildOverlay,
+  lastVolumePoint,
+  mapCandle,
+  mapCandles,
+  mapVolume,
+  rangeFor,
+  seriesColor,
+  themeColors,
+  timeToSeconds,
+} from "./data.ts";
+import type { BuiltPane, IndicatorColors, LinePoint, VolumePoint } from "./data.ts";
+import { defaultDrawingPrimitiveFactory, horizontalPriceLine, needsPrimitive } from "./drawings.ts";
+import type { DrawingPrimitiveFactory } from "./drawings.ts";
+import { chartOptions, priceFormatOptions, priceScaleOptions } from "./options.ts";
+import { safeColor } from "./theme.ts";
+import type { FinancialTheme } from "./theme.ts";
+import type {
+  FinancialCrosshairMoveDetail,
+  FinancialCrosshairOptions,
+  FinancialPriceFormat,
+  FinancialRangeChangeDetail,
+  FinancialScaleMode,
+  FinancialVisibleRangeDetail,
+  FinancialVolumeOptions,
+} from "./types.ts";
+
+/* -------------------------------------------------------------------------- */
+/* Library-shaped interfaces                                                   */
+/* -------------------------------------------------------------------------- */
+
+export interface EngineSeries {
+  setData(data: readonly unknown[]): void;
+  update(data: unknown): void;
+  applyOptions(options: Record<string, unknown>): void;
+  createPriceLine?(options: Record<string, unknown>): unknown;
+  removePriceLine?(line: unknown): void;
+  attachPrimitive?(primitive: unknown): void;
+  detachPrimitive?(primitive: unknown): void;
+  priceScale?(): { applyOptions(options: Record<string, unknown>): void };
+}
+
+export interface EngineTimeScale {
+  fitContent(): void;
+  setVisibleRange(range: { from: number; to: number }): void;
+  getVisibleRange?(): { from: unknown; to: unknown } | null;
+  subscribeVisibleTimeRangeChange(
+    handler: (range: { from: unknown; to: unknown } | null) => void,
+  ): void;
+  unsubscribeVisibleTimeRangeChange(
+    handler: (range: { from: unknown; to: unknown } | null) => void,
+  ): void;
+}
+
+export interface EnginePane {
+  setHeight?(height: number): void;
+  setStretchFactor?(factor: number): void;
+}
+
+export interface EngineCrosshairParam {
+  time?: unknown;
+  logical?: number;
+  point?: { x: number; y: number };
+  paneIndex?: number;
+  seriesData: Map<EngineSeries, unknown>;
+}
+
+export interface EngineChart {
+  addSeries(
+    definition: unknown,
+    options?: Record<string, unknown>,
+    paneIndex?: number,
+  ): EngineSeries;
+  removeSeries(series: EngineSeries): void;
+  applyOptions(options: Record<string, unknown>): void;
+  resize(width: number, height: number): void;
+  remove(): void;
+  timeScale(): EngineTimeScale;
+  subscribeCrosshairMove(handler: (param: EngineCrosshairParam) => void): void;
+  unsubscribeCrosshairMove(handler: (param: EngineCrosshairParam) => void): void;
+  subscribeClick(handler: (param: EngineCrosshairParam) => void): void;
+  unsubscribeClick(handler: (param: EngineCrosshairParam) => void): void;
+  /** Optional so DOM shims and minimal fakes can omit pane geometry. */
+  panes?(): EnginePane[];
+  takeScreenshot?(): { toDataURL(type?: string): string } | null;
+}
+
+export interface SeriesMarkersApi {
+  setMarkers(markers: readonly unknown[]): void;
+  detach?(): void;
+}
+
+export interface AccessibilityController {
+  detach(): void;
+  refresh?(): void;
+  applyOptions?(options: Record<string, unknown>): void;
+}
+
+export interface EngineModules {
+  createChart: (container: HTMLElement, options: Record<string, unknown>) => EngineChart;
+  CandlestickSeries: unknown;
+  LineSeries: unknown;
+  HistogramSeries: unknown;
+  createSeriesMarkers?: (series: EngineSeries, markers: readonly unknown[]) => SeriesMarkersApi;
+  addAccessibilityPlugin?: (
+    chart: EngineChart,
+    options: Record<string, unknown>,
+  ) => AccessibilityController | null;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Runtime                                                                     */
+/* -------------------------------------------------------------------------- */
+
+export interface FinancialRuntimeConfig {
+  label: string;
+  locale: string;
+  timeZone: string;
+  height: number;
+  priceFormat?: FinancialPriceFormat;
+  scale: FinancialScaleMode;
+  volume: FinancialVolumeOptions;
+  crosshair: FinancialCrosshairOptions;
+  overlays: readonly OverlaySpec[];
+  comparisons: readonly ComparisonSpec[];
+  panes: readonly PaneSpec[];
+  drawings: readonly Drawing[];
+  markers: readonly SeriesMarkerSpec[];
+  live: boolean;
+}
+
+export const defaultRuntimeConfig: FinancialRuntimeConfig = {
+  label: "Financial chart",
+  locale: "",
+  timeZone: "",
+  height: 320,
+  scale: "normal",
+  volume: { visible: true, pane: false },
+  crosshair: { mode: "normal" },
+  overlays: [],
+  comparisons: [],
+  panes: [],
+  drawings: [],
+  markers: [],
+  live: false,
+};
+
+export interface FinancialRuntimeOptions {
+  chart: EngineChart;
+  modules: EngineModules;
+  a11y?: AccessibilityController | null;
+  theme: FinancialTheme;
+  emit?: (name: string, detail: unknown) => void;
+  schedule?: (callback: () => void) => unknown;
+  cancelSchedule?: (handle: unknown) => void;
+  drawingFactory?: DrawingPrimitiveFactory;
+  onStreamed?: (bars: readonly Candle[]) => void;
+}
+
+interface OverlayEntry {
+  series: EngineSeries;
+  name: string;
+}
+
+interface PaneEntry {
+  index: number;
+  height?: number;
+  series: Map<string, EngineSeries>;
+  guides: unknown[];
+}
+
+type Pending = "none" | "update" | "reset";
+
+function defaultSchedule(callback: () => void): unknown {
+  if (typeof requestAnimationFrame === "function") {
+    return requestAnimationFrame(() => callback());
+  }
+  return setTimeout(callback, 0);
+}
+
+function defaultCancel(handle: unknown): void {
+  if (typeof cancelAnimationFrame === "function") cancelAnimationFrame(handle as number);
+  else clearTimeout(handle as ReturnType<typeof setTimeout>);
+}
+
+export class FinancialChartRuntime {
+  readonly chart: EngineChart;
+
+  private readonly modules: EngineModules;
+  private readonly a11y: AccessibilityController | null;
+  private readonly emit: (name: string, detail: unknown) => void;
+  private readonly schedule: (callback: () => void) => unknown;
+  private readonly cancelSchedule: (handle: unknown) => void;
+  private readonly drawingFactory: DrawingPrimitiveFactory;
+  private readonly onStreamed: ((bars: readonly Candle[]) => void) | undefined;
+
+  private theme: FinancialTheme;
+  private config: FinancialRuntimeConfig = defaultRuntimeConfig;
+  private colors: IndicatorColors;
+  private bars: Candle[] = [];
+  private lastBarsInput: readonly Candle[] | null = null;
+  private lastOverlays: readonly OverlaySpec[] | null = null;
+  private lastComparisons: readonly ComparisonSpec[] | null = null;
+  private lastPanes: readonly PaneSpec[] | null = null;
+  private lastVolumeKey = "";
+  private lastDrawings: readonly Drawing[] | null = null;
+  private lastMarkers: readonly SeriesMarkerSpec[] | null = null;
+  private lastOptionsKey = "";
+  private lastPriceFormatKey = "";
+
+  private started = false;
+  private candleSeries: EngineSeries | null = null;
+  private volumeSeries: EngineSeries | null = null;
+  private volumePaneIndex: number | null = null;
+  private volumePaneHeight: number | undefined;
+  private overlays = new Map<string, OverlayEntry>();
+  private comparisons = new Map<string, OverlayEntry>();
+  private panes = new Map<string, PaneEntry>();
+  private markersApi: SeriesMarkersApi | null = null;
+  private priceLines = new Map<string, unknown[]>();
+  private primitives = new Map<string, unknown[]>();
+
+  private pending: Pending = "none";
+  private frame: unknown = null;
+  private paneFrame: unknown = null;
+  private tailUpdates = new Map<number, Candle>();
+
+  private readonly handleCrosshair = (param: EngineCrosshairParam): void => {
+    this.emit("crosshair-move", this.pointDetail(param));
+  };
+
+  private readonly handleClick = (param: EngineCrosshairParam): void => {
+    this.emit("point-click", this.pointDetail(param));
+  };
+
+  private readonly handleVisibleRange = (range: { from: unknown; to: unknown } | null): void => {
+    if (!range) return;
+    const from = timeToSeconds(range.from);
+    const to = timeToSeconds(range.to);
+    if (from === null || to === null) return;
+    const detail: FinancialVisibleRangeDetail = { from, to };
+    this.emit("visible-range-change", detail);
+  };
+
+  constructor(options: FinancialRuntimeOptions) {
+    this.chart = options.chart;
+    this.modules = options.modules;
+    this.a11y = options.a11y ?? null;
+    this.theme = options.theme;
+    this.colors = themeColors(options.theme);
+    this.emit = options.emit ?? (() => {});
+    this.schedule = options.schedule ?? defaultSchedule;
+    this.cancelSchedule = options.cancelSchedule ?? defaultCancel;
+    this.drawingFactory = options.drawingFactory ?? defaultDrawingPrimitiveFactory;
+    this.onStreamed = options.onStreamed;
+  }
+
+  /** Subscribe, apply the first configuration and paint the initial data. */
+  start(config: FinancialRuntimeConfig, bars: readonly Candle[], initialRange?: ChartRange): void {
+    if (this.started) return;
+    this.started = true;
+    this.config = { ...config };
+    this.lastOverlays = config.overlays;
+    this.lastComparisons = config.comparisons;
+    this.lastPanes = config.panes;
+    this.lastVolumeKey = volumeKey(config.volume);
+    this.lastDrawings = config.drawings;
+    this.lastMarkers = config.markers;
+    this.lastOptionsKey = optionsKey(config);
+    this.lastPriceFormatKey = priceFormatKey(config.priceFormat);
+    this.setBarsInternal(bars);
+    this.rebuildSeries();
+    this.chart.subscribeCrosshairMove(this.handleCrosshair);
+    this.chart.subscribeClick(this.handleClick);
+    this.chart.timeScale().subscribeVisibleTimeRangeChange(this.handleVisibleRange);
+    if (initialRange) this.applyRange(initialRange, false);
+  }
+
+  /**
+   * Cheap diff. Rebuilds series only when a structural input changed, and
+   * touches chart options only when an option actually changed. A streaming
+   * tick must not call `applyOptions` or `setData` for unrelated series.
+   */
+  sync(config: FinancialRuntimeConfig, bars: readonly Candle[]): void {
+    if (!this.started) return;
+    const previous = this.config;
+    const nextOptionsKey = optionsKey(config);
+    const nextPriceFormatKey = priceFormatKey(config.priceFormat);
+    const optionsChanged = nextOptionsKey !== this.lastOptionsKey;
+    const priceFormatChanged = nextPriceFormatKey !== this.lastPriceFormatKey;
+    const labelChanged = config.label !== previous.label;
+    const heightChanged = config.height !== previous.height;
+    const structural =
+      config.overlays !== this.lastOverlays ||
+      config.comparisons !== this.lastComparisons ||
+      config.panes !== this.lastPanes ||
+      volumeKey(config.volume) !== this.lastVolumeKey;
+    const barsChanged = bars !== this.lastBarsInput;
+
+    this.config = { ...config };
+
+    if (barsChanged) this.setBarsInternal(bars);
+    if (labelChanged) {
+      this.a11y?.applyOptions?.({ chartTitle: config.label || undefined });
+    }
+
+    if (structural || barsChanged) {
+      this.lastOverlays = config.overlays;
+      this.lastComparisons = config.comparisons;
+      this.lastPanes = config.panes;
+      this.lastVolumeKey = volumeKey(config.volume);
+      this.lastMarkers = config.markers;
+      this.lastDrawings = config.drawings;
+      this.lastOptionsKey = nextOptionsKey;
+      this.lastPriceFormatKey = nextPriceFormatKey;
+      this.rebuildSeries();
+      return;
+    }
+
+    if (optionsChanged) {
+      this.lastOptionsKey = nextOptionsKey;
+      this.applyChartOptions();
+      if (heightChanged) this.applyPaneHeights();
+    }
+    if (priceFormatChanged) {
+      this.lastPriceFormatKey = nextPriceFormatKey;
+      this.candleSeries?.applyOptions({
+        priceFormat: priceFormatOptions(config.priceFormat),
+      });
+    }
+    if (config.markers !== this.lastMarkers) {
+      this.lastMarkers = config.markers;
+      this.applyMarkers();
+    }
+    if (config.drawings !== this.lastDrawings) {
+      this.lastDrawings = config.drawings;
+      this.syncDrawings();
+    }
+  }
+
+  /**
+   * Replace the whole data set. A full `setData` keeps the table and the chart
+   * in step for bulk changes; streaming helpers use `update` instead.
+   */
+  setBars(bars: readonly Candle[]): void {
+    if (bars === this.lastBarsInput) return;
+    this.setBarsInternal(bars);
+    if (this.started) this.rebuildSeries();
+  }
+
+  appendBar(bar: Candle): Candle[] {
+    this.bars = normalizeCandles([...this.bars, bar]);
+    this.lastBarsInput = this.bars;
+    this.queueStreaming(bar);
+    return this.bars;
+  }
+
+  updateBar(bar: Candle): Candle[] {
+    const existing = this.bars.findIndex((item) => item.time === bar.time);
+    if (existing >= 0) {
+      const next = [...this.bars];
+      next[existing] = bar;
+      this.bars = normalizeCandles(next);
+    } else {
+      this.bars = normalizeCandles([...this.bars, bar]);
+    }
+    this.lastBarsInput = this.bars;
+    this.queueStreaming(bar);
+    return this.bars;
+  }
+
+  popBars(count = 1): Candle[] {
+    const remove = Math.max(0, Math.floor(count));
+    this.bars = remove > 0 ? this.bars.slice(0, Math.max(0, this.bars.length - remove)) : this.bars;
+    this.lastBarsInput = this.bars;
+    this.tailUpdates.clear();
+    this.pending = "reset";
+    this.scheduleFlush();
+    return this.bars;
+  }
+
+  /**
+   * A library `update` may only touch the last bar. Anything earlier, including
+   * an out-of-order append, needs the full-reset path.
+   */
+  private queueStreaming(bar: Candle): void {
+    if (this.pending === "reset") return;
+    const last = this.bars[this.bars.length - 1];
+    if (!last || last.time !== bar.time) {
+      this.tailUpdates.clear();
+      this.pending = "reset";
+      this.scheduleFlush();
+      return;
+    }
+    this.tailUpdates.set(bar.time, bar);
+    this.pending = "update";
+    this.scheduleFlush();
+  }
+
+  private cancelPendingStream(): void {
+    if (this.frame !== null) {
+      this.cancelSchedule(this.frame);
+      this.frame = null;
+    }
+    this.pending = "none";
+    this.tailUpdates.clear();
+  }
+
+  /** Apply a range preset and emit `range-change` when it is user driven. */
+  applyRange(range: ChartRange, report = true): void {
+    if (!this.started) return;
+    const window = rangeFor(range, this.bars);
+    const timeScale = this.chart.timeScale();
+    if (window) {
+      timeScale.setVisibleRange({ from: window.from, to: window.to });
+      if (report) {
+        const detail: FinancialRangeChangeDetail = { range, from: window.from, to: window.to };
+        this.emit("range-change", detail);
+      }
+    } else {
+      timeScale.fitContent();
+      if (report && this.bars.length > 0) {
+        const from = this.bars[0].time;
+        const to = this.bars[this.bars.length - 1].time;
+        const detail: FinancialRangeChangeDetail = { range, from, to };
+        this.emit("range-change", detail);
+      }
+    }
+  }
+
+  fitContent(): void {
+    this.chart.timeScale().fitContent();
+  }
+
+  setTheme(theme: FinancialTheme): void {
+    if (theme === this.theme) return;
+    this.theme = theme;
+    this.colors = themeColors(theme);
+    if (!this.started) return;
+    this.applyChartOptions();
+    this.candleSeries?.applyOptions({
+      upColor: theme.upColor,
+      downColor: theme.downColor,
+      wickUpColor: theme.upColor,
+      wickDownColor: theme.downColor,
+    });
+    this.volumeSeries?.setData(mapVolume(this.bars, this.colors));
+    this.applyMarkers();
+    this.a11y?.applyOptions?.({ focusIndicatorColor: theme.accentColor });
+    this.refreshComputedSeries(true);
+    this.refreshPaneGuides();
+  }
+
+  screenshot(): string {
+    try {
+      const canvas = this.chart.takeScreenshot?.();
+      return canvas?.toDataURL("image/png") ?? "";
+    } catch {
+      return "";
+    }
+  }
+
+  addDrawing(drawing: Drawing): Drawing[] {
+    const drawings = [...this.config.drawings, drawing];
+    this.config = { ...this.config, drawings };
+    this.lastDrawings = drawings;
+    if (this.started) this.applyDrawing(drawing);
+    this.emit("drawing-change", { action: "create", drawing } satisfies DrawingChangeDetail);
+    return drawings;
+  }
+
+  updateDrawing(drawing: Drawing): Drawing[] {
+    const drawings = this.config.drawings.map((item) => (item.id === drawing.id ? drawing : item));
+    this.config = { ...this.config, drawings };
+    this.lastDrawings = drawings;
+    if (this.started) {
+      this.removeDrawingHandles(drawing.id);
+      this.applyDrawing(drawing);
+    }
+    this.emit("drawing-change", { action: "update", drawing } satisfies DrawingChangeDetail);
+    return drawings;
+  }
+
+  removeDrawing(id: string): Drawing[] {
+    const existing = this.config.drawings.find((item) => item.id === id);
+    const drawings = this.config.drawings.filter((item) => item.id !== id);
+    this.config = { ...this.config, drawings };
+    this.lastDrawings = drawings;
+    if (this.started) this.removeDrawingHandles(id);
+    if (existing) {
+      this.emit("drawing-change", {
+        action: "delete",
+        drawing: existing,
+      } satisfies DrawingChangeDetail);
+    }
+    return drawings;
+  }
+
+  /** Detach the plugin, unsubscribe and remove the chart. Safe to call twice. */
+  dispose(): void {
+    if (!this.started) {
+      this.a11y?.detach();
+      return;
+    }
+    if (this.frame !== null) {
+      this.cancelSchedule(this.frame);
+      this.frame = null;
+    }
+    if (this.paneFrame !== null) {
+      this.cancelSchedule(this.paneFrame);
+      this.paneFrame = null;
+    }
+    this.pending = "none";
+    this.tailUpdates.clear();
+    this.a11y?.detach();
+    this.chart.unsubscribeCrosshairMove(this.handleCrosshair);
+    this.chart.unsubscribeClick(this.handleClick);
+    this.chart.timeScale().unsubscribeVisibleTimeRangeChange(this.handleVisibleRange);
+    this.teardownSeries();
+    this.chart.remove();
+    this.started = false;
+    this.lastBarsInput = null;
+  }
+
+  /* ---------------------------------------------------------------------- */
+  /* Internals                                                              */
+  /* ---------------------------------------------------------------------- */
+
+  private setBarsInternal(bars: readonly Candle[]): void {
+    this.cancelPendingStream();
+    this.bars = normalizeCandles(bars);
+    this.lastBarsInput = bars;
+  }
+
+  private applyChartOptions(): void {
+    const base = chartOptions({
+      theme: this.theme,
+      locale: this.config.locale,
+      timeZone: this.config.timeZone,
+      height: this.config.height,
+      crosshair: this.config.crosshair,
+    });
+    const rightPriceScale = {
+      ...(base.rightPriceScale as Record<string, unknown>),
+      ...priceScaleOptions(this.config.scale),
+    };
+    this.chart.applyOptions({ ...base, rightPriceScale });
+  }
+
+  private rebuildSeries(): void {
+    this.teardownSeries();
+
+    const candle = this.chart.addSeries(
+      this.modules.CandlestickSeries,
+      {
+        upColor: this.theme.upColor,
+        downColor: this.theme.downColor,
+        borderVisible: false,
+        wickUpColor: this.theme.upColor,
+        wickDownColor: this.theme.downColor,
+        priceLineVisible: false,
+        lastValueVisible: false,
+        priceScaleId: "right",
+        priceFormat: priceFormatOptions(this.config.priceFormat),
+      },
+      0,
+    );
+    this.candleSeries = candle;
+    candle.setData(mapCandles(this.bars));
+
+    this.createVolumeSeries();
+    this.createOverlaySeries();
+    this.createComparisonSeries();
+    this.createIndicatorPanes();
+
+    this.applyMarkers();
+    this.syncDrawings();
+    this.applyChartOptions();
+    this.applyPaneHeights();
+    this.schedulePaneHeights();
+  }
+
+  private createVolumeSeries(): void {
+    const volume = this.config.volume;
+    if (volume.visible === false) return;
+    const pane = volume.pane === true;
+    const options: Record<string, unknown> = {
+      priceScaleId: pane ? "right" : "volume",
+      priceFormat: { type: "volume" },
+      priceLineVisible: false,
+      lastValueVisible: false,
+    };
+    const series = this.chart.addSeries(this.modules.HistogramSeries, options, pane ? 1 : 0);
+    this.volumeSeries = series;
+    if (!pane) {
+      series.priceScale?.().applyOptions({ scaleMargins: { top: 0.8, bottom: 0 } });
+    }
+    series.setData(mapVolume(this.bars, this.colors));
+    this.volumePaneIndex = pane ? 1 : null;
+    this.volumePaneHeight = volume.height;
+  }
+
+  private createOverlaySeries(): void {
+    this.config.overlays.forEach((overlay, index) => {
+      const built = buildOverlay(overlay, this.bars, {
+        color: seriesColor(this.colors, index),
+        width: overlay.width ?? 2,
+      });
+      const series = this.chart.addSeries(this.modules.LineSeries, {
+        color: built.color,
+        lineWidth: built.width,
+        priceLineVisible: false,
+        lastValueVisible: false,
+        crosshairMarkerVisible: false,
+      });
+      series.setData(built.data);
+      this.overlays.set(built.id, { series, name: built.name });
+    });
+  }
+
+  private createComparisonSeries(): void {
+    this.config.comparisons.forEach((comparison, index) => {
+      const built = buildComparison(comparison, {
+        color: seriesColor(this.colors, index + 1),
+      });
+      const series = this.chart.addSeries(this.modules.LineSeries, {
+        color: built.color,
+        lineWidth: 1,
+        priceLineVisible: false,
+        lastValueVisible: false,
+        priceScaleId: "left",
+      });
+      series.setData(built.data);
+      this.comparisons.set(built.id, { series, name: built.name });
+    });
+  }
+
+  private createIndicatorPanes(): void {
+    let nextPane = this.volumePaneIndex === null ? 1 : 2;
+    for (const spec of this.config.panes) {
+      if (spec.visible === false) continue;
+      const built = buildIndicatorPane(spec, this.bars, this.colors);
+      if (!built) continue;
+      const index = nextPane;
+      nextPane += 1;
+      const entry: PaneEntry = { index, height: built.height, series: new Map(), guides: [] };
+      for (const seriesSpec of built.series) {
+        const definition =
+          seriesSpec.kind === "line" ? this.modules.LineSeries : this.modules.HistogramSeries;
+        const series = this.chart.addSeries(
+          definition,
+          {
+            ...seriesSpec.options,
+            priceScaleId: "right",
+          },
+          index,
+        );
+        series.setData(seriesSpec.data);
+        entry.series.set(seriesSpec.id, series);
+      }
+      this.createPaneGuides(built, entry);
+      this.panes.set(built.id, entry);
+    }
+  }
+
+  private createPaneGuides(built: BuiltPane, entry: PaneEntry): void {
+    const first = entry.series.values().next();
+    if (first.done) return;
+    const series = first.value;
+    for (const guide of built.guides) {
+      try {
+        const handle = series.createPriceLine?.({
+          price: guide.price,
+          color: guide.color,
+          lineWidth: 1,
+          lineStyle: 2,
+          axisLabelVisible: false,
+          title: guide.title,
+        });
+        if (handle !== undefined) entry.guides.push(handle);
+      } catch {
+        // A guide line is decorative; never fail the chart for it.
+      }
+    }
+  }
+
+  /** Recreate pane guides after a theme change, because price lines keep their colour. */
+  private refreshPaneGuides(): void {
+    for (const [id, entry] of this.panes) {
+      const spec = this.config.panes.find((pane) => pane.id === id);
+      if (!spec) continue;
+      const built = buildIndicatorPane(spec, this.bars, this.colors);
+      if (!built) continue;
+      const first = entry.series.values().next();
+      if (first.done) continue;
+      const series = first.value;
+      for (const handle of entry.guides) {
+        try {
+          series.removePriceLine?.(handle);
+        } catch {
+          // The series may already be gone.
+        }
+      }
+      entry.guides = [];
+      this.createPaneGuides(built, entry);
+    }
+  }
+
+  private applyMarkers(): void {
+    this.markersApi?.detach?.();
+    this.markersApi = null;
+    if (!this.candleSeries || this.config.markers.length === 0) return;
+    if (!this.modules.createSeriesMarkers) return;
+    const markers = this.config.markers.map((marker) => ({
+      time: marker.time,
+      position: marker.position,
+      shape: marker.shape,
+      color: marker.color
+        ? safeColor(marker.color, this.theme.accentColor)
+        : this.theme.accentColor,
+      text: marker.text,
+      size: marker.size,
+    }));
+    this.markersApi = this.modules.createSeriesMarkers(this.candleSeries, markers);
+  }
+
+  private applyDrawing(drawing: Drawing): void {
+    if (!this.candleSeries) return;
+    const line = horizontalPriceLine(drawing, this.theme.mutedColor);
+    if (line) {
+      try {
+        const handle = this.candleSeries.createPriceLine?.(
+          line as unknown as Record<string, unknown>,
+        );
+        if (handle !== undefined) {
+          const handles = this.priceLines.get(drawing.id) ?? [];
+          handles.push(handle);
+          this.priceLines.set(drawing.id, handles);
+        }
+      } catch {
+        // Drawings must not take the chart down.
+      }
+      return;
+    }
+
+    if (!needsPrimitive(drawing)) return;
+    const point = drawing.points[0];
+    if (!point) return;
+    try {
+      const primitive = this.drawingFactory(drawing, { series: this.candleSeries, point });
+      if (primitive && this.candleSeries.attachPrimitive) {
+        this.candleSeries.attachPrimitive(primitive);
+        const handles = this.primitives.get(drawing.id) ?? [];
+        handles.push(primitive);
+        this.primitives.set(drawing.id, handles);
+      }
+    } catch {
+      // Phase 5 owns the primitive. A failure here is not a chart failure.
+    }
+  }
+
+  private removeDrawingHandles(id: string): void {
+    const lines = this.priceLines.get(id) ?? [];
+    for (const line of lines) {
+      try {
+        this.candleSeries?.removePriceLine?.(line);
+      } catch {
+        // The series may already be gone.
+      }
+    }
+    this.priceLines.delete(id);
+
+    const primitives = this.primitives.get(id) ?? [];
+    for (const primitive of primitives) {
+      try {
+        this.candleSeries?.detachPrimitive?.(primitive);
+      } catch {
+        // The series may already be gone.
+      }
+    }
+    this.primitives.delete(id);
+  }
+
+  private syncDrawings(): void {
+    const ids = new Set(this.config.drawings.map((drawing) => drawing.id));
+    for (const id of [...this.priceLines.keys(), ...this.primitives.keys()]) {
+      if (!ids.has(id)) this.removeDrawingHandles(id);
+    }
+    for (const drawing of this.config.drawings) {
+      this.removeDrawingHandles(drawing.id);
+      this.applyDrawing(drawing);
+    }
+  }
+
+  /** Refresh data. Styles are only touched on a theme change. */
+  private refreshComputedSeries(applyStyles = false): void {
+    if (!this.started) return;
+
+    this.config.overlays.forEach((overlay, index) => {
+      const built = buildOverlay(overlay, this.bars, {
+        color: seriesColor(this.colors, index),
+        width: overlay.width ?? 2,
+      });
+      const entry = this.overlays.get(built.id);
+      if (!entry) return;
+      entry.series.setData(built.data);
+      if (applyStyles) entry.series.applyOptions({ color: built.color, lineWidth: built.width });
+    });
+
+    this.config.comparisons.forEach((comparison, index) => {
+      const built = buildComparison(comparison, {
+        color: seriesColor(this.colors, index + 1),
+      });
+      const entry = this.comparisons.get(built.id);
+      if (!entry) return;
+      entry.series.setData(built.data);
+      if (applyStyles) entry.series.applyOptions({ color: built.color });
+    });
+
+    for (const spec of this.config.panes) {
+      if (spec.visible === false) continue;
+      const built = buildIndicatorPane(spec, this.bars, this.colors);
+      if (!built) continue;
+      const entry = this.panes.get(built.id);
+      if (!entry) continue;
+      for (const seriesSpec of built.series) {
+        const series = entry.series.get(seriesSpec.id);
+        if (!series) continue;
+        series.setData(seriesSpec.data);
+        if (applyStyles) series.applyOptions(seriesSpec.options);
+      }
+    }
+  }
+
+  private applyPaneHeights(): void {
+    let panes: EnginePane[] = [];
+    try {
+      panes = this.chart.panes?.() ?? [];
+    } catch {
+      return;
+    }
+    if (this.volumePaneIndex !== null && this.volumePaneHeight) {
+      try {
+        panes[this.volumePaneIndex]?.setHeight?.(this.volumePaneHeight);
+      } catch {
+        // Pane geometry is cosmetic.
+      }
+    }
+    for (const entry of this.panes.values()) {
+      if (!entry.height) continue;
+      try {
+        panes[entry.index]?.setHeight?.(entry.height);
+      } catch {
+        // Pane geometry is cosmetic.
+      }
+    }
+  }
+
+  private hasPaneHeights(): boolean {
+    if (this.volumePaneIndex !== null && this.volumePaneHeight) return true;
+    for (const entry of this.panes.values()) {
+      if (entry.height) return true;
+    }
+    return false;
+  }
+
+  /**
+   * Panes may be created by the library on the next draw. Measure once now and
+   * again on the next frame, when pane widgets exist.
+   */
+  private schedulePaneHeights(): void {
+    if (!this.hasPaneHeights() || this.paneFrame !== null) return;
+    this.paneFrame = this.schedule(() => {
+      this.paneFrame = null;
+      this.applyPaneHeights();
+    });
+  }
+
+  private scheduleFlush(): void {
+    if (!this.started || this.frame !== null) return;
+    this.frame = this.schedule(() => {
+      this.frame = null;
+      this.flush();
+    });
+  }
+
+  private flush(): void {
+    if (!this.started || this.pending === "none") return;
+    const reset = this.pending === "reset";
+    this.pending = "none";
+
+    if (reset || !this.candleSeries) {
+      this.tailUpdates.clear();
+      this.rebuildSeries();
+      this.onStreamed?.(this.bars);
+      return;
+    }
+
+    const updates = [...this.tailUpdates.values()].sort((a, b) => a.time - b.time);
+    this.tailUpdates.clear();
+    if (updates.length === 0) return;
+
+    try {
+      for (const bar of updates) {
+        this.candleSeries.update(mapCandle(bar));
+        const volume = lastVolumePoint(bar, this.colors);
+        if (volume && this.volumeSeries) this.volumeSeries.update(volume);
+      }
+    } catch {
+      this.rebuildSeries();
+    }
+    this.refreshComputedSeries();
+    this.onStreamed?.(this.bars);
+  }
+
+  private pointDetail(param: EngineCrosshairParam): FinancialCrosshairMoveDetail {
+    const series: FinancialCrosshairMoveDetail["series"] = [];
+    if (this.candleSeries && param.seriesData.has(this.candleSeries)) {
+      const point = param.seriesData.get(this.candleSeries) as { close?: number } | undefined;
+      series.push({
+        id: "price",
+        name: this.config.label,
+        kind: "candle",
+        value: Number.isFinite(point?.close) ? (point?.close as number) : null,
+      });
+    }
+    for (const [id, entry] of this.overlays) {
+      if (!param.seriesData.has(entry.series)) continue;
+      const point = param.seriesData.get(entry.series) as { value?: number } | undefined;
+      series.push({
+        id,
+        name: entry.name,
+        kind: "line",
+        value: Number.isFinite(point?.value) ? (point?.value as number) : null,
+      });
+    }
+    for (const [id, entry] of this.comparisons) {
+      if (!param.seriesData.has(entry.series)) continue;
+      const point = param.seriesData.get(entry.series) as { value?: number } | undefined;
+      series.push({
+        id,
+        name: entry.name,
+        kind: "comparison",
+        value: Number.isFinite(point?.value) ? (point?.value as number) : null,
+      });
+    }
+
+    return {
+      time: timeToSeconds(param.time),
+      logical: Number.isFinite(param.logical) ? (param.logical as number) : null,
+      point: param.point ? { x: param.point.x, y: param.point.y } : null,
+      paneIndex: param.paneIndex ?? 0,
+      series,
+    };
+  }
+
+  private teardownSeries(): void {
+    this.markersApi?.detach?.();
+    this.markersApi = null;
+
+    for (const id of Array.from(this.priceLines.keys())) this.removeDrawingHandles(id);
+    for (const id of Array.from(this.primitives.keys())) this.removeDrawingHandles(id);
+
+    const all: EngineSeries[] = [];
+    if (this.candleSeries) all.push(this.candleSeries);
+    if (this.volumeSeries) all.push(this.volumeSeries);
+    for (const entry of this.overlays.values()) all.push(entry.series);
+    for (const entry of this.comparisons.values()) all.push(entry.series);
+    for (const entry of this.panes.values()) all.push(...entry.series.values());
+
+    for (const series of all) {
+      try {
+        this.chart.removeSeries(series);
+      } catch {
+        // The chart may already have removed it (for example on remove()).
+      }
+    }
+
+    this.candleSeries = null;
+    this.volumeSeries = null;
+    this.volumePaneIndex = null;
+    this.overlays.clear();
+    this.comparisons.clear();
+    this.panes.clear();
+  }
+}
+
+function volumeKey(volume: FinancialVolumeOptions): string {
+  return `${volume.visible !== false}|${volume.pane === true}|${volume.height ?? ""}`;
+}
+
+function optionsKey(config: FinancialRuntimeConfig): string {
+  return [
+    config.locale,
+    config.timeZone,
+    config.height,
+    config.scale,
+    config.crosshair.mode ?? "normal",
+    config.crosshair.vertLine !== false,
+    config.crosshair.horzLine !== false,
+  ].join("|");
+}
+
+function priceFormatKey(format: FinancialPriceFormat | undefined): string {
+  return `${format?.type ?? ""}|${format?.precision ?? ""}|${format?.minMove ?? ""}`;
+}
+
+// Kept local so the module has no library import, even type-only.
+export type { LinePoint, VolumePoint };
