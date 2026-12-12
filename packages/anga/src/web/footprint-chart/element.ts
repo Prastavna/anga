@@ -670,9 +670,7 @@ export class AngaFootprintChart extends AngaElement {
               y=${entry.y}
               width=${entry.width}
               height=${entry.height}
-            >
-              <title>${this.formatPrice(entry.price)}: ${this.formatVolume(entry.total)}</title>
-            </rect>
+            ></rect>
           `,
           )
         : [];

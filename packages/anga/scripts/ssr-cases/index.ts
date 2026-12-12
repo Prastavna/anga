@@ -23,6 +23,15 @@ import { depthChartCase } from "./depth-chart.ts";
 import { pieChartCase } from "./pie-chart.ts";
 import { scatterChartCase } from "./scatter-chart.ts";
 import { financialChartCase } from "./financial-chart.ts";
+import {
+  footprintChartCase,
+  funnelChartCase,
+  gaugeChartCase,
+  heatmapChartCase,
+  radarChartCase,
+  treemapChartCase,
+  waterfallChartCase,
+} from "./chart-family.ts";
 
 /** SSR cases added after the original gate. One module per component. */
 export const extraCases: SsrCase[] = [
@@ -50,4 +59,11 @@ export const extraCases: SsrCase[] = [
   pieChartCase,
   scatterChartCase,
   financialChartCase,
+  heatmapChartCase,
+  radarChartCase,
+  footprintChartCase,
+  gaugeChartCase,
+  treemapChartCase,
+  funnelChartCase,
+  waterfallChartCase,
 ];
