@@ -27,7 +27,7 @@ export const financialChartPage: DocsPage = {
   lede: "Candlesticks, volume, panes and live updates for trading.",
   intro: [
     "`anga-financial-chart` wraps TradingView Lightweight Charts in a custom element. It loads the engine only on the client, so the server renders a shell, a summary and a data table.",
-    "Pass OHLC `bars` in UTC seconds. Add `overlays` for SMA or EMA, `panes` for RSI or MACD, `comparisons` for a normalised second symbol, and `drawings` for horizontal levels.",
+    "Pass OHLC `bars` in UTC seconds. Add `overlays` for SMA or EMA, `panes` for RSI or MACD, `comparisons` for a normalised second symbol, and `drawings` for horizontal levels, trendlines or Fibonacci retracements.",
   ],
   manifests: ["anga-financial-chart"],
   demo: `<anga-financial-chart
@@ -36,6 +36,7 @@ export const financialChartPage: DocsPage = {
   height="360"
   range="1M"
   live
+  editable
 ></anga-financial-chart>`,
   setup: (root) => {
     const chart = root.querySelector<
@@ -44,6 +45,7 @@ export const financialChartPage: DocsPage = {
         overlays: unknown[];
         panes: unknown[];
         volume: unknown;
+        editable: boolean;
         range: string;
         scale: string;
       }
@@ -51,6 +53,7 @@ export const financialChartPage: DocsPage = {
     if (!chart) return;
     chart.bars = bars;
     chart.volume = { visible: true, pane: false };
+    chart.editable = true;
     chart.overlays = [
       { id: "sma20", name: "SMA 20", kind: "sma", period: 20, color: "var(--anga-color-pending)" },
     ];
@@ -62,14 +65,20 @@ export const financialChartPage: DocsPage = {
     {
       framework: "Vanilla",
       language: "html",
-      code: `<anga-financial-chart id="aapl" label="AAPL" height="360" volume live></anga-financial-chart>
+      code: `<anga-financial-chart id="aapl" label="AAPL" height="360" live editable></anga-financial-chart>
 
 <script type="module">
   const chart = document.querySelector("#aapl");
   chart.bars = await fetch("/api/aapl/bars").then((response) => response.json());
+  chart.volume = { visible: true, pane: false };
   chart.overlays = [{ name: "SMA 20", kind: "sma", period: 20 }];
   chart.panes = [{ id: "rsi", period: 14 }];
   chart.setRange("1M");
+  chart.setDrawingTool("trendline");
+
+  chart.addEventListener("drawing-change", (event) => {
+    if (event.detail.action !== "select") saveDrawings(chart.getDrawings());
+  });
 
   const socket = new WebSocket("/ws/aapl");
   socket.addEventListener("message", (event) => {
@@ -104,7 +113,11 @@ export function Aapl() {
       panes={[{ id: "rsi", period: 14 }]}
       range="1M"
       live
+      editable
       onCrosshairMove={(event) => console.log(event.detail)}
+      onDrawingChange={(event) => {
+        if (event.detail.action !== "select") saveDrawings(event.detail.drawing);
+      }}
     />
   );
 }`,
@@ -133,7 +146,9 @@ onBeforeUnmount(() => socket.close());
     :panes="[{ id: 'rsi', period: 14 }]"
     range="1M"
     live
+    editable
     @crosshair-move="(detail) => console.log(detail)"
+    @drawing-change="(detail) => detail.action !== 'select' && saveDrawings(detail.drawing)"
   />
 </template>`,
     },
@@ -152,8 +167,20 @@ onBeforeUnmount(() => socket.close());
       body: "The TradingView attribution logo stays visible. The package ships the required notice.",
     },
     {
-      title: "Drawing seam",
-      body: "Horizontal levels use native price lines. Trendlines and Fibonacci attach through the series primitive seam; they are not faked.",
+      title: "Drawing data",
+      body: "A drawing is `{ id, type, points, color?, width?, label? }`. A horizontal level needs one point; a trendline or Fibonacci needs two. Invalid points and duplicate ids are ignored or replaced predictably.",
+    },
+    {
+      title: "Drawing interaction",
+      body: 'Set `editable`, then call `setDrawingTool("trendline" | "fib" | "horizontal" | null)`. One click creates a level; two clicks create a trendline or Fibonacci. Escape cancels the draft, then the tool, then the selection. Delete removes the selection only outside form controls.',
+    },
+    {
+      title: "Drawing accessibility",
+      body: 'Each drawing has one line in `part="drawing-list"`. The instructions point at it. Create, update and delete announcements are coalesced into the polite live region. The list is not a live region.',
+    },
+    {
+      title: "Drawing theme",
+      body: "Drawing colour comes from `--anga-chart-level`, falling back to `--anga-chart-series-1` and then the accent palette token.",
     },
   ],
 };

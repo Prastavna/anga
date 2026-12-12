@@ -121,10 +121,15 @@ export type {
 export { AngaScatterChart } from "./scatter-chart/element.ts";
 export { AngaFinancialChart } from "./financial-chart/element.ts";
 export type {
+  Drawing,
+  DrawingChangeDetail,
+  DrawingPoint,
+  DrawingType,
   FinancialCrosshairMode,
   FinancialCrosshairMoveDetail,
   FinancialCrosshairOptions,
   FinancialCrosshairSeriesValue,
+  FinancialDrawingTool,
   FinancialEngineErrorDetail,
   FinancialPointClickDetail,
   FinancialPriceFormat,
