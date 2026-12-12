@@ -1,5 +1,4 @@
 import { mount, type VueWrapper } from "@vue/test-utils";
-import { h } from "vue";
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import { Chart, DepthChart, FinancialChart, PieChart, ScatterChart } from "../src/vue/index.ts";
 import type { AngaChart } from "../src/web/chart/element.ts";
