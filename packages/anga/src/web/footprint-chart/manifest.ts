@@ -37,6 +37,7 @@ export const footprintChartManifest = defineManifest({
     {
       name: "mode",
       type: "string",
+      reflect: true,
       default: "bid-ask",
       description:
         'Cell content: "bid-ask" shows both sides, "delta" shows ask minus bid, "total" shows the total volume.',

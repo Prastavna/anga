@@ -677,33 +677,39 @@ export class AngaFootprintChart extends AngaElement {
           )
         : [];
 
-    const crosshair = active
-      ? svg`
-          <g part="crosshair" class="crosshair-layer">
-            <rect
-              class="cell-highlight"
-              x=${active.x}
-              y=${active.y}
-              width=${active.width}
-              height=${active.height}
-            ></rect>
-            <line
-              class="crosshair"
-              x1=${active.x + active.width / 2}
-              x2=${active.x + active.width / 2}
-              y1=${geometry.plot.y}
-              y2=${geometry.plot.y + geometry.plot.height}
-            ></line>
-            <line
-              class="crosshair"
-              x1=${geometry.plot.x}
-              x2=${geometry.plot.x + geometry.plot.width}
-              y1=${active.y + active.height / 2}
-              y2=${active.y + active.height / 2}
-            ></line>
-          </g>
-        `
-      : nothing;
+    // The layer stays in the DOM so documented parts exist before the first
+    // pointer or keyboard move. Only its content tracks the active cell.
+    const crosshair = svg`
+      <g part="crosshair" class="crosshair-layer" aria-hidden="true">
+        ${
+          active
+            ? svg`
+                <rect
+                  class="cell-highlight"
+                  x=${active.x}
+                  y=${active.y}
+                  width=${active.width}
+                  height=${active.height}
+                ></rect>
+                <line
+                  class="crosshair"
+                  x1=${active.x + active.width / 2}
+                  x2=${active.x + active.width / 2}
+                  y1=${geometry.plot.y}
+                  y2=${geometry.plot.y + geometry.plot.height}
+                ></line>
+                <line
+                  class="crosshair"
+                  x1=${geometry.plot.x}
+                  x2=${geometry.plot.x + geometry.plot.width}
+                  y1=${active.y + active.height / 2}
+                  y2=${active.y + active.height / 2}
+                ></line>
+              `
+            : nothing
+        }
+      </g>
+    `;
 
     const legend: Array<{ tone: string; label: string }> = [];
     if (mode === "bid-ask") {
@@ -861,7 +867,9 @@ export class AngaFootprintChart extends AngaElement {
                   </span>
                   <span class="summary-item">
                     <span class="summary-label">Delta</span>
-                    <span class="summary-value">${this.formatDelta(summary.delta)}</span>
+                    <span part="delta" class="summary-value"
+                      >${this.formatDelta(summary.delta)}</span
+                    >
                   </span>
                   <span class="summary-item">
                     <span class="summary-label">Total</span>
