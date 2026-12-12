@@ -2,6 +2,7 @@ import {
   areaSeries,
   depthAsks,
   depthBids,
+  depthHistory,
   donutSlices,
   financialBars,
   footprintBars,
@@ -62,6 +63,8 @@ interface DepthHost extends HTMLElement {
   bids: unknown[];
   asks: unknown[];
   height: number;
+  heatmap: boolean;
+  setBookHistory(history: unknown[]): void;
 }
 
 interface FinancialHost extends HTMLElement {
@@ -349,6 +352,17 @@ export const cases: Record<string, VisualCase> = {
     render(root) {
       heading(root, "BTC-USD order book");
       depth(root);
+    },
+  },
+
+  "depth-heatmap": {
+    width: 800,
+    height: 380,
+    render(root) {
+      heading(root, "BTC-USD book heatmap");
+      const element = depth(root);
+      element.heatmap = true;
+      element.setBookHistory(depthHistory());
     },
   },
 

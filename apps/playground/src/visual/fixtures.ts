@@ -94,6 +94,22 @@ export const radarSeries = [
   { id: "model-b", name: "Model B", data: [90, 62, 82, 58, 68], tone: "series-3" },
 ];
 
+/** Deterministic order-book history for the depth heatmap. */
+export function depthHistory() {
+  const start = Date.UTC(2026, 0, 5, 9, 30) / 1000;
+  return Array.from({ length: 24 }, (_, index) => ({
+    time: start + index * 60,
+    bids: Array.from({ length: 12 }, (_, level) => ({
+      price: depthMidPrice - 0.5 - level * 0.5,
+      size: Math.round((1 + ((index * 7 + level * 5) % 17) * 0.4) * 1000) / 1000,
+    })),
+    asks: Array.from({ length: 12 }, (_, level) => ({
+      price: depthMidPrice + 0.5 + level * 0.5,
+      size: Math.round((1 + ((index * 11 + level * 3) % 19) * 0.35) * 1000) / 1000,
+    })),
+  }));
+}
+
 export const heatmapRows = ["North", "South", "East", "West", "Central", "Coastal"];
 export const heatmapColumns = ["Q1", "Q2", "Q3", "Q4", "YTD"];
 export const heatmapValues = [

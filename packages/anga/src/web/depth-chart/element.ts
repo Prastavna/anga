@@ -5,11 +5,21 @@ import { getDirection } from "../../core/direction.ts";
 import { baseStyles } from "../../core/styles.ts";
 import {
   clamp,
+  clampTooltip,
+  cumulativeAt,
+  depthHeatmapModel,
+  depthHeatmapSummary,
+  depthHeatmapTicks,
+  formatDate,
   formatValue,
   mirrorX,
   niceTicks,
+  normalizeBookHistory,
   normalizeDepth,
   stepPath,
+  type DepthHeatmapCell,
+  type DepthHeatmapModel,
+  type DepthSnapshot,
 } from "../chart/core/index.ts";
 import type { DataPoint, DepthLevel, DepthModel } from "../chart/core/types.ts";
 import { chartStyles } from "../chart/core/styles.ts";
@@ -61,6 +71,22 @@ export interface DepthHit {
   cumulative: number;
   /** Cumulative quantity of this level as a share of the side total. */
   share: number;
+}
+
+export type { DepthHeatmapCell, DepthHeatmapModel, DepthSnapshot };
+
+export interface DepthHeatmapSelectDetail {
+  time: number;
+  price: number;
+  size: number;
+  side: "bid" | "ask";
+  cumulative: number;
+}
+
+interface DepthHeatmapHit {
+  cell: DepthHeatmapCell;
+  time: number;
+  cumulative: number;
 }
 
 function priceToX(price: number, min: number, max: number, width: number): number {
@@ -250,6 +276,9 @@ export class AngaDepthChart extends AngaElement {
     showSpread: { type: Boolean, attribute: "show-spread" },
     maxLevels: { type: Number, attribute: "max-levels" },
     summaryLevels: { type: Number, attribute: "summary-levels" },
+    heatmap: { type: Boolean, attribute: "heatmap", reflect: true },
+    historyLimit: { type: Number, attribute: "history-limit" },
+    heatmapMode: { type: String, attribute: "heatmap-mode" },
     label: { type: String },
     height: { type: Number },
     live: { type: Boolean },
@@ -266,6 +295,9 @@ export class AngaDepthChart extends AngaElement {
   declare showSpread: boolean;
   declare maxLevels: number;
   declare summaryLevels: number;
+  declare heatmap: boolean;
+  declare historyLimit: number;
+  declare heatmapMode: string;
   declare label: string;
   declare height: number;
   declare live: boolean;
@@ -280,6 +312,13 @@ export class AngaDepthChart extends AngaElement {
   private refreshTimer: ReturnType<typeof setTimeout> | null = null;
   /** Cached to keep the streaming frame off `getComputedStyle`. */
   private direction: "ltr" | "rtl" = "ltr";
+  /** Newest last, already normalised and capped. */
+  private history: DepthSnapshot[] = [];
+  private activeCell: DepthHeatmapCell | null = null;
+  private heatmapView: DepthHeatmapModel | null = null;
+  private measuredWidth = 0;
+  private resizeObserver: ResizeObserver | null = null;
+  private hoverCache: { time: number; model: DepthModel } | null = null;
 
   constructor() {
     super();
@@ -291,6 +330,9 @@ export class AngaDepthChart extends AngaElement {
     this.showSpread = true;
     this.maxLevels = 0;
     this.summaryLevels = 5;
+    this.heatmap = false;
+    this.historyLimit = 120;
+    this.heatmapMode = "size";
     this.label = "Order book depth";
     this.height = DEFAULT_HEIGHT;
     this.live = false;
@@ -428,9 +470,107 @@ export class AngaDepthChart extends AngaElement {
         display: none !important;
       }
 
+      .depth-chart.heatmap-mode .frame {
+        grid-template-columns: auto minmax(0, 1fr);
+      }
+
+      .heatmap-y-axis {
+        grid-column: 1;
+        grid-row: 1;
+        display: block;
+        position: relative;
+        margin: 0;
+        padding: 0;
+        color: var(--anga-chart-axis, var(--anga-color-fg-muted));
+        font-variant-numeric: tabular-nums;
+      }
+
+      .heatmap-y-axis span {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-end: var(--anga-space-1, 0.25rem);
+        transform: translateY(-50%);
+        font-size: var(--anga-font-size-xs, 0.75rem);
+        white-space: nowrap;
+      }
+
+      .heatmap-time-axis {
+        grid-row: 2;
+      }
+
+      .heatmap-cell {
+        shape-rendering: crispEdges;
+      }
+
+      .heatmap-mid-line {
+        stroke: var(--anga-chart-spread, var(--anga-chart-axis, currentColor));
+        stroke-width: 1;
+        stroke-dasharray: 3 3;
+        vector-effect: non-scaling-stroke;
+        pointer-events: none;
+      }
+
+      .heatmap-active {
+        fill: none;
+        stroke: var(--anga-chart-crosshair, var(--anga-color-border-strong));
+        stroke-width: 2;
+        vector-effect: non-scaling-stroke;
+        pointer-events: none;
+      }
+
+      .heatmap-tooltip {
+        transform: none;
+      }
+
+      .heatmap-legend {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--anga-chart-depth-summary-gap, 0.75rem);
+        color: var(--anga-chart-axis, var(--anga-color-fg-muted));
+        font-variant-numeric: tabular-nums;
+      }
+
+      .heatmap-legend-side {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--anga-space-1, 0.25rem);
+      }
+
+      .heatmap-legend-swatch {
+        display: inline-block;
+        inline-size: 0.75rem;
+        block-size: 0.75rem;
+        border-radius: var(--anga-radius-sm, 0);
+      }
+
+      .heatmap-legend-swatch.bid {
+        background: var(--anga-chart-up, var(--anga-color-gain));
+      }
+
+      .heatmap-legend-swatch.ask {
+        background: var(--anga-chart-down, var(--anga-color-danger));
+      }
+
+      .heatmap-legend-ticks {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: var(--anga-space-2, 0.5rem);
+      }
+
       @media (forced-colors: active) {
         .spread-band {
           fill: CanvasText;
+        }
+
+        .heatmap-cell {
+          fill: CanvasText;
+          stroke: Canvas;
+          stroke-width: 1;
+        }
+
+        .heatmap-mid-line {
+          stroke: Highlight;
         }
       }
     `,
@@ -453,6 +593,49 @@ export class AngaDepthChart extends AngaElement {
     this.setBook(bids, asks);
   }
 
+  /**
+   * Append one book to the heatmap history.
+   *
+   * `time` defaults to one second after the newest snapshot. When the history
+   * is empty, the current epoch second is used.
+   */
+  appendBook(
+    book: { bids: readonly DepthLevel[]; asks: readonly DepthLevel[] },
+    time?: number,
+  ): void {
+    const snapshot = this.recordBook(levels(book?.bids), levels(book?.asks), time);
+    if (!snapshot) return;
+    this.streamed = { bids: snapshot.bids.slice(), asks: snapshot.asks.slice() };
+    this.active = null;
+    this.activeCell = null;
+    this.hoverCache = null;
+    this.requestUpdate();
+  }
+
+  /** Replace the heatmap history. The newest snapshot becomes the current book. */
+  setBookHistory(snapshots: readonly DepthSnapshot[]): void {
+    const normalized = normalizeBookHistory(snapshots);
+    const limit = this.historyLimitValue;
+    this.history =
+      normalized.length > limit ? normalized.slice(normalized.length - limit) : normalized;
+    const newest = this.history[this.history.length - 1];
+    this.streamed = newest ? { bids: newest.bids.slice(), asks: newest.asks.slice() } : null;
+    this.active = null;
+    this.activeCell = null;
+    this.hoverCache = null;
+    this.cancelRefresh();
+    this.requestUpdate();
+  }
+
+  /** A copy of the retained history. Callers own the result. */
+  getBookHistory(): DepthSnapshot[] {
+    return this.history.map((snapshot) => ({
+      time: snapshot.time,
+      bids: snapshot.bids.map((level) => ({ price: level.price, size: level.size })),
+      asks: snapshot.asks.map((level) => ({ price: level.price, size: level.size })),
+    }));
+  }
+
   override disconnectedCallback(): void {
     super.disconnectedCallback();
     if (this.frame !== null && typeof cancelAnimationFrame === "function") {
@@ -460,24 +643,84 @@ export class AngaDepthChart extends AngaElement {
     }
     this.frame = null;
     this.cancelRefresh();
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = null;
   }
 
   override connectedCallback(): void {
     super.connectedCallback();
     this.direction = this.isRtl ? "rtl" : "ltr";
+    if (this.hasUpdated) this.startObserving();
+  }
+
+  override firstUpdated(): void {
+    this.startObserving();
   }
 
   protected override willUpdate(changed: PropertyValues): void {
+    if (changed.has("historyLimit")) this.trimHistory();
     if (!this.hasUpdated) return;
     if (changed.has("bids") || changed.has("asks")) {
       this.streamed = null;
       this.active = null;
       this.cancelRefresh();
     }
+    if (changed.has("heatmap") || changed.has("heatmapMode")) {
+      this.active = null;
+      this.activeCell = null;
+    }
+  }
+
+  private get historyLimitValue(): number {
+    const value = Number(this.historyLimit);
+    if (!Number.isFinite(value)) return 120;
+    return Math.max(1, Math.min(5000, Math.trunc(value)));
+  }
+
+  private get heatmapModeValue(): "size" | "cumulative" {
+    return this.heatmapMode === "cumulative" ? "cumulative" : "size";
+  }
+
+  private trimHistory(): void {
+    const limit = this.historyLimitValue;
+    if (this.history.length <= limit) return;
+    this.history = this.history.slice(this.history.length - limit);
+  }
+
+  /**
+   * Add one snapshot to the capped history without a render.
+   *
+   * The last snapshot wins for a repeated time. The history stays sorted by
+   * ascending time so the newest snapshot is always the final entry.
+   */
+  private recordBook(
+    bids: readonly DepthLevel[],
+    asks: readonly DepthLevel[],
+    time?: number,
+  ): DepthSnapshot | null {
+    const newest = this.history[this.history.length - 1];
+    const fallback = newest ? newest.time + 1 : Math.floor(Date.now() / 1000);
+    const supplied = time === undefined ? fallback : Number(time);
+    const stamp = Number.isFinite(supplied) ? supplied : fallback;
+    const normalized = normalizeBookHistory([{ time: stamp, bids, asks }]);
+    const snapshot = normalized.length > 0 ? normalized[normalized.length - 1] : null;
+    if (!snapshot) return null;
+
+    const next: DepthSnapshot[] = [];
+    for (const item of this.history) {
+      if (item.time !== snapshot.time) next.push(item);
+    }
+    next.push(snapshot);
+    next.sort((a, b) => a.time - b.time);
+    const limit = this.historyLimitValue;
+    this.history = next.length > limit ? next.slice(next.length - limit) : next;
+    this.hoverCache = null;
+    return snapshot;
   }
 
   private enqueue(bids: readonly DepthLevel[], asks: readonly DepthLevel[]): void {
     this.streamed = { bids: levels(bids), asks: levels(asks) };
+    if (this.heatmap) this.recordBook(this.streamed.bids, this.streamed.asks);
     if (this.frame !== null) return;
     if (typeof requestAnimationFrame !== "function") {
       this.paintPaths();
@@ -514,6 +757,7 @@ export class AngaDepthChart extends AngaElement {
   }
 
   private paintPaths(): void {
+    if (this.heatmap) return;
     const model = this.model;
     const geometry = depthChartGeometry(
       model,
@@ -522,6 +766,7 @@ export class AngaDepthChart extends AngaElement {
       this.direction === "rtl",
     );
     const root = this.renderRoot;
+    if (!root) return;
 
     for (const [selector, path] of [
       ['[part~="bid-area"]', geometry.bidArea],
@@ -595,7 +840,138 @@ export class AngaDepthChart extends AngaElement {
     });
   }
 
+  private formatTime(value: number): string {
+    if (!Number.isFinite(value)) return "";
+    try {
+      return formatDate(value * 1000, "", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false,
+        timeZone: "UTC",
+      });
+    } catch {
+      return String(value);
+    }
+  }
+
+  /**
+   * Snapshots for the heatmap.
+   *
+   * A book set through props has no history, so one synthetic column keeps the
+   * heatmap useful until the feed calls `setBookHistory` or `appendBook`.
+   */
+  private get renderHistory(): DepthSnapshot[] {
+    if (this.history.length > 0) return this.history;
+    const bids = levels(this.streamed?.bids ?? this.bids);
+    const asks = levels(this.streamed?.asks ?? this.asks);
+    if (bids.length === 0 && asks.length === 0) return [];
+    return [{ time: 0, bids, asks }];
+  }
+
+  private heatmapColor(cell: DepthHeatmapCell): string {
+    const intensity = clamp(Number.isFinite(cell.intensity) ? cell.intensity : 0, 0, 1);
+    const percent = Math.round(10 + intensity * 90);
+    const high =
+      cell.side === "bid"
+        ? "var(--anga-chart-up, var(--anga-color-gain))"
+        : "var(--anga-chart-down, var(--anga-color-danger))";
+    return `color-mix(in oklab, ${high} ${percent}%, var(--anga-chart-bg, var(--anga-color-bg)))`;
+  }
+
+  private startObserving(): void {
+    if (this.resizeObserver) {
+      this.measure();
+      return;
+    }
+    if (typeof ResizeObserver !== "function") {
+      this.measure();
+      return;
+    }
+    const plot = this.renderRoot.querySelector(".plot");
+    if (!plot) return;
+    this.resizeObserver = new ResizeObserver(() => this.measure());
+    this.resizeObserver.observe(plot);
+    this.measure();
+  }
+
+  private measure(): void {
+    const plot = this.renderRoot.querySelector<HTMLElement>(".plot");
+    if (!plot) return;
+    const width = plot.clientWidth || plot.getBoundingClientRect().width;
+    if (!(width > 0)) return;
+    const rounded = Math.round(width * 100) / 100;
+    if (Math.abs(rounded - this.measuredWidth) < 0.5) return;
+    this.measuredWidth = rounded;
+  }
+
+  private heatmapHitAt(event: MouseEvent): DepthHeatmapHit | null {
+    const model = this.heatmapView;
+    if (!model || model.cells.length === 0) return null;
+    const plot = this.renderRoot.querySelector<HTMLElement>(".plot");
+    if (!plot) return null;
+    const rect = plot.getBoundingClientRect();
+    if (!(rect.width > 0) || !(rect.height > 0)) return null;
+    const x = clamp(((event.clientX - rect.left) / rect.width) * model.width, 0, model.width);
+    const y = clamp(((event.clientY - rect.top) / rect.height) * model.height, 0, model.height);
+    let best: DepthHeatmapCell | null = null;
+    let distance = Number.POSITIVE_INFINITY;
+
+    for (const cell of model.cells) {
+      const dx = x - (cell.x + cell.width / 2);
+      const dy = y - (cell.y + cell.height / 2);
+      const next = dx * dx + dy * dy;
+      if (next < distance) {
+        distance = next;
+        best = cell;
+      }
+    }
+    if (!best) return null;
+
+    const snapshot = model.snapshots[best.timeIndex];
+    return {
+      cell: best,
+      time: snapshot?.time ?? 0,
+      cumulative: this.cumulativeForCell(model, snapshot, best),
+    };
+  }
+
+  private cumulativeForCell(
+    model: DepthHeatmapModel,
+    snapshot: DepthSnapshot | undefined,
+    cell: DepthHeatmapCell,
+  ): number {
+    if (!snapshot) return cell.size;
+    let depth = this.hoverCache?.time === snapshot.time ? this.hoverCache.model : null;
+    if (!depth) {
+      depth = normalizeDepth(snapshot.bids, snapshot.asks);
+      this.hoverCache = { time: snapshot.time, model: depth };
+    }
+    const step = (model.priceMax - model.priceMin) / Math.max(1, model.rows);
+    const edge = cell.side === "bid" ? cell.price - step / 2 : cell.price + step / 2;
+    const sideLevels = cell.side === "bid" ? depth.bids : depth.asks;
+    const total = cumulativeAt(sideLevels, edge, cell.side);
+    return Number.isFinite(total) ? Math.max(0, total) : cell.size;
+  }
+
   private readonly handlePointerMove = (event: PointerEvent): void => {
+    if (this.heatmap) {
+      const hit = this.heatmapHitAt(event);
+      if (!hit) return;
+      const current = this.activeCell;
+      if (
+        current &&
+        current.timeIndex === hit.cell.timeIndex &&
+        current.side === hit.cell.side &&
+        current.price === hit.cell.price
+      ) {
+        return;
+      }
+      this.activeCell = hit.cell;
+      this.requestUpdate();
+      return;
+    }
+
     const target = event.currentTarget as HTMLElement | null;
     if (!target) return;
     const model = this.model;
@@ -627,8 +1003,24 @@ export class AngaDepthChart extends AngaElement {
   };
 
   private readonly handlePointerLeave = (): void => {
-    if (!this.active) return;
+    if (!this.active && !this.activeCell) return;
     this.active = null;
+    this.activeCell = null;
+    this.requestUpdate();
+  };
+
+  private readonly handlePlotClick = (event: MouseEvent): void => {
+    if (!this.heatmap) return;
+    const hit = this.heatmapHitAt(event);
+    if (!hit) return;
+    this.activeCell = hit.cell;
+    this.emit<DepthHeatmapSelectDetail>("cell-select", {
+      time: hit.time,
+      price: hit.cell.price,
+      size: hit.cell.size,
+      side: hit.cell.side,
+      cumulative: hit.cumulative,
+    });
     this.requestUpdate();
   };
 
@@ -664,13 +1056,35 @@ export class AngaDepthChart extends AngaElement {
     const model = this.model;
     const rtl = this.isRtl;
     this.direction = rtl ? "rtl" : "ltr";
-    const geometry = depthChartGeometry(model, DEPTH_CHART_WIDTH, this.plotHeight, rtl);
+    const height = this.plotHeight;
+    const width = DEPTH_CHART_WIDTH;
+    const geometry = depthChartGeometry(model, width, height, rtl);
+    const heatmapModel = this.heatmap
+      ? depthHeatmapModel(this.renderHistory, {
+          width,
+          height,
+          historyLimit: this.historyLimitValue,
+          mode: this.heatmapModeValue,
+          rtl,
+        })
+      : null;
+    this.heatmapView = heatmapModel;
+    const heatmapTicks = heatmapModel
+      ? depthHeatmapTicks(heatmapModel)
+      : { priceTicks: [], timeTicks: [] };
+    const heatmapSummary = heatmapModel
+      ? depthHeatmapSummary(heatmapModel, {
+          label: this.accessibleLabel,
+          formatPrice: (value) => this.formatPrice(value),
+          formatSize: (value) => this.formatQuantity(value),
+        })
+      : "";
     const errorText = typeof this.error === "string" ? this.error.trim() : "";
     const loading = Boolean(this.loading);
-    const hasData = model.bids.length > 0 || model.asks.length > 0;
+    const hasData = heatmapModel
+      ? heatmapModel.cells.length > 0
+      : model.bids.length > 0 || model.asks.length > 0;
     const hasChart = hasData && !loading && errorText.length === 0;
-    const height = geometry.height;
-    const width = geometry.width;
     const state: "ready" | "loading" | "error" | "empty" = loading
       ? "loading"
       : errorText.length > 0
@@ -679,7 +1093,23 @@ export class AngaDepthChart extends AngaElement {
           ? "ready"
           : "empty";
     const rows = state === "ready" ? depthTableRows(model, this.summaryLevels) : [];
-    const active = this.resolveActive(model, hasChart);
+    const active = this.heatmap ? null : this.resolveActive(model, hasChart);
+    const activeCell =
+      this.heatmap && heatmapModel && this.activeCell
+        ? (heatmapModel.cells.find(
+            (cell) =>
+              cell.timeIndex === this.activeCell?.timeIndex &&
+              cell.side === this.activeCell?.side &&
+              cell.price === this.activeCell?.price,
+          ) ?? null)
+        : null;
+    const activeSnapshot =
+      activeCell && heatmapModel ? heatmapModel.snapshots[activeCell.timeIndex] : undefined;
+    const activeTime = activeSnapshot?.time ?? 0;
+    const activeCumulative =
+      activeCell && heatmapModel
+        ? this.cumulativeForCell(heatmapModel, activeSnapshot, activeCell)
+        : 0;
     const spread = Math.max(0, model.spread);
     const spreadPercent = formatValue(Math.max(0, model.spreadPercent), {
       minimumFractionDigits: 2,
@@ -698,13 +1128,51 @@ export class AngaDepthChart extends AngaElement {
     const bandX = Math.min(bidX, askX);
     const bandWidth = Math.abs(askX - bidX);
 
+    const columnWidth =
+      heatmapModel && heatmapModel.columns > 0 ? width / heatmapModel.columns : width;
+    const bidLegendTicks = niceTicks(0, Math.max(1, heatmapModel?.maxBid ?? 0), 3);
+    const askLegendTicks = niceTicks(0, Math.max(1, heatmapModel?.maxAsk ?? 0), 3);
+    const plotWidthPx = this.measuredWidth > 0 ? this.measuredWidth : width;
+    const anchorX = activeCell ? ((activeCell.x + activeCell.width / 2) / width) * plotWidthPx : 0;
+    const anchorY = activeCell ? ((activeCell.y + activeCell.height / 2) / height) * height : 0;
+    const heatmapPosition = activeCell
+      ? clampTooltip(
+          anchorX,
+          anchorY,
+          { x: 0, y: 0, width: 220, height: 132 },
+          { x: 0, y: 0, width: plotWidthPx, height },
+          10,
+        )
+      : { x: 0, y: 0 };
+
     return html`
-      <div part="root" class="chart depth-chart" style="--anga-chart-height:${height}px">
+      <div
+        part="root"
+        class="chart depth-chart${this.heatmap ? " heatmap-mode" : ""}"
+        style="--anga-chart-height:${height}px"
+      >
         <div class="frame">
+          ${
+            heatmapModel
+              ? html`
+                  <div class="heatmap-y-axis" aria-hidden="true" ?hidden=${!hasChart}>
+                    ${heatmapTicks.priceTicks.map((tick) => {
+                      const span = heatmapModel.priceMax - heatmapModel.priceMin;
+                      const top =
+                        span > 0
+                          ? clamp(100 - ((tick - heatmapModel.priceMin) / span) * 100, 2, 98)
+                          : 50;
+                      return html`<span style="top:${top}%">${this.formatPrice(tick)}</span>`;
+                    })}
+                  </div>
+                `
+              : nothing
+          }
           <div
             class="plot"
             @pointermove=${this.handlePointerMove}
             @pointerleave=${this.handlePointerLeave}
+            @click=${this.handlePlotClick}
           >
             <svg
               part="svg"
@@ -718,7 +1186,7 @@ export class AngaDepthChart extends AngaElement {
               height=${height}
               ?hidden=${!hasChart}
             >
-              <g part="grid" class="grid" ?hidden=${!hasChart}>
+              <g part="grid" class="grid" ?hidden=${!hasChart || this.heatmap}>
                 ${geometry.quantityTicks.map(
                   (tick) => svg`
                     <line
@@ -744,27 +1212,27 @@ export class AngaDepthChart extends AngaElement {
                 part="bid-area"
                 class="bid-area"
                 d=${geometry.bidArea}
-                ?hidden=${!hasChart || model.bids.length === 0}
+                ?hidden=${!hasChart || this.heatmap || model.bids.length === 0}
               ></path>
               <path
                 part="ask-area"
                 class="ask-area"
                 d=${geometry.askArea}
-                ?hidden=${!hasChart || model.asks.length === 0}
+                ?hidden=${!hasChart || this.heatmap || model.asks.length === 0}
               ></path>
               <path
                 part="bid-line"
                 class="bid depth-line"
                 d=${geometry.bidLine}
-                ?hidden=${!hasChart || model.bids.length === 0}
+                ?hidden=${!hasChart || this.heatmap || model.bids.length === 0}
               ></path>
               <path
                 part="ask-line"
                 class="ask depth-line"
                 d=${geometry.askLine}
-                ?hidden=${!hasChart || model.asks.length === 0}
+                ?hidden=${!hasChart || this.heatmap || model.asks.length === 0}
               ></path>
-              <g part="midline" class="midline-group" ?hidden=${!hasChart}>
+              <g part="midline" class="midline-group" ?hidden=${!hasChart || this.heatmap}>
                 <rect
                   class="spread-band"
                   x=${bandX}
@@ -804,36 +1272,127 @@ export class AngaDepthChart extends AngaElement {
                     : nothing
                 }
               </g>
+              <g part="heatmap" class="heatmap-layer" ?hidden=${!this.heatmap || !hasChart}>
+                ${
+                  heatmapModel
+                    ? heatmapModel.cells.map(
+                        (cell) => svg`
+                          <rect
+                            part="heatmap-cell"
+                            class="heatmap-cell"
+                            data-side=${cell.side}
+                            x=${cell.x}
+                            y=${cell.y}
+                            width=${cell.width}
+                            height=${cell.height}
+                            style="fill:${this.heatmapColor(cell)}"
+                          ></rect>
+                        `,
+                      )
+                    : nothing
+                }
+                <g part="heatmap-mid" class="heatmap-mid">
+                  ${
+                    heatmapModel
+                      ? heatmapModel.mids.map(
+                          (mid) => svg`
+                            <line
+                              class="heatmap-mid-line"
+                              x1=${clamp(mid.x - columnWidth / 2, 0, width)}
+                              x2=${clamp(mid.x + columnWidth / 2, 0, width)}
+                              y1=${mid.y}
+                              y2=${mid.y}
+                            ></line>
+                          `,
+                        )
+                      : nothing
+                  }
+                </g>
+                ${
+                  activeCell
+                    ? svg`
+                        <rect
+                          class="heatmap-active"
+                          x=${activeCell.x}
+                          y=${activeCell.y}
+                          width=${activeCell.width}
+                          height=${activeCell.height}
+                        ></rect>
+                      `
+                    : nothing
+                }
+              </g>
+              ${
+                !this.heatmap || !heatmapModel || heatmapModel.cells.length === 0
+                  ? svg`
+                      <rect
+                        part="heatmap-cell"
+                        class="heatmap-cell"
+                        x="0"
+                        y="0"
+                        width="0"
+                        height="0"
+                        hidden
+                      ></rect>
+                    `
+                  : nothing
+              }
             </svg>
             <div
               part="tooltip"
-              class="tooltip depth-tooltip"
-              data-placement=${tooltipY < 30 ? "below" : "above"}
-              style="left:${tooltipX}%;top:${tooltipY}%"
-              ?hidden=${!active}
+              class=${this.heatmap ? "tooltip heatmap-tooltip" : "tooltip depth-tooltip"}
+              data-placement=${this.heatmap ? nothing : tooltipY < 30 ? "below" : "above"}
+              style=${
+                this.heatmap
+                  ? `left:${heatmapPosition.x}px;top:${heatmapPosition.y}px`
+                  : `left:${tooltipX}%;top:${tooltipY}%`
+              }
+              ?hidden=${this.heatmap ? !activeCell : !active}
             >
               ${
-                active
+                this.heatmap && activeCell
                   ? html`
-                      <div class="tooltip-title">${active.side === "bid" ? "Bid" : "Ask"}</div>
+                      <div class="tooltip-title">${activeCell.side === "bid" ? "Bid" : "Ask"}</div>
+                      <div class="tooltip-row">
+                        <span>Time</span>
+                        <span class="tooltip-value">${this.formatTime(activeTime)}</span>
+                      </div>
                       <div class="tooltip-row">
                         <span>Price</span>
-                        <span class="tooltip-value">${this.formatPrice(active.price)}</span>
+                        <span class="tooltip-value">${this.formatPrice(activeCell.price)}</span>
                       </div>
                       <div class="tooltip-row">
                         <span>Size</span>
-                        <span class="tooltip-value">${this.formatQuantity(active.size)}</span>
+                        <span class="tooltip-value">${this.formatQuantity(activeCell.size)}</span>
                       </div>
                       <div class="tooltip-row">
                         <span>Cumulative</span>
-                        <span class="tooltip-value">${this.formatQuantity(active.cumulative)}</span>
-                      </div>
-                      <div class="tooltip-row">
-                        <span>Share</span>
-                        <span class="tooltip-value">${this.formatShare(active.share)}</span>
+                        <span class="tooltip-value">${this.formatQuantity(activeCumulative)}</span>
                       </div>
                     `
-                  : nothing
+                  : active
+                    ? html`
+                        <div class="tooltip-title">${active.side === "bid" ? "Bid" : "Ask"}</div>
+                        <div class="tooltip-row">
+                          <span>Price</span>
+                          <span class="tooltip-value">${this.formatPrice(active.price)}</span>
+                        </div>
+                        <div class="tooltip-row">
+                          <span>Size</span>
+                          <span class="tooltip-value">${this.formatQuantity(active.size)}</span>
+                        </div>
+                        <div class="tooltip-row">
+                          <span>Cumulative</span>
+                          <span class="tooltip-value"
+                            >${this.formatQuantity(active.cumulative)}</span
+                          >
+                        </div>
+                        <div class="tooltip-row">
+                          <span>Share</span>
+                          <span class="tooltip-value">${this.formatShare(active.share)}</span>
+                        </div>
+                      `
+                    : nothing
               }
             </div>
             <p
@@ -853,7 +1412,7 @@ export class AngaDepthChart extends AngaElement {
               ${errorText}
             </p>
           </div>
-          <div class="axis depth-axis" aria-hidden="true" ?hidden=${!hasChart}>
+          <div class="axis depth-axis" aria-hidden="true" ?hidden=${!hasChart || this.heatmap}>
             ${geometry.priceTicks.map((tick) => {
               const left = clamp((geometry.priceToX(tick) / width) * 100, 0, 100);
               const align = left <= 0.5 ? "start" : left >= 99.5 ? "end" : nothing;
@@ -862,6 +1421,39 @@ export class AngaDepthChart extends AngaElement {
               `;
             })}
           </div>
+          <div
+            part="heatmap-time-axis"
+            class="axis depth-axis heatmap-time-axis"
+            aria-hidden="true"
+            ?hidden=${!hasChart || !this.heatmap}
+          >
+            ${heatmapTicks.timeTicks.map((tick) => {
+              const left = clamp((tick.x / width) * 100, 0, 100);
+              const align = left <= 0.5 ? "start" : left >= 99.5 ? "end" : nothing;
+              return html`
+                <span data-align=${align} style="left:${left}%">${this.formatTime(tick.time)}</span>
+              `;
+            })}
+          </div>
+        </div>
+        <div part="heatmap-legend" class="heatmap-legend" ?hidden=${!this.heatmap || !hasChart}>
+          <span class="heatmap-legend-side">
+            <span class="heatmap-legend-swatch bid" aria-hidden="true"></span>
+            Bid
+            <span class="heatmap-legend-ticks">
+              ${bidLegendTicks.map((tick) => html`<span>${this.formatQuantity(tick)}</span>`)}
+            </span>
+          </span>
+          <span class="heatmap-legend-side">
+            <span class="heatmap-legend-swatch ask" aria-hidden="true"></span>
+            Ask
+            <span class="heatmap-legend-ticks">
+              ${askLegendTicks.map((tick) => html`<span>${this.formatQuantity(tick)}</span>`)}
+            </span>
+          </span>
+          <span class="summary-note"
+            >${this.heatmapModeValue === "cumulative" ? "Cumulative" : "Size"}</span
+          >
         </div>
         <p
           part="summary"
@@ -871,15 +1463,21 @@ export class AngaDepthChart extends AngaElement {
           aria-atomic=${this.live ? "true" : nothing}
           ?hidden=${!hasChart}
         >
-          <span class="summary-item">
-            <span class="summary-label">Mid</span>
-            <span class="summary-value">${this.formatPrice(model.mid)}</span>
-          </span>
-          <span class="summary-item" ?hidden=${!this.showSpread}>
-            <span class="summary-label">Spread</span>
-            <span class="summary-value">${this.formatPrice(spread)}</span>
-            <span class="summary-note">(${spreadPercent}%)</span>
-          </span>
+          ${
+            this.heatmap
+              ? html`<span class="summary-note">${heatmapSummary}</span>`
+              : html`
+                  <span class="summary-item">
+                    <span class="summary-label">Mid</span>
+                    <span class="summary-value">${this.formatPrice(model.mid)}</span>
+                  </span>
+                  <span class="summary-item" ?hidden=${!this.showSpread}>
+                    <span class="summary-label">Spread</span>
+                    <span class="summary-value">${this.formatPrice(spread)}</span>
+                    <span class="summary-note">(${spreadPercent}%)</span>
+                  </span>
+                `
+          }
         </p>
         <table part="table" class="table visually-hidden">
           <caption id=${CAPTION_ID}>

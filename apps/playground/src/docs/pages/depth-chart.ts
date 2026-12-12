@@ -7,6 +7,7 @@ export const depthChartPage: DocsPage = {
   intro: [
     "`anga-depth-chart` draws cumulative bids on the left and asks on the right. Both sides share one quantity axis, so the shape is comparable.",
     "Pass `bids` and `asks` as price and size levels. The element sorts, accumulates and derives the mid and spread. `setBook` streams a new book without a full render.",
+    "Set `heatmap` to chart the book history over time instead. Use `setBookHistory` or `appendBook` to add snapshots.",
   ],
   manifests: ["anga-depth-chart"],
   demo: `<anga-depth-chart
@@ -118,6 +119,14 @@ const asks = [
     {
       title: "Crossed book",
       body: "If the best bid is at or above the best ask, the book is crossed. The spread display clamps to zero and the summary flags the condition.",
+    },
+    {
+      title: "Book heatmap",
+      body: 'Set `heatmap` and push snapshots with `setBookHistory([...])` or `appendBook({ bids, asks })`. `heatmap-mode="size"` uses the raw level size; `"cumulative"` sums each side from the best price. `history-limit` caps the retained snapshots.',
+    },
+    {
+      title: "Heatmap reading",
+      body: "Time runs along the bottom and price along the side. Bids use the up colour and asks the down colour. The legend gives numeric size ticks, and the summary names the strongest level and the newest mid, so colour is not the only cue.",
     },
   ],
 };

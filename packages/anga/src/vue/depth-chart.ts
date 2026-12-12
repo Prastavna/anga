@@ -15,6 +15,9 @@ export const DepthChart = defineVueElement({
     showSpread: Boolean,
     maxLevels: Number,
     summaryLevels: Number,
+    heatmap: Boolean,
+    historyLimit: Number,
+    heatmapMode: String,
     label: String,
     height: Number,
     live: Boolean,
@@ -22,5 +25,5 @@ export const DepthChart = defineVueElement({
     error: String,
     emptyText: String,
   },
-  events: [],
+  events: ["cell-select"],
 });

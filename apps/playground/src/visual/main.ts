@@ -51,7 +51,9 @@ function paints(fixtureRoot: HTMLElement): boolean {
     } else if (host.localName === "anga-scatter-chart") {
       if (!root.querySelector('[part="mark"]')) return false;
     } else if (host.localName === "anga-depth-chart") {
-      if (!root.querySelector('[part="bid-area"], [part="ask-area"]')) return false;
+      if (!root.querySelector('[part="bid-area"], [part="ask-area"], [part="heatmap-cell"]')) {
+        return false;
+      }
     } else if (host.localName === "anga-financial-chart") {
       const canvas = root.querySelector("canvas");
       if (!canvas || canvas.clientWidth < 1 || canvas.clientHeight < 1) return false;
