@@ -141,6 +141,8 @@ export type {
 export { AngaFootprintChart } from "./footprint-chart/element.ts";
 export type { FootprintBar, FootprintLevel, FootprintMode } from "./footprint-chart/element.ts";
 export { AngaGaugeChart } from "./gauge-chart/element.ts";
+export { AngaTreemapChart } from "./treemap-chart/element.ts";
+export type { TreemapNode, TreemapNodeSelectDetail } from "./treemap-chart/element.ts";
 export { AngaFinancialChart } from "./financial-chart/element.ts";
 export type {
   Drawing,

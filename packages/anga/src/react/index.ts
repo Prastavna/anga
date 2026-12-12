@@ -70,6 +70,7 @@ export { HeatmapChart } from "./heatmap-chart.ts";
 export { RadarChart } from "./radar-chart.ts";
 export { FootprintChart } from "./footprint-chart.ts";
 export { GaugeChart } from "./gauge-chart.ts";
+export { TreemapChart } from "./treemap-chart.ts";
 export { Toast } from "./toast.ts";
 export { Toaster } from "./toaster.ts";
 export { Sheet } from "./sheet.ts";

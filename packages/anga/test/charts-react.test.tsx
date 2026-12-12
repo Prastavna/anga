@@ -6,6 +6,7 @@ import {
   FinancialChart,
   FootprintChart,
   GaugeChart,
+  TreemapChart,
   HeatmapChart,
   PieChart,
   RadarChart,
@@ -16,6 +17,7 @@ import type { AngaDepthChart } from "../src/web/depth-chart/element.ts";
 import type { AngaFinancialChart } from "../src/web/financial-chart/element.ts";
 import type { AngaFootprintChart } from "../src/web/footprint-chart/element.ts";
 import type { AngaGaugeChart } from "../src/web/gauge-chart/element.ts";
+import type { AngaTreemapChart } from "../src/web/treemap-chart/element.ts";
 import type { AngaHeatmapChart } from "../src/web/heatmap-chart/element.ts";
 import type { AngaPieChart } from "../src/web/pie-chart/element.ts";
 import type { AngaRadarChart } from "../src/web/radar-chart/element.ts";
@@ -76,6 +78,19 @@ describe("react chart adapters", () => {
     expect(scatter.points[0]).toMatchObject({ x: 1, y: 2, size: 3 });
     expect(depth.bids[0]).toEqual({ price: 1, size: 2 });
     expect(depth.asks[0]).toEqual({ price: 2, size: 3 });
+  });
+
+  it("binds treemap data", async () => {
+    const { container } = render(
+      <TreemapChart
+        label="Revenue"
+        data={[{ label: "Retail", children: [{ label: "North", value: 420 }] }]}
+      />,
+    );
+    const element = container.querySelector("anga-treemap-chart") as AngaTreemapChart;
+    await flush(element);
+
+    expect(element.data[0].label).toBe("Retail");
   });
 
   it("binds gauge value and target", async () => {

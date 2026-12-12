@@ -318,6 +318,10 @@
       "types": "./dist/web-gauge-chart.d.mts",
       "default": "./dist/web-gauge-chart.mjs"
     },
+    "./web/treemap-chart": {
+      "types": "./dist/web-treemap-chart.d.mts",
+      "default": "./dist/web-treemap-chart.mjs"
+    },
     "./web/financial-chart": {
       "types": "./dist/web-financial-chart.d.mts",
       "default": "./dist/web-financial-chart.mjs"
@@ -670,6 +674,10 @@
       "types": "./dist/react-gauge-chart.d.mts",
       "default": "./dist/react-gauge-chart.mjs"
     },
+    "./react/treemap-chart": {
+      "types": "./dist/react-treemap-chart.d.mts",
+      "default": "./dist/react-treemap-chart.mjs"
+    },
     "./react/financial-chart": {
       "types": "./dist/react-financial-chart.d.mts",
       "default": "./dist/react-financial-chart.mjs"
@@ -1021,6 +1029,10 @@
     "./vue/gauge-chart": {
       "types": "./dist/vue-gauge-chart.d.mts",
       "default": "./dist/vue-gauge-chart.mjs"
+    },
+    "./vue/treemap-chart": {
+      "types": "./dist/vue-treemap-chart.d.mts",
+      "default": "./dist/vue-treemap-chart.mjs"
     },
     "./vue/financial-chart": {
       "types": "./dist/vue-financial-chart.d.mts",

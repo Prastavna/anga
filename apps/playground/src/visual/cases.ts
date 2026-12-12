@@ -12,6 +12,7 @@ import {
   heatmapValues,
   radarAxes,
   radarSeries,
+  treemapData,
   monthLabels,
   pieSlices,
   quarterlyLabels,
@@ -307,6 +308,24 @@ export const cases: Record<string, VisualCase> = {
       element.setAttribute("data-visual-target", "footprint-chart");
       element.height = 320;
       element.bars = footprintBars();
+      root.append(element);
+    },
+  },
+
+  treemap: {
+    width: 800,
+    height: 460,
+    render(root) {
+      heading(root, "Revenue by channel");
+      const element = document.createElement("anga-treemap-chart") as HTMLElement & {
+        data: unknown[];
+        height: number;
+      };
+      element.className = "fixture-chart";
+      element.setAttribute("label", "Revenue by channel");
+      element.setAttribute("data-visual-target", "treemap-chart");
+      element.height = 340;
+      element.data = treemapData;
       root.append(element);
     },
   },

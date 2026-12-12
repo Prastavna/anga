@@ -94,6 +94,31 @@ export const radarSeries = [
   { id: "model-b", name: "Model B", data: [90, 62, 82, 58, 68], tone: "series-3" },
 ];
 
+export const treemapData = [
+  {
+    label: "Retail",
+    children: [
+      { label: "North", value: 420 },
+      { label: "South", value: 280 },
+      { label: "East", value: 210 },
+    ],
+  },
+  {
+    label: "Wholesale",
+    children: [
+      { label: "Partners", value: 310 },
+      { label: "Direct", value: 160 },
+    ],
+  },
+  {
+    label: "Services",
+    children: [
+      { label: "Support", value: 120 },
+      { label: "Training", value: 80 },
+    ],
+  },
+];
+
 /** Deterministic order-book history for the depth heatmap. */
 export function depthHistory() {
   const start = Date.UTC(2026, 0, 5, 9, 30) / 1000;

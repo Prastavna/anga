@@ -68,6 +68,7 @@ import { financialChartManifest } from "./web/financial-chart/manifest.ts";
 import { heatmapChartManifest } from "./web/heatmap-chart/manifest.ts";
 import { footprintChartManifest } from "./web/footprint-chart/manifest.ts";
 import { gaugeChartManifest } from "./web/gauge-chart/manifest.ts";
+import { treemapChartManifest } from "./web/treemap-chart/manifest.ts";
 import { radarChartManifest } from "./web/radar-chart/manifest.ts";
 import { toastManifest } from "./web/toast/manifest.ts";
 import { toasterManifest } from "./web/toaster/manifest.ts";
@@ -250,6 +251,11 @@ export const adapters: AdapterEntry[] = [
     manifest: gaugeChartManifest,
     entry: "gauge-chart/element.ts",
     className: "AngaGaugeChart",
+  },
+  {
+    manifest: treemapChartManifest,
+    entry: "treemap-chart/element.ts",
+    className: "AngaTreemapChart",
   },
   { manifest: toastManifest, entry: "toast/element.ts", className: "AngaToast" },
   { manifest: toasterManifest, entry: "toaster/element.ts", className: "AngaToaster" },

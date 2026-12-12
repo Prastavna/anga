@@ -31,7 +31,7 @@ function nextFrame(): Promise<void> {
 
 function paints(fixtureRoot: HTMLElement): boolean {
   const hosts = fixtureRoot.querySelectorAll<HTMLElement>(
-    "anga-chart, anga-pie-chart, anga-scatter-chart, anga-depth-chart, anga-financial-chart, anga-heatmap-chart, anga-radar-chart, anga-footprint-chart, anga-gauge-chart",
+    "anga-chart, anga-pie-chart, anga-scatter-chart, anga-depth-chart, anga-financial-chart, anga-heatmap-chart, anga-radar-chart, anga-footprint-chart, anga-gauge-chart, anga-treemap-chart",
   );
   if (hosts.length === 0) return true;
   for (const host of hosts) {
@@ -65,6 +65,8 @@ function paints(fixtureRoot: HTMLElement): boolean {
       if (!root.querySelector('[part="cell"]')) return false;
     } else if (host.localName === "anga-gauge-chart") {
       if (!root.querySelector('[part="value-arc"]')) return false;
+    } else if (host.localName === "anga-treemap-chart") {
+      if (!root.querySelector('[part~="leaf"]')) return false;
     }
   }
   return true;
