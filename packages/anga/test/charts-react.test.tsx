@@ -1,0 +1,95 @@
+import { cleanup, render } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vite-plus/test";
+import { Chart, DepthChart, FinancialChart, PieChart, ScatterChart } from "../src/react/index.ts";
+import type { AngaChart } from "../src/web/chart/element.ts";
+import type { AngaDepthChart } from "../src/web/depth-chart/element.ts";
+import type { AngaFinancialChart } from "../src/web/financial-chart/element.ts";
+import type { AngaPieChart } from "../src/web/pie-chart/element.ts";
+import type { AngaScatterChart } from "../src/web/scatter-chart/element.ts";
+
+const tick = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+
+async function flush(element: HTMLElement): Promise<void> {
+  const update = (element as unknown as { updateComplete?: Promise<unknown> }).updateComplete;
+  if (update) await update;
+  await tick();
+}
+
+afterEach(cleanup);
+
+describe("react chart adapters", () => {
+  it("binds series data and forwards series-toggle", async () => {
+    const seen: Array<{ id: string; hidden: boolean }> = [];
+    const { container } = render(
+      <Chart
+        label="Revenue"
+        labels={["A", "B"]}
+        series={[{ id: "revenue", name: "Revenue", data: [1, 2] }]}
+        onSeriesToggle={(event) => seen.push(event.detail)}
+      />,
+    );
+    const element = container.querySelector("anga-chart") as AngaChart;
+    await flush(element);
+
+    expect(element.label).toBe("Revenue");
+    expect(element.series[0].data).toEqual([1, 2]);
+
+    element.dispatchEvent(
+      new CustomEvent("series-toggle", {
+        detail: { id: "revenue", name: "Revenue", hidden: true },
+        bubbles: true,
+        composed: true,
+      }),
+    );
+    await flush(element);
+    expect(seen.at(-1)).toEqual({ id: "revenue", name: "Revenue", hidden: true });
+  });
+
+  it("binds pie, scatter and depth data", async () => {
+    const { container } = render(
+      <>
+        <PieChart label="Allocation" data={[{ label: "Cash", value: 100 }]} />
+        <ScatterChart label="Spend" points={[{ x: 1, y: 2, size: 3 }]} />
+        <DepthChart label="Book" bids={[{ price: 1, size: 2 }]} asks={[{ price: 2, size: 3 }]} />
+      </>,
+    );
+    const pie = container.querySelector("anga-pie-chart") as AngaPieChart;
+    const scatter = container.querySelector("anga-scatter-chart") as AngaScatterChart;
+    const depth = container.querySelector("anga-depth-chart") as AngaDepthChart;
+    await Promise.all([flush(pie), flush(scatter), flush(depth)]);
+
+    expect(pie.data).toHaveLength(1);
+    expect(scatter.points[0]).toMatchObject({ x: 1, y: 2, size: 3 });
+    expect(depth.bids[0]).toEqual({ price: 1, size: 2 });
+    expect(depth.asks[0]).toEqual({ price: 2, size: 3 });
+  });
+
+  it("binds financial bars and drawing changes", async () => {
+    const seen: string[] = [];
+    const { container } = render(
+      <FinancialChart
+        label="AAPL"
+        bars={[{ time: 1, open: 1, high: 2, low: 1, close: 2 }]}
+        onDrawingChange={(event) => seen.push(event.detail.action)}
+      />,
+    );
+    const element = container.querySelector("anga-financial-chart") as AngaFinancialChart;
+    await flush(element);
+
+    expect(element.label).toBe("AAPL");
+    expect(element.bars[0].close).toBe(2);
+
+    element.dispatchEvent(
+      new CustomEvent("drawing-change", {
+        detail: {
+          action: "create",
+          drawing: { id: "d1", type: "horizontal", points: [{ time: 1, price: 2 }] },
+        },
+        bubbles: true,
+        composed: true,
+      }),
+    );
+    await flush(element);
+    expect(seen.at(-1)).toBe("create");
+  });
+});

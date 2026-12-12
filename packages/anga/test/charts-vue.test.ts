@@ -1,0 +1,116 @@
+import { mount, type VueWrapper } from "@vue/test-utils";
+import { h } from "vue";
+import { afterEach, describe, expect, it } from "vite-plus/test";
+import { Chart, DepthChart, FinancialChart, PieChart, ScatterChart } from "../src/vue/index.ts";
+import type { AngaChart } from "../src/web/chart/element.ts";
+import type { AngaDepthChart } from "../src/web/depth-chart/element.ts";
+import type { AngaFinancialChart } from "../src/web/financial-chart/element.ts";
+import type { AngaPieChart } from "../src/web/pie-chart/element.ts";
+import type { AngaScatterChart } from "../src/web/scatter-chart/element.ts";
+
+const tick = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+
+async function flush(element: HTMLElement): Promise<void> {
+  const update = (element as unknown as { updateComplete?: Promise<unknown> }).updateComplete;
+  if (update) await update;
+  await tick();
+}
+
+let active: VueWrapper | null = null;
+
+afterEach(() => {
+  active?.unmount();
+  active = null;
+});
+
+describe("vue chart adapters", () => {
+  it("binds series data and emits series-toggle", async () => {
+    active = mount(Chart, {
+      attachTo: document.body,
+      props: {
+        label: "Revenue",
+        labels: ["A", "B"],
+        series: [{ id: "revenue", name: "Revenue", data: [1, 2] }],
+      },
+    });
+    const element = active.element as AngaChart;
+    await flush(element);
+
+    expect(element.label).toBe("Revenue");
+    expect(element.series[0].data).toEqual([1, 2]);
+
+    element.dispatchEvent(
+      new CustomEvent("series-toggle", {
+        detail: { id: "revenue", name: "Revenue", hidden: true },
+        bubbles: true,
+        composed: true,
+      }),
+    );
+    await flush(element);
+    expect(active.emitted("series-toggle")?.at(-1)?.[0]).toEqual({
+      id: "revenue",
+      name: "Revenue",
+      hidden: true,
+    });
+  });
+
+  it("binds pie, scatter and depth data", async () => {
+    const pieWrapper = mount(PieChart, {
+      attachTo: document.body,
+      props: { label: "Allocation", data: [{ label: "Cash", value: 100 }] },
+    });
+    const scatterWrapper = mount(ScatterChart, {
+      attachTo: document.body,
+      props: { label: "Spend", points: [{ x: 1, y: 2, size: 3 }] },
+    });
+    const depthWrapper = mount(DepthChart, {
+      attachTo: document.body,
+      props: {
+        label: "Book",
+        bids: [{ price: 1, size: 2 }],
+        asks: [{ price: 2, size: 3 }],
+      },
+    });
+    const pie = pieWrapper.element as AngaPieChart;
+    const scatter = scatterWrapper.element as AngaScatterChart;
+    const depth = depthWrapper.element as AngaDepthChart;
+    await Promise.all([flush(pie), flush(scatter), flush(depth)]);
+
+    expect(pie.data).toHaveLength(1);
+    expect(scatter.points[0]).toMatchObject({ x: 1, y: 2, size: 3 });
+    expect(depth.bids[0]).toEqual({ price: 1, size: 2 });
+    expect(depth.asks[0]).toEqual({ price: 2, size: 3 });
+
+    pieWrapper.unmount();
+    scatterWrapper.unmount();
+    depthWrapper.unmount();
+  });
+
+  it("binds financial bars and emits drawing-change", async () => {
+    active = mount(FinancialChart, {
+      attachTo: document.body,
+      props: {
+        label: "AAPL",
+        bars: [{ time: 1, open: 1, high: 2, low: 1, close: 2 }],
+      },
+    });
+    const element = active.element as AngaFinancialChart;
+    await flush(element);
+
+    expect(element.label).toBe("AAPL");
+    expect(element.bars[0].close).toBe(2);
+
+    element.dispatchEvent(
+      new CustomEvent("drawing-change", {
+        detail: {
+          action: "create",
+          drawing: { id: "d1", type: "horizontal", points: [{ time: 1, price: 2 }] },
+        },
+        bubbles: true,
+        composed: true,
+      }),
+    );
+    await flush(element);
+    expect(active.emitted("drawing-change")?.at(-1)?.[0]).toMatchObject({ action: "create" });
+  });
+});
