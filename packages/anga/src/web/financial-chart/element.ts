@@ -11,7 +11,13 @@ import { getChartSyncGroup } from "../chart/core/timesync.ts";
 import type { ChartSyncGroup, TimeRange, TimeScaleMember } from "../chart/core/timesync.ts";
 import { formatDate } from "../chart/core/format.ts";
 import { buildFinancialTable, financialSummary } from "./a11y.ts";
-import { buildComparison, buildIndicatorPane, buildOverlay, timeToSeconds } from "./data.ts";
+import {
+  buildComparison,
+  buildIndicatorPane,
+  buildOverlay,
+  expandOverlaySpecs,
+  timeToSeconds,
+} from "./data.ts";
 import type { BuiltComparison, BuiltOverlay, BuiltPane, IndicatorColors } from "./data.ts";
 import {
   describeDrawingText,
@@ -39,12 +45,12 @@ import type {
   FinancialCrosshairOptions,
   FinancialDrawingTool,
   FinancialEngineErrorDetail,
+  FinancialOverlaySpec,
+  FinancialPaneSpec,
   FinancialPriceFormat,
   FinancialScaleMode,
   FinancialVisibleRangeDetail,
   FinancialVolumeOptions,
-  OverlaySpec,
-  PaneSpec,
   SeriesMarkerSpec,
 } from "./types.ts";
 
@@ -165,9 +171,9 @@ export class AngaFinancialChart extends AngaElement {
   };
 
   declare bars: Candle[];
-  declare overlays: OverlaySpec[];
+  declare overlays: FinancialOverlaySpec[];
   declare comparisons: ComparisonSpec[];
-  declare panes: PaneSpec[];
+  declare panes: FinancialPaneSpec[];
   declare drawings: Drawing[];
   declare markers: SeriesMarkerSpec[];
   declare range: ChartRange;
@@ -200,6 +206,8 @@ export class AngaFinancialChart extends AngaElement {
   private mediaQuery: MediaQueryList | null = null;
   private mediaListener: (() => void) | null = null;
   private view: FinancialView | null = null;
+  private overlaySpecsInput: readonly FinancialOverlaySpec[] | null = null;
+  private overlaySpecs: readonly FinancialOverlaySpec[] = [];
   private drawingTool: FinancialDrawingTool = null;
   private lastAppliedTool: FinancialDrawingTool = null;
   private lastAppliedEditable = false;
@@ -829,13 +837,26 @@ export class AngaFinancialChart extends AngaElement {
       scale: this.scale,
       volume: this.volumeOptions(),
       crosshair: this.crosshairOptions(),
-      overlays: this.overlays,
+      overlays: this.expandedOverlays() as unknown as FinancialRuntimeConfig["overlays"],
       comparisons: this.comparisons,
       panes: this.panes,
       drawings: this.drawings,
       markers: this.markers,
       live: this.live,
     };
+  }
+
+  /**
+   * Cache the expanded overlay specs by input reference.
+   *
+   * The runtime rebuilds its series when the array reference changes, so a
+   * stable array keeps a streamed bar from rebuilding every overlay.
+   */
+  private expandedOverlays(): readonly FinancialOverlaySpec[] {
+    if (this.overlaySpecsInput === this.overlays) return this.overlaySpecs;
+    this.overlaySpecsInput = this.overlays;
+    this.overlaySpecs = expandOverlaySpecs(this.overlays);
+    return this.overlaySpecs;
   }
 
   private volumeOptions(): FinancialVolumeOptions {
@@ -952,7 +973,7 @@ export class AngaFinancialChart extends AngaElement {
     if (this.view && sameKey(this.view.key, key)) return this.view;
 
     const bars = normalizeCandles(this.bars);
-    const overlays = this.overlays.map((overlay) =>
+    const overlays = this.expandedOverlays().map((overlay) =>
       buildOverlay(overlay, bars, { color: "", width: overlay.width ?? 2 }),
     );
     const comparisons: BuiltComparison[] = this.comparisons.map((comparison) =>

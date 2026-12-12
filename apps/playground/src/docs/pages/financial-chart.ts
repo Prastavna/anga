@@ -27,13 +27,13 @@ export const financialChartPage: DocsPage = {
   lede: "Candlesticks, volume, panes and live updates for trading.",
   intro: [
     "`anga-financial-chart` wraps TradingView Lightweight Charts in a custom element. It loads the engine only on the client, so the server renders a shell, a summary and a data table.",
-    "Pass OHLC `bars` in UTC seconds. Add `overlays` for SMA or EMA, `panes` for RSI or MACD, `comparisons` for a normalised second symbol, and `drawings` for levels, trendlines, Fibonacci, rays, channels, rectangles, ellipses, text and measures.",
+    "Pass OHLC `bars` in UTC seconds. Add `overlays` for SMA, EMA, Bollinger bands or VWAP, `panes` for RSI, MACD, ATR or stochastic, `comparisons` for a normalised second symbol, and `drawings` for levels, trendlines, Fibonacci, rays, channels, rectangles, ellipses, text and measures.",
   ],
   manifests: ["anga-financial-chart"],
   demo: `<anga-financial-chart
   id="demo-financial"
   label="AAPL"
-  height="360"
+  height="480"
   range="1M"
   live
   editable
@@ -56,8 +56,14 @@ export const financialChartPage: DocsPage = {
     chart.editable = true;
     chart.overlays = [
       { id: "sma20", name: "SMA 20", kind: "sma", period: 20, color: "var(--anga-color-pending)" },
+      { id: "bb", kind: "bollinger", period: 20, multiplier: 2 },
+      { id: "vwap", kind: "vwap", reset: "day" },
     ];
-    chart.panes = [{ id: "rsi", period: 14, height: 90 }];
+    chart.panes = [
+      { id: "rsi", period: 14, height: 80 },
+      { id: "atr", period: 14, height: 80 },
+      { id: "stochastic", period: 14, smoothK: 3, smoothD: 3, height: 90 },
+    ];
     chart.range = "1M";
     chart.scale = "normal";
   },
@@ -84,6 +90,25 @@ export const financialChartPage: DocsPage = {
   socket.addEventListener("message", (event) => {
     chart.appendBar(JSON.parse(event.data));
   });
+</script>`,
+    },
+    {
+      framework: "Vanilla",
+      language: "html",
+      code: `<anga-financial-chart id="indicators" label="AAPL" height="480"></anga-financial-chart>
+
+<script type="module">
+  const chart = document.querySelector("#indicators");
+  chart.bars = await fetch("/api/aapl/bars").then((response) => response.json());
+  chart.overlays = [
+    { id: "bb", kind: "bollinger", period: 20, multiplier: 2 },
+    { id: "vwap", kind: "vwap", reset: "day" },
+    { name: "SMA 50", kind: "sma", period: 50 },
+  ];
+  chart.panes = [
+    { id: "atr", period: 14, height: 90 },
+    { id: "stochastic", period: 14, smoothK: 3, smoothD: 3, height: 90 },
+  ];
 </script>`,
     },
     {
@@ -165,6 +190,10 @@ onBeforeUnmount(() => socket.close());
     {
       title: "Apache 2.0",
       body: "The TradingView attribution logo stays visible. The package ships the required notice.",
+    },
+    {
+      title: "Indicator defaults",
+      body: "`bollinger` uses `period` 20 and `multiplier` 2. `vwap` resets each UTC day by default; `reset` accepts `day`, `session` (an alias for `day`) or `none`. A pane id containing `atr` uses `period` 14. A pane id containing `stochastic` uses `period` 14, `smoothK` 3 and `smoothD` 3, and its K and D lines stay on a 0 to 100 range.",
     },
     {
       title: "Drawing data",

@@ -6,6 +6,8 @@
  */
 
 import {
+  atr,
+  bollinger,
   closes,
   ema,
   macd,
@@ -14,17 +16,13 @@ import {
   rangeWindow,
   rsi,
   sma,
+  stochastic,
+  vwap,
 } from "../chart/core/financial.ts";
-import type {
-  Candle,
-  ChartRange,
-  ComparisonSpec,
-  OverlaySpec,
-  PaneSpec,
-  TimeValue,
-} from "../chart/core/types.ts";
+import type { Candle, ChartRange, ComparisonSpec, TimeValue } from "../chart/core/types.ts";
 import { safeColor } from "./theme.ts";
 import type { FinancialTheme } from "./theme.ts";
+import type { FinancialOverlaySpec, FinancialPaneSpec } from "./types.ts";
 
 export interface CandlePoint {
   time: number;
@@ -166,24 +164,134 @@ export function normalizeTimeValues(data: readonly TimeValue[] | undefined): Tim
   return [...map.values()].sort((a, b) => a.time - b.time);
 }
 
+/** A muted variant of a colour, so bands differ from the middle line. */
+function mutedColor(color: string): string {
+  const value = color.trim();
+  const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(value);
+  if (hex) {
+    const digits = hex[1];
+    const parts =
+      digits.length === 3
+        ? digits.split("").map((digit) => parseInt(`${digit}${digit}`, 16))
+        : [digits.slice(0, 2), digits.slice(2, 4), digits.slice(4, 6)].map((part) =>
+            parseInt(part, 16),
+          );
+    return `rgba(${parts[0]}, ${parts[1]}, ${parts[2]}, 0.5)`;
+  }
+  const rgb = /^rgba?\(([^)]+)\)$/i.exec(value);
+  if (rgb) {
+    const parts = rgb[1].split(",").map((part) => part.trim());
+    if (parts.length >= 3) return `rgba(${parts[0]}, ${parts[1]}, ${parts[2]}, 0.5)`;
+  }
+  return value;
+}
+
+function overlayKind(overlay: FinancialOverlaySpec): string {
+  return typeof overlay.kind === "string" ? overlay.kind.toLowerCase() : "";
+}
+
+function overlayPeriod(overlay: FinancialOverlaySpec, fallback = 20): number {
+  return Math.max(
+    1,
+    Math.floor(Number.isFinite(overlay.period) ? (overlay.period as number) : fallback),
+  );
+}
+
+/**
+ * Expand high-level overlay specs into one spec per drawn line.
+ *
+ * A Bollinger overlay becomes middle, upper and lower specs, and a VWAP overlay
+ * becomes one line. The runtime can then keep one library series per entry.
+ */
+export function expandOverlaySpecs(
+  overlays: readonly FinancialOverlaySpec[] | undefined,
+): FinancialOverlaySpec[] {
+  const out: FinancialOverlaySpec[] = [];
+  for (const overlay of overlays ?? []) {
+    const kind = overlayKind(overlay);
+    if (kind === "bollinger") {
+      const period = overlayPeriod(overlay, 20);
+      const id = overlay.id ?? `bollinger-${period}`;
+      const label = overlay.name?.trim();
+      const baseName = label && label.length > 0 ? label : "Bollinger";
+      out.push(
+        {
+          ...overlay,
+          id: `${id}-middle`,
+          kind: "bollinger",
+          period,
+          output: "middle",
+          muted: false,
+          name: label ? `${baseName} middle` : `Bollinger middle ${period}`,
+        },
+        {
+          ...overlay,
+          id: `${id}-upper`,
+          kind: "bollinger",
+          period,
+          output: "upper",
+          muted: true,
+          name: label ? `${baseName} upper` : `Bollinger upper ${period}`,
+        },
+        {
+          ...overlay,
+          id: `${id}-lower`,
+          kind: "bollinger",
+          period,
+          output: "lower",
+          muted: true,
+          name: label ? `${baseName} lower` : `Bollinger lower ${period}`,
+        },
+      );
+    } else if (kind === "vwap") {
+      out.push({
+        ...overlay,
+        id: overlay.id ?? "vwap",
+        kind: "vwap",
+        name: overlay.name ?? "VWAP",
+      });
+    } else {
+      out.push(overlay);
+    }
+  }
+  return out;
+}
+
 export function buildOverlay(
-  overlay: OverlaySpec,
+  overlay: FinancialOverlaySpec,
   candles: readonly Candle[] | undefined,
   defaults: { color: string; width?: 1 | 2 | 3 | 4 },
 ): BuiltOverlay {
   const bars = normalizeCandles(candles);
   const times = bars.map((bar) => bar.time);
   const closesValue = closes(bars);
-  const period = Math.max(1, Math.floor(overlay.period ?? 20));
+  const kind = overlayKind(overlay);
+  const period = overlayPeriod(overlay, 20);
+  const multiplier = Number.isFinite(overlay.multiplier)
+    ? Math.max(0, overlay.multiplier as number)
+    : 2;
   let values: (number | null)[];
   let name: string;
 
-  if (overlay.kind === "sma") {
+  if (kind === "sma") {
     values = sma(closesValue, period);
     name = `SMA ${period}`;
-  } else if (overlay.kind === "ema") {
+  } else if (kind === "ema") {
     values = ema(closesValue, period);
     name = `EMA ${period}`;
+  } else if (kind === "bollinger") {
+    const bands = bollinger(closesValue, period, multiplier);
+    const output = overlay.output ?? "middle";
+    values = bands[output];
+    name =
+      output === "middle"
+        ? `Bollinger middle ${period}`
+        : output === "upper"
+          ? `Bollinger upper ${period}`
+          : `Bollinger lower ${period}`;
+  } else if (kind === "vwap") {
+    values = vwap(bars, { reset: overlay.reset });
+    name = "VWAP";
   } else {
     const provided = normalizeTimeValues(overlay.data);
     const byTime = new Map(provided.map((point) => [point.time, point.value]));
@@ -191,10 +299,11 @@ export function buildOverlay(
     name = overlay.name ?? "Line";
   }
 
+  const baseColor = overlay.color ? safeColor(overlay.color, defaults.color) : defaults.color;
   return {
-    id: overlay.id ?? `${overlay.kind}-${period}`,
+    id: overlay.id ?? (kind === "vwap" ? "vwap" : `${overlay.kind}-${period}`),
     name: overlay.name ?? name,
-    color: overlay.color ? safeColor(overlay.color, defaults.color) : defaults.color,
+    color: overlay.muted ? mutedColor(baseColor) : baseColor,
     width: overlay.width ?? defaults.width ?? 2,
     data: toLineData(values, times),
   };
@@ -221,16 +330,31 @@ export function buildComparison(
   };
 }
 
-function paneKind(id: string): "rsi" | "macd" | null {
+function paneKind(id: string): "rsi" | "macd" | "atr" | "stochastic" | null {
   const value = id.toLowerCase();
+  if (value.includes("stochastic")) return "stochastic";
+  if (value.includes("atr")) return "atr";
   if (value.includes("rsi")) return "rsi";
   if (value.includes("macd")) return "macd";
   return null;
 }
 
-/** Build the series for an RSI or MACD pane. Other pane ids are ignored. */
+function panePeriod(value: number | undefined, fallback: number): number {
+  return Math.max(1, Math.floor(Number.isFinite(value) ? (value as number) : fallback));
+}
+
+function paneSeriesOptions(color: string, width: 1 | 2 | 3 | 4) {
+  return {
+    color,
+    lineWidth: width,
+    priceLineVisible: false,
+    lastValueVisible: false,
+  };
+}
+
+/** Build the series for an RSI, MACD, ATR or stochastic pane. */
 export function buildIndicatorPane(
-  pane: PaneSpec,
+  pane: FinancialPaneSpec,
   candles: readonly Candle[] | undefined,
   colors: IndicatorColors,
 ): BuiltPane | null {
@@ -239,7 +363,63 @@ export function buildIndicatorPane(
   const bars = normalizeCandles(candles);
   const times = bars.map((bar) => bar.time);
   const values = closes(bars);
-  const period = Math.max(1, Math.floor(pane.period ?? 14));
+  const period = panePeriod(pane.period, 14);
+
+  if (kind === "atr") {
+    return {
+      id: pane.id,
+      height: pane.height,
+      period,
+      series: [
+        {
+          id: `${pane.id}-atr`,
+          name: `ATR ${period}`,
+          kind: "line",
+          data: toLineData(atr(bars, period), times),
+          options: {
+            ...paneSeriesOptions(colors.accent, 2),
+            priceFormat: { type: "price", precision: 2, minMove: 0.01 },
+          },
+        },
+      ],
+      guides: [],
+    };
+  }
+
+  if (kind === "stochastic") {
+    const smoothK = panePeriod(pane.smoothK, 3);
+    const smoothD = panePeriod(pane.smoothD, 3);
+    const result = stochastic(bars, { period, smoothK, smoothD });
+    const fixedRange = { priceRange: { minValue: 0, maxValue: 100 } };
+    return {
+      id: pane.id,
+      height: pane.height,
+      period,
+      series: [
+        {
+          id: `${pane.id}-k`,
+          name: `Stochastic %K ${period}`,
+          kind: "line",
+          data: toLineData(result.k, times),
+          options: {
+            ...paneSeriesOptions(colors.accent, 2),
+            autoscaleInfoProvider: () => fixedRange,
+          },
+        },
+        {
+          id: `${pane.id}-d`,
+          name: `Stochastic %D ${period}`,
+          kind: "line",
+          data: toLineData(result.d, times),
+          options: {
+            ...paneSeriesOptions(colors.muted, 1),
+            autoscaleInfoProvider: () => fixedRange,
+          },
+        },
+      ],
+      guides: [],
+    };
+  }
 
   if (kind === "rsi") {
     return {

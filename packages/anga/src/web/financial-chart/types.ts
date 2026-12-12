@@ -35,6 +35,30 @@ export type {
   TimeValue,
 };
 
+export type FinancialOverlayKind = OverlaySpec["kind"] | "bollinger" | "vwap";
+
+/**
+ * Overlay spec with the additional financial indicators.
+ *
+ * `output` and `muted` are internal: the element expands one Bollinger spec into
+ * three line specs before the runtime draws them.
+ */
+export interface FinancialOverlaySpec extends Omit<OverlaySpec, "kind"> {
+  kind: FinancialOverlayKind;
+  /** Bollinger standard-deviation multiplier. Default 2. */
+  multiplier?: number;
+  /** VWAP reset boundary. `session` is an alias for `day`. */
+  reset?: "day" | "session" | "none";
+  output?: "middle" | "upper" | "lower";
+  muted?: boolean;
+}
+
+/** Pane spec with stochastic smoothing options. */
+export interface FinancialPaneSpec extends PaneSpec {
+  smoothK?: number;
+  smoothD?: number;
+}
+
 /** Tool armed for pointer or keyboard drawing. */
 export type FinancialDrawingTool = DrawingType | null;
 

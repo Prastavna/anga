@@ -4,7 +4,7 @@ export const financialChartManifest = defineManifest({
   tag: "anga-financial-chart",
   name: "FinancialChart",
   summary:
-    "Candlestick chart with volume, indicator overlays, comparison series, RSI and MACD panes, drawings and a capped accessible table.",
+    "Candlestick chart with volume, indicator overlays, comparison series, RSI, MACD, ATR and stochastic panes, drawings and a capped accessible table.",
   status: "experimental",
   props: [
     {
@@ -17,7 +17,8 @@ export const financialChartManifest = defineManifest({
       name: "overlays",
       type: "array",
       attribute: false,
-      description: "Line overlays. `sma` and `ema` compute from closes; `line` uses provided data.",
+      description:
+        "Line overlays. `sma` and `ema` compute from closes; `line` uses provided data. `bollinger` draws middle, upper and lower bands from closes, with `period` default 20 and `multiplier` default 2. `vwap` draws candle VWAP, reset each UTC day by default (`reset`: day | session | none).",
     },
     {
       name: "comparisons",
@@ -29,7 +30,8 @@ export const financialChartManifest = defineManifest({
       name: "panes",
       type: "array",
       attribute: false,
-      description: "Indicator panes. Ids containing `rsi` or `macd` create those panes.",
+      description:
+        "Indicator panes. Ids containing `rsi`, `macd`, `atr` or `stochastic` create those panes. `atr` uses `period` default 14. `stochastic` draws %K and %D on a fixed 0 to 100 range, with `period` default 14, `smoothK` default 3 and `smoothD` default 3.",
     },
     {
       name: "drawings",
