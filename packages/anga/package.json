@@ -310,6 +310,10 @@
       "types": "./dist/web-radar-chart.d.mts",
       "default": "./dist/web-radar-chart.mjs"
     },
+    "./web/footprint-chart": {
+      "types": "./dist/web-footprint-chart.d.mts",
+      "default": "./dist/web-footprint-chart.mjs"
+    },
     "./web/financial-chart": {
       "types": "./dist/web-financial-chart.d.mts",
       "default": "./dist/web-financial-chart.mjs"
@@ -654,6 +658,10 @@
       "types": "./dist/react-radar-chart.d.mts",
       "default": "./dist/react-radar-chart.mjs"
     },
+    "./react/footprint-chart": {
+      "types": "./dist/react-footprint-chart.d.mts",
+      "default": "./dist/react-footprint-chart.mjs"
+    },
     "./react/financial-chart": {
       "types": "./dist/react-financial-chart.d.mts",
       "default": "./dist/react-financial-chart.mjs"
@@ -997,6 +1005,10 @@
     "./vue/radar-chart": {
       "types": "./dist/vue-radar-chart.d.mts",
       "default": "./dist/vue-radar-chart.mjs"
+    },
+    "./vue/footprint-chart": {
+      "types": "./dist/vue-footprint-chart.d.mts",
+      "default": "./dist/vue-footprint-chart.mjs"
     },
     "./vue/financial-chart": {
       "types": "./dist/vue-financial-chart.d.mts",

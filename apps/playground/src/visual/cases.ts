@@ -4,6 +4,7 @@ import {
   depthBids,
   donutSlices,
   financialBars,
+  footprintBars,
   groupedBarSeries,
   heatmapColumns,
   heatmapRows,
@@ -79,6 +80,11 @@ interface HeatmapHost extends HTMLElement {
 interface RadarHost extends HTMLElement {
   axes: string[];
   series: unknown[];
+  height: number;
+}
+
+interface FootprintHost extends HTMLElement {
+  bars: unknown[];
   height: number;
 }
 
@@ -284,6 +290,21 @@ export const cases: Record<string, VisualCase> = {
     render(root) {
       heading(root, "Spend and revenue");
       scatter(root);
+    },
+  },
+
+  footprint: {
+    width: 800,
+    height: 420,
+    render(root) {
+      heading(root, "BTC-USD footprint");
+      const element = document.createElement("anga-footprint-chart") as FootprintHost;
+      element.className = "fixture-chart";
+      element.setAttribute("label", "BTC-USD footprint");
+      element.setAttribute("data-visual-target", "footprint-chart");
+      element.height = 320;
+      element.bars = footprintBars();
+      root.append(element);
     },
   },
 

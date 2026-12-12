@@ -4,6 +4,7 @@ import {
   Chart,
   DepthChart,
   FinancialChart,
+  FootprintChart,
   HeatmapChart,
   PieChart,
   RadarChart,
@@ -12,6 +13,7 @@ import {
 import type { AngaChart } from "../src/web/chart/element.ts";
 import type { AngaDepthChart } from "../src/web/depth-chart/element.ts";
 import type { AngaFinancialChart } from "../src/web/financial-chart/element.ts";
+import type { AngaFootprintChart } from "../src/web/footprint-chart/element.ts";
 import type { AngaHeatmapChart } from "../src/web/heatmap-chart/element.ts";
 import type { AngaPieChart } from "../src/web/pie-chart/element.ts";
 import type { AngaRadarChart } from "../src/web/radar-chart/element.ts";
@@ -93,6 +95,20 @@ describe("vue chart adapters", () => {
     pieWrapper.unmount();
     scatterWrapper.unmount();
     depthWrapper.unmount();
+  });
+
+  it("binds footprint bars", async () => {
+    active = mount(FootprintChart, {
+      attachTo: document.body,
+      props: {
+        label: "BTC",
+        bars: [{ time: 1, levels: [{ price: 10, bid: 2, ask: 3 }] }],
+      },
+    });
+    const element = active.element as AngaFootprintChart;
+    await flush(element);
+
+    expect(element.bars[0].levels[0]).toMatchObject({ price: 10, bid: 2, ask: 3 });
   });
 
   it("binds radar axes and series", async () => {

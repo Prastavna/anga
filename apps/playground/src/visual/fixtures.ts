@@ -70,6 +70,24 @@ export const scatterGroups = [
   { name: "Watch", tone: "series-3" },
 ];
 
+/** Deterministic footprint bars: 20 bars, 11 price levels, no random source. */
+export function footprintBars() {
+  const start = Date.UTC(2026, 0, 5, 9, 30) / 1000;
+  const bars: Array<{ time: number; levels: Array<{ price: number; bid: number; ask: number }> }> =
+    [];
+  for (let index = 0; index < 20; index += 1) {
+    const mid = 100 + Math.sin(index / 3) * 2;
+    const levels = Array.from({ length: 11 }, (_, level) => {
+      const offset = level - 5;
+      const bid = Math.round((10 + ((index * 7 + level * 11) % 23)) * 10) / 10;
+      const ask = Math.round((10 + ((index * 5 + level * 13) % 19)) * 10) / 10;
+      return { price: Math.round((mid + offset * 0.5) * 100) / 100, bid, ask };
+    });
+    bars.push({ time: start + index * 300, levels });
+  }
+  return bars;
+}
+
 export const radarAxes = ["Speed", "Power", "Range", "Comfort", "Safety"];
 export const radarSeries = [
   { id: "model-a", name: "Model A", data: [72, 88, 64, 90, 76], tone: "series-1" },

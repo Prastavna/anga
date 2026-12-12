@@ -25,6 +25,7 @@ import { depthChartPage } from "./depth-chart.ts";
 import { financialChartPage } from "./financial-chart.ts";
 import { heatmapChartPage } from "./heatmap-chart.ts";
 import { radarChartPage } from "./radar-chart.ts";
+import { footprintChartPage } from "./footprint-chart.ts";
 
 /**
  * Pages added after the original catalogue. Each page lives in its own module
@@ -57,4 +58,5 @@ export const newPages: DocsPage[] = [
   financialChartPage,
   heatmapChartPage,
   radarChartPage,
+  footprintChartPage,
 ];
