@@ -6,5 +6,9 @@ catalog:
   vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
   vite-plus: 1.8.0
 
+minimumReleaseAgeExclude:
+  # Published 2026-12-13. Remove once the package is older than the policy window.
+  - "@prastavna/icons@0.1.0"
+
 overrides:
   vite@*: "catalog:"

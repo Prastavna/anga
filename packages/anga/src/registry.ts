@@ -18,6 +18,7 @@ import { fieldManifest } from "./web/field/manifest.ts";
 import { inputManifest } from "./web/input/manifest.ts";
 import { inputGroupManifest } from "./web/input-group/manifest.ts";
 import { inputOtpManifest } from "./web/input-otp/manifest.ts";
+import { iconManifest } from "./web/icon/manifest.ts";
 import { labelManifest } from "./web/label/manifest.ts";
 import { markerManifest } from "./web/marker/manifest.ts";
 import {
@@ -218,6 +219,7 @@ export const adapters: AdapterEntry[] = [
   { manifest: commandManifest, entry: "command/element.ts", className: "AngaCommand" },
   { manifest: proseManifest, entry: "prose/element.ts", className: "AngaProse" },
   { manifest: kbdManifest, entry: "kbd/element.ts", className: "AngaKbd" },
+  { manifest: iconManifest, entry: "icon/element.ts", className: "AngaIcon" },
   { manifest: itemManifest, entry: "item/element.ts", className: "AngaItem" },
   { manifest: aspectRatioManifest, entry: "aspect-ratio/element.ts", className: "AngaAspectRatio" },
   { manifest: directionManifest, entry: "direction/element.ts", className: "AngaDirection" },

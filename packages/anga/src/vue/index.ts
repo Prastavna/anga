@@ -58,6 +58,7 @@ export { DateRangePicker } from "./date-range-picker.ts";
 export { Command } from "./command.ts";
 export { Prose } from "./prose.ts";
 export { Kbd } from "./kbd.ts";
+export { Icon } from "./icon.ts";
 export { Item } from "./item.ts";
 export { AspectRatio } from "./aspect-ratio.ts";
 export { Direction } from "./direction.ts";

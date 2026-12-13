@@ -249,6 +249,9 @@ importers:
       '@lit/react':
         specifier: ^1.0.8
         version: 1.0.8(@types/react@19.3.3)
+      '@prastavna/icons':
+        specifier: ^0.1.0
+        version: 0.1.0
       '@tradingview/lwc-plugin-accessibility':
         specifier: ~1.0.1
         version: 1.0.1(lightweight-charts@5.4.0)
@@ -746,6 +749,9 @@ packages:
 
   '@polka/url@1.0.0-next.29':
     resolution: {integrity: sha512-wwQAWhWSuHaag8c4q/KN/vCoeOJYshAIvMQwD4GpSb3OiZklFfvAgmj0VCBBImRpuF/aFgIRzllXlVX93Jevww==}
+
+  '@prastavna/icons@0.1.0':
+    resolution: {integrity: sha512-NpmnRvgQ0XG+kb6ZJ9pF7gv8/+eVL7tzV6CMOZtjy90G5/myWNTEXdNH5xI3OwVAGWVhXekIC5eoHpgSvC0IcA==, tarball: https://npm.pkg.github.com/download/@prastavna/icons/0.1.0/9a69f7e9e6eae26957671cf328309ef287aa6a05}
 
   '@tailwindcss/node@4.3.5':
     resolution: {integrity: sha512-yT53FzV4ke0cr/BguDxhWMpm5MJu1O2muzk+tKw6lKHjODAsYArBbWwFbJiaksfzFv1tpkO9QHGzmfs1hJT66g==}
@@ -2285,6 +2291,8 @@ snapshots:
   '@pnpm/deps.graph-sequencer@1100.0.1': {}
 
   '@polka/url@1.0.0-next.29': {}
+
+  '@prastavna/icons@0.1.0': {}
 
   '@tailwindcss/node@4.3.5':
     dependencies:

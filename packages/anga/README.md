@@ -74,6 +74,46 @@ Options must be data because `aria-activedescendant` cannot cross a shadow
 boundary: the input and listbox have to share one tree. The listbox is a
 top-layer popover, so a dialog or scroll container cannot clip it.
 
+## Icons
+
+`anga-icon` renders inline SVG from a small registry. The icon is decorative by
+default, so a button with visible text does not announce a second name:
+
+```html
+<anga-button>
+  <anga-icon slot="prefix" name="check"></anga-icon>
+  Save changes
+</anga-button>
+
+<anga-button aria-label="Search">
+  <anga-icon name="search"></anga-icon>
+</anga-button>
+
+<anga-icon name="info" label="Information"></anga-icon>
+```
+
+The core set covers common controls: `check`, `x`, `search`, `chevron-*`,
+`arrow-*`, `calendar`, `clock`, `file`, `user`, `play`, `pause` and status icons.
+Register product icons from `@prastavna/icons` or your own data:
+
+```ts
+import { registerIcon, registerIcons } from "@prastavna/anga/icons";
+import { alarm, alarmFilled } from "@prastavna/icons/time";
+
+registerIcon("alarm", alarm);
+registerIcons({ alarm, alarmFilled });
+```
+
+A filled icon is indexed by its stable name as well as the key you pass. The
+last line registers `alarm`, `alarmFilled` and `alarm-filled`, so
+`<anga-icon name="alarm" variant="filled">` resolves. Filled variants are still
+experimental in `@prastavna/icons`: the core set stays outline-only and falls
+back to the outline when no filled icon is registered.
+
+The registry is module state. Register consumer icons before server rendering so
+the first response contains them. An unknown name renders the default slot and
+sets `data-missing`, so a fallback SVG is always possible.
+
 ## Data-driven tabs
 
 `<anga-tabs>` accepts tabs as markup **or** as data. The data form exists for

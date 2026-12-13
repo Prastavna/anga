@@ -274,6 +274,10 @@
       "types": "./dist/web-kbd.d.mts",
       "default": "./dist/web-kbd.mjs"
     },
+    "./web/icon": {
+      "types": "./dist/web-icon.d.mts",
+      "default": "./dist/web-icon.mjs"
+    },
     "./web/item": {
       "types": "./dist/web-item.d.mts",
       "default": "./dist/web-item.mjs"
@@ -637,6 +641,10 @@
     "./react/kbd": {
       "types": "./dist/react-kbd.d.mts",
       "default": "./dist/react-kbd.mjs"
+    },
+    "./react/icon": {
+      "types": "./dist/react-icon.d.mts",
+      "default": "./dist/react-icon.mjs"
     },
     "./react/item": {
       "types": "./dist/react-item.d.mts",
@@ -1002,6 +1010,10 @@
       "types": "./dist/vue-kbd.d.mts",
       "default": "./dist/vue-kbd.mjs"
     },
+    "./vue/icon": {
+      "types": "./dist/vue-icon.d.mts",
+      "default": "./dist/vue-icon.mjs"
+    },
     "./vue/item": {
       "types": "./dist/vue-item.d.mts",
       "default": "./dist/vue-item.mjs"
@@ -1129,6 +1141,10 @@
     "./vue/sidebar": {
       "types": "./dist/vue-sidebar.d.mts",
       "default": "./dist/vue-sidebar.mjs"
+    },
+    "./icons": {
+      "types": "./dist/icons.d.mts",
+      "default": "./dist/icons.mjs"
     },
     "./ssr": {
       "types": "./dist/ssr.d.mts",
@@ -1382,6 +1398,7 @@
     "@lit-labs/ssr": "^4.1.0",
     "@lit-labs/ssr-client": "^1.1.8",
     "@lit/react": "^1.0.8",
+    "@prastavna/icons": "^0.1.0",
     "@tradingview/lwc-plugin-accessibility": "~1.0.1",
     "lightweight-charts": "^5.4.0",
     "lit": "^3.3.1",

@@ -8,6 +8,7 @@ import { expect, test } from "@playwright/test";
  */
 
 const pages = [
+  ["icon", "Icon", "anga-icon"],
   ["multi-select", "MultiSelect", "anga-multi-select"],
   ["file-upload", "File upload", "anga-file-upload"],
   ["number-input", "Number input", "anga-number-input"],

@@ -89,6 +89,7 @@ export { AngaDateRangePicker } from "./date-range-picker/element.ts";
 export { AngaCommand } from "./command/element.ts";
 export { AngaProse } from "./prose/element.ts";
 export { AngaKbd } from "./kbd/element.ts";
+export { AngaIcon } from "./icon/element.ts";
 export { AngaItem } from "./item/element.ts";
 export { AngaAspectRatio } from "./aspect-ratio/element.ts";
 export { AngaDirection } from "./direction/element.ts";

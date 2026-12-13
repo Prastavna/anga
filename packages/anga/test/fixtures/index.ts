@@ -3,6 +3,7 @@
  * so adding it does not edit the shared manifest test.
  */
 import { timeInputFixture } from "./time-input.ts";
+import { iconFixture } from "./icon.ts";
 import { maskedInputFixture } from "./masked-input.ts";
 import { fileUploadFixture } from "./file-upload.ts";
 import { numberInputFixture } from "./number-input.ts";
@@ -35,6 +36,7 @@ import { waterfallChartFixture } from "./waterfall-chart.ts";
 import { radarChartFixture } from "./radar-chart.ts";
 
 export const fixtures: Record<string, Record<string, unknown>> = {
+  "anga-icon": iconFixture,
   "anga-time-input": timeInputFixture,
   "anga-masked-input": maskedInputFixture,
   "anga-file-upload": fileUploadFixture,

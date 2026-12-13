@@ -28,6 +28,7 @@ export const families: ComponentFamily[] = [
       { slug: "empty", title: "Empty" },
       { slug: "item", title: "Item" },
       { slug: "kbd", title: "Kbd" },
+      { slug: "icon", title: "Icon" },
       { slug: "prose", title: "Prose" },
       { slug: "aspect-ratio", title: "AspectRatio" },
       { slug: "direction", title: "Direction" },

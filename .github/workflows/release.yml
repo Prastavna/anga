@@ -28,6 +28,8 @@ concurrency:
 jobs:
   release:
     runs-on: ubuntu-latest
+    env:
+      NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - name: Resolve release tag
         id: tag
@@ -85,6 +87,7 @@ jobs:
           node-version: 24
           cache: pnpm
           registry-url: https://npm.pkg.github.com
+          scope: "@prastavna"
 
       - name: Install
         run: pnpm install --frozen-lockfile
@@ -97,5 +100,3 @@ jobs:
 
       - name: Publish
         run: pnpm release
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
