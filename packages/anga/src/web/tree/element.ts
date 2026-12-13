@@ -1,6 +1,7 @@
 import { css, html, nothing, type TemplateResult } from "lit";
 import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
+import { iconTemplate } from "../../core/icon-render.ts";
 import { nextId } from "../../core/ids.ts";
 import { baseStyles } from "../../core/styles.ts";
 import { treeManifest } from "./manifest.ts";
@@ -466,15 +467,7 @@ export class AngaTree extends AngaElement {
                   hasChildren,
                 })}
             >
-              <svg viewBox="0 0 12 12" fill="none" aria-hidden="true" focusable="false">
-                <path
-                  d="M4.5 2.5 8 6l-3.5 3.5"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </svg>
+              ${iconTemplate("chevron-right")}
             </span>
             <span part="label" class="label">${item.label}</span>
           </div>

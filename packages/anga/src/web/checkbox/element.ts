@@ -1,6 +1,7 @@
 import { css, html, nothing } from "lit";
 import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
+import { iconTemplate } from "../../core/icon-render.ts";
 import { nextId } from "../../core/ids.ts";
 import { baseStyles } from "../../core/styles.ts";
 import { controlStyles } from "../shared/control-styles.ts";
@@ -201,18 +202,8 @@ export class AngaCheckbox extends AngaElement {
             @change=${this.onChange}
           />
           <span class="box" part="box" aria-hidden="true">
-            <svg class="check" viewBox="0 0 12 12" fill="none" aria-hidden="true" focusable="false">
-              <path
-                d="M2.5 6.25 5 8.75l4.5-5.5"
-                stroke="currentColor"
-                stroke-width="1.75"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
-            <svg class="dash" viewBox="0 0 12 12" fill="none" aria-hidden="true" focusable="false">
-              <path d="M3 6h6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
-            </svg>
+            ${iconTemplate("check", { class: "check", strokeWidth: 3 })}
+            ${iconTemplate("minus", { class: "dash", strokeWidth: 3 })}
           </span>
           <span class="label-text" part="label">
             <slot name="label">${this.label}</slot>

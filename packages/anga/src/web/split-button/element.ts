@@ -1,6 +1,7 @@
 import { css, html, nothing } from "lit";
 import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
+import { iconTemplate } from "../../core/icon-render.ts";
 import { nextId } from "../../core/ids.ts";
 import { hidePopover, showPopover } from "../../core/popover.ts";
 import { positionFloating, type Placement } from "../../core/position.ts";
@@ -417,9 +418,7 @@ export class AngaSplitButton extends AngaElement {
             @click=${this.onTriggerClick}
             @keydown=${this.onTriggerKeydown}
           >
-            <svg class="chevron" viewBox="0 0 12 12" aria-hidden="true">
-              <path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" />
-            </svg>
+            ${iconTemplate("chevron-down", { class: "chevron" })}
           </button>
         </span>
         <div

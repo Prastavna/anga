@@ -1,6 +1,7 @@
 import { css, html, nothing } from "lit";
 import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
+import { iconTemplate } from "../../core/icon-render.ts";
 import { nextId } from "../../core/ids.ts";
 import { hidePopover, showPopover } from "../../core/popover.ts";
 import { positionFloating } from "../../core/position.ts";
@@ -496,17 +497,7 @@ export class AngaDatePicker extends AngaElement {
               data-placeholder=${this.value ? "false" : "true"}
               >${this.displayValue}</span
             >
-            <span class="chevron" aria-hidden="true">
-              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" focusable="false">
-                <path
-                  d="M3.5 5.25 7 8.75l3.5-3.5"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </svg>
-            </span>
+            <span class="chevron" aria-hidden="true"> ${iconTemplate("chevron-down")} </span>
           </button>
           <button
             class="clear"
@@ -516,14 +507,7 @@ export class AngaDatePicker extends AngaElement {
             ?hidden=${!this.clearable || !this.value || this.isDisabled}
             @click=${this.onClear}
           >
-            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-              <path
-                d="M2.5 2.5 9.5 9.5M9.5 2.5 2.5 9.5"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-              />
-            </svg>
+            ${iconTemplate("x", { strokeWidth: 2.5 })}
           </button>
         </div>
         <div

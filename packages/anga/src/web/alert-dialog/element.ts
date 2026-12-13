@@ -1,6 +1,7 @@
 import { css, html, nothing } from "lit";
 import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
+import { iconTemplate } from "../../core/icon-render.ts";
 import { baseStyles } from "../../core/styles.ts";
 import { slotHasContent } from "../../core/slots.ts";
 import { alertDialogManifest } from "./manifest.ts";
@@ -158,6 +159,11 @@ export class AngaAlertDialog extends AngaElement {
         border: 0;
         border-radius: var(--anga-radius-lg, 0rem);
         cursor: pointer;
+      }
+
+      .close svg {
+        inline-size: 1rem;
+        block-size: 1rem;
       }
 
       .close:hover {
@@ -466,21 +472,7 @@ export class AngaAlertDialog extends AngaElement {
               aria-label="Close"
               @click=${this.onCloseClick}
             >
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 16 16"
-                fill="none"
-                aria-hidden="true"
-                focusable="false"
-              >
-                <path
-                  d="M4 4l8 8M12 4l-8 8"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                />
-              </svg>
+              ${iconTemplate("x", { strokeWidth: 2.5 })}
             </button>
           </header>
           <div part="body" class="body">
@@ -517,10 +509,9 @@ export class AngaAlertDialog extends AngaElement {
   }
 
   private glyph() {
-    const path = this.variant === "danger" ? "M8 4l6 10H2L8 4zm0 3v3m0 2v.5" : "M8 7.5v5M8 4.5v.5";
-    return html`<svg class="glyph" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path d=${path} stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-    </svg>`;
+    return this.variant === "danger"
+      ? iconTemplate("alert-triangle", { class: "glyph", strokeWidth: 2.5 })
+      : iconTemplate("info", { class: "glyph", strokeWidth: 2.5 });
   }
 }
 

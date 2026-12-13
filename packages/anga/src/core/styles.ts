@@ -39,6 +39,12 @@ export const baseStyles = css`
     pointer-events: none;
   }
 
+  .anga-icon {
+    display: block;
+    inline-size: 1em;
+    block-size: 1em;
+  }
+
   :focus-visible {
     outline: var(--anga-focus-ring-width, 2px) solid var(--anga-focus-ring-color, currentColor);
     outline-offset: var(--anga-focus-ring-offset, 2px);

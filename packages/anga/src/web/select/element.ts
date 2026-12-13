@@ -1,6 +1,7 @@
 import { css, html, nothing } from "lit";
 import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
+import { iconTemplate } from "../../core/icon-render.ts";
 import { nextId } from "../../core/ids.ts";
 import { baseStyles } from "../../core/styles.ts";
 import { controlStyles } from "../shared/control-styles.ts";
@@ -221,22 +222,7 @@ export class AngaSelect extends AngaElement {
             )}
           </select>
           <span class="chevron" part="chevron" aria-hidden="true">
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 14 14"
-              fill="none"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <path
-                d="M3.5 5.25 7 8.75l3.5-3.5"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
+            ${iconTemplate("chevron-down")}
           </span>
         </div>
         ${this.hint ? html`<div class="hint" part="hint" id=${this.ids.hint}>${this.hint}</div>` : nothing}

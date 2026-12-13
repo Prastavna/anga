@@ -1,6 +1,7 @@
 import { css, html, nothing } from "lit";
 import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
+import { iconTemplate } from "../../core/icon-render.ts";
 import { baseStyles } from "../../core/styles.ts";
 import { toastManifest } from "./manifest.ts";
 
@@ -152,6 +153,11 @@ export class AngaToast extends AngaElement {
         border: 0;
         border-radius: var(--anga-radius-md, 0rem);
         cursor: pointer;
+      }
+
+      .close svg {
+        inline-size: 1rem;
+        block-size: 1rem;
       }
 
       .close:hover {
@@ -340,14 +346,7 @@ export class AngaToast extends AngaElement {
           aria-label=${this.closeLabel}
           @click=${this.onCloseClick}
         >
-          <svg class="glyph" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
-            <path
-              d="M4 4l8 8M12 4l-8 8"
-              stroke="currentColor"
-              stroke-width="1.5"
-              stroke-linecap="round"
-            />
-          </svg>
+          ${iconTemplate("x", { class: "glyph", strokeWidth: 2.5 })}
         </button>
         <div
           part="progress"
@@ -364,15 +363,13 @@ export class AngaToast extends AngaElement {
   }
 
   private glyph() {
-    const path =
-      this.variant === "success"
-        ? "M3 8.5l3 3 7-7"
-        : this.variant === "warning" || this.variant === "danger"
-          ? "M8 4v5M8 11.5v.5"
-          : "M8 7.5v5M8 4.5v.5";
-    return html`<svg class="glyph" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path d=${path} stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-    </svg>`;
+    if (this.variant === "success") {
+      return iconTemplate("check", { class: "glyph", strokeWidth: 2.5 });
+    }
+    if (this.variant === "warning" || this.variant === "danger") {
+      return iconTemplate("alert-triangle", { class: "glyph", strokeWidth: 2.5 });
+    }
+    return iconTemplate("info", { class: "glyph", strokeWidth: 2.5 });
   }
 }
 

@@ -20,6 +20,8 @@ Add `anga-icon`, a registry-backed icon primitive.
   directly because it exposes structured `nodes`.
 - The default slot accepts a custom inline SVG when a name is empty or missing.
   An unknown name sets `data-missing` and still renders the fallback.
+- Common control glyphs now render through `iconTemplate`: chevrons, checks,
+  close buttons, plus/minus, search and status icons share one path source.
 - SSR-safe: icons render from plain nodes, never `innerHTML`, so declarative
   shadow DOM and Trusted Types stay intact.
 - Add `@prastavna/icons` 0.1.0 as a dependency for the core icon data.

@@ -1,6 +1,7 @@
 import { css, html, nothing } from "lit";
 import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
+import { iconTemplate } from "../../core/icon-render.ts";
 import { nextId } from "../../core/ids.ts";
 import { baseStyles } from "../../core/styles.ts";
 import { controlStyles } from "../shared/control-styles.ts";
@@ -327,14 +328,7 @@ export class AngaNumberInput extends AngaElement {
               aria-label="Increment"
               @click=${() => this.stepBy(this.step)}
             >
-              <svg viewBox="0 0 10 10" fill="none" aria-hidden="true" focusable="false">
-                <path
-                  d="M5 1v8M1 5h8"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                />
-              </svg>
+              ${iconTemplate("plus", { strokeWidth: 3.5 })}
             </button>
             <button
               part="decrement"
@@ -343,9 +337,7 @@ export class AngaNumberInput extends AngaElement {
               aria-label="Decrement"
               @click=${() => this.stepBy(-this.step)}
             >
-              <svg viewBox="0 0 10 10" fill="none" aria-hidden="true" focusable="false">
-                <path d="M1 5h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-              </svg>
+              ${iconTemplate("minus", { strokeWidth: 3.5 })}
             </button>
           </span>
         </div>

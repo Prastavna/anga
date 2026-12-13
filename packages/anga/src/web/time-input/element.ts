@@ -1,6 +1,7 @@
 import { css, html, nothing } from "lit";
 import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
+import { iconTemplate } from "../../core/icon-render.ts";
 import { nextId } from "../../core/ids.ts";
 import { baseStyles } from "../../core/styles.ts";
 import { controlStyles } from "../shared/control-styles.ts";
@@ -197,6 +198,11 @@ export class AngaTimeInput extends AngaElement {
       .clear:disabled {
         cursor: not-allowed;
       }
+
+      .clear svg {
+        inline-size: 0.75rem;
+        block-size: 0.75rem;
+      }
     `,
   ];
 
@@ -241,14 +247,7 @@ export class AngaTimeInput extends AngaElement {
             ?hidden=${!this.clearable || !this.value || this.isDisabled || this.readonly}
             @click=${this.onClear}
           >
-            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-              <path
-                d="M2.5 2.5 9.5 9.5M9.5 2.5 2.5 9.5"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-              />
-            </svg>
+            ${iconTemplate("x", { strokeWidth: 2.5 })}
           </button>
         </div>
         <div class="hint" part="hint" id=${this.ids.hint} ?hidden=${!this.hint}>${this.hint}</div>

@@ -1,5 +1,6 @@
 import { css, html, LitElement, nothing } from "lit";
 import { defineElement } from "../../core/define.ts";
+import { iconTemplate } from "../../core/icon-render.ts";
 import { menuItemManifest } from "./manifest.ts";
 
 /**
@@ -89,6 +90,12 @@ export class AngaMenuItem extends LitElement {
       display: none;
     }
 
+    .indicator svg {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+    }
+
     .text {
       display: flex;
       flex: 1;
@@ -170,9 +177,7 @@ export class AngaMenuItem extends LitElement {
               ? html`<svg viewBox="0 0 16 16" inline-size="0.5rem" aria-hidden="true">
                   <circle cx="8" cy="8" r="4" fill="currentColor" />
                 </svg>`
-              : html`<svg viewBox="0 0 16 16" aria-hidden="true">
-                  <path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="1.5" />
-                </svg>`
+              : html`${iconTemplate("check", { strokeWidth: 2.5 })}`
             : nothing
         }
       </span>

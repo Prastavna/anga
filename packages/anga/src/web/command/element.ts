@@ -1,6 +1,7 @@
 import { css, html, nothing } from "lit";
 import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
+import { iconTemplate } from "../../core/icon-render.ts";
 import { nextId } from "../../core/ids.ts";
 import { baseStyles } from "../../core/styles.ts";
 import { commandManifest } from "./manifest.ts";
@@ -107,6 +108,13 @@ export class AngaCommand extends AngaElement {
         display: inline-flex;
         flex: none;
         color: var(--anga-color-fg-muted, oklch(0.475 0.048 265.2));
+      }
+
+      .search-icon svg,
+      .item-check svg {
+        display: block;
+        inline-size: 0.875rem;
+        block-size: 0.875rem;
       }
 
       input {
@@ -377,17 +385,7 @@ export class AngaCommand extends AngaElement {
     return html`
       <div class="root" part="root">
         <div class="search" part="search">
-          <span class="search-icon" aria-hidden="true">
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" focusable="false">
-              <circle cx="6" cy="6" r="4" stroke="currentColor" stroke-width="1.5" />
-              <path
-                d="m9.5 9.5 2.5 2.5"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-              />
-            </svg>
-          </span>
+          <span class="search-icon" aria-hidden="true"> ${iconTemplate("search")} </span>
           <input
             id=${this.ids.input}
             part="input"
@@ -466,21 +464,7 @@ export class AngaCommand extends AngaElement {
                           ${
                             selected
                               ? html`<span class="item-check" aria-hidden="true">
-                                  <svg
-                                    width="14"
-                                    height="14"
-                                    viewBox="0 0 14 14"
-                                    fill="none"
-                                    focusable="false"
-                                  >
-                                    <path
-                                      d="M2.5 7.5 5.5 10.5 11.5 4"
-                                      stroke="currentColor"
-                                      stroke-width="1.5"
-                                      stroke-linecap="round"
-                                      stroke-linejoin="round"
-                                    />
-                                  </svg>
+                                  ${iconTemplate("check", { strokeWidth: 2.5 })}
                                 </span>`
                               : nothing
                           }

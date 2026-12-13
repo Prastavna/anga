@@ -146,12 +146,13 @@ export interface IconRenderOptions {
   variant?: string;
   part?: string;
   class?: string;
+  strokeWidth?: number;
 }
 
 /** Render a resolved icon definition as inline SVG. */
 export function renderIcon(
   icon: IconDefinition,
-  options: { part?: string; class?: string } = {},
+  options: { part?: string; class?: string; strokeWidth?: number } = {},
 ): TemplateResult {
   const filled = icon.variant === "filled";
 
@@ -159,10 +160,10 @@ export function renderIcon(
     xmlns="http://www.w3.org/2000/svg"
     viewBox=${icon.viewBox}
     part=${ifDefined(options.part)}
-    class=${ifDefined(options.class)}
+    class=${options.class ? `anga-icon ${options.class}` : "anga-icon"}
     fill=${filled ? "currentColor" : "none"}
     stroke=${filled ? "none" : "currentColor"}
-    stroke-width=${filled ? nothing : "2"}
+    stroke-width=${filled ? nothing : (options.strokeWidth ?? 2)}
     stroke-linecap=${filled ? nothing : "round"}
     stroke-linejoin=${filled ? nothing : "round"}
     aria-hidden="true"
@@ -180,5 +181,9 @@ export function iconTemplate(
 ): TemplateResult | typeof nothing {
   const icon = resolveIcon(name, options.variant);
   if (!icon) return nothing;
-  return renderIcon(icon, { part: options.part, class: options.class });
+  return renderIcon(icon, {
+    part: options.part,
+    class: options.class,
+    strokeWidth: options.strokeWidth,
+  });
 }

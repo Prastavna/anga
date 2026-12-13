@@ -1,6 +1,7 @@
 import { css, html, nothing } from "lit";
 import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
+import { iconTemplate } from "../../core/icon-render.ts";
 import { nextId } from "../../core/ids.ts";
 import { hidePopover, showPopover } from "../../core/popover.ts";
 import { positionFloating } from "../../core/position.ts";
@@ -372,16 +373,7 @@ export class AngaNavigationMenuItem extends AngaElement {
         >
           <span class="label">${this.label}</span>
           <span part="indicator" class="indicator" aria-hidden="true">
-            <svg viewBox="0 0 16 16" focusable="false">
-              <path
-                d="M4 6l4 4 4-4"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
+            ${iconTemplate("chevron-down")}
           </span>
         </button>
 

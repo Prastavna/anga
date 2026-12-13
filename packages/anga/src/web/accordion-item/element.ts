@@ -1,6 +1,7 @@
 import { css, html, nothing } from "lit";
 import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
+import { iconTemplate } from "../../core/icon-render.ts";
 import { nextId } from "../../core/ids.ts";
 import { slotHasContent } from "../../core/slots.ts";
 import { baseStyles } from "../../core/styles.ts";
@@ -193,16 +194,7 @@ export class AngaAccordionItem extends AngaElement {
             @keydown=${this.onTriggerKeydown}
           >
             <span part="icon" class="icon" aria-hidden="true">
-              <svg viewBox="0 0 16 16" focusable="false">
-                <path
-                  d="M4 6l4 4 4-4"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </svg>
+              ${iconTemplate("chevron-down")}
             </span>
             <span class="title">
               <slot name="title" @slotchange=${this.onTitleSlotChange}></slot>

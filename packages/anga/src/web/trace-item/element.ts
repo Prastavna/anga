@@ -3,6 +3,7 @@ import "../disclosure/element.ts";
 import "../spinner/element.ts";
 import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
+import { iconTemplate } from "../../core/icon-render.ts";
 import { baseStyles } from "../../core/styles.ts";
 import { traceItemManifest } from "./manifest.ts";
 
@@ -71,28 +72,10 @@ export class AngaTraceItem extends AngaElement {
       return html`<anga-spinner size="sm"></anga-spinner>`;
     }
     if (this.status === "done") {
-      return html`<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-        <path
-          d="M20 6L9 17l-5-5"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.5"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-      </svg>`;
+      return iconTemplate("check", { strokeWidth: 2.5 });
     }
     if (this.status === "error") {
-      return html`<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-        <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" />
-        <path
-          d="M12 8v5m0 3h.01"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-        />
-      </svg>`;
+      return iconTemplate("alert-triangle", { strokeWidth: 2.5 });
     }
     return html`<span class="dot" aria-hidden="true"></span>`;
   }

@@ -1,6 +1,7 @@
 import { css, html, nothing } from "lit";
 import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
+import { iconTemplate } from "../../core/icon-render.ts";
 import { nextId } from "../../core/ids.ts";
 import { hidePopover, showPopover } from "../../core/popover.ts";
 import { positionFloating } from "../../core/position.ts";
@@ -800,14 +801,7 @@ export class AngaMultiSelect extends AngaElement {
                   @mousedown=${this.keepFocus}
                   @click=${(event: Event) => this.onChipRemove(event, option.value)}
                 >
-                  <svg viewBox="0 0 12 12" fill="none" aria-hidden="true" focusable="false">
-                    <path
-                      d="M3 3l6 6M9 3l-6 6"
-                      stroke="currentColor"
-                      stroke-width="1.5"
-                      stroke-linecap="round"
-                    />
-                  </svg>
+                  ${iconTemplate("x", { strokeWidth: 2.5 })}
                 </button>
               </span>
             `,
@@ -846,14 +840,7 @@ export class AngaMultiSelect extends AngaElement {
             @mousedown=${this.keepFocus}
             @click=${this.onClear}
           >
-            <svg viewBox="0 0 14 14" fill="none" aria-hidden="true" focusable="false">
-              <path
-                d="M4 4l6 6M10 4l-6 6"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-              />
-            </svg>
+            ${iconTemplate("x", { strokeWidth: 2.5 })}
           </button>
           <span
             class="chevron"
@@ -863,22 +850,7 @@ export class AngaMultiSelect extends AngaElement {
             @mousedown=${this.keepFocus}
             @click=${this.onChevron}
           >
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 14 14"
-              fill="none"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <path
-                d="M3.5 5.25 7 8.75l3.5-3.5"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
+            ${iconTemplate("chevron-down")}
           </span>
         </div>
         <div
@@ -922,15 +894,7 @@ export class AngaMultiSelect extends AngaElement {
                     aria-hidden="true"
                     ?hidden=${!selected.includes(option.value)}
                   >
-                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" focusable="false">
-                      <path
-                        d="M2.5 7.5 5.5 10.5 11.5 4"
-                        stroke="currentColor"
-                        stroke-width="1.5"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                      />
-                    </svg>
+                    ${iconTemplate("check", { strokeWidth: 2.5 })}
                   </span>
                 </div>
               `,

@@ -1,6 +1,7 @@
 import { css, html, nothing } from "lit";
 import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
+import { iconTemplate } from "../../core/icon-render.ts";
 import { baseStyles } from "../../core/styles.ts";
 import { disclosureManifest } from "./manifest.ts";
 
@@ -166,16 +167,7 @@ export class AngaDisclosure extends AngaElement {
           @keydown=${this.onSummaryKeyDown}
         >
           <span class="icon" part="icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" focusable="false">
-              <path
-                d="M9 18l6-6-6-6"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
+            ${iconTemplate("chevron-right")}
           </span>
           <span class="label" part="label">
             <slot name="summary" @slotchange=${this.onSummarySlotChange}></slot>

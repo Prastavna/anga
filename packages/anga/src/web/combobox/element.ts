@@ -1,6 +1,7 @@
 import { css, html, nothing } from "lit";
 import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
+import { iconTemplate } from "../../core/icon-render.ts";
 import { nextId } from "../../core/ids.ts";
 import { hidePopover, showPopover } from "../../core/popover.ts";
 import { positionFloating } from "../../core/position.ts";
@@ -651,22 +652,7 @@ export class AngaCombobox extends AngaElement {
             @mousedown=${(event: MouseEvent) => event.preventDefault()}
             @click=${this.onChevron}
           >
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 14 14"
-              fill="none"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <path
-                d="M3.5 5.25 7 8.75l3.5-3.5"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
+            ${iconTemplate("chevron-down")}
           </span>
         </div>
         <div
@@ -706,21 +692,7 @@ export class AngaCombobox extends AngaElement {
                   ${
                     this.value === option.value
                       ? html`<span class="option__check" aria-hidden="true">
-                          <svg
-                            width="14"
-                            height="14"
-                            viewBox="0 0 14 14"
-                            fill="none"
-                            focusable="false"
-                          >
-                            <path
-                              d="M2.5 7.5 5.5 10.5 11.5 4"
-                              stroke="currentColor"
-                              stroke-width="1.5"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                            />
-                          </svg>
+                          ${iconTemplate("check", { strokeWidth: 2.5 })}
                         </span>`
                       : nothing
                   }

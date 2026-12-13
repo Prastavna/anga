@@ -1,6 +1,7 @@
 import { css, html, nothing } from "lit";
 import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
+import { iconTemplate } from "../../core/icon-render.ts";
 import { baseStyles } from "../../core/styles.ts";
 import { slotHasContent } from "../../core/slots.ts";
 import { drawerManifest } from "./manifest.ts";
@@ -242,6 +243,11 @@ export class AngaDrawer extends AngaElement {
         background: transparent;
         color: var(--anga-color-fg-muted, oklch(0.475 0.048 265.2));
         cursor: pointer;
+      }
+
+      .close svg {
+        inline-size: 1rem;
+        block-size: 1rem;
       }
 
       .close:hover {
@@ -626,21 +632,7 @@ export class AngaDrawer extends AngaElement {
               ?hidden=${!this.closable}
               @click=${this.onCloseClick}
             >
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 16 16"
-                fill="none"
-                aria-hidden="true"
-                focusable="false"
-              >
-                <path
-                  d="M4 4l8 8M12 4l-8 8"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                />
-              </svg>
+              ${iconTemplate("x", { strokeWidth: 2.5 })}
             </button>
           </header>
           <div class="body" part="body" data-has-content=${String(this.hasBody)}>
