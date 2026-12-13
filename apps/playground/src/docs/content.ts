@@ -3702,8 +3702,9 @@ const rows = [
     title: "DataTable",
     lede: "A table that can search, sort, page and select its rows.",
     intro: [
-      "`anga-data-table` adds a search field, internal sorting, paging and selection to the table model.",
+      "`anga-data-table` adds a search field, filters, sorting, paging and selection to the table model.",
       "The element filters, sorts and slices the data itself. Pass `columns` and `rows` as properties.",
+      "Depth is opt-in: a filter row under the header, grouping with per-column aggregates, editable cells, keyboard column resizing and measured row heights for virtual scrolling.",
     ],
     manifests: ["anga-data-table"],
     demo: `<div class="docs-demo__grid">
@@ -3714,6 +3715,8 @@ const rows = [
     page-size="4"
     searchable
     search-placeholder="Filter members"
+    filterable
+    editable
     selectable
   ></anga-data-table>
   <output id="demo-data-table-status" class="docs-demo__status" aria-live="polite"></output>
@@ -3725,17 +3728,18 @@ const rows = [
       if (!table) return;
       const report = statusFor(root, "#demo-data-table-status");
       table.columns = [
-        { key: "name", label: "Member", sortable: true },
-        { key: "role", label: "Role", sortable: true },
+        { key: "name", label: "Member", sortable: true, editable: true },
+        { key: "role", label: "Role", sortable: true, editable: true },
         { key: "joined", label: "Joined", align: "end", sortable: true },
+        { key: "commits", label: "Commits", align: "end", sortable: true },
       ];
       table.rows = [
-        { id: "ada", name: "Ada Lovelace", role: "Engineer", joined: 2021 },
-        { id: "grace", name: "Grace Hopper", role: "Admiral", joined: 2019 },
-        { id: "alan", name: "Alan Turing", role: "Researcher", joined: 2023 },
-        { id: "katherine", name: "Katherine Johnson", role: "Analyst", joined: 2020 },
-        { id: "margaret", name: "Margaret Hamilton", role: "Lead", joined: 2018 },
-        { id: "barbara", name: "Barbara Liskov", role: "Professor", joined: 2022 },
+        { id: "ada", name: "Ada Lovelace", role: "Engineer", joined: 2021, commits: 420 },
+        { id: "grace", name: "Grace Hopper", role: "Admiral", joined: 2019, commits: 318 },
+        { id: "alan", name: "Alan Turing", role: "Researcher", joined: 2023, commits: 205 },
+        { id: "katherine", name: "Katherine Johnson", role: "Analyst", joined: 2020, commits: 190 },
+        { id: "margaret", name: "Margaret Hamilton", role: "Lead", joined: 2018, commits: 512 },
+        { id: "barbara", name: "Barbara Liskov", role: "Professor", joined: 2022, commits: 164 },
       ];
       table.addEventListener("page", (event) => {
         const { page, pageCount } = (event as CustomEvent<{ page: number; pageCount: number }>)
@@ -3837,11 +3841,23 @@ const rows = [
     notes: [
       {
         title: "Filter, sort, slice",
-        body: "The element filters by the search text, sorts the result and slices one page. `page` is clamped when the result set shrinks.",
+        body: "The element filters by the search text and per-column filters, sorts the result and slices one page. `page` is clamped when the result set shrinks. A filter change resets the page.",
       },
       {
         title: "Selection scope",
-        body: "Selection covers every row that matches the current search, not only the visible page. The `select` event carries the keys.",
+        body: "Selection covers every row that matches the current search and filters, not only the visible page. The `select` event carries the keys.",
+      },
+      {
+        title: "Grouping and aggregation",
+        body: "Set `group-by` to a column key and `aggregations` to `{ column: 'sum' | 'avg' | 'min' | 'max' | 'count' }`. Groups are ordered by that column, column sorting stays inside each group, and each group gets a header with its row count and a summary row. Fixed-height virtual scrolling turns off while grouping.",
+      },
+      {
+        title: "Editing and resizing",
+        body: "With `editable`, double-click a cell or focus it and press Enter or F2. Enter commits, Escape cancels, blur commits, and `cell-change` carries the value and the previous value. Column resize handles are focusable; the arrow keys resize and the value is announced.",
+      },
+      {
+        title: "Variable row heights",
+        body: "Rows grow with their content in normal mode. With `virtual` and `variable-row-height`, the element measures each rendered row and rebuilds the window from those heights; unmeasured rows use `row-height` as the estimate.",
       },
       {
         title: "Live page status",

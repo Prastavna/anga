@@ -11,7 +11,7 @@ export const dataTableManifest = defineManifest({
       type: "array",
       attribute: false,
       description:
-        "Column descriptors ({ key, label, align?, width?, sortable?, filterable? }). Search reads these columns.",
+        "Column descriptors ({ key, label, align?, width?, sortable?, filterable?, editable? }). Search reads these columns.",
     },
     {
       name: "rows",
@@ -199,6 +199,23 @@ export const dataTableManifest = defineManifest({
       default: 40,
       description: "Row height in pixels used by the virtual window and spacer rows.",
     },
+    {
+      name: "variableRowHeight",
+      type: "boolean",
+      attribute: "variable-row-height",
+      reflect: true,
+      default: false,
+      description:
+        "Measures each rendered row and uses the measured heights for the virtual window. Non-virtual rows already grow with their content.",
+    },
+    {
+      name: "editable",
+      type: "boolean",
+      reflect: true,
+      default: false,
+      description:
+        "Makes cells editable. A column can opt in or out with `editable: true | false`. Double-click a cell, or focus it and press Enter or F2.",
+    },
   ],
   events: [
     {
@@ -252,6 +269,14 @@ export const dataTableManifest = defineManifest({
       description: "Fired while a column resize handle moves.",
     },
     {
+      name: "cell-change",
+      react: "onCellChange",
+      detail:
+        "{ key: string, value: unknown, previous: unknown, row: Record<string, unknown>, index: number }",
+      description:
+        "Fired when an edited cell is committed. The element applies the value to its own rows copy; persist it and replace `rows` when the server confirms.",
+    },
+    {
       name: "retry",
       react: "onRetry",
       detail: "void",
@@ -282,6 +307,7 @@ export const dataTableManifest = defineManifest({
     { name: "group-cell", description: "The full-width cell inside a group header." },
     { name: "group-summary", description: "The aggregate row at the end of a group." },
     { name: "cell", description: "A body cell." },
+    { name: "cell-input", description: "The editor inside an editable cell." },
     { name: "checkbox", description: "A selection checkbox." },
     { name: "spacer", description: "A virtual scrolling spacer row." },
     { name: "empty", description: "The cell that shows emptyText." },
@@ -329,6 +355,14 @@ export const dataTableManifest = defineManifest({
         action:
           "On a focused column resize handle, changes the column width; Shift moves 64px instead of 16px. The direction follows RTL.",
       },
+      {
+        keys: "Enter / F2",
+        action: "Starts editing the focused editable cell.",
+      },
+      {
+        keys: "Enter / Escape",
+        action: "In a cell editor, commits or cancels the edit. Blur also commits.",
+      },
     ],
     notes: [
       "The search field has a label and a placeholder.",
@@ -340,6 +374,8 @@ export const dataTableManifest = defineManifest({
       "In server-side mode the element never reorders rows; it emits query for the host to fetch data.",
       "Grouping is local. A group header names the group and its row count; the summary row labels each aggregate for assistive technology.",
       "Virtual scrolling turns off while grouping is active, because group and summary rows do not share the fixed row height.",
+      "Editable cells keep their own tabindex and the editor is labelled with the column and row. Number and boolean cells coerce the committed text back to their previous type.",
+      "With variableRowHeight the virtual window uses each row's measured height; unknown rows use rowHeight as the estimate.",
       "The loading overlay sets aria-busy on the table and disables search, sorting and paging.",
     ],
   },

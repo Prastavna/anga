@@ -18,6 +18,8 @@ export interface TableColumn {
   sortable?: boolean;
   /** Shows a filter field for this column when the table is filterable. */
   filterable?: boolean;
+  /** Allows cells in this column to be edited. */
+  editable?: boolean;
 }
 
 export type TableRow = Record<string, unknown>;
@@ -100,6 +102,38 @@ export function clampPage(page: number, pageCount: number): number {
 }
 
 export type AggregateOperation = "sum" | "avg" | "min" | "max" | "count";
+
+/**
+ * Window over measured row heights. `heights` are in index order; overscan adds
+ * rows above and below the viewport. The returned `top` and `bottom` are the
+ * spacer sizes that keep the scroll height stable.
+ */
+export function windowForHeights(
+  heights: number[],
+  scrollTop: number,
+  viewport: number,
+  overscan = 3,
+): { start: number; end: number; top: number; bottom: number } {
+  const offsets = Array.from<number>({ length: heights.length + 1 }).fill(0);
+  offsets[0] = 0;
+  for (let index = 0; index < heights.length; index += 1) {
+    offsets[index + 1] = offsets[index]! + heights[index]!;
+  }
+  const total = offsets[heights.length] ?? 0;
+  const top = Math.max(0, scrollTop);
+  let start = 0;
+  while (start < heights.length && offsets[start + 1]! <= top) start += 1;
+  let end = start;
+  while (end < heights.length && offsets[end]! < top + viewport) end += 1;
+  const first = Math.max(0, start - overscan);
+  const last = Math.min(heights.length, end + overscan);
+  return {
+    start: first,
+    end: last,
+    top: offsets[first] ?? 0,
+    bottom: total - (offsets[last] ?? total),
+  };
+}
 
 /**
  * Aggregate a list of numeric cell values. Non-numeric cells are ignored by the

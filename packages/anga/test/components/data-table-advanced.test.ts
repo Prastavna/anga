@@ -492,4 +492,119 @@ describe("anga-data-table advanced", () => {
     expect(groupHeaders(shadow)[0]!.textContent).toContain("(none)");
     expect(shadow.querySelector("tr.group-summary")!.textContent).toContain("5");
   });
+
+  it("edits a cell with the pointer and commits the change", async () => {
+    const { element, shadow } = await fixture({
+      columns: [
+        { key: "name", label: "Name", editable: true },
+        { key: "city", label: "City" },
+      ],
+      rows: people,
+    });
+
+    const changes: Array<Record<string, unknown>> = [];
+    element.addEventListener("cell-change", (event) => {
+      changes.push((event as CustomEvent<Record<string, unknown>>).detail);
+    });
+
+    const cells = shadow.querySelectorAll<HTMLTableCellElement>("td.cell.editable");
+    expect(cells).toHaveLength(3);
+    expect(cells[0]!.getAttribute("tabindex")).toBe("0");
+    expect(cells[0]!.getAttribute("aria-label")).toBe(null);
+
+    cells[0]!.dispatchEvent(new MouseEvent("dblclick", { bubbles: true, composed: true }));
+    await settle();
+
+    const input = shadow.querySelector<HTMLInputElement>(".cell-input")!;
+    expect(input).toBeTruthy();
+    expect(input.value).toBe("Ann");
+    expect(input.getAttribute("aria-label")).toBe("Name, row 1");
+    expect(shadow.activeElement).toBe(input);
+
+    input.value = "Anna";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    await settle();
+
+    expect(element.rows[0]!.name).toBe("Anna");
+    expect(changes.at(-1)).toMatchObject({
+      key: "name",
+      value: "Anna",
+      previous: "Ann",
+      index: 0,
+    });
+    expect(shadow.querySelector(".cell-input")).toBe(null);
+    expect(shadow.activeElement).toBe(
+      shadow.querySelector('[data-cell-index="0"][data-cell-key="name"]'),
+    );
+  });
+
+  it("cancels an edit with Escape and coerces numbers back", async () => {
+    const { element, shadow } = await fixture({
+      columns: [
+        { key: "name", label: "Name", editable: true },
+        { key: "age", label: "Age", editable: true },
+      ],
+      rows: [{ id: "1", name: "Ann", age: 30 }],
+    });
+
+    const cells = shadow.querySelectorAll<HTMLTableCellElement>("td.cell.editable");
+    const openEditor = async (cell: HTMLTableCellElement): Promise<HTMLInputElement> => {
+      cell.focus();
+      cell.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+      await settle();
+      return shadow.querySelector<HTMLInputElement>(".cell-input")!;
+    };
+
+    const nameEditor = await openEditor(cells[0]!);
+    nameEditor.value = "Nope";
+    nameEditor.dispatchEvent(new Event("input", { bubbles: true }));
+    nameEditor.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    await settle();
+    expect(element.rows[0]!.name).toBe("Ann");
+
+    const ageEditor = await openEditor(
+      shadow.querySelector<HTMLTableCellElement>('[data-cell-key="age"]')!,
+    );
+    ageEditor.value = "42";
+    ageEditor.dispatchEvent(new Event("input", { bubbles: true }));
+    ageEditor.blur();
+    await settle();
+    expect(element.rows[0]!.age).toBe(42);
+  });
+
+  it("honours column-level edit opt-out and ignores loading", async () => {
+    const { element, shadow } = await fixture({
+      columns: [
+        { key: "name", label: "Name" },
+        { key: "city", label: "City", editable: false },
+      ],
+      rows: people,
+      editable: true,
+    });
+
+    expect(shadow.querySelectorAll("td.cell.editable")).toHaveLength(3);
+
+    element.loading = true;
+    await settle();
+    const cell = shadow.querySelector<HTMLTableCellElement>("td.cell.editable")!;
+    cell.dispatchEvent(new MouseEvent("dblclick", { bubbles: true, composed: true }));
+    await settle();
+    expect(shadow.querySelector(".cell-input")).toBe(null);
+  });
+
+  it("measures variable-height rows instead of forcing a fixed row size", async () => {
+    const { shadow } = await fixture({
+      columns,
+      rows: people,
+      virtual: true,
+      variableRowHeight: true,
+      rowHeight: 40,
+    });
+
+    const rows = Array.from(shadow.querySelectorAll<HTMLTableRowElement>("tbody tr.row"));
+    expect(rows[0]!.getAttribute("style")).toBe(null);
+    expect(rows[0]!.getAttribute("data-row-key")).toBe("1");
+    expect(shadow.querySelectorAll('[part~="spacer"]')).toHaveLength(2);
+  });
 });

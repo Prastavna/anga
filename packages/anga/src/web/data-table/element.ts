@@ -18,6 +18,7 @@ import {
   normalizeDirection,
   pageCountFor,
   rowKeyOf,
+  windowForHeights,
   type AggregateOperation,
   type TableColumn,
   type TableRow,
@@ -80,6 +81,8 @@ export class AngaDataTable extends AngaElement {
     aggregations: { type: Object, attribute: false },
     virtual: { type: Boolean, reflect: true },
     rowHeight: { type: Number, attribute: "row-height" },
+    variableRowHeight: { type: Boolean, attribute: "variable-row-height", reflect: true },
+    editable: { type: Boolean, reflect: true },
   };
 
   declare columns: TableColumn[];
@@ -110,12 +113,19 @@ export class AngaDataTable extends AngaElement {
   declare aggregations: Record<string, AggregateOperation>;
   declare virtual: boolean;
   declare rowHeight: number;
+  declare variableRowHeight: boolean;
+  declare editable: boolean;
 
   private readonly searchId = nextId("anga-data-table-search");
   private query = "";
   private widths: Record<string, number> = {};
   private virtualScrollTop = 0;
   private viewportHeight = DEFAULT_VIEWPORT_HEIGHT;
+  private editing: { index: number; key: string } | null = null;
+  private draft = "";
+  private measured = new Map<string, number>();
+  private focusEditor = false;
+  private pendingCell: { index: number; key: string } | null = null;
 
   constructor() {
     super();
@@ -147,6 +157,8 @@ export class AngaDataTable extends AngaElement {
     this.aggregations = {};
     this.virtual = false;
     this.rowHeight = DEFAULT_ROW_HEIGHT;
+    this.variableRowHeight = false;
+    this.editable = false;
   }
 
   static override styles = [
@@ -352,6 +364,36 @@ export class AngaDataTable extends AngaElement {
         inset-inline-start: 0;
         z-index: var(--anga-z-sticky, 10);
         background: var(--anga-color-bg, oklch(1 0 0));
+      }
+
+      .cell.editable {
+        cursor: text;
+      }
+
+      .cell.editable:focus-visible {
+        outline: var(--anga-focus-ring-width, 3px) solid
+          var(--anga-focus-ring-color, color-mix(in oklab, currentColor 40%, transparent));
+        outline-offset: calc(-1 * var(--anga-focus-ring-width, 3px));
+      }
+
+      .cell-input {
+        inline-size: 100%;
+        min-inline-size: 0;
+        block-size: var(--anga-control-height-sm, 2rem);
+        margin: 0;
+        padding-inline: var(--anga-space-1, 0.25rem);
+        background: var(--anga-color-bg, oklch(1 0 0));
+        border: var(--anga-border-width, 1px) solid
+          var(--anga-color-accent, oklch(0.289 0.062 263.9));
+        border-radius: var(--anga-radius-md, 0);
+        color: var(--anga-color-fg, oklch(0.251 0.05 265));
+        font: inherit;
+      }
+
+      .cell-input:focus-visible {
+        outline: var(--anga-focus-ring-width, 3px) solid
+          var(--anga-focus-ring-color, color-mix(in oklab, currentColor 40%, transparent));
+        outline-offset: 0;
       }
 
       .group-cell {
@@ -682,9 +724,17 @@ export class AngaDataTable extends AngaElement {
     };
   }
 
-  private windowFor(total: number): WindowRange {
-    const rowHeight = this.rowHeightValue;
+  private windowFor(entries: Entry[]): WindowRange {
     const viewport = this.viewportHeight > 0 ? this.viewportHeight : DEFAULT_VIEWPORT_HEIGHT;
+    if (this.variableRowHeight) {
+      const heights = entries.map(
+        ({ row, index }) =>
+          this.measured.get(rowKeyOf(row, this.rowKey, index)) ?? this.rowHeightValue,
+      );
+      return windowForHeights(heights, this.virtualScrollTop, viewport, OVERSCAN);
+    }
+    const rowHeight = this.rowHeightValue;
+    const total = entries.length;
     const start = Math.max(
       0,
       Math.min(total, Math.floor(this.virtualScrollTop / rowHeight) - OVERSCAN),
@@ -699,11 +749,26 @@ export class AngaDataTable extends AngaElement {
     };
   }
 
-  override willUpdate(): void {
+  override willUpdate(changed: Map<string, unknown>): void {
+    if (changed.has("rows") && this.editing) this.editing = null;
     const total = this.serverSide ? this.serverRowCount() : this.entries().length;
     const count = pageCountFor(total, this.pageSizeValue);
     const next = clampPage(this.page, count);
     if (next !== this.page) this.page = next;
+  }
+
+  protected override updated(changed: Map<string, unknown>): void {
+    if (changed.has("rows")) this.pruneMeasured();
+
+    if (this.focusEditor) {
+      this.focusEditor = false;
+      const input = this.renderRoot.querySelector<HTMLInputElement>(".cell-input");
+      input?.focus();
+      input?.select();
+    }
+    this.focusPendingCell();
+
+    if (this.virtual && this.variableRowHeight && !this.groupingActive()) this.measureRows();
   }
 
   private emitQuery(): void {
@@ -781,6 +846,125 @@ export class AngaDataTable extends AngaElement {
     });
   };
 
+  private columnEditable(column: TableColumn): boolean {
+    if (column.editable === false) return false;
+    return this.editable || column.editable === true;
+  }
+
+  private startEdit(index: number, column: TableColumn): void {
+    if (this.loading || !this.columnEditable(column)) return;
+    if (this.editing?.index === index && this.editing.key === column.key) return;
+    this.editing = { index, key: column.key };
+    this.draft = cellText(this.rows[index]?.[column.key]);
+    this.focusEditor = true;
+    this.requestUpdate();
+  }
+
+  private onCellKeydown = (event: KeyboardEvent, index: number, column: TableColumn): void => {
+    if (event.target !== event.currentTarget) return;
+    if (event.key !== "Enter" && event.key !== "F2") return;
+    event.preventDefault();
+    this.startEdit(index, column);
+  };
+
+  private onEditorInput = (event: Event): void => {
+    this.draft = (event.target as HTMLInputElement).value;
+  };
+
+  private onEditorKeydown = (event: KeyboardEvent): void => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      event.stopPropagation();
+      this.commitEdit();
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      this.cancelEdit();
+    }
+  };
+
+  private onEditorBlur = (): void => {
+    this.commitEdit();
+  };
+
+  private commitEdit(): void {
+    const editing = this.editing;
+    if (!editing) return;
+    this.editing = null;
+    const column = this.columns.find((entry) => entry.key === editing.key);
+    const row = this.rows[editing.index];
+    if (!column || !row) return;
+
+    const previous = row[column.key];
+    const text = this.draft;
+    let value: unknown = text;
+    if (typeof previous === "number") {
+      const parsed = Number(text.trim());
+      if (text.trim() !== "" && Number.isFinite(parsed)) value = parsed;
+    } else if (typeof previous === "boolean") {
+      value = text.trim().toLocaleLowerCase() === "true";
+    }
+
+    this.pendingCell = editing;
+    if (value === previous) {
+      this.requestUpdate();
+      return;
+    }
+
+    const next = [...this.rows];
+    next[editing.index] = { ...row, [column.key]: value };
+    this.rows = next;
+    this.emit("cell-change", {
+      key: column.key,
+      value,
+      previous,
+      row: next[editing.index],
+      index: editing.index,
+    });
+  }
+
+  private cancelEdit(): void {
+    const editing = this.editing;
+    if (!editing) return;
+    this.editing = null;
+    this.pendingCell = editing;
+    this.requestUpdate();
+  }
+
+  private focusPendingCell(): void {
+    if (!this.pendingCell) return;
+    const { index, key } = this.pendingCell;
+    this.pendingCell = null;
+    const cell = this.renderRoot.querySelector<HTMLElement>(
+      `[data-cell-index="${index}"][data-cell-key="${key}"]`,
+    );
+    cell?.focus();
+  }
+
+  private pruneMeasured(): void {
+    const keys = new Set(this.rows.map((row, index) => rowKeyOf(row, this.rowKey, index)));
+    for (const key of this.measured.keys()) {
+      if (!keys.has(key)) this.measured.delete(key);
+    }
+  }
+
+  /** Measure rendered rows so variable-height virtual windows stay honest. */
+  private measureRows(): void {
+    let changed = false;
+    for (const row of this.renderRoot.querySelectorAll<HTMLElement>("tr[data-row-key]")) {
+      const key = row.dataset.rowKey;
+      if (!key) continue;
+      const height = row.getBoundingClientRect().height;
+      if (height <= 0) continue;
+      const previous = this.measured.get(key);
+      if (previous === undefined || Math.abs(previous - height) > 0.5) {
+        this.measured.set(key, height);
+        changed = true;
+      }
+    }
+    if (changed) this.requestUpdate();
+  }
+
   private goTo(page: number): void {
     const total = this.serverSide ? this.serverRowCount() : this.entries().length;
     const count = pageCountFor(total, this.pageSizeValue);
@@ -830,14 +1014,15 @@ export class AngaDataTable extends AngaElement {
     return nothing;
   }
 
-  private renderDataRow(entry: Entry, columns: TableColumn[], virtual: boolean) {
+  private renderDataRow(entry: Entry, columns: TableColumn[], fixedHeight: boolean) {
     const { row, index } = entry;
     const key = rowKeyOf(row, this.rowKey, index);
     return html`
       <tr
         part="row"
         class="row"
-        style=${virtual ? `block-size: ${this.rowHeightValue}px` : nothing}
+        data-row-key=${key}
+        style=${fixedHeight ? `block-size: ${this.rowHeightValue}px` : nothing}
         @click=${(event: MouseEvent) => this.onRowClick(event, index)}
       >
         <td
@@ -857,12 +1042,38 @@ export class AngaDataTable extends AngaElement {
         </td>
         ${columns.map((column, columnIndex) => {
           const sticky = this.stickyFirstColumn && !this.selectable && columnIndex === 0;
+          const editable = this.columnEditable(column);
+          const editing = this.editing?.index === index && this.editing.key === column.key;
           return html`
             <td
               part=${sticky ? "cell sticky" : "cell"}
-              class="cell align-${column.align ?? "start"}"
+              class="cell align-${column.align ?? "start"}${editable ? " editable" : ""}"
+              tabindex=${editable ? "0" : nothing}
+              data-cell-index=${editable ? index : nothing}
+              data-cell-key=${editable ? column.key : nothing}
+              @keydown=${
+                editable
+                  ? (event: KeyboardEvent) => this.onCellKeydown(event, index, column)
+                  : nothing
+              }
+              @dblclick=${editable ? () => this.startEdit(index, column) : nothing}
             >
-              ${cellText(row[column.key])}
+              ${
+                editing
+                  ? html`<input
+                      class="cell-input"
+                      part="cell-input"
+                      .value=${this.draft}
+                      aria-label=${message("cellLabel", {
+                        column: column.label,
+                        index: index + 1,
+                      })}
+                      @input=${this.onEditorInput}
+                      @keydown=${this.onEditorKeydown}
+                      @blur=${this.onEditorBlur}
+                    />`
+                  : cellText(row[column.key])
+              }
             </td>
           `;
         })}
@@ -998,7 +1209,7 @@ export class AngaDataTable extends AngaElement {
       : null;
     const rowTotal = hasError ? 0 : info.visible.length;
     const range = virtual
-      ? this.windowFor(rowTotal)
+      ? this.windowFor(info.visible)
       : { start: 0, end: rowTotal, top: 0, bottom: 0 };
     const rendered = hasError
       ? []
@@ -1202,7 +1413,9 @@ export class AngaDataTable extends AngaElement {
                       const nodes: TemplateResult[] = [];
                       if (group && label !== previous)
                         nodes.push(this.renderGroupRow(group, columnCount));
-                      nodes.push(this.renderDataRow(entry, columns, virtual));
+                      nodes.push(
+                        this.renderDataRow(entry, columns, virtual && !this.variableRowHeight),
+                      );
                       const position = positions.get(entry) ?? -1;
                       const next = position >= 0 ? info.entries[position + 1] : undefined;
                       if (group && (!next || this.groupLabel(next) !== label)) {
@@ -1210,7 +1423,9 @@ export class AngaDataTable extends AngaElement {
                       }
                       return nodes;
                     })
-                  : rendered.map((entry) => this.renderDataRow(entry, columns, virtual))
+                  : rendered.map((entry) =>
+                      this.renderDataRow(entry, columns, virtual && !this.variableRowHeight),
+                    )
               }
               <tr part="row" class="row empty-row" ?hidden=${!showEmpty}>
                 <td part="cell empty" class="cell empty" colspan=${columnCount}>

@@ -74,6 +74,7 @@ export interface AngaMessages {
   maximum: string;
   count: string;
   noValue: string;
+  cellLabel: string;
   statusRunning: string;
   statusDone: string;
   statusError: string;
@@ -151,6 +152,7 @@ const defaults: AngaMessages = {
   maximum: "Maximum",
   count: "Count",
   noValue: "(none)",
+  cellLabel: "{column}, row {index}",
   statusRunning: "Running",
   statusDone: "Done",
   statusError: "Error",

@@ -207,6 +207,11 @@ describe("component manifests", () => {
           props.groupBy = "city";
           props.aggregations = { name: "count" };
         }
+        if (adapter.manifest.tag === "anga-data-table" && part.name === "cell-input") {
+          props.error = "";
+          props.loading = false;
+          props.editable = true;
+        }
 
         const element = document.createElement(adapter.manifest.tag) as HTMLElement & {
           updateComplete?: Promise<unknown>;
@@ -214,6 +219,13 @@ describe("component manifests", () => {
         Object.assign(element, props);
         document.body.append(element);
         await element.updateComplete;
+
+        if (adapter.manifest.tag === "anga-data-table" && part.name === "cell-input") {
+          element.shadowRoot
+            ?.querySelector("td.cell.editable")
+            ?.dispatchEvent(new MouseEvent("dblclick", { bubbles: true, composed: true }));
+          await element.updateComplete;
+        }
 
         expect(
           element.shadowRoot?.querySelector(`[part~="${part.name}"]`),
