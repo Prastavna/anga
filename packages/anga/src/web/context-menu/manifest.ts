@@ -45,7 +45,7 @@ export const contextMenuManifest = defineManifest({
     { name: "", description: "(default) The target area for the context menu." },
     {
       name: "items",
-      description: "<anga-menu-item> and <anga-menu-separator> children.",
+      description: "<anga-menu-item>, <anga-menu-separator> and <anga-submenu> children.",
     },
   ],
   parts: [

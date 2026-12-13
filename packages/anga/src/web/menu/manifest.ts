@@ -42,7 +42,7 @@ export const menuManifest = defineManifest({
     {
       name: "",
       description:
-        "(default) <anga-menu-item>, <anga-menu-label>, <anga-menu-group> and <anga-menu-separator> children.",
+        "(default) <anga-menu-item>, <anga-menu-label>, <anga-menu-group>, <anga-menu-separator> and <anga-submenu> children.",
     },
   ],
   parts: [
@@ -63,7 +63,8 @@ export const menuManifest = defineManifest({
       { keys: "ArrowDown / ArrowUp", action: "Move between items, wrapping." },
       { keys: "Home / End", action: "Move to the first/last enabled item." },
       { keys: "Enter / Space", action: "Choose the focused item." },
-      { keys: "Escape", action: "Close the menu and return focus to the trigger." },
+      { keys: "ArrowRight", action: "Open the focused submenu (ArrowLeft in RTL)." },
+      { keys: "Escape", action: "Close the focused submenu first, then the menu." },
       { keys: "Printable keys", action: "Typeahead within the menu." },
       { keys: "Tab", action: "Close the menu and leave it." },
     ],
@@ -200,5 +201,86 @@ export const menuSeparatorManifest = defineManifest({
     aria: [],
     keyboard: [{ keys: "None", action: "Not focusable." }],
     notes: [],
+  },
+});
+
+export const submenuManifest = defineManifest({
+  tag: "anga-submenu",
+  name: "Submenu",
+  summary: "A nested menu opened from a row inside a menu.",
+  status: "stable",
+  props: [
+    {
+      name: "label",
+      type: "string",
+      description: "The row label and the accessible name of the nested menu.",
+    },
+    {
+      name: "disabled",
+      type: "boolean",
+      reflect: true,
+      default: false,
+      description: "Skips the row in keyboard navigation and ignores clicks.",
+    },
+    {
+      name: "open",
+      type: "boolean",
+      attribute: false,
+      default: false,
+      description: "Whether the nested menu is open. Attribute-free; set it as a property.",
+    },
+  ],
+  events: [
+    {
+      name: "select",
+      react: "onSelect",
+      detail: "{ value: string; checked?: boolean }",
+      description:
+        "Fired when one of its items is chosen. The event bubbles, so a listener on the parent menu receives it too.",
+    },
+  ],
+  slots: [
+    {
+      name: "",
+      description: "(default) Menu items, labels, separators and nested submenus.",
+    },
+  ],
+  parts: [
+    { name: "row", description: "The focusable menuitem row." },
+    { name: "label", description: "The row label." },
+    { name: "chevron", description: "Directional marker; mirrored in RTL." },
+    { name: "panel", description: "The top-layer nested role=menu surface." },
+  ],
+  tokens: [
+    { name: "--anga-color-bg", description: "Nested menu surface." },
+    { name: "--anga-color-border-strong", description: "Nested menu border." },
+    { name: "--anga-border-width", description: "Nested menu border weight." },
+    { name: "--anga-color-bg-subtle", description: "Focused row background." },
+    { name: "--anga-color-fg-muted", description: "Chevron colour." },
+    { name: "--anga-font-size-sm", description: "Row label size." },
+  ],
+  a11y: {
+    role: "menuitem with aria-haspopup=menu, plus a nested menu",
+    aria: ["aria-haspopup", "aria-expanded", "aria-disabled"],
+    keyboard: [
+      {
+        keys: "Enter / Space / ArrowRight",
+        action: "Open the submenu and focus its first item (ArrowLeft in RTL).",
+      },
+      {
+        keys: "ArrowLeft",
+        action: "Close the submenu and return focus to its row (ArrowRight in RTL).",
+      },
+      { keys: "ArrowDown / ArrowUp", action: "Move between the submenu's items, wrapping." },
+      { keys: "Home / End", action: "Move to the first/last enabled item." },
+      { keys: "Enter / Space", action: "Choose the focused item." },
+      { keys: "Escape", action: "Close the submenu only; a second Escape closes the menu." },
+      { keys: "Printable keys", action: "Typeahead within the submenu." },
+    ],
+    notes: [
+      "The row joins the parent menu's roving order; the nested panel is a separate top-layer popover so it is never clipped.",
+      "Labels are a property because the default slot belongs to the nested items. In RTL the panel opens to the left, the chevron mirrors and the expand/collapse arrows swap.",
+      "The host is a wrapper. The menuitem role sits on the inner row so a children-presentational menuitem does not flatten the nested menu.",
+    ],
   },
 });

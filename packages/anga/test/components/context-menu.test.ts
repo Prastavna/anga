@@ -1,9 +1,11 @@
 import { afterEach, describe, it } from "vite-plus/test";
 import "../../src/web/context-menu/element.ts";
 import "../../src/web/menu/item-element.ts";
+import "../../src/web/menu/submenu-element.ts";
 import "../../src/web/menu/separator-element.ts";
 import type { AngaContextMenu } from "../../src/web/context-menu/element.ts";
 import type { AngaMenuItem } from "../../src/web/menu/item-element.ts";
+import type { AngaSubmenu } from "../../src/web/menu/submenu-element.ts";
 import { cleanup, expect, keydown, mount, shadowOf, settle } from "./support.ts";
 
 afterEach(cleanup);
@@ -134,6 +136,49 @@ describe("anga-context-menu", () => {
     await settle(host);
     document.body.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, composed: true }));
     await settle(host);
+    expect(el.open).toBe(false);
+  });
+
+  it("nests a submenu and reports its choice", async () => {
+    const host = await mount(`
+      <anga-context-menu>
+        <div id="target" tabindex="0">Right-click this area</div>
+        <anga-menu-item slot="items" value="copy">Copy</anga-menu-item>
+        <anga-submenu slot="items" label="Share">
+          <anga-menu-item value="email">Email</anga-menu-item>
+          <anga-menu-item value="link">Copy link</anga-menu-item>
+        </anga-submenu>
+      </anga-context-menu>
+    `);
+    const el = host.querySelector("anga-context-menu") as AngaContextMenu;
+    const target = el.querySelector<HTMLElement>("#target")!;
+    const submenu = el.querySelector("anga-submenu") as AngaSubmenu;
+    const nested = Array.from(submenu.querySelectorAll<AngaMenuItem>("anga-menu-item"));
+    const selected: Array<{ value: string }> = [];
+    el.addEventListener("select", (event) =>
+      selected.push((event as CustomEvent<{ value: string }>).detail),
+    );
+
+    target.dispatchEvent(point("contextmenu", 30, 30));
+    await settle(host);
+    keydown(el.querySelector("anga-menu-item")!, "ArrowDown");
+    await settle(host);
+    expect(document.activeElement).toBe(submenu);
+
+    keydown(submenu, "ArrowRight");
+    await settle(host);
+    expect(submenu.open).toBe(true);
+    expect(document.activeElement).toBe(nested[0]);
+
+    // The nested items do not join the context menu's own roving order.
+    keydown(nested[0]!, "ArrowDown");
+    await settle(host);
+    expect(document.activeElement).toBe(nested[1]);
+
+    nested[1]!.click();
+    await settle(host);
+    expect(selected).toEqual([{ value: "link" }]);
+    expect(submenu.open).toBe(false);
     expect(el.open).toBe(false);
   });
 

@@ -5,8 +5,18 @@ import { nextId } from "../../core/ids.ts";
 import { hidePopover, showPopover } from "../../core/popover.ts";
 import { positionFloating, type Placement } from "../../core/position.ts";
 import { baseStyles } from "../../core/styles.ts";
-import type { AngaMenuItem } from "./item-element.ts";
 import { menuManifest } from "./manifest.ts";
+import {
+  entryFromEvent,
+  entryLabel,
+  focusEntry,
+  isSubmenu,
+  menuEntries,
+  moveEntry,
+  selectionDetail,
+  toggleEntry,
+  type MenuEntry,
+} from "./navigation.ts";
 
 /**
  * Menu button.
@@ -80,13 +90,11 @@ export class AngaMenu extends AngaElement {
     return this.renderRoot.querySelector(".panel");
   }
 
-  private get items(): AngaMenuItem[] {
-    return Array.from(this.querySelectorAll<AngaMenuItem>("anga-menu-item")).filter(
-      (item) => item.closest("anga-menu") === this,
-    );
+  private get items(): MenuEntry[] {
+    return menuEntries(this);
   }
 
-  private get enabledItems(): AngaMenuItem[] {
+  private get enabledItems(): MenuEntry[] {
     return this.items.filter((item) => !item.disabled);
   }
 
@@ -123,6 +131,9 @@ export class AngaMenu extends AngaElement {
 
   private closeMenu(restoreFocus: boolean): void {
     if (!this.open) return;
+    for (const item of this.items) {
+      if (isSubmenu(item)) item.close(false);
+    }
     this.open = false;
     this.focusAfterOpen = "none";
     this.typeahead = "";
@@ -131,70 +142,33 @@ export class AngaMenu extends AngaElement {
   }
 
   private focusItem(index: number): void {
-    const items = this.enabledItems;
-    if (items.length === 0) return;
-    const target = index < 0 ? items.at(-1) : items[index];
-    target?.focus();
+    focusEntry(this.items, index);
   }
 
-  private moveItem(from: AngaMenuItem | undefined, delta: 1 | -1): void {
-    const items = this.enabledItems;
-    if (items.length === 0) return;
-    const current = from ? items.indexOf(from) : -1;
-    const next =
-      current < 0
-        ? delta > 0
-          ? 0
-          : items.length - 1
-        : (current + delta + items.length) % items.length;
-    items[next]?.focus();
+  private moveItem(from: MenuEntry | undefined, delta: 1 | -1): void {
+    moveEntry(this.items, from, delta);
   }
 
-  private itemFromEvent(event: Event): AngaMenuItem | undefined {
-    return event
-      .composedPath()
-      .find(
-        (node): node is AngaMenuItem =>
-          node instanceof HTMLElement && node.localName === "anga-menu-item",
-      );
+  private itemFromEvent(event: Event): MenuEntry | undefined {
+    return entryFromEvent(this, event);
   }
 
-  private select(item: AngaMenuItem): void {
-    if (item.disabled) return;
+  private select(item: MenuEntry): void {
+    if (item.disabled || isSubmenu(item)) return;
 
-    if (item.type === "checkbox") {
-      item.checked = !item.checked;
-      this.emitItemChange(item);
-    } else if (item.type === "radio") {
-      if (!item.checked) {
-        for (const other of this.items) {
-          if (other !== item && other.type === "radio" && other.name === item.name) {
-            other.checked = false;
-          }
-        }
-        item.checked = true;
-        this.emitItemChange(item);
-      }
-    }
+    toggleEntry(item, this.items);
 
-    this.emit(
-      "select",
-      item.type === "item" ? { value: item.value } : { value: item.value, checked: item.checked },
-    );
+    this.emit("select", selectionDetail(item));
     this.typeahead = "";
     if (this.closeOnSelect) this.closeMenu(true);
   }
 
-  /** Bubbling change on the item, so an author can bind one item. */
-  private emitItemChange(item: AngaMenuItem): void {
-    item.dispatchEvent(
-      new CustomEvent("change", {
-        detail: { value: item.value, checked: item.checked },
-        bubbles: true,
-        composed: true,
-      }),
-    );
-  }
+  /** A submenu item's select event bubbles here; it still closes the menu. */
+  private onNestedSelect = (event: Event): void => {
+    if (event.target === this) return;
+    this.typeahead = "";
+    if (this.closeOnSelect) this.closeMenu(true);
+  };
 
   private onTriggerClick = (event: MouseEvent): void => {
     event.preventDefault();
@@ -276,7 +250,7 @@ export class AngaMenu extends AngaElement {
         }, 500);
       }
       const match = this.enabledItems.find((item) =>
-        (item.textContent ?? "").trim().toLocaleLowerCase().startsWith(buffer),
+        entryLabel(item).toLocaleLowerCase().startsWith(buffer),
       );
       match?.focus();
     }
@@ -285,6 +259,14 @@ export class AngaMenu extends AngaElement {
   private onHostClick = (event: MouseEvent): void => {
     const item = this.itemFromEvent(event);
     if (item) this.select(item);
+  };
+
+  /** Close a sibling submenu as soon as focus leaves it. */
+  private onFocusIn = (event: FocusEvent): void => {
+    for (const item of this.items) {
+      if (!isSubmenu(item) || !item.open) continue;
+      if (!event.composedPath().includes(item)) item.close(false);
+    }
   };
 
   protected override updated(changed: Map<string, unknown>): void {
@@ -324,12 +306,16 @@ export class AngaMenu extends AngaElement {
     super.connectedCallback();
     this.addEventListener("keydown", this.onHostKeydown);
     this.addEventListener("click", this.onHostClick);
+    this.addEventListener("focusin", this.onFocusIn);
+    this.addEventListener("select", this.onNestedSelect);
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
     this.removeEventListener("keydown", this.onHostKeydown);
     this.removeEventListener("click", this.onHostClick);
+    this.removeEventListener("focusin", this.onFocusIn);
+    this.removeEventListener("select", this.onNestedSelect);
     this.bindTrigger(null);
     if (typeof window !== "undefined") {
       window.clearTimeout(this.typeaheadTimer);

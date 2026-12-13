@@ -114,6 +114,10 @@
       "types": "./dist/web-menu-group.d.mts",
       "default": "./dist/web-menu-group.mjs"
     },
+    "./web/submenu": {
+      "types": "./dist/web-submenu.d.mts",
+      "default": "./dist/web-submenu.mjs"
+    },
     "./web/tooltip": {
       "types": "./dist/web-tooltip.d.mts",
       "default": "./dist/web-tooltip.mjs"
@@ -482,6 +486,10 @@
       "types": "./dist/react-menu-group.d.mts",
       "default": "./dist/react-menu-group.mjs"
     },
+    "./react/submenu": {
+      "types": "./dist/react-submenu.d.mts",
+      "default": "./dist/react-submenu.mjs"
+    },
     "./react/tooltip": {
       "types": "./dist/react-tooltip.d.mts",
       "default": "./dist/react-tooltip.mjs"
@@ -849,6 +857,10 @@
     "./vue/menu-group": {
       "types": "./dist/vue-menu-group.d.mts",
       "default": "./dist/vue-menu-group.mjs"
+    },
+    "./vue/submenu": {
+      "types": "./dist/vue-submenu.d.mts",
+      "default": "./dist/vue-submenu.mjs"
     },
     "./vue/tooltip": {
       "types": "./dist/vue-tooltip.d.mts",

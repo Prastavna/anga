@@ -2244,13 +2244,18 @@ const open = ref(false);
     intro: [
       "`anga-menu` is a menu button. Your trigger stays light-DOM markup in the `trigger` slot; the panel is a top-layer popover with roving focus, typeahead and arrow-key navigation.",
       "Choosing an enabled item fires one `select` event carrying the item's `value`. The menu closes and focus returns to the trigger by default.",
+      "`anga-submenu` adds a nested menu. It uses a `label` property because its default slot holds the nested items; the event still bubbles to the parent menu.",
     ],
-    manifests: ["anga-menu", "anga-menu-item", "anga-menu-separator"],
+    manifests: ["anga-menu", "anga-menu-item", "anga-submenu", "anga-menu-separator"],
     demo: `<div class="docs-demo__grid">
   <anga-menu id="demo-menu" label="Project actions">
     <button slot="trigger" class="button button--outline" type="button">Actions</button>
     <anga-menu-item value="rename">Rename project</anga-menu-item>
     <anga-menu-item value="duplicate">Duplicate</anga-menu-item>
+    <anga-submenu label="Share">
+      <anga-menu-item value="email">Email</anga-menu-item>
+      <anga-menu-item value="link">Copy link</anga-menu-item>
+    </anga-submenu>
     <anga-menu-separator></anga-menu-separator>
     <anga-menu-item value="archive">Archive</anga-menu-item>
     <anga-menu-item value="delete" disabled>Delete (locked)</anga-menu-item>
@@ -2274,6 +2279,10 @@ const open = ref(false);
   <button slot="trigger" type="button">Actions</button>
   <anga-menu-item value="rename">Rename project</anga-menu-item>
   <anga-menu-item value="duplicate">Duplicate</anga-menu-item>
+  <anga-submenu label="Share">
+    <anga-menu-item value="email">Email</anga-menu-item>
+    <anga-menu-item value="link">Copy link</anga-menu-item>
+  </anga-submenu>
   <anga-menu-separator></anga-menu-separator>
   <anga-menu-item value="delete" disabled>Delete</anga-menu-item>
 </anga-menu>
@@ -2290,6 +2299,7 @@ const open = ref(false);
         code: `import { Menu } from "@prastavna/anga/react/menu";
 import { MenuItem } from "@prastavna/anga/react/menu-item";
 import { MenuSeparator } from "@prastavna/anga/react/menu-separator";
+import { Submenu } from "@prastavna/anga/react/submenu";
 
 export function ProjectActions() {
   return (
@@ -2297,6 +2307,10 @@ export function ProjectActions() {
       <button slot="trigger" type="button">Actions</button>
       <MenuItem value="rename">Rename project</MenuItem>
       <MenuItem value="duplicate">Duplicate</MenuItem>
+      <Submenu label="Share">
+        <MenuItem value="email">Email</MenuItem>
+        <MenuItem value="link">Copy link</MenuItem>
+      </Submenu>
       <MenuSeparator />
       <MenuItem value="delete" disabled>Delete</MenuItem>
     </Menu>
@@ -2310,6 +2324,7 @@ export function ProjectActions() {
 import { Menu } from "@prastavna/anga/vue/menu";
 import { MenuItem } from "@prastavna/anga/vue/menu-item";
 import { MenuSeparator } from "@prastavna/anga/vue/menu-separator";
+import { Submenu } from "@prastavna/anga/vue/submenu";
 
 const choose = (value: string) => console.log(value);
 </script>
@@ -2321,6 +2336,10 @@ const choose = (value: string) => console.log(value);
     </template>
     <MenuItem value="rename">Rename project</MenuItem>
     <MenuItem value="duplicate">Duplicate</MenuItem>
+    <Submenu label="Share">
+      <MenuItem value="email">Email</MenuItem>
+      <MenuItem value="link">Copy link</MenuItem>
+    </Submenu>
     <MenuSeparator />
     <MenuItem value="delete" disabled>Delete</MenuItem>
   </Menu>
@@ -2334,7 +2353,11 @@ const choose = (value: string) => console.log(value);
       },
       {
         title: "Commands only",
-        body: "Checkbox/radio items, submenus and group labels are deferred. Use a dialog or a listbox when the content is not a command.",
+        body: "Checkbox and radio items, group labels and nested submenus are supported. Use a dialog or a listbox when the content is not a command.",
+      },
+      {
+        title: "Submenus use a label property",
+        body: "The default slot of `anga-submenu` belongs to its items, so the row label is a string property. The nested panel opens toward the inline end; RTL flips the panel, the chevron and the expand/collapse arrows. Escape closes the submenu first; a second Escape closes the menu.",
       },
     ],
     tailwind: {

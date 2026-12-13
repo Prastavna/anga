@@ -18,6 +18,7 @@ export { MenuItem } from "./menu-item.ts";
 export { MenuSeparator } from "./menu-separator.ts";
 export { MenuLabel } from "./menu-label.ts";
 export { MenuGroup } from "./menu-group.ts";
+export { Submenu } from "./submenu.ts";
 export { Tooltip } from "./tooltip.ts";
 export { ErrorSummary } from "./error-summary.ts";
 export { MessageScroller } from "./message-scroller.ts";

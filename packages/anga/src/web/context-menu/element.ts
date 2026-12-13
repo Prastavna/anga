@@ -5,8 +5,14 @@ import { hidePopover, showPopover } from "../../core/popover.ts";
 import { baseStyles } from "../../core/styles.ts";
 import { slotHasContent } from "../../core/slots.ts";
 import { contextMenuManifest } from "./manifest.ts";
-
-type MenuItemElement = HTMLElement & { value?: string; disabled?: boolean };
+import {
+  entryFromEvent,
+  focusEntry,
+  isSubmenu,
+  menuEntries,
+  moveEntry,
+  type MenuEntry,
+} from "../menu/navigation.ts";
 
 /**
  * A context menu.
@@ -82,52 +88,29 @@ export class AngaContextMenu extends AngaElement {
     this.hasItems = slotHasContent(this, "items");
   }
 
-  private items(): MenuItemElement[] {
-    return Array.from(this.querySelectorAll<MenuItemElement>("anga-menu-item")).filter(
-      (item) => item.closest("anga-context-menu") === this,
-    );
+  private items(): MenuEntry[] {
+    return menuEntries(this);
   }
 
-  private enabledItems(): MenuItemElement[] {
+  private enabledItems(): MenuEntry[] {
     return this.items().filter((item) => !item.disabled);
   }
 
   private focusItem(index: number): void {
-    const items = this.enabledItems();
-    if (items.length === 0) return;
-    const target = index < 0 ? items.at(-1) : items[index];
-    target?.focus();
+    focusEntry(this.items(), index);
   }
 
-  private moveItem(from: MenuItemElement | undefined, delta: 1 | -1): void {
-    const items = this.enabledItems();
-    if (items.length === 0) return;
-    const current = from ? items.indexOf(from) : -1;
-    const next =
-      current < 0
-        ? delta > 0
-          ? 0
-          : items.length - 1
-        : (current + delta + items.length) % items.length;
-    items[next]?.focus();
+  private moveItem(from: MenuEntry | undefined, delta: 1 | -1): void {
+    moveEntry(this.items(), from, delta);
   }
 
-  private itemFromEvent(event: Event): MenuItemElement | undefined {
-    const item = event
-      .composedPath()
-      .find(
-        (node): node is MenuItemElement =>
-          node instanceof HTMLElement && node.localName === "anga-menu-item",
-      );
-    if (item && this.items().includes(item)) return item;
+  private itemFromEvent(event: Event): MenuEntry | undefined {
+    const item = entryFromEvent(this, event);
+    if (item) return item;
 
     const active = document.activeElement;
-    if (
-      active instanceof HTMLElement &&
-      active.localName === "anga-menu-item" &&
-      this.items().includes(active as MenuItemElement)
-    ) {
-      return active as MenuItemElement;
+    if (active instanceof HTMLElement && this.items().includes(active as MenuEntry)) {
+      return active as MenuEntry;
     }
     return undefined;
   }
@@ -137,14 +120,17 @@ export class AngaContextMenu extends AngaElement {
     return Boolean(panel && event.composedPath().includes(panel));
   }
 
-  private select(item: MenuItemElement): void {
-    if (item.disabled) return;
+  private select(item: MenuEntry): void {
+    if (item.disabled || isSubmenu(item)) return;
     this.emit("select", { value: item.value ?? "" });
     this.closeMenu(false);
   }
 
   private closeMenu(restoreFocus: boolean): void {
     if (!this.open) return;
+    for (const entry of this.items()) {
+      if (isSubmenu(entry)) entry.close(false);
+    }
     this.open = false;
     this.emit("close", {});
     if (restoreFocus) {
@@ -152,6 +138,12 @@ export class AngaContextMenu extends AngaElement {
       if (target instanceof HTMLElement) target.focus();
     }
   }
+
+  /** A submenu item's select event bubbles here; it closes the whole menu. */
+  private onNestedSelect = (event: Event): void => {
+    if (event.target === this) return;
+    this.closeMenu(false);
+  };
 
   private center(): { x: number; y: number } {
     const target = Array.from(this.children).find((child) => !child.hasAttribute("slot"));
@@ -321,6 +313,7 @@ export class AngaContextMenu extends AngaElement {
     this.addEventListener("contextmenu", this.onContextMenu);
     this.addEventListener("keydown", this.onHostKeydown);
     this.addEventListener("click", this.onHostClick);
+    this.addEventListener("select", this.onNestedSelect);
   }
 
   override disconnectedCallback(): void {
@@ -328,6 +321,7 @@ export class AngaContextMenu extends AngaElement {
     this.removeEventListener("contextmenu", this.onContextMenu);
     this.removeEventListener("keydown", this.onHostKeydown);
     this.removeEventListener("click", this.onHostClick);
+    this.removeEventListener("select", this.onNestedSelect);
     this.unbindDocument();
     const panel = this.panelEl;
     if (panel) hidePopover(panel);

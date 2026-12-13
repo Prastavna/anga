@@ -27,6 +27,7 @@ import {
   menuLabelManifest,
   menuManifest,
   menuSeparatorManifest,
+  submenuManifest,
 } from "./web/menu/manifest.ts";
 import { messageManifest } from "./web/message/manifest.ts";
 import { messageItemManifest, messageScrollerManifest } from "./web/message-scroller/manifest.ts";
@@ -151,6 +152,11 @@ export const adapters: AdapterEntry[] = [
   },
   { manifest: menuLabelManifest, entry: "menu/label-element.ts", className: "AngaMenuLabel" },
   { manifest: menuGroupManifest, entry: "menu/group-element.ts", className: "AngaMenuGroup" },
+  {
+    manifest: submenuManifest,
+    entry: "menu/submenu-element.ts",
+    className: "AngaSubmenu",
+  },
   { manifest: tooltipManifest, entry: "tooltip/element.ts", className: "AngaTooltip" },
   {
     manifest: errorSummaryManifest,

@@ -39,6 +39,7 @@ export { AngaMenuItem } from "./menu/item-element.ts";
 export { AngaMenuSeparator } from "./menu/separator-element.ts";
 export { AngaMenuLabel } from "./menu/label-element.ts";
 export { AngaMenuGroup } from "./menu/group-element.ts";
+export { AngaSubmenu } from "./menu/submenu-element.ts";
 export { AngaSwitch } from "./switch/element.ts";
 export { AngaTab } from "./tabs/tab-element.ts";
 export { AngaTabs } from "./tabs/tabs-element.ts";

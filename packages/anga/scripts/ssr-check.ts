@@ -135,6 +135,13 @@ const cases: SsrCase[] = [
     contains: ['role="menu"', 'name="trigger"', 'role="menuitem"'],
   },
   {
+    tag: "anga-submenu",
+    template: html`<anga-submenu label="Share">
+      <anga-menu-item value="email">Email</anga-menu-item>
+    </anga-submenu>`,
+    contains: ['role="menuitem"', 'part="panel"', "Share", "Email"],
+  },
+  {
     tag: "anga-tooltip",
     template: html`<anga-tooltip content="Deletes the project">
       <button type="button">Delete</button>
