@@ -16,13 +16,14 @@ const items = `[
 export const treePage: DocsPage = {
   slug: "tree",
   title: "Tree",
-  lede: "A hierarchical list with expandable branches, roving focus and single or multiple selection.",
+  lede: "A hierarchical list with expandable branches, roving focus, tri-state checkboxes and drag-and-drop.",
   intro: [
     "`anga-tree` renders the whole hierarchy from the `items` array inside one shadow root. That keeps focus, ids and the ARIA relationship between a parent and its children in one tree, so keyboard navigation needs no cross-root references.",
     "Pass `expanded` and `selected` to control the initial state. The element updates both arrays and reports `expand` and `select`, so a framework wrapper can keep them in sync. `selectionMode` accepts `single`, `multiple` and `none`.",
+    "Depth is opt-in. `checkable` adds tri-state checkboxes whose parent state is derived from enabled leaves, `hasChildren` marks a lazy branch that emits `load`, and `drag-and-drop` reports `move` without mutating your data. Alt+ArrowUp/Down is the keyboard reorder path.",
   ],
   manifests: ["anga-tree"],
-  demo: `<anga-tree label="Files" selection-mode="multiple" show-lines></anga-tree>`,
+  demo: `<anga-tree label="Files" show-lines checkable drag-and-drop></anga-tree>`,
   setup: (root) => {
     const tree = root.querySelector("anga-tree") as
       | (HTMLElement & {
@@ -30,6 +31,7 @@ export const treePage: DocsPage = {
           items: unknown;
           expanded: string[];
           selected: string[];
+          checked: string[];
         })
       | null;
     if (!tree) return;
@@ -47,9 +49,14 @@ export const treePage: DocsPage = {
     ];
     tree.expanded = ["src"];
     tree.selected = ["app"];
-    tree.addEventListener("select", (event) => {
-      const detail = (event as CustomEvent<{ selected: string[] }>).detail;
-      tree.label = `Files, ${detail.selected.length} selected`;
+    tree.checked = ["app", "styles"];
+    tree.addEventListener("check", (event) => {
+      const detail = (event as CustomEvent<{ checked: string[] }>).detail;
+      tree.label = `Files, ${detail.checked.length} checked`;
+    });
+    tree.addEventListener("move", (event) => {
+      const detail = (event as CustomEvent<{ id: string; targetId: string }>).detail;
+      tree.label = `Files, move ${detail.id} to ${detail.targetId}`;
     });
   },
   examples: [
@@ -135,6 +142,18 @@ const items = ref(${items});
     {
       title: "Expanders are decorative",
       body: "The expander span is hidden from assistive technology. `aria-expanded` lives on the treeitem, and Right/Left on the focused item do the same job as a click.",
+    },
+    {
+      title: "Tri-state checkboxes",
+      body: "A parent is checked when every enabled leaf under it is checked, mixed when some are, and unchecked when none are. Toggling a parent checks or clears its enabled leaves. Disabled leaves are ignored, and the tree uses `aria-checked` instead of `aria-selected`.",
+    },
+    {
+      title: "Lazy branches",
+      body: "Mark a branch with `hasChildren: true` when its children are not loaded yet. The first expand emits `load` once and shows a status row. Replace `items` with the children; the open state survives and the loading row clears.",
+    },
+    {
+      title: "Drag and drop is data-in",
+      body: "`drag-and-drop` adds pointer dragging and a visual drop marker. The tree emits `move` with `{ id, targetId, position }` and never reorders your data. Apply the move to `items`, then re-render. Alt+ArrowUp/Down emits the same event so the feature is not pointer-only.",
     },
   ],
 };

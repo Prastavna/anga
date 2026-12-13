@@ -34,3 +34,22 @@ export const treeCase: SsrCase = {
     "A1",
   ],
 };
+
+export const treeCheckableCase: SsrCase = {
+  tag: "anga-tree",
+  template: html`<anga-tree
+    label="Lazy"
+    checkable
+    drag-and-drop
+    .items=${[{ id: "root", label: "Root", hasChildren: true, checked: true }]}
+    .expanded=${["root"]}
+    .checked=${["root"]}
+  ></anga-tree>`,
+  contains: [
+    'aria-checked="true"',
+    'part="checkbox"',
+    'data-state="true"',
+    'draggable="true"',
+    'aria-expanded="true"',
+  ],
+};

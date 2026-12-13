@@ -5,7 +5,7 @@ import { maskedInputCase } from "./masked-input.ts";
 import { fileUploadCase } from "./file-upload.ts";
 import { numberInputCase } from "./number-input.ts";
 import { dataTableCase } from "./data-table.ts";
-import { treeCase } from "./tree.ts";
+import { treeCase, treeCheckableCase } from "./tree.ts";
 import { infiniteScrollCase } from "./infinite-scroll.ts";
 import { multiSelectCase } from "./multi-select.ts";
 import { stepperCase } from "./stepper.ts";
@@ -43,6 +43,7 @@ export const extraCases: SsrCase[] = [
   numberInputCase,
   dataTableCase,
   treeCase,
+  treeCheckableCase,
   infiniteScrollCase,
   multiSelectCase,
   stepperCase,
