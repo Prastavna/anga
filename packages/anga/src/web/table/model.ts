@@ -98,3 +98,34 @@ export function clampPage(page: number, pageCount: number): number {
   const value = Math.floor(Number.isFinite(page) ? page : 1);
   return Math.min(Math.max(value, 1), count);
 }
+
+export type AggregateOperation = "sum" | "avg" | "min" | "max" | "count";
+
+/**
+ * Aggregate a list of numeric cell values. Non-numeric cells are ignored by the
+ * caller. `count` counts rows, not numbers, so an empty group still reports 0.
+ */
+export function aggregateNumbers(values: number[], operation: AggregateOperation): number | "" {
+  if (operation === "count") return values.length;
+  if (values.length === 0) return operation === "sum" ? 0 : "";
+  let total = 0;
+  switch (operation) {
+    case "sum":
+      for (const value of values) total += value;
+      return roundNumber(total);
+    case "avg":
+      for (const value of values) total += value;
+      return roundNumber(total / values.length);
+    case "min":
+      return Math.min(...values);
+    case "max":
+      return Math.max(...values);
+    default:
+      return "";
+  }
+}
+
+/** Trim floating-point noise without turning integers into decimals. */
+function roundNumber(value: number): number {
+  return Math.round(value * 1_000_000) / 1_000_000;
+}

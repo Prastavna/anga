@@ -622,6 +622,8 @@ const cases: SsrCase[] = [
       caption="Rates"
       searchable
       filterable
+      group-by="name"
+      .aggregations=${{ value: "sum" }}
       page-size="5"
       .columns=${[
         { key: "name", label: "Name" },
@@ -634,6 +636,8 @@ const cases: SsrCase[] = [
       'part="toolbar"',
       'part="search"',
       'part="filter"',
+      'part="group-row"',
+      'part="group-summary"',
       'part="table"',
       'part="row"',
       'part="cell"',

@@ -171,6 +171,21 @@ export const dataTableManifest = defineManifest({
       description: "Pins the first header and body cell to the inline start while scrolling.",
     },
     {
+      name: "groupBy",
+      type: "string",
+      attribute: "group-by",
+      default: "",
+      description:
+        "Column key to group by. Groups are ordered by that column, rows keep their sort inside a group, and each group gets a header row and a summary row. Local only; server-side pages arrive already grouped.",
+    },
+    {
+      name: "aggregations",
+      type: "object",
+      attribute: false,
+      description:
+        "Aggregate per column in the group summary: { columnKey: 'sum' | 'avg' | 'min' | 'max' | 'count' }. Numeric cells only; count counts rows. Virtual scrolling is disabled while grouping.",
+    },
+    {
       name: "virtual",
       type: "boolean",
       reflect: true,
@@ -263,6 +278,9 @@ export const dataTableManifest = defineManifest({
     { name: "resizer", description: "The drag handle inside a resizable header." },
     { name: "sticky", description: "The pinned first header or body cell." },
     { name: "row", description: "A header, body or empty row." },
+    { name: "group-row", description: "The header row of a group." },
+    { name: "group-cell", description: "The full-width cell inside a group header." },
+    { name: "group-summary", description: "The aggregate row at the end of a group." },
     { name: "cell", description: "A body cell." },
     { name: "checkbox", description: "A selection checkbox." },
     { name: "spacer", description: "A virtual scrolling spacer row." },
@@ -320,6 +338,8 @@ export const dataTableManifest = defineManifest({
       "A page status announces Page X of Y in a polite live region.",
       "Selection covers every row that matches the current search.",
       "In server-side mode the element never reorders rows; it emits query for the host to fetch data.",
+      "Grouping is local. A group header names the group and its row count; the summary row labels each aggregate for assistive technology.",
+      "Virtual scrolling turns off while grouping is active, because group and summary rows do not share the fixed row height.",
       "The loading overlay sets aria-busy on the table and disables search, sorting and paging.",
     ],
   },

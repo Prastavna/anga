@@ -202,6 +202,11 @@ describe("component manifests", () => {
             props.loading = true;
           }
         }
+        if (adapter.manifest.tag === "anga-data-table" && part.name.startsWith("group")) {
+          props.error = "";
+          props.groupBy = "city";
+          props.aggregations = { name: "count" };
+        }
 
         const element = document.createElement(adapter.manifest.tag) as HTMLElement & {
           updateComplete?: Promise<unknown>;

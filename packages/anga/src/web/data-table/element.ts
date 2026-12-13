@@ -1,4 +1,4 @@
-import { css, html, nothing } from "lit";
+import { css, html, nothing, type TemplateResult } from "lit";
 import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
 import { nextId } from "../../core/ids.ts";
@@ -7,7 +7,9 @@ import { baseStyles } from "../../core/styles.ts";
 import { dataTableManifest } from "./manifest.ts";
 
 export type { ColumnAlign, SortDirection, TableColumn, TableRow } from "../table/model.ts";
+export type { AggregateOperation } from "../table/model.ts";
 import {
+  aggregateNumbers,
   ariaSortFor,
   cellText,
   clampPage,
@@ -16,6 +18,7 @@ import {
   normalizeDirection,
   pageCountFor,
   rowKeyOf,
+  type AggregateOperation,
   type TableColumn,
   type TableRow,
 } from "../table/model.ts";
@@ -30,6 +33,12 @@ interface WindowRange {
   end: number;
   top: number;
   bottom: number;
+}
+
+interface GroupInfo {
+  label: string;
+  count: number;
+  numbers: Record<string, number[]>;
 }
 
 /** 4rem at the default root size. */
@@ -67,6 +76,8 @@ export class AngaDataTable extends AngaElement {
     resizableColumns: { type: Boolean, attribute: "resizable-columns", reflect: true },
     columnWidths: { type: Object, attribute: false },
     stickyFirstColumn: { type: Boolean, attribute: "sticky-first-column", reflect: true },
+    groupBy: { type: String, attribute: "group-by" },
+    aggregations: { type: Object, attribute: false },
     virtual: { type: Boolean, reflect: true },
     rowHeight: { type: Number, attribute: "row-height" },
   };
@@ -95,6 +106,8 @@ export class AngaDataTable extends AngaElement {
   declare resizableColumns: boolean;
   declare columnWidths: Record<string, number>;
   declare stickyFirstColumn: boolean;
+  declare groupBy: string;
+  declare aggregations: Record<string, AggregateOperation>;
   declare virtual: boolean;
   declare rowHeight: number;
 
@@ -130,6 +143,8 @@ export class AngaDataTable extends AngaElement {
     this.resizableColumns = false;
     this.columnWidths = {};
     this.stickyFirstColumn = false;
+    this.groupBy = "";
+    this.aggregations = {};
     this.virtual = false;
     this.rowHeight = DEFAULT_ROW_HEIGHT;
   }
@@ -339,6 +354,34 @@ export class AngaDataTable extends AngaElement {
         background: var(--anga-color-bg, oklch(1 0 0));
       }
 
+      .group-cell {
+        padding-block: var(--anga-space-2, 0.5rem);
+        padding-inline: var(--anga-space-3, 0.75rem);
+        background: var(--anga-color-bg-subtle, oklch(0.927 0.012 264.5));
+        border-block-end: var(--anga-border-width, 1px) solid
+          var(--anga-color-border, oklch(0.891 0.016 266.3));
+        color: var(--anga-color-fg, oklch(0.251 0.05 265));
+        font-size: var(--anga-font-size-sm, 0.875rem);
+        font-weight: 600;
+        text-align: start;
+      }
+
+      .group-count {
+        margin-inline-start: var(--anga-space-2, 0.5rem);
+        color: var(--anga-color-fg-muted, oklch(0.475 0.048 265.2));
+        font-size: var(--anga-font-size-xs, 0.75rem);
+        font-weight: 400;
+      }
+
+      .group-summary .cell {
+        background: color-mix(
+          in oklab,
+          var(--anga-color-bg-subtle, oklch(0.927 0.012 264.5)) 60%,
+          var(--anga-color-bg, oklch(1 0 0))
+        );
+        font-weight: 600;
+      }
+
       .sort {
         display: inline-flex;
         align-items: center;
@@ -540,6 +583,11 @@ export class AngaDataTable extends AngaElement {
         return direction === "asc" ? result : -result;
       });
     }
+    if (this.groupBy) {
+      // The column sort runs first; this stable sort then makes the group the
+      // primary order while keeping the column order inside each group.
+      entries.sort((left, right) => compareValues(left.row[this.groupBy], right.row[this.groupBy]));
+    }
     return entries;
   }
 
@@ -561,6 +609,60 @@ export class AngaDataTable extends AngaElement {
 
   private filterableColumns(): TableColumn[] {
     return this.visibleColumns().filter((column) => this.filterable || column.filterable === true);
+  }
+
+  /** Grouping is local; server-side pages arrive already grouped. */
+  private groupingActive(): boolean {
+    return Boolean(this.groupBy) && !this.serverSide;
+  }
+
+  private groupLabel(entry: Entry): string {
+    return cellText(entry.row[this.groupBy]) || message("noValue");
+  }
+
+  private groupsFor(entries: Entry[]): Map<string, GroupInfo> {
+    const groups = new Map<string, GroupInfo>();
+    const aggregations = Object.entries(this.aggregations ?? {});
+    for (const entry of entries) {
+      const label = this.groupLabel(entry);
+      let group = groups.get(label);
+      if (!group) {
+        group = { label, count: 0, numbers: {} };
+        groups.set(label, group);
+      }
+      group.count += 1;
+      for (const [key] of aggregations) {
+        const value = entry.row[key];
+        if (typeof value === "number" && Number.isFinite(value)) {
+          (group.numbers[key] ??= []).push(value);
+        }
+      }
+    }
+    return groups;
+  }
+
+  private aggregateValue(
+    group: GroupInfo,
+    key: string,
+    operation: AggregateOperation,
+  ): number | "" {
+    if (operation === "count") return group.count;
+    return aggregateNumbers(group.numbers[key] ?? [], operation);
+  }
+
+  private aggregateLabel(operation: AggregateOperation): string {
+    switch (operation) {
+      case "sum":
+        return message("sum");
+      case "avg":
+        return message("average");
+      case "min":
+        return message("minimum");
+      case "max":
+        return message("maximum");
+      default:
+        return message("count");
+    }
   }
 
   private pageInfo(): { entries: Entry[]; pageCount: number; page: number; visible: Entry[] } {
@@ -728,6 +830,87 @@ export class AngaDataTable extends AngaElement {
     return nothing;
   }
 
+  private renderDataRow(entry: Entry, columns: TableColumn[], virtual: boolean) {
+    const { row, index } = entry;
+    const key = rowKeyOf(row, this.rowKey, index);
+    return html`
+      <tr
+        part="row"
+        class="row"
+        style=${virtual ? `block-size: ${this.rowHeightValue}px` : nothing}
+        @click=${(event: MouseEvent) => this.onRowClick(event, index)}
+      >
+        <td
+          part=${this.stickyFirstColumn && this.selectable ? "cell sticky" : "cell"}
+          class="cell select-cell"
+          ?hidden=${!this.selectable}
+        >
+          <input
+            part="checkbox"
+            class="checkbox"
+            type="checkbox"
+            aria-label=${message("selectRow", { index: index + 1 })}
+            .checked=${this.selected.includes(key)}
+            ?disabled=${this.loading}
+            @change=${(event: Event) => this.onSelectRow(event, index)}
+          />
+        </td>
+        ${columns.map((column, columnIndex) => {
+          const sticky = this.stickyFirstColumn && !this.selectable && columnIndex === 0;
+          return html`
+            <td
+              part=${sticky ? "cell sticky" : "cell"}
+              class="cell align-${column.align ?? "start"}"
+            >
+              ${cellText(row[column.key])}
+            </td>
+          `;
+        })}
+        <td part="cell" class="cell" hidden></td>
+      </tr>
+    `;
+  }
+
+  private renderGroupRow(group: GroupInfo, columnCount: number) {
+    return html`
+      <tr part="group-row" class="group-row">
+        <th part="group-cell" class="group-cell" scope="colgroup" colspan=${columnCount}>
+          <span class="group-label">${group.label}</span>
+          <span class="group-count">${message("groupRows", { count: group.count })}</span>
+        </th>
+      </tr>
+    `;
+  }
+
+  private renderGroupSummary(group: GroupInfo, columns: TableColumn[]) {
+    return html`
+      <tr part="group-summary" class="group-summary">
+        <td part="cell" class="cell select-cell" ?hidden=${!this.selectable}></td>
+        ${columns.map((column, columnIndex) => {
+          const operation = this.aggregations?.[column.key];
+          const value = operation ? this.aggregateValue(group, column.key, operation) : "";
+          return html`
+            <td part="cell" class="cell align-${column.align ?? "start"} aggregate">
+              ${
+                columnIndex === 0
+                  ? html`<span class="subtotal-label">${message("subtotal")}</span>`
+                  : nothing
+              }
+              ${
+                operation
+                  ? html`<span class="visually-hidden"
+                        >${this.aggregateLabel(operation)} ${column.label}: </span
+                      >${value === "" ? "" : cellText(value)}`
+                  : nothing
+              }
+            </td>
+          `;
+        })}
+        <td part="cell" class="cell" hidden></td>
+      </tr>
+    `;
+  }
+
   /** Keyboard resize for the separator handle: arrows move, Shift steps further. */
   private onResizeKey = (event: KeyboardEvent, key: string): void => {
     const step = event.shiftKey ? 64 : 16;
@@ -805,13 +988,21 @@ export class AngaDataTable extends AngaElement {
       this.selected.includes(rowKeyOf(row, this.rowKey, index)),
     );
     const columnCount = Math.max(1, columns.length + (this.selectable ? 1 : 0));
+    const grouped = this.groupingActive();
+    const virtual = this.virtual && !grouped;
+    const groups = grouped ? this.groupsFor(info.entries) : null;
+    const positions = grouped
+      ? new Map<Entry, number>(
+          info.entries.map((entry, position): [Entry, number] => [entry, position]),
+        )
+      : null;
     const rowTotal = hasError ? 0 : info.visible.length;
-    const range = this.virtual
+    const range = virtual
       ? this.windowFor(rowTotal)
       : { start: 0, end: rowTotal, top: 0, bottom: 0 };
     const rendered = hasError
       ? []
-      : this.virtual
+      : virtual
         ? info.visible.slice(range.start, range.end)
         : info.visible;
     const showEmpty = !hasError && !this.loading && !hasRows;
@@ -866,7 +1057,7 @@ export class AngaDataTable extends AngaElement {
             ${message("retry")}
           </button>
         </div>
-        <div class="content ${this.virtual ? "virtual" : ""}" @scroll=${this.onScroll}>
+        <div class="content ${virtual ? "virtual" : ""}" @scroll=${this.onScroll}>
           <table part="table" class="table" aria-busy=${this.loading ? "true" : nothing}>
             <caption class="caption" ?hidden=${!this.caption}>
               ${this.caption}
@@ -990,7 +1181,7 @@ export class AngaDataTable extends AngaElement {
             </thead>
             <tbody part="tbody" class="tbody">
               ${
-                this.virtual
+                virtual
                   ? html`
                       <tr part="spacer" class="spacer" aria-hidden="true">
                         <td
@@ -1002,53 +1193,32 @@ export class AngaDataTable extends AngaElement {
                     `
                   : nothing
               }
-              ${rendered.map(({ row, index }) => {
-                const key = rowKeyOf(row, this.rowKey, index);
-                return html`
-                  <tr
-                    part="row"
-                    class="row"
-                    style=${this.virtual ? `block-size: ${this.rowHeightValue}px` : nothing}
-                    @click=${(event: MouseEvent) => this.onRowClick(event, index)}
-                  >
-                    <td
-                      part=${this.stickyFirstColumn && this.selectable ? "cell sticky" : "cell"}
-                      class="cell select-cell"
-                      ?hidden=${!this.selectable}
-                    >
-                      <input
-                        part="checkbox"
-                        class="checkbox"
-                        type="checkbox"
-                        aria-label=${message("selectRow", { index: index + 1 })}
-                        .checked=${this.selected.includes(key)}
-                        ?disabled=${this.loading}
-                        @change=${(event: Event) => this.onSelectRow(event, index)}
-                      />
-                    </td>
-                    ${columns.map((column, columnIndex) => {
-                      const sticky =
-                        this.stickyFirstColumn && !this.selectable && columnIndex === 0;
-                      return html`
-                        <td
-                          part=${sticky ? "cell sticky" : "cell"}
-                          class="cell align-${column.align ?? "start"}"
-                        >
-                          ${cellText(row[column.key])}
-                        </td>
-                      `;
-                    })}
-                    <td part="cell" class="cell" hidden></td>
-                  </tr>
-                `;
-              })}
+              ${
+                groups && positions
+                  ? rendered.flatMap((entry, index) => {
+                      const label = this.groupLabel(entry);
+                      const previous = index > 0 ? this.groupLabel(rendered[index - 1]!) : null;
+                      const group = groups.get(label);
+                      const nodes: TemplateResult[] = [];
+                      if (group && label !== previous)
+                        nodes.push(this.renderGroupRow(group, columnCount));
+                      nodes.push(this.renderDataRow(entry, columns, virtual));
+                      const position = positions.get(entry) ?? -1;
+                      const next = position >= 0 ? info.entries[position + 1] : undefined;
+                      if (group && (!next || this.groupLabel(next) !== label)) {
+                        nodes.push(this.renderGroupSummary(group, columns));
+                      }
+                      return nodes;
+                    })
+                  : rendered.map((entry) => this.renderDataRow(entry, columns, virtual))
+              }
               <tr part="row" class="row empty-row" ?hidden=${!showEmpty}>
                 <td part="cell empty" class="cell empty" colspan=${columnCount}>
                   ${this.emptyText}
                 </td>
               </tr>
               ${
-                this.virtual
+                virtual
                   ? html`
                       <tr part="spacer" class="spacer" aria-hidden="true">
                         <td

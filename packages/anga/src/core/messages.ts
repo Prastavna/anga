@@ -66,6 +66,14 @@ export interface AngaMessages {
   loading: string;
   columns: string;
   retry: string;
+  groupRows: string;
+  subtotal: string;
+  sum: string;
+  average: string;
+  minimum: string;
+  maximum: string;
+  count: string;
+  noValue: string;
   statusRunning: string;
   statusDone: string;
   statusError: string;
@@ -135,6 +143,14 @@ const defaults: AngaMessages = {
   loading: "Loading…",
   columns: "Columns",
   retry: "Retry",
+  groupRows: "{count} rows",
+  subtotal: "Subtotal",
+  sum: "Sum",
+  average: "Average",
+  minimum: "Minimum",
+  maximum: "Maximum",
+  count: "Count",
+  noValue: "(none)",
   statusRunning: "Running",
   statusDone: "Done",
   statusError: "Error",

@@ -41,6 +41,10 @@ function dataRows(shadow: ShadowRoot): HTMLTableRowElement[] {
   );
 }
 
+function groupHeaders(shadow: ShadowRoot): HTMLTableRowElement[] {
+  return Array.from(shadow.querySelectorAll<HTMLTableRowElement>("tbody tr.group-row"));
+}
+
 function firstColumn(shadow: ShadowRoot): string[] {
   return dataRows(shadow).map((row) => {
     const cell = Array.from(row.querySelectorAll<HTMLTableCellElement>('td[part~="cell"]')).find(
@@ -387,5 +391,105 @@ describe("anga-data-table advanced", () => {
     cell.click();
     await settle();
     expect(clicks.at(-1)).toEqual({ key: "8", row: many[7], index: 7 });
+  });
+
+  it("groups rows, orders the groups and renders aggregates", async () => {
+    const sales = [
+      { id: "1", region: "West", amount: 10 },
+      { id: "2", region: "East", amount: 20 },
+      { id: "3", region: "West", amount: 30 },
+      { id: "4", region: "East", amount: 40 },
+      { id: "5", region: "West", amount: 50 },
+    ];
+    const { element, shadow } = await fixture({
+      columns: [
+        { key: "region", label: "Region" },
+        { key: "amount", label: "Amount", align: "end" },
+      ],
+      rows: sales,
+      groupBy: "region",
+      aggregations: { amount: "sum" },
+      pageSize: 2,
+    });
+
+    const labelText = (row: HTMLTableRowElement): string =>
+      (row.textContent ?? "").replace(/\s+/g, " ").trim();
+    expect(groupHeaders(shadow).map(labelText)).toEqual(["East 2 rows"]);
+    const summaries = shadow.querySelectorAll<HTMLTableRowElement>("tr.group-summary");
+    expect(summaries).toHaveLength(1);
+    // East = 20 + 40. The summary labels the operation for assistive technology.
+    expect(summaries[0]!.textContent).toContain("Subtotal");
+    expect(summaries[0]!.textContent).toContain("Sum Amount:");
+    expect(summaries[0]!.textContent).toContain("60");
+
+    element.page = 3;
+    await settle();
+    expect(groupHeaders(shadow).map(labelText)).toEqual(["West 3 rows"]);
+    expect(shadow.querySelector("tr.group-summary")!.textContent).toContain("90");
+  });
+
+  it("sorts within a group and aggregates count", async () => {
+    const sales = [
+      { id: "1", region: "West", amount: 10 },
+      { id: "2", region: "East", amount: 20 },
+      { id: "3", region: "West", amount: 30 },
+      { id: "4", region: "East", amount: 40 },
+    ];
+    const { element, shadow } = await fixture({
+      columns: [
+        { key: "region", label: "Region" },
+        { key: "amount", label: "Amount", sortable: true },
+        { key: "id", label: "Id" },
+      ],
+      rows: sales,
+      groupBy: "region",
+      aggregations: { id: "count", amount: "max" },
+      sortKey: "amount",
+      sortDirection: "desc",
+      pageSize: 10,
+    });
+
+    const visibleCells = (row: HTMLTableRowElement): HTMLTableCellElement[] =>
+      Array.from(row.querySelectorAll<HTMLTableCellElement>("td")).filter(
+        (cell) => !cell.hasAttribute("hidden"),
+      );
+    const regions = Array.from(shadow.querySelectorAll<HTMLTableRowElement>("tbody tr.row"))
+      .filter((row) => !row.classList.contains("empty-row"))
+      .map((row) => visibleCells(row)[0]?.textContent?.trim());
+    expect(regions).toEqual(["East", "East", "West", "West"]);
+
+    const eastRows = Array.from(shadow.querySelectorAll<HTMLTableRowElement>("tbody tr.row"))
+      .filter((row) => visibleCells(row)[0]?.textContent?.trim() === "East")
+      .map((row) => visibleCells(row)[1]?.textContent?.trim());
+    expect(eastRows).toEqual(["40", "20"]);
+
+    const summaries = shadow.querySelectorAll<HTMLTableRowElement>("tr.group-summary");
+    expect(summaries[0]!.textContent).toContain("Count Id:");
+    expect(summaries[0]!.textContent).toContain("Maximum Amount:");
+    expect(summaries[0]!.textContent).toContain("2");
+
+    // Grouping disables fixed-height virtualization.
+    element.virtual = true;
+    await settle();
+    expect(shadow.querySelector("tr.spacer")).toBe(null);
+  });
+
+  it("labels a group with no value and keeps empty aggregates quiet", async () => {
+    const { shadow } = await fixture({
+      columns: [
+        { key: "region", label: "Region" },
+        { key: "amount", label: "Amount" },
+      ],
+      rows: [
+        { id: "1", region: "", amount: "n/a" },
+        { id: "2", region: "", amount: 5 },
+      ],
+      groupBy: "region",
+      aggregations: { amount: "avg" },
+      pageSize: 10,
+    });
+
+    expect(groupHeaders(shadow)[0]!.textContent).toContain("(none)");
+    expect(shadow.querySelector("tr.group-summary")!.textContent).toContain("5");
   });
 });
