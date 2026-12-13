@@ -124,6 +124,8 @@ export class AngaDataTable extends AngaElement {
   private editing: { index: number; key: string } | null = null;
   private draft = "";
   private measured = new Map<string, number>();
+  private headerWidths = new Map<string, number>();
+  private measureScheduled = false;
   private focusEditor = false;
   private pendingCell: { index: number; key: string } | null = null;
 
@@ -768,7 +770,40 @@ export class AngaDataTable extends AngaElement {
     }
     this.focusPendingCell();
 
-    if (this.virtual && this.variableRowHeight && !this.groupingActive()) this.measureRows();
+    if (this.virtual && this.variableRowHeight && !this.groupingActive()) this.scheduleMeasure();
+    if (this.resizableColumns) this.scheduleMeasure();
+  }
+
+  /** Measure after the update cycle so a follow-up render does not warn. */
+  private scheduleMeasure(): void {
+    if (this.measureScheduled) return;
+    this.measureScheduled = true;
+    queueMicrotask(() => {
+      this.measureScheduled = false;
+      const rows = this.virtual && this.variableRowHeight && !this.groupingActive();
+      const columns = this.resizableColumns;
+      let changed = false;
+      if (rows) changed = this.measureRows() || changed;
+      if (columns) changed = this.measureColumns() || changed;
+      if (changed) this.requestUpdate();
+    });
+  }
+
+  /** Track natural header widths so the separator always has a real value. */
+  private measureColumns(): boolean {
+    let changed = false;
+    for (const header of this.renderRoot.querySelectorAll<HTMLElement>("th[data-column-key]")) {
+      const key = header.dataset.columnKey;
+      if (!key || this.widthFor(key) !== null) continue;
+      const width = header.getBoundingClientRect().width;
+      if (width <= 0) continue;
+      const previous = this.headerWidths.get(key);
+      if (previous === undefined || Math.abs(previous - width) > 0.5) {
+        this.headerWidths.set(key, width);
+        changed = true;
+      }
+    }
+    return changed;
   }
 
   private emitQuery(): void {
@@ -949,7 +984,7 @@ export class AngaDataTable extends AngaElement {
   }
 
   /** Measure rendered rows so variable-height virtual windows stay honest. */
-  private measureRows(): void {
+  private measureRows(): boolean {
     let changed = false;
     for (const row of this.renderRoot.querySelectorAll<HTMLElement>("tr[data-row-key]")) {
       const key = row.dataset.rowKey;
@@ -962,7 +997,7 @@ export class AngaDataTable extends AngaElement {
         changed = true;
       }
     }
-    if (changed) this.requestUpdate();
+    return changed;
   }
 
   private goTo(page: number): void {
@@ -1301,6 +1336,7 @@ export class AngaDataTable extends AngaElement {
                       part=${sticky ? "header-cell sticky" : "header-cell"}
                       class="head-cell align-${column.align ?? "start"}"
                       scope="col"
+                      data-column-key=${column.key}
                       style=${this.columnStyle(column)}
                       aria-sort=${ariaSortFor(column.key, this.sortKey, direction) ?? nothing}
                     >
@@ -1332,7 +1368,11 @@ export class AngaDataTable extends AngaElement {
                                 tabindex="0"
                                 aria-orientation="vertical"
                                 aria-label=${message("resizeColumn", { column: column.label })}
-                                aria-valuenow=${this.widthFor(column.key) ?? nothing}
+                                aria-valuenow=${Math.round(
+                                  this.widthFor(column.key) ??
+                                    this.headerWidths.get(column.key) ??
+                                    MIN_COLUMN_WIDTH,
+                                )}
                                 aria-valuemin=${MIN_COLUMN_WIDTH}
                                 @pointerdown=${(event: PointerEvent) =>
                                   this.onResizeStart(event, column.key)}
