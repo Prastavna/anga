@@ -21,6 +21,7 @@ export interface AngaMessages {
   clearColour: string;
   attachFiles: string;
   searchRows: string;
+  filterColumn: string;
   selectAllRows: string;
   selectRow: string;
   resizeColumn: string;
@@ -89,6 +90,7 @@ const defaults: AngaMessages = {
   clearColour: "Clear colour",
   attachFiles: "Attach files",
   searchRows: "Search rows",
+  filterColumn: "Filter {column}",
   selectAllRows: "Select all rows",
   selectRow: "Select row {index}",
   resizeColumn: "Resize {column}",

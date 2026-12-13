@@ -621,6 +621,7 @@ const cases: SsrCase[] = [
     template: html`<anga-data-table
       caption="Rates"
       searchable
+      filterable
       page-size="5"
       .columns=${[
         { key: "name", label: "Name" },
@@ -632,6 +633,7 @@ const cases: SsrCase[] = [
       'part="root"',
       'part="toolbar"',
       'part="search"',
+      'part="filter"',
       'part="table"',
       'part="row"',
       'part="cell"',

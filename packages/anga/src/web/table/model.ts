@@ -16,6 +16,8 @@ export interface TableColumn {
   align?: ColumnAlign;
   width?: string;
   sortable?: boolean;
+  /** Shows a filter field for this column when the table is filterable. */
+  filterable?: boolean;
 }
 
 export type TableRow = Record<string, unknown>;

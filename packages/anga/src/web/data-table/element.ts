@@ -54,6 +54,8 @@ export class AngaDataTable extends AngaElement {
     page: { type: Number },
     searchable: { type: Boolean, reflect: true },
     searchPlaceholder: { type: String, attribute: "search-placeholder" },
+    filterable: { type: Boolean, reflect: true },
+    filters: { type: Object, attribute: false },
     emptyText: { type: String, attribute: "empty-text" },
     caption: { type: String },
     loading: { type: Boolean, reflect: true },
@@ -80,6 +82,8 @@ export class AngaDataTable extends AngaElement {
   declare page: number;
   declare searchable: boolean;
   declare searchPlaceholder: string;
+  declare filterable: boolean;
+  declare filters: Record<string, string>;
   declare emptyText: string;
   declare caption: string;
   declare loading: boolean;
@@ -113,6 +117,8 @@ export class AngaDataTable extends AngaElement {
     this.page = 1;
     this.searchable = false;
     this.searchPlaceholder = "Search";
+    this.filterable = false;
+    this.filters = {};
     this.emptyText = "No rows";
     this.caption = "";
     this.loading = false;
@@ -299,6 +305,33 @@ export class AngaDataTable extends AngaElement {
         white-space: nowrap;
       }
 
+      .filter-row .head-cell {
+        padding-block: var(--anga-space-1, 0.25rem);
+      }
+
+      .filter-input {
+        inline-size: 100%;
+        min-inline-size: 6rem;
+        block-size: var(--anga-control-height-sm, 2rem);
+        padding-inline: var(--anga-space-2, 0.5rem);
+        background: var(--anga-color-bg, oklch(1 0 0));
+        border: var(--anga-border-width, 1px) solid
+          var(--anga-color-border, oklch(0.891 0.016 266.3));
+        border-radius: var(--anga-radius-md, 0);
+        color: var(--anga-color-fg, oklch(0.251 0.05 265));
+        font: inherit;
+        font-size: var(--anga-font-size-sm, 0.875rem);
+        font-weight: 400;
+        letter-spacing: normal;
+        text-transform: none;
+      }
+
+      .filter-input:focus-visible {
+        outline: var(--anga-focus-ring-width, 3px) solid
+          var(--anga-focus-ring-color, color-mix(in oklab, currentColor 40%, transparent));
+        outline-offset: var(--anga-focus-ring-offset, 0);
+      }
+
       .sticky {
         position: sticky;
         inset-inline-start: 0;
@@ -383,6 +416,12 @@ export class AngaDataTable extends AngaElement {
 
       .resizer:hover::after {
         background: var(--anga-color-accent, oklch(0.289 0.062 263.9));
+      }
+
+      .resizer:focus-visible {
+        outline: var(--anga-focus-ring-width, 3px) solid
+          var(--anga-focus-ring-color, color-mix(in oklab, currentColor 40%, transparent));
+        outline-offset: var(--anga-focus-ring-offset, 0);
       }
 
       .spacer-cell {
@@ -481,13 +520,17 @@ export class AngaDataTable extends AngaElement {
     }
 
     const needle = this.query.trim().toLowerCase();
+    const filters = this.activeFilters();
     const entries = this.rows
       .map((row, index) => ({ row, index }))
       .filter(({ row }) => {
-        if (!needle) return true;
-        return this.columns.some((column) =>
-          cellText(row[column.key]).toLowerCase().includes(needle),
-        );
+        if (
+          needle &&
+          !this.columns.some((column) => cellText(row[column.key]).toLowerCase().includes(needle))
+        ) {
+          return false;
+        }
+        return filters.every(([key, value]) => cellText(row[key]).toLowerCase().includes(value));
       });
 
     const direction = normalizeDirection(this.sortDirection);
@@ -502,6 +545,22 @@ export class AngaDataTable extends AngaElement {
 
   private serverRowCount(): number {
     return this.rowCount > 0 ? this.rowCount : this.rows.length;
+  }
+
+  /** Trimmed, non-empty column filters as [key, lowercase needle] pairs. */
+  private activeFilters(): Array<[string, string]> {
+    return Object.entries(this.filters ?? {})
+      .map(([key, value]): [string, string] => [
+        key,
+        String(value ?? "")
+          .trim()
+          .toLowerCase(),
+      ])
+      .filter(([, value]) => value.length > 0);
+  }
+
+  private filterableColumns(): TableColumn[] {
+    return this.visibleColumns().filter((column) => this.filterable || column.filterable === true);
   }
 
   private pageInfo(): { entries: Entry[]; pageCount: number; page: number; visible: Entry[] } {
@@ -549,12 +608,22 @@ export class AngaDataTable extends AngaElement {
     if (!this.serverSide) return;
     this.emit("query", {
       search: this.query,
+      filters: { ...this.filters },
       sortKey: this.sortKey,
       sortDirection: this.sortDirection,
       page: this.page,
       pageSize: this.pageSizeValue,
     });
   }
+
+  private onFilter = (event: Event, key: string): void => {
+    event.stopPropagation();
+    const value = (event.target as HTMLInputElement).value;
+    this.filters = { ...this.filters, [key]: value };
+    this.page = 1;
+    this.emit("filter", { key, value, filters: { ...this.filters } });
+    this.emitQuery();
+  };
 
   private onSearch = (event: Event): void => {
     this.query = (event.target as HTMLInputElement).value;
@@ -658,6 +727,26 @@ export class AngaDataTable extends AngaElement {
     if (column.width) return `inline-size: ${column.width}`;
     return nothing;
   }
+
+  /** Keyboard resize for the separator handle: arrows move, Shift steps further. */
+  private onResizeKey = (event: KeyboardEvent, key: string): void => {
+    const step = event.shiftKey ? 64 : 16;
+    const rtl = typeof window !== "undefined" && getComputedStyle(this).direction === "rtl";
+    let delta = 0;
+    if (event.key === "ArrowRight") delta = rtl ? -step : step;
+    else if (event.key === "ArrowLeft") delta = rtl ? step : -step;
+    else return;
+    event.preventDefault();
+    event.stopPropagation();
+    const handle = event.currentTarget as HTMLElement | null;
+    const header = handle?.closest("th") as HTMLElement | null;
+    const base =
+      this.widthFor(key) ?? header?.getBoundingClientRect().width ?? MIN_COLUMN_WIDTH * 2;
+    const width = Math.max(MIN_COLUMN_WIDTH, Math.round(base + delta));
+    this.widths = { ...this.widths, [key]: width };
+    this.requestUpdate();
+    this.emit("column-resize", { key, width });
+  };
 
   private onResizeStart = (event: PointerEvent, key: string): void => {
     event.preventDefault();
@@ -838,10 +927,15 @@ export class AngaDataTable extends AngaElement {
                                 part="resizer"
                                 class="resizer"
                                 role="separator"
+                                tabindex="0"
                                 aria-orientation="vertical"
                                 aria-label=${message("resizeColumn", { column: column.label })}
+                                aria-valuenow=${this.widthFor(column.key) ?? nothing}
+                                aria-valuemin=${MIN_COLUMN_WIDTH}
                                 @pointerdown=${(event: PointerEvent) =>
                                   this.onResizeStart(event, column.key)}
+                                @keydown=${(event: KeyboardEvent) =>
+                                  this.onResizeKey(event, column.key)}
                               ></span>
                             `
                           : nothing
@@ -853,6 +947,46 @@ export class AngaDataTable extends AngaElement {
                   <button part="sort" class="sort" type="button" tabindex="-1" hidden></button>
                 </th>
               </tr>
+              ${
+                this.filterableColumns().length > 0
+                  ? html`
+                      <tr part="filter-row" class="filter-row">
+                        <th
+                          class="head-cell select-cell"
+                          scope="col"
+                          ?hidden=${!this.selectable}
+                        ></th>
+                        ${columns.map(
+                          (column) => html`
+                            <th
+                              class="head-cell align-${column.align ?? "start"}"
+                              scope="col"
+                              style=${this.columnStyle(column)}
+                            >
+                              ${
+                                this.filterable || column.filterable
+                                  ? html`<input
+                                      part="filter"
+                                      class="filter-input"
+                                      type="search"
+                                      autocomplete="off"
+                                      aria-label=${message("filterColumn", {
+                                        column: column.label,
+                                      })}
+                                      .value=${this.filters?.[column.key] ?? ""}
+                                      ?disabled=${this.loading}
+                                      @input=${(event: Event) => this.onFilter(event, column.key)}
+                                    />`
+                                  : nothing
+                              }
+                            </th>
+                          `,
+                        )}
+                        <th class="head-cell" scope="col" aria-hidden="true" hidden></th>
+                      </tr>
+                    `
+                  : nothing
+              }
             </thead>
             <tbody part="tbody" class="tbody">
               ${

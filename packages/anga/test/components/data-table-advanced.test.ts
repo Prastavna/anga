@@ -188,6 +188,7 @@ describe("anga-data-table advanced", () => {
     expect(element.sortDirection).toBe("asc");
     expect(queries.at(-1)).toEqual({
       search: "",
+      filters: {},
       sortKey: "name",
       sortDirection: "asc",
       page: 1,
@@ -200,6 +201,7 @@ describe("anga-data-table advanced", () => {
     expect(element.page).toBe(2);
     expect(queries.at(-1)).toEqual({
       search: "",
+      filters: {},
       sortKey: "name",
       sortDirection: "asc",
       page: 2,
@@ -213,6 +215,7 @@ describe("anga-data-table advanced", () => {
     expect(element.page).toBe(1);
     expect(queries.at(-1)).toEqual({
       search: "ann",
+      filters: {},
       sortKey: "name",
       sortDirection: "asc",
       page: 1,
@@ -259,6 +262,43 @@ describe("anga-data-table advanced", () => {
     expect(headerFor(shadow, "City")).toBeUndefined();
     expect(firstColumn(shadow)).toEqual(["Ann", "Mia", "Zoe"]);
     expect(shadow.textContent).not.toContain("Delhi");
+  });
+
+  it("resizes a column from the keyboard and exposes aria values", async () => {
+    const { element, shadow } = await fixture({
+      columns,
+      rows: people,
+      resizableColumns: true,
+      columnWidths: { name: 120 },
+    });
+
+    const widths: Array<{ key: string; width: number }> = [];
+    element.addEventListener("column-resize", (event) => {
+      widths.push((event as CustomEvent<{ key: string; width: number }>).detail);
+    });
+
+    const handle = headerFor(shadow, "Name")!.querySelector<HTMLElement>('[part~="resizer"]')!;
+    expect(handle.getAttribute("tabindex")).toBe("0");
+    expect(handle.getAttribute("role")).toBe("separator");
+    expect(handle.getAttribute("aria-valuenow")).toBe("120");
+    expect(handle.getAttribute("aria-valuemin")).toBe("64");
+
+    handle.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+    await settle();
+    expect(widths.at(-1)).toEqual({ key: "name", width: 136 });
+    expect(handle.getAttribute("aria-valuenow")).toBe("136");
+
+    handle.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "ArrowLeft", shiftKey: true, bubbles: true }),
+    );
+    await settle();
+    expect(widths.at(-1)).toEqual({ key: "name", width: 72 });
+
+    handle.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }));
+    handle.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }));
+    await settle();
+    // The width never drops below the minimum.
+    expect(widths.at(-1)).toEqual({ key: "name", width: 64 });
   });
 
   it("resizes a column with pointer events and emits column-resize", async () => {

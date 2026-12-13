@@ -11,7 +11,7 @@ export const dataTableManifest = defineManifest({
       type: "array",
       attribute: false,
       description:
-        "Column descriptors ({ key, label, align?, width?, sortable? }). Search reads these columns.",
+        "Column descriptors ({ key, label, align?, width?, sortable?, filterable? }). Search reads these columns.",
     },
     {
       name: "rows",
@@ -79,6 +79,21 @@ export const dataTableManifest = defineManifest({
       attribute: "search-placeholder",
       default: "Search",
       description: "Placeholder text in the search field.",
+    },
+    {
+      name: "filterable",
+      type: "boolean",
+      reflect: true,
+      default: false,
+      description:
+        "Shows a per-column filter field in a second header row. A column can opt in on its own with `filterable: true`.",
+    },
+    {
+      name: "filters",
+      type: "object",
+      attribute: false,
+      description:
+        "Column filters keyed by column key. Matching is a case-insensitive substring and combines with the search field. In server-side mode the filters are reported in `query` instead of applied.",
     },
     {
       name: "emptyText",
@@ -199,9 +214,15 @@ export const dataTableManifest = defineManifest({
       name: "query",
       react: "onQuery",
       detail:
-        "{ search: string, sortKey: string, sortDirection: string, page: number, pageSize: number }",
+        "{ search: string, filters: Record<string, string>, sortKey: string, sortDirection: string, page: number, pageSize: number }",
       description:
-        "Fired in server-side mode when search, sort or page changes. Use it to fetch the page.",
+        "Fired in server-side mode when search, filter, sort or page changes. Use it to fetch the page.",
+    },
+    {
+      name: "filter",
+      react: "onFilter",
+      detail: "{ key: string, value: string, filters: Record<string, string> }",
+      description: "Fired when a column filter field changes.",
     },
     {
       name: "columns-change",
@@ -236,6 +257,8 @@ export const dataTableManifest = defineManifest({
     { name: "thead", description: "The header group." },
     { name: "tbody", description: "The body group." },
     { name: "header-cell", description: "A header cell." },
+    { name: "filter-row", description: "The second header row that holds column filters." },
+    { name: "filter", description: "One column filter field." },
     { name: "sort", description: "The button inside a sortable header." },
     { name: "resizer", description: "The drag handle inside a resizable header." },
     { name: "sticky", description: "The pinned first header or body cell." },
@@ -283,9 +306,16 @@ export const dataTableManifest = defineManifest({
         action: "Activates a sort button, a retry button or toggles a checkbox.",
       },
       { keys: "Typing", action: "Filters rows as the search field changes." },
+      {
+        keys: "ArrowLeft / ArrowRight",
+        action:
+          "On a focused column resize handle, changes the column width; Shift moves 64px instead of 16px. The direction follows RTL.",
+      },
     ],
     notes: [
       "The search field has a label and a placeholder.",
+      "Column filters are labelled per column, combine with the search field and reset the page to one when they change.",
+      "The resize handle is a keyboard-reachable separator with aria-valuenow, so resizing does not require a pointer.",
       "The table filters, sorts and then slices the rows. The page is clamped when the result set shrinks.",
       "A page status announces Page X of Y in a polite live region.",
       "Selection covers every row that matches the current search.",

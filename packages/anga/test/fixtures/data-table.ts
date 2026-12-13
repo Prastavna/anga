@@ -16,6 +16,7 @@ export const dataTableFixture: Record<string, unknown> = {
   loading: true,
   error: "Unable to load",
   columnToggle: true,
+  filterable: true,
   resizableColumns: true,
   virtual: true,
   stickyFirstColumn: true,

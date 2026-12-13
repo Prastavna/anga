@@ -218,4 +218,79 @@ describe("anga-data-table", () => {
     expect(bodyRows(shadow)).toHaveLength(0);
     expect(empty().hasAttribute("hidden")).toBe(false);
   });
+
+  it("filters columns independently and combines with search", async () => {
+    const { element, shadow } = await fixture();
+    element.columns = columns;
+    element.rows = people;
+    element.searchable = true;
+    element.filterable = true;
+    await settle();
+
+    const filters = Array.from(shadow.querySelectorAll<HTMLInputElement>('input[part~="filter"]'));
+    expect(filters).toHaveLength(2);
+    expect(filters[0]!.getAttribute("aria-label")).toBe("Filter Name");
+
+    const events: Array<{ key: string; value: string }> = [];
+    element.addEventListener("filter", (event) =>
+      events.push((event as CustomEvent<{ key: string; value: string }>).detail),
+    );
+
+    filters[1]!.value = "pu";
+    filters[1]!.dispatchEvent(new Event("input", { bubbles: true }));
+    await settle();
+
+    expect(firstColumn(shadow)).toEqual(["Ann"]);
+    expect(events.at(-1)).toMatchObject({ key: "city", value: "pu" });
+    expect(element.filters).toEqual({ city: "pu" });
+
+    const search = shadow.querySelector<HTMLInputElement>('[part~="search"]')!;
+    search.value = "zoe";
+    search.dispatchEvent(new Event("input", { bubbles: true }));
+    await settle();
+    // Search and column filter both apply: Zoe is in Goa, not Pune.
+    expect(bodyRows(shadow)).toHaveLength(0);
+
+    search.value = "ann";
+    search.dispatchEvent(new Event("input", { bubbles: true }));
+    await settle();
+    expect(firstColumn(shadow)).toEqual(["Ann"]);
+  });
+
+  it("shows a filter field only for columns that opt in", async () => {
+    const { element, shadow } = await fixture();
+    element.columns = [
+      { key: "name", label: "Name", filterable: true },
+      { key: "city", label: "City" },
+    ];
+    element.rows = people;
+    await settle();
+
+    const filters = shadow.querySelectorAll('input[part~="filter"]');
+    expect(filters).toHaveLength(1);
+    expect(filters[0]!.getAttribute("aria-label")).toBe("Filter Name");
+  });
+
+  it("reports filters to the server instead of applying them", async () => {
+    const { element, shadow } = await fixture();
+    element.columns = columns;
+    element.rows = people;
+    element.filterable = true;
+    element.serverSide = true;
+    await settle();
+
+    const queries: Array<{ filters: Record<string, string> }> = [];
+    element.addEventListener("query", (event) =>
+      queries.push((event as CustomEvent<{ filters: Record<string, string> }>).detail),
+    );
+
+    const filter = shadow.querySelector<HTMLInputElement>('input[part~="filter"]')!;
+    filter.value = "pu";
+    filter.dispatchEvent(new Event("input", { bubbles: true }));
+    await settle();
+
+    expect(queries.at(-1)?.filters).toEqual({ name: "pu" });
+    // Server-side rows are left untouched.
+    expect(bodyRows(shadow)).toHaveLength(3);
+  });
 });
