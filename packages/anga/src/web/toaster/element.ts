@@ -3,6 +3,7 @@ import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
 import { baseStyles } from "../../core/styles.ts";
 import { nextId } from "../../core/ids.ts";
+import { message } from "../../core/messages.ts";
 import "../toast/element.ts";
 import type { AngaToast } from "../toast/element.ts";
 import { toasterManifest } from "./manifest.ts";
@@ -34,7 +35,7 @@ export class AngaToaster extends AngaElement {
   constructor() {
     super();
     this.position = "bottom-end";
-    this.label = "Notifications";
+    this.label = message("notifications");
     this.max = 3;
   }
 

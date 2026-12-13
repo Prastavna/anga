@@ -1,6 +1,7 @@
 import { css, html, nothing } from "lit";
 import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
+import { message } from "../../core/messages.ts";
 import { slotHasContent } from "../../core/slots.ts";
 import { baseStyles } from "../../core/styles.ts";
 import { carouselManifest } from "./manifest.ts";
@@ -224,7 +225,7 @@ export class AngaCarousel extends AngaElement {
         class="root root-${this.orientation}"
         role="region"
         aria-roledescription="carousel"
-        aria-label=${this.label || "Carousel"}
+        aria-label=${this.label || message("carousel")}
         tabindex="0"
         data-empty=${this.hasSlides ? nothing : "true"}
         style=${`--carousel-per-view:${perView}`}
@@ -242,7 +243,7 @@ export class AngaCarousel extends AngaElement {
             type="button"
             ?hidden=${this.hasPreviousSlot}
             ?disabled=${this.previousDisabled(count, active)}
-            aria-label="Previous slide"
+            aria-label=${message("previousSlide")}
             @click=${this.onPrevious}
           >
             <span aria-hidden="true">‹</span>
@@ -257,7 +258,7 @@ export class AngaCarousel extends AngaElement {
             type="button"
             ?hidden=${this.hasNextSlot}
             ?disabled=${this.nextDisabled(count, active)}
-            aria-label="Next slide"
+            aria-label=${message("nextSlide")}
             @click=${this.onNext}
           >
             <span aria-hidden="true">›</span>

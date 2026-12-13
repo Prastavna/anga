@@ -2,6 +2,7 @@ import { css, html, nothing } from "lit";
 import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
 import { nextId } from "../../core/ids.ts";
+import { message } from "../../core/messages.ts";
 import { baseStyles } from "../../core/styles.ts";
 import { dataTableManifest } from "./manifest.ts";
 
@@ -725,16 +726,16 @@ export class AngaDataTable extends AngaElement {
           aria-live="polite"
           ?hidden=${!this.loading}
         >
-          Loading…
+          ${message("loading")}
         </div>
         <div part="toolbar" class="toolbar" ?hidden=${!(this.searchable || this.columnToggle)}>
-          <label class="visually-hidden" for=${this.searchId}>Search rows</label>
+          <label class="visually-hidden" for=${this.searchId}>${message("searchRows")}</label>
           <input
             part="search"
             id=${this.searchId}
             class="search"
             type="search"
-            aria-label="Search rows"
+            aria-label=${message("searchRows")}
             placeholder=${this.searchPlaceholder}
             .value=${this.query}
             ?disabled=${this.loading}
@@ -742,7 +743,7 @@ export class AngaDataTable extends AngaElement {
             @input=${this.onSearch}
           />
           <details part="column-toggle" class="column-toggle" ?hidden=${!this.columnToggle}>
-            <summary>Columns</summary>
+            <summary>${message("columns")}</summary>
             <div part="column-menu" class="column-menu">
               ${this.columns.map(
                 (column) => html`
@@ -763,7 +764,7 @@ export class AngaDataTable extends AngaElement {
         <div part="error" class="error" role="alert" ?hidden=${!hasError}>
           <span>${this.error}</span>
           <button part="retry" class="page-button" type="button" @click=${this.onRetry}>
-            Retry
+            ${message("retry")}
           </button>
         </div>
         <div class="content ${this.virtual ? "virtual" : ""}" @scroll=${this.onScroll}>
@@ -785,7 +786,7 @@ export class AngaDataTable extends AngaElement {
                     part="checkbox"
                     class="checkbox"
                     type="checkbox"
-                    aria-label="Select all rows"
+                    aria-label=${message("selectAllRows")}
                     .checked=${allSelected}
                     .indeterminate=${someSelected && !allSelected}
                     ?disabled=${this.loading || info.entries.length === 0}
@@ -828,7 +829,7 @@ export class AngaDataTable extends AngaElement {
                                 class="resizer"
                                 role="separator"
                                 aria-orientation="vertical"
-                                aria-label="Resize ${column.label}"
+                                aria-label=${message("resizeColumn", { column: column.label })}
                                 @pointerdown=${(event: PointerEvent) =>
                                   this.onResizeStart(event, column.key)}
                               ></span>
@@ -875,7 +876,7 @@ export class AngaDataTable extends AngaElement {
                         part="checkbox"
                         class="checkbox"
                         type="checkbox"
-                        aria-label="Select row ${index + 1}"
+                        aria-label=${message("selectRow", { index: index + 1 })}
                         .checked=${this.selected.includes(key)}
                         ?disabled=${this.loading}
                         @change=${(event: Event) => this.onSelectRow(event, index)}
@@ -923,21 +924,23 @@ export class AngaDataTable extends AngaElement {
             <button
               class="page-button"
               type="button"
-              aria-label="Previous page"
+              aria-label=${message("previousPage")}
               ?disabled=${this.loading || info.page <= 1}
               @click=${() => this.goTo(info.page - 1)}
             >
-              Previous
+              ${message("previous")}
             </button>
-            <span class="status" aria-live="polite">Page ${info.page} of ${info.pageCount}</span>
+            <span class="status" aria-live="polite"
+              >${message("pageOf", { page: info.page, pages: info.pageCount })}</span
+            >
             <button
               class="page-button"
               type="button"
-              aria-label="Next page"
+              aria-label=${message("nextPage")}
               ?disabled=${this.loading || info.page >= info.pageCount}
               @click=${() => this.goTo(info.page + 1)}
             >
-              Next
+              ${message("next")}
             </button>
           </div>
         </div>

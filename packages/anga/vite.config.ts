@@ -32,6 +32,7 @@ export default defineConfig({
       ssr: "src/ssr/index.ts",
       "ssr-client": "src/ssr-client/index.ts",
       icons: "src/icons.ts",
+      messages: "src/messages.ts",
       ...componentEntries,
     },
     dts: true,

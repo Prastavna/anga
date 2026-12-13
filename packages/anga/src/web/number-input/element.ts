@@ -3,6 +3,7 @@ import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
 import { iconTemplate } from "../../core/icon-render.ts";
 import { nextId } from "../../core/ids.ts";
+import { message } from "../../core/messages.ts";
 import { baseStyles } from "../../core/styles.ts";
 import { controlStyles } from "../shared/control-styles.ts";
 import { numberInputManifest } from "./manifest.ts";
@@ -325,7 +326,7 @@ export class AngaNumberInput extends AngaElement {
               part="increment"
               type="button"
               ?disabled=${this.isDisabled || this.readonly || this.atMax}
-              aria-label="Increment"
+              aria-label=${message("increment")}
               @click=${() => this.stepBy(this.step)}
             >
               ${iconTemplate("plus", { strokeWidth: 3.5 })}
@@ -334,7 +335,7 @@ export class AngaNumberInput extends AngaElement {
               part="decrement"
               type="button"
               ?disabled=${this.isDisabled || this.readonly || this.atMin}
-              aria-label="Decrement"
+              aria-label=${message("decrement")}
               @click=${() => this.stepBy(-this.step)}
             >
               ${iconTemplate("minus", { strokeWidth: 3.5 })}

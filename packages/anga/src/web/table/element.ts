@@ -1,6 +1,7 @@
 import { css, html, nothing } from "lit";
 import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
+import { message } from "../../core/messages.ts";
 import { baseStyles } from "../../core/styles.ts";
 import { tableManifest } from "./manifest.ts";
 
@@ -279,7 +280,7 @@ export class AngaTable extends AngaElement {
                   part="checkbox"
                   class="checkbox"
                   type="checkbox"
-                  aria-label="Select all rows"
+                  aria-label=${message("selectAllRows")}
                   .checked=${this.allSelected}
                   .indeterminate=${this.someSelected && !this.allSelected}
                   ?disabled=${!hasRows}
@@ -334,7 +335,7 @@ export class AngaTable extends AngaElement {
                       part="checkbox"
                       class="checkbox"
                       type="checkbox"
-                      aria-label="Select row ${index + 1}"
+                      aria-label=${message("selectRow", { index: index + 1 })}
                       .checked=${this.isSelected(key)}
                       @change=${(event: Event) => this.onSelectRow(event, index)}
                     />

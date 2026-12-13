@@ -3,6 +3,7 @@ import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
 import { iconTemplate } from "../../core/icon-render.ts";
 import { nextId } from "../../core/ids.ts";
+import { message } from "../../core/messages.ts";
 import { hidePopover, showPopover } from "../../core/popover.ts";
 import { positionFloating } from "../../core/position.ts";
 import { baseStyles } from "../../core/styles.ts";
@@ -298,19 +299,19 @@ export class AngaDatePicker extends AngaElement {
     if (this.label) return this.label;
     const precision = this.precisionValue;
     return precision === "year"
-      ? "Choose a year"
+      ? message("chooseYear")
       : precision === "month"
-        ? "Choose a month"
-        : "Choose a date";
+        ? message("chooseMonth")
+        : message("chooseDate");
   }
 
   private get clearLabel(): string {
     const precision = this.precisionValue;
     return precision === "year"
-      ? "Clear year"
+      ? message("clearYear")
       : precision === "month"
-        ? "Clear month"
-        : "Clear date";
+        ? message("clearMonth")
+        : message("clearDate");
   }
 
   private setOpen(open: boolean, restoreFocus = false): void {

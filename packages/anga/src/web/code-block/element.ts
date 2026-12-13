@@ -1,6 +1,7 @@
 import { css, html, nothing } from "lit";
 import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
+import { message } from "../../core/messages.ts";
 import { baseStyles } from "../../core/styles.ts";
 import { codeBlockManifest } from "./manifest.ts";
 
@@ -45,8 +46,8 @@ export class AngaCodeBlock extends AngaElement {
     this.label = "";
     this.copyable = true;
     this.wrap = false;
-    this.copyLabel = "Copy";
-    this.copiedLabel = "Copied";
+    this.copyLabel = message("copy");
+    this.copiedLabel = message("copied");
   }
 
   static override styles = [

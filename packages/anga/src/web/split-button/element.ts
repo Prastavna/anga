@@ -3,6 +3,7 @@ import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
 import { iconTemplate } from "../../core/icon-render.ts";
 import { nextId } from "../../core/ids.ts";
+import { message } from "../../core/messages.ts";
 import { hidePopover, showPopover } from "../../core/popover.ts";
 import { positionFloating, type Placement } from "../../core/position.ts";
 import { baseStyles } from "../../core/styles.ts";
@@ -66,7 +67,7 @@ export class AngaSplitButton extends AngaElement {
     this.size = "md";
     this.disabled = false;
     this.loading = false;
-    this.menuLabel = "More options";
+    this.menuLabel = message("moreOptions");
     this.placement = "bottom-end";
   }
 

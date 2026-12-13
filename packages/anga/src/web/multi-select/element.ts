@@ -3,6 +3,7 @@ import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
 import { iconTemplate } from "../../core/icon-render.ts";
 import { nextId } from "../../core/ids.ts";
+import { message } from "../../core/messages.ts";
 import { hidePopover, showPopover } from "../../core/popover.ts";
 import { positionFloating } from "../../core/position.ts";
 import { baseStyles } from "../../core/styles.ts";
@@ -796,7 +797,7 @@ export class AngaMultiSelect extends AngaElement {
                   class="chip__remove"
                   part="chip-remove"
                   type="button"
-                  aria-label=${`Remove ${option.label}`}
+                  aria-label=${message("removeItem", { label: option.label })}
                   ?disabled=${this.isDisabled}
                   @mousedown=${this.keepFocus}
                   @click=${(event: Event) => this.onChipRemove(event, option.value)}
@@ -834,7 +835,7 @@ export class AngaMultiSelect extends AngaElement {
             class="clear"
             part="clear"
             type="button"
-            aria-label="Clear selection"
+            aria-label=${message("clearSelection")}
             ?hidden=${!this.clearable || selected.length === 0}
             ?disabled=${this.isDisabled}
             @mousedown=${this.keepFocus}
@@ -864,7 +865,7 @@ export class AngaMultiSelect extends AngaElement {
             class="listbox"
             role="listbox"
             id=${this.ids.listbox}
-            aria-label=${this.label || "Options"}
+            aria-label=${this.label || message("options")}
             aria-multiselectable="true"
           >
             ${options.map(

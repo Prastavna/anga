@@ -1,6 +1,7 @@
 import { css, html, nothing, type PropertyValues } from "lit";
 import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
+import { message } from "../../core/messages.ts";
 import { baseStyles } from "../../core/styles.ts";
 import type { AngaMessageItem } from "./item-element.ts";
 import { messageScrollerManifest } from "./manifest.ts";
@@ -103,10 +104,10 @@ export class AngaMessageScroller extends AngaElement {
     this.defaultScrollPosition = "last-anchor";
     this.scrollPreviousItemPeek = 64;
     this.preserveScrollOnPrepend = true;
-    this.label = "Messages";
+    this.label = message("messages");
     this.busy = false;
     this.showButton = true;
-    this.buttonLabel = "Jump to latest";
+    this.buttonLabel = message("jumpToLatest");
   }
 
   static override styles = [

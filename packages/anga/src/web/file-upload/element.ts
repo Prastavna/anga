@@ -3,6 +3,7 @@ import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
 import { iconTemplate } from "../../core/icon-render.ts";
 import { nextId } from "../../core/ids.ts";
+import { message } from "../../core/messages.ts";
 import { baseStyles } from "../../core/styles.ts";
 import { controlStyles } from "../shared/control-styles.ts";
 import { fileUploadManifest } from "./manifest.ts";
@@ -111,7 +112,7 @@ export class AngaFileUpload extends AngaElement {
     this.required = false;
     this.size = "md";
     this.files = [];
-    this.buttonLabel = "Choose files";
+    this.buttonLabel = message("chooseFiles");
     this.dropLabel = "or drop files here";
   }
 

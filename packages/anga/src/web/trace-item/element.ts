@@ -4,6 +4,7 @@ import "../spinner/element.ts";
 import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
 import { iconTemplate } from "../../core/icon-render.ts";
+import { message } from "../../core/messages.ts";
 import { baseStyles } from "../../core/styles.ts";
 import { traceItemManifest } from "./manifest.ts";
 
@@ -13,13 +14,6 @@ function hasSlotContent(slot: HTMLSlotElement): boolean {
     return node.nodeType === Node.TEXT_NODE && Boolean(node.textContent?.trim());
   });
 }
-
-const STATUS_LABELS: Record<string, string> = {
-  pending: "Pending",
-  running: "Running",
-  done: "Done",
-  error: "Error",
-};
 
 /**
  * One agent step.
@@ -64,7 +58,18 @@ export class AngaTraceItem extends AngaElement {
   }
 
   private get statusLabel(): string {
-    return STATUS_LABELS[this.status] ?? "Step";
+    switch (this.status) {
+      case "pending":
+        return message("statusPending");
+      case "running":
+        return message("statusRunning");
+      case "done":
+        return message("statusDone");
+      case "error":
+        return message("statusError");
+      default:
+        return message("statusStep");
+    }
   }
 
   private get statusIcon() {

@@ -3,6 +3,7 @@ import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
 import { iconTemplate } from "../../core/icon-render.ts";
 import { nextId } from "../../core/ids.ts";
+import { message } from "../../core/messages.ts";
 import { baseStyles } from "../../core/styles.ts";
 import { calendarManifest } from "./manifest.ts";
 import {
@@ -217,9 +218,9 @@ export class AngaCalendar extends AngaElement {
     this.rangeStart = "";
     this.rangeEnd = "";
     this.rangeHover = "";
-    this.label = "Calendar";
-    this.previousLabel = "Previous";
-    this.nextLabel = "Next";
+    this.label = message("calendarName");
+    this.previousLabel = message("previous");
+    this.nextLabel = message("next");
     this.disabled = false;
     this.precision = "day";
     this.view = "day";
@@ -230,11 +231,11 @@ export class AngaCalendar extends AngaElement {
     this.minuteStep = 1;
     this.secondStep = 1;
     this.hourCycle = "auto";
-    this.timeLabel = "Time";
-    this.hourLabel = "Hour";
-    this.minuteLabel = "Minute";
-    this.secondLabel = "Second";
-    this.periodLabel = "AM/PM";
+    this.timeLabel = message("time");
+    this.hourLabel = message("hour");
+    this.minuteLabel = message("minute");
+    this.secondLabel = message("second");
+    this.periodLabel = message("period");
     this.viewYear = now.getFullYear();
     this.viewMonth = now.getMonth() + 1;
     this.monthFocus = this.viewMonth;

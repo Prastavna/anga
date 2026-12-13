@@ -2,6 +2,7 @@ import { css, html, nothing } from "lit";
 import "../attachment/element.ts";
 import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
+import { message } from "../../core/messages.ts";
 import { baseStyles } from "../../core/styles.ts";
 import { promptInputManifest } from "./manifest.ts";
 
@@ -514,7 +515,7 @@ export class AngaPromptInput extends AngaElement {
               class="attach"
               part="attach"
               type="button"
-              aria-label="Attach files"
+              aria-label=${message("attachFiles")}
               ?disabled=${this.isDisabled}
               @click=${this.openFilePicker}
             >

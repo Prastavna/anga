@@ -3,6 +3,7 @@ import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
 import { iconTemplate } from "../../core/icon-render.ts";
 import { nextId } from "../../core/ids.ts";
+import { message } from "../../core/messages.ts";
 import { baseStyles } from "../../core/styles.ts";
 import { controlStyles } from "../shared/control-styles.ts";
 import { timeInputManifest } from "./manifest.ts";
@@ -243,7 +244,7 @@ export class AngaTimeInput extends AngaElement {
             class="clear"
             part="clear"
             type="button"
-            aria-label="Clear time"
+            aria-label=${message("clearTime")}
             ?hidden=${!this.clearable || !this.value || this.isDisabled || this.readonly}
             @click=${this.onClear}
           >

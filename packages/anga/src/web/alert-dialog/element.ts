@@ -1,6 +1,7 @@
 import { css, html, nothing } from "lit";
 import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
+import { message } from "../../core/messages.ts";
 import { iconTemplate } from "../../core/icon-render.ts";
 import { baseStyles } from "../../core/styles.ts";
 import { slotHasContent } from "../../core/slots.ts";
@@ -63,8 +64,8 @@ export class AngaAlertDialog extends AngaElement {
     this.label = "";
     this.title = "";
     this.description = "";
-    this.confirmLabel = "Confirm";
-    this.cancelLabel = "Cancel";
+    this.confirmLabel = message("confirm");
+    this.cancelLabel = message("cancel");
     this.variant = "default";
     this.loading = false;
     this.closable = false;
@@ -469,7 +470,7 @@ export class AngaAlertDialog extends AngaElement {
               class="close"
               type="button"
               ?hidden=${!this.closable}
-              aria-label="Close"
+              aria-label=${message("close")}
               @click=${this.onCloseClick}
             >
               ${iconTemplate("x", { strokeWidth: 2.5 })}

@@ -3,6 +3,7 @@ import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
 import { iconTemplate } from "../../core/icon-render.ts";
 import { nextId } from "../../core/ids.ts";
+import { message } from "../../core/messages.ts";
 import { hidePopover, showPopover } from "../../core/popover.ts";
 import { positionFloating } from "../../core/position.ts";
 import { baseStyles } from "../../core/styles.ts";
@@ -666,7 +667,7 @@ export class AngaCombobox extends AngaElement {
             class="listbox"
             role="listbox"
             id=${this.ids.listbox}
-            aria-label=${this.label || "Options"}
+            aria-label=${this.label || message("options")}
           >
             ${options.map(
               (option, index) => html`

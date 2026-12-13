@@ -1,6 +1,7 @@
 import { css, html, nothing } from "lit";
 import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
+import { message } from "../../core/messages.ts";
 import { baseStyles } from "../../core/styles.ts";
 import { paginationManifest } from "./manifest.ts";
 
@@ -191,14 +192,14 @@ export class AngaPagination extends AngaElement {
     const hasEllipsis = items.includes("ellipsis");
 
     return html`
-      <nav part="root" class="root" aria-label=${this.label || "Pagination"}>
+      <nav part="root" class="root" aria-label=${this.label || message("pagination")}>
         <ul part="list" class="list">
           <li part="item" class="item" ?hidden=${!this.showEdges}>
             <button
               part="button first"
               class="button"
               type="button"
-              aria-label="First page"
+              aria-label=${message("firstPage")}
               ?disabled=${this.disabled || page <= 1}
               @click=${() => this.goTo(1)}
             >
@@ -210,7 +211,7 @@ export class AngaPagination extends AngaElement {
               part="button previous"
               class="button"
               type="button"
-              aria-label="Previous page"
+              aria-label=${message("previousPage")}
               ?disabled=${this.disabled || page <= 1}
               @click=${() => this.goTo(page - 1)}
             >
@@ -244,7 +245,7 @@ export class AngaPagination extends AngaElement {
               part="button next"
               class="button"
               type="button"
-              aria-label="Next page"
+              aria-label=${message("nextPage")}
               ?disabled=${this.disabled || page >= count}
               @click=${() => this.goTo(page + 1)}
             >
@@ -256,7 +257,7 @@ export class AngaPagination extends AngaElement {
               part="button last"
               class="button"
               type="button"
-              aria-label="Last page"
+              aria-label=${message("lastPage")}
               ?disabled=${this.disabled || page >= count}
               @click=${() => this.goTo(count)}
             >

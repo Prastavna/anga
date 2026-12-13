@@ -1,6 +1,7 @@
 import { css, html, nothing } from "lit";
 import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
+import { message } from "../../core/messages.ts";
 import { baseStyles } from "../../core/styles.ts";
 import { attachmentManifest } from "./manifest.ts";
 
@@ -215,7 +216,7 @@ export class AngaAttachment extends AngaElement {
     const progress = clampProgress(this.progress);
     const size = formatSize(this.size);
     const detail = [this.type, size].filter(Boolean).join(" · ");
-    const label = this.name || "Attachment";
+    const label = this.name || message("attachment");
 
     return html`
       <div class="attachment" role="group" aria-label=${label}>
@@ -237,7 +238,7 @@ export class AngaAttachment extends AngaElement {
             part="progress"
             ?hidden=${!uploading}
             role=${uploading ? "progressbar" : nothing}
-            aria-label=${uploading ? `${label} upload progress` : nothing}
+            aria-label=${uploading ? message("uploadProgress", { label }) : nothing}
             aria-valuemin=${uploading ? "0" : nothing}
             aria-valuemax=${uploading ? "100" : nothing}
             aria-valuenow=${uploading && progress > 0 ? String(progress) : nothing}
@@ -252,10 +253,10 @@ export class AngaAttachment extends AngaElement {
               ? html`<button
                   class="retry"
                   type="button"
-                  aria-label=${`Retry ${label}`}
+                  aria-label=${message("retryItem", { label })}
                   @click=${this.onRetry}
                 >
-                  Retry
+                  ${message("retry")}
                 </button>`
               : nothing
           }
@@ -264,10 +265,10 @@ export class AngaAttachment extends AngaElement {
               ? html`<button
                   class="remove"
                   type="button"
-                  aria-label=${`Remove ${label}`}
+                  aria-label=${message("removeItem", { label })}
                   @click=${this.onRemove}
                 >
-                  Remove
+                  ${message("remove")}
                 </button>`
               : nothing
           }

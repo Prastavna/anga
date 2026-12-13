@@ -1,6 +1,7 @@
 import { css, html } from "lit";
 import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
+import { message } from "../../core/messages.ts";
 import { slotHasContent } from "../../core/slots.ts";
 import { baseStyles } from "../../core/styles.ts";
 import { sidebarManifest } from "./manifest.ts";
@@ -35,7 +36,7 @@ export class AngaSidebar extends AngaElement {
     this.side = "left";
     this.sticky = false;
     this.label = "Sidebar";
-    this.toggleLabel = "Toggle sidebar";
+    this.toggleLabel = message("toggleSidebar");
   }
 
   static override styles = [

@@ -3,6 +3,7 @@ import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
 import { iconTemplate } from "../../core/icon-render.ts";
 import { nextId } from "../../core/ids.ts";
+import { message } from "../../core/messages.ts";
 import { hidePopover, showPopover } from "../../core/popover.ts";
 import { positionFloating } from "../../core/position.ts";
 import { baseStyles } from "../../core/styles.ts";
@@ -162,8 +163,8 @@ export class AngaDateRangePicker extends AngaElement {
     this.fixedWeeks = true;
     this.disabledDates = [];
     this.clearable = true;
-    this.previousLabel = "Previous";
-    this.nextLabel = "Next";
+    this.previousLabel = message("previous");
+    this.nextLabel = message("next");
     this.viewMonth = todayISO().slice(0, 7);
   }
 
@@ -693,7 +694,7 @@ export class AngaDateRangePicker extends AngaElement {
             class="clear"
             part="clear"
             type="button"
-            aria-label="Clear date range"
+            aria-label=${message("clearDateRange")}
             ?hidden=${!this.clearable || !hasValue || this.isDisabled}
             @click=${this.onClear}
           >
@@ -705,7 +706,7 @@ export class AngaDateRangePicker extends AngaElement {
           part="panel"
           popover="manual"
           role="dialog"
-          aria-label=${this.label || "Choose a date range"}
+          aria-label=${this.label || message("chooseDateRange")}
           ?hidden=${!this.openState}
           @pointerover=${this.onHover}
           @pointerleave=${this.clearHover}

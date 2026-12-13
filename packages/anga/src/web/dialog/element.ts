@@ -1,6 +1,7 @@
 import { css, html, nothing } from "lit";
 import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
+import { message } from "../../core/messages.ts";
 import { iconTemplate } from "../../core/icon-render.ts";
 import { baseStyles } from "../../core/styles.ts";
 import { dialogManifest } from "./manifest.ts";
@@ -97,7 +98,7 @@ export class AngaDialog extends AngaElement {
     this.modal = true;
     this.closable = true;
     this.label = "";
-    this.closeLabel = "Close";
+    this.closeLabel = message("close");
     this.size = "md";
     this.hasTitle = false;
     this.hasFooter = false;

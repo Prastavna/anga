@@ -398,6 +398,26 @@ The bridge maps `--anga-*` to `--foreground`, `--card`, `--primary`, `--ring`,
 `--border`, `--input`, `--muted-foreground`, `--destructive`, `--radius` and the
 market colours, with Morning Edition fallbacks when a variable is missing.
 
+## Localization
+
+Dates, times and numbers use `Intl`. Interface strings that are not component
+props come from a small message catalog:
+
+```ts
+import { configureMessages } from "@prastavna/anga/messages";
+
+configureMessages({
+  close: "Fermer",
+  selectRow: "Sélectionner la ligne {index}",
+  pageOf: "Page {page} sur {pages}",
+});
+```
+
+`configureMessages` merges into the current catalog. `resetMessages()` restores
+the English defaults. A per-instance prop or attribute still wins.
+
+See `docs/localization.md` for the message list and RTL notes.
+
 ## Accessibility notes
 
 - Form controls (`input`, `switch`, `combobox`) are form-associated custom

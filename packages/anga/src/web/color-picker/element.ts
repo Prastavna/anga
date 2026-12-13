@@ -2,6 +2,7 @@ import { css, html, nothing } from "lit";
 import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
 import { nextId } from "../../core/ids.ts";
+import { message } from "../../core/messages.ts";
 import { hidePopover, showPopover } from "../../core/popover.ts";
 import { positionFloating } from "../../core/position.ts";
 import { baseStyles } from "../../core/styles.ts";
@@ -650,7 +651,7 @@ export class AngaColorPicker extends AngaElement {
             class="clear"
             part="clear"
             type="button"
-            aria-label="Clear colour"
+            aria-label=${message("clearColour")}
             ?hidden=${!this.clearable || !this.value}
             ?disabled=${this.isDisabled}
             @click=${this.onClear}

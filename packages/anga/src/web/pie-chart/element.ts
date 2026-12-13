@@ -2,6 +2,7 @@ import { css, html, nothing, svg } from "lit";
 import { styleMap } from "lit/directives/style-map.js";
 import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
+import { message } from "../../core/messages.ts";
 import { baseStyles } from "../../core/styles.ts";
 import {
   arcPath,
@@ -108,7 +109,7 @@ export function buildPieModel(
   const positive = entries.filter((entry) => entry.value > 0);
   const rest = entries.filter((entry) => entry.value <= 0);
   const maxSlices = Math.floor(finite(options.maxSlices));
-  const otherLabel = (options.otherLabel ?? "").trim() || "Other";
+  const otherLabel = (options.otherLabel ?? "").trim() || message("other");
   const limited = limitSlices(positive, maxSlices, (value) => ({
     id: "other",
     label: otherLabel,
@@ -222,7 +223,7 @@ export class AngaPieChart extends AngaElement {
     this.padAngle = 0;
     this.startAngle = 0;
     this.maxSlices = 0;
-    this.otherLabel = "Other";
+    this.otherLabel = message("other");
     this.centerLabel = "";
     this.showLabels = true;
     this.legend = true;

@@ -1,6 +1,7 @@
 import { css, html, nothing } from "lit";
 import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
+import { message } from "../../core/messages.ts";
 import { iconTemplate } from "../../core/icon-render.ts";
 import { baseStyles } from "../../core/styles.ts";
 import { toastManifest } from "./manifest.ts";
@@ -43,7 +44,7 @@ export class AngaToast extends AngaElement {
     this.dismissible = true;
     this.open = true;
     this.actionLabel = "";
-    this.closeLabel = "Dismiss";
+    this.closeLabel = message("dismiss");
   }
 
   static override styles = [

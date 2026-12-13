@@ -1,6 +1,7 @@
 import { css, html, nothing } from "lit";
 import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
+import { message } from "../../core/messages.ts";
 import { iconTemplate } from "../../core/icon-render.ts";
 import { baseStyles } from "../../core/styles.ts";
 import { slotHasContent } from "../../core/slots.ts";
@@ -60,7 +61,7 @@ export class AngaSheet extends AngaElement {
     this.side = "right";
     this.size = "md";
     this.label = "";
-    this.closeLabel = "Close";
+    this.closeLabel = message("close");
     this.closable = true;
     this.modal = true;
   }

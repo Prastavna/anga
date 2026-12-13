@@ -1,6 +1,7 @@
 import { css, html, nothing } from "lit";
 import { AngaElement } from "../../core/base.ts";
 import { defineElement } from "../../core/define.ts";
+import { message } from "../../core/messages.ts";
 import { iconTemplate } from "../../core/icon-render.ts";
 import { nextId } from "../../core/ids.ts";
 import { hidePopover, showPopover } from "../../core/popover.ts";
@@ -90,10 +91,10 @@ export class AngaTour extends AngaElement {
     this.steps = [];
     this.open = false;
     this.index = 0;
-    this.nextLabel = "Next";
-    this.previousLabel = "Previous";
-    this.doneLabel = "Done";
-    this.closeLabel = "Close tour";
+    this.nextLabel = message("next");
+    this.previousLabel = message("previous");
+    this.doneLabel = message("done");
+    this.closeLabel = message("closeTour");
     this.label = "Tour";
   }
 

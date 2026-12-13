@@ -1146,6 +1146,10 @@
       "types": "./dist/icons.d.mts",
       "default": "./dist/icons.mjs"
     },
+    "./messages": {
+      "types": "./dist/messages.d.mts",
+      "default": "./dist/messages.mjs"
+    },
     "./ssr": {
       "types": "./dist/ssr.d.mts",
       "default": "./dist/ssr.mjs"
