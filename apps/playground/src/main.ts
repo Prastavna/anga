@@ -18,16 +18,28 @@ initTheme({
 const elementCount = document.querySelector<HTMLElement>("#element-count");
 if (elementCount) elementCount.textContent = String(manifests.length);
 
-type Option = { value: string; label: string; description?: string; disabled?: boolean };
+type Option = {
+  value: string;
+  label: string;
+  description?: string;
+  disabled?: boolean;
+  group?: string;
+};
 type Tab = { value: string; label: string; disabled?: boolean };
 
 const city = document.querySelector<HTMLElement & { options: Option[] }>("#city")!;
 city.options = [
-  { value: "mumbai", label: "Mumbai", description: "Maharashtra" },
-  { value: "bengaluru", label: "Bengaluru", description: "Karnataka" },
-  { value: "delhi", label: "New Delhi", description: "Delhi NCR" },
-  { value: "kochi", label: "Kochi", description: "Kerala" },
-  { value: "shillong", label: "Shillong", description: "Meghalaya", disabled: true },
+  { value: "mumbai", label: "Mumbai", description: "Maharashtra", group: "West" },
+  { value: "bengaluru", label: "Bengaluru", description: "Karnataka", group: "South" },
+  { value: "kochi", label: "Kochi", description: "Kerala", group: "South" },
+  { value: "delhi", label: "New Delhi", description: "Delhi NCR", group: "North" },
+  {
+    value: "shillong",
+    label: "Shillong",
+    description: "Meghalaya",
+    group: "North East",
+    disabled: true,
+  },
 ];
 
 const dataTabs = document.querySelector<HTMLElement & { tabs: Tab[] }>("#data-tabs")!;

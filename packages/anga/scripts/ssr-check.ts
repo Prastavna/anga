@@ -104,12 +104,21 @@ const cases: SsrCase[] = [
     tag: "anga-combobox",
     template: html`<anga-combobox
       label="City"
+      loading
       .options=${[
-        { value: "bei", label: "Beijing" },
-        { value: "sha", label: "Shanghai" },
+        { value: "bei", label: "Beijing", group: "Asia" },
+        { value: "sha", label: "Shanghai", group: "Asia" },
+        { value: "par", label: "Paris", group: "Europe" },
       ]}
     ></anga-combobox>`,
-    contains: ['role="combobox"', 'aria-expanded="false"', 'role="listbox"'],
+    contains: [
+      'role="combobox"',
+      'aria-expanded="false"',
+      'role="listbox"',
+      'role="group"',
+      'aria-busy="true"',
+      'part="loading"',
+    ],
   },
   {
     tag: "anga-tabs",

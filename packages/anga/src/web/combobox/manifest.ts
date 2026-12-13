@@ -19,7 +19,7 @@ export const comboboxManifest = defineManifest({
       type: "array",
       attribute: false,
       description:
-        "Options ({ value, label, description?, disabled? }). Filtering is built in; option content is rendered inside the component so ARIA stays in one tree.",
+        "Options ({ value, label, description?, disabled?, group? }). Filtering is built in; option content is rendered inside the component so ARIA stays in one tree.",
     },
     { name: "name", type: "string", reflect: true, description: "Form field name." },
     { name: "label", type: "string", description: "Visible label and accessible name." },
@@ -47,6 +47,29 @@ export const comboboxManifest = defineManifest({
       default: "md",
       description: "sm | md | lg, matching the input scale.",
     },
+    {
+      name: "loading",
+      type: "boolean",
+      reflect: true,
+      default: false,
+      description:
+        "Marks the listbox aria-busy and shows a loading row. The options stay selectable while it is set.",
+    },
+    {
+      name: "manual",
+      type: "boolean",
+      reflect: true,
+      default: false,
+      description:
+        "Disables local filtering and emits `search` so the app can load options itself. The app sets `options` when results arrive.",
+    },
+    {
+      name: "renderOption",
+      type: "function",
+      attribute: false,
+      description:
+        "Optional (option, { active, selected, query }) renderer for the option content. The row, roles and keyboard state stay with the combobox.",
+    },
   ],
   events: [
     {
@@ -61,6 +84,13 @@ export const comboboxManifest = defineManifest({
       detail: "{ text: string }",
       description: "Fired while filtering, with the current query.",
     },
+    {
+      name: "search",
+      react: "onSearch",
+      detail: "{ query: string }",
+      description:
+        "Fired on every edit and when a manual combobox opens. Debounce in the app before requesting results.",
+    },
   ],
   slots: [],
   parts: [
@@ -71,6 +101,8 @@ export const comboboxManifest = defineManifest({
     { name: "chevron", description: "The open/close affordance." },
     { name: "listbox", description: "The top-layer listbox." },
     { name: "option", description: "One role=option row." },
+    { name: "group-label", description: "The visible heading of an option group." },
+    { name: "loading", description: "The loading row shown while `loading` is set." },
     { name: "empty", description: "The no-results message." },
     { name: "hint", description: "Helper text." },
     { name: "error", description: "Error text." },
@@ -93,6 +125,7 @@ export const comboboxManifest = defineManifest({
       "aria-disabled",
       "aria-invalid",
       "aria-describedby",
+      "aria-busy",
     ],
     keyboard: [
       { keys: "ArrowDown / ArrowUp", action: "Open the listbox, then move the active option." },
@@ -106,6 +139,7 @@ export const comboboxManifest = defineManifest({
       "Focus never leaves the input: aria-activedescendant communicates the active option, which is why the listbox is rendered in the same shadow root.",
       "The listbox is a top-layer popover so it is not clipped by a dialog or scroll container.",
       "Options are data, not slotted markup: cross-root id references would break activedescendant.",
+      "Groups are announced with role=group and the visible heading. Loading sets aria-busy on the listbox and adds a separate status row.",
     ],
   },
 });

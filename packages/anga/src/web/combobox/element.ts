@@ -15,7 +15,25 @@ export interface ComboboxOption {
   label: string;
   description?: string;
   disabled?: boolean;
+  /** Group heading. Consecutive options with the same group share one group. */
+  group?: string;
 }
+
+/** State passed to a custom option renderer. */
+export interface ComboboxOptionState {
+  active: boolean;
+  selected: boolean;
+  query: string;
+}
+
+/**
+ * Custom option content. Return a Lit template, a string or any renderable
+ * value. The row, roles and keyboard state stay with the combobox.
+ */
+export type ComboboxOptionRenderer = (
+  option: ComboboxOption,
+  state: ComboboxOptionState,
+) => unknown;
 
 /**
  * Combobox (single select, editable, filtered).
@@ -43,6 +61,9 @@ export class AngaCombobox extends AngaElement {
     disabled: { type: Boolean, reflect: true },
     invalid: { type: Boolean, reflect: true },
     size: { type: String, reflect: true },
+    loading: { type: Boolean, reflect: true },
+    manual: { type: Boolean, reflect: true },
+    renderOption: { type: Function, attribute: false },
     open: { type: Boolean, state: true },
     query: { type: String, state: true },
     activeIndex: { type: Number, state: true },
@@ -60,6 +81,9 @@ export class AngaCombobox extends AngaElement {
   declare disabled: boolean;
   declare invalid: boolean;
   declare size: string;
+  declare loading: boolean;
+  declare manual: boolean;
+  declare renderOption: ComboboxOptionRenderer | null;
   declare open: boolean;
   declare query: string | null;
   declare activeIndex: number;
@@ -91,6 +115,9 @@ export class AngaCombobox extends AngaElement {
     this.disabled = false;
     this.invalid = false;
     this.size = "md";
+    this.loading = false;
+    this.manual = false;
+    this.renderOption = null;
     this.open = false;
     this.query = null;
     this.activeIndex = -1;
@@ -254,6 +281,25 @@ export class AngaCombobox extends AngaElement {
         cursor: not-allowed;
       }
 
+      .option-group + .option-group {
+        margin-block-start: var(--anga-space-1, 0.25rem);
+      }
+
+      .option-group__label {
+        padding: 0.35rem 0.5rem 0.15rem;
+        color: var(--anga-color-fg-muted, oklch(0.475 0.048 265.2));
+        font-size: var(--anga-font-size-xs, 0.75rem);
+        font-weight: 600;
+        letter-spacing: 0.01em;
+        text-transform: uppercase;
+      }
+
+      .status {
+        padding: 0.5rem;
+        color: var(--anga-color-fg-muted, oklch(0.475 0.048 265.2));
+        font-size: var(--anga-font-size-sm, 0.875rem);
+      }
+
       .option__text {
         display: flex;
         flex-direction: column;
@@ -290,6 +336,8 @@ export class AngaCombobox extends AngaElement {
   }
 
   private get filtered(): ComboboxOption[] {
+    // In manual mode the app owns filtering and loads the matches itself.
+    if (this.manual) return this.items;
     const query = (this.query ?? "").trim().toLocaleLowerCase();
     if (!query) return this.items;
     return this.items.filter(
@@ -328,6 +376,7 @@ export class AngaCombobox extends AngaElement {
       (option) => option.value === this.value && !option.disabled,
     );
     this.activeIndex = selected >= 0 ? selected : this.firstEnabled();
+    if (this.manual) this.emit("search", { query: this.query ?? "" });
   }
 
   private close(): void {
@@ -369,6 +418,7 @@ export class AngaCombobox extends AngaElement {
     this.open = true;
     this.activeIndex = this.firstEnabled();
     this.emit("input", { text: this.query });
+    this.emit("search", { query: this.query });
   };
 
   /**
@@ -594,6 +644,61 @@ export class AngaCombobox extends AngaElement {
     if (typeof state === "string") this.value = state;
   }
 
+  /** Group consecutive options; an empty label means an ungrouped run. */
+  private groups(
+    options: ComboboxOption[],
+  ): Array<{ label: string; items: Array<{ option: ComboboxOption; index: number }> }> {
+    const groups: Array<{
+      label: string;
+      items: Array<{ option: ComboboxOption; index: number }>;
+    }> = [];
+    for (const [index, option] of options.entries()) {
+      const label = option.group ?? "";
+      const last = groups.at(-1);
+      if (last && last.label === label) last.items.push({ option, index });
+      else groups.push({ label, items: [{ option, index }] });
+    }
+    return groups;
+  }
+
+  private renderOptionRow(option: ComboboxOption, index: number) {
+    const active = this.open && index === this.activeIndex;
+    const selected = this.value === option.value;
+
+    return html`
+      <div
+        class="option"
+        part="option"
+        role="option"
+        id=${this.optionId(index)}
+        aria-selected=${String(selected)}
+        aria-disabled=${option.disabled ? "true" : nothing}
+        data-active=${String(active)}
+        @click=${() => this.onOptionClick(index)}
+        @pointermove=${() => this.onOptionHover(index)}
+      >
+        <span class="option__text">
+          ${
+            this.renderOption
+              ? this.renderOption(option, { active, selected, query: this.query ?? "" })
+              : html`<span>${option.label}</span>${
+                    option.description
+                      ? html`<span class="option__description">${option.description}</span>`
+                      : nothing
+                  }`
+          }
+        </span>
+        ${
+          selected
+            ? html`<span class="option__check" aria-hidden="true">
+                ${iconTemplate("check", { strokeWidth: 2.5 })}
+              </span>`
+            : nothing
+        }
+      </div>
+    `;
+  }
+
   override render() {
     const describedBy =
       [this.hint ? this.ids.hint : "", this.error ? this.ids.error : ""]
@@ -668,41 +773,34 @@ export class AngaCombobox extends AngaElement {
             role="listbox"
             id=${this.ids.listbox}
             aria-label=${this.label || message("options")}
+            aria-busy=${this.loading ? "true" : nothing}
           >
-            ${options.map(
-              (option, index) => html`
+            ${this.groups(options).map((group, groupIndex) => {
+              const rows = group.items.map(({ option, index }) =>
+                this.renderOptionRow(option, index),
+              );
+              if (!group.label) return rows;
+              const labelId = `${this.ids.listbox}-group-${groupIndex}`;
+              return html`<div class="option-group" role="group" aria-labelledby=${labelId}>
                 <div
-                  class="option"
-                  part="option"
-                  role="option"
-                  id=${this.optionId(index)}
-                  aria-selected=${String(this.value === option.value)}
-                  aria-disabled=${option.disabled ? "true" : nothing}
-                  data-active=${String(this.open && index === this.activeIndex)}
-                  @click=${() => this.onOptionClick(index)}
-                  @pointermove=${() => this.onOptionHover(index)}
+                  class="option-group__label"
+                  part="group-label"
+                  id=${labelId}
+                  role="presentation"
                 >
-                  <span class="option__text">
-                    <span>${option.label}</span>
-                    ${
-                      option.description
-                        ? html`<span class="option__description">${option.description}</span>`
-                        : nothing
-                    }
-                  </span>
-                  ${
-                    this.value === option.value
-                      ? html`<span class="option__check" aria-hidden="true">
-                          ${iconTemplate("check", { strokeWidth: 2.5 })}
-                        </span>`
-                      : nothing
-                  }
+                  ${group.label}
                 </div>
-              `,
-            )}
+                ${rows}
+              </div>`;
+            })}
           </div>
           ${
-            options.length === 0
+            this.loading
+              ? html`<div class="status" part="loading" role="status">${message("loading")}</div>`
+              : nothing
+          }
+          ${
+            !this.loading && options.length === 0
               ? html`<div class="empty" part="empty" role="status">${this.emptyText}</div>`
               : nothing
           }

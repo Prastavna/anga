@@ -46,11 +46,19 @@ export interface Overview {
 }
 
 const cityOptions = [
-  { value: "mumbai", label: "Mumbai", description: "Maharashtra" },
-  { value: "bengaluru", label: "Bengaluru", description: "Karnataka" },
-  { value: "delhi", label: "New Delhi", description: "Delhi NCR" },
-  { value: "kochi", label: "Kochi", description: "Kerala" },
-  { value: "shillong", label: "Shillong", description: "Meghalaya", disabled: true },
+  { value: "mumbai", label: "Mumbai", description: "Maharashtra", group: "India" },
+  { value: "bengaluru", label: "Bengaluru", description: "Karnataka", group: "India" },
+  { value: "delhi", label: "New Delhi", description: "Delhi NCR", group: "India" },
+  { value: "kochi", label: "Kochi", description: "Kerala", group: "India" },
+  {
+    value: "shillong",
+    label: "Shillong",
+    description: "Meghalaya",
+    group: "India",
+    disabled: true,
+  },
+  { value: "paris", label: "Paris", description: "France", group: "Europe" },
+  { value: "tokyo", label: "Tokyo", description: "Japan", group: "Asia" },
 ];
 
 const languageOptions = [
@@ -1795,7 +1803,8 @@ import { TraceItem } from "@prastavna/anga/vue/trace-item";
     lede: "A text input with a filtered listbox, keyboard-first and form-associated.",
     intro: [
       "Focus never leaves the input: `aria-activedescendant` points at the active option. IDREFs do not cross a shadow boundary, so the input, listbox and options are rendered in one shadow root. That is why options are data rather than slotted markup.",
-      "The listbox is a top-layer popover, so a dialog or a scrolling pane cannot clip it. Filtering is built in and matches both the label and the value.",
+      "The listbox is a top-layer popover, so a dialog or a scrolling pane cannot clip it. Filtering is built in and matches both the label and the value. Consecutive options that share a `group` get one announced, labelled group.",
+      "When the server owns filtering, set `manual`: the combobox stops filtering locally, emits `search` on every edit and when it opens, and `loading` marks the listbox busy while results arrive. A `renderOption` callback can replace the option content while the row, roles and keyboard state stay inside the component.",
     ],
     manifests: ["anga-combobox"],
     demo: `<div class="docs-demo__grid">
@@ -1887,11 +1896,15 @@ const cities = [
     notes: [
       {
         title: "Options are data",
-        body: "`options` is a property, not a slot. Each option is `{ value, label, description?, disabled? }`. Author-provided option markup is deferred because it would break `aria-activedescendant` across roots.",
+        body: "`options` is a property, not a slot. Each option is `{ value, label, description?, disabled?, group? }`. Author-provided option markup is deferred because it would break `aria-activedescendant` across roots; use `renderOption` when the content needs to be richer.",
       },
       {
-        title: "Single select",
-        body: "v0.1 filters synchronously and selects one option. Async loading, groups and multi-select chips are follow-ups.",
+        title: "Local or server filtering",
+        body: "By default the combobox filters its own options. With `manual`, it renders the options you provide and emits `search` ({ query }) on each edit. Debounce in the app, set `loading` while the request is in flight, then replace `options`. Opening a manual combobox emits `search` with an empty query so you can load the first page.",
+      },
+      {
+        title: "Custom option content",
+        body: "`renderOption(option, { active, selected, query })` returns what the option row shows. The row, `role=option`, ids, `aria-selected` and keyboard handling stay with the combobox, so a custom card cannot break the listbox contract.",
       },
     ],
     tailwind: {

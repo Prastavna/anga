@@ -27,6 +27,7 @@ test("combobox listbox is a visible top-layer surface under the control", async 
   expect(Math.abs(popupBox!.x - controlBox!.x)).toBeLessThanOrEqual(1);
 
   await expect(page.locator("anga-combobox [role='option']")).toHaveCount(5);
+  await expect(page.locator("anga-combobox [role='group']")).toHaveCount(4);
   await page.keyboard.press("ArrowDown");
   await expect(page.locator("anga-combobox [data-active='true']")).toHaveCount(1);
 

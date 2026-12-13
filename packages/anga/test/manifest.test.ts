@@ -192,7 +192,15 @@ describe("component manifests", () => {
       for (const part of adapter.manifest.parts) {
         const props = { ...fixture[adapter.manifest.tag] };
         if (adapter.manifest.tag === "anga-combobox") {
-          props.options = part.name === "empty" ? [] : [{ value: "one", label: "One" }];
+          props.options = [{ value: "one", label: "One" }];
+          if (part.name === "empty") props.options = [];
+          if (part.name === "group-label") {
+            props.options = [{ value: "one", label: "One", group: "Group" }];
+          }
+          if (part.name === "loading") {
+            props.options = [];
+            props.loading = true;
+          }
         }
 
         const element = document.createElement(adapter.manifest.tag) as HTMLElement & {
