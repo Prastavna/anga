@@ -333,7 +333,7 @@ export class AngaChart extends AngaElement {
       .error {
         position: absolute;
         inset: 0;
-        z-index: 1;
+        z-index: var(--anga-z-raised, 1);
         background: var(--anga-chart-bg, var(--anga-color-bg));
       }
 

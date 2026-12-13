@@ -138,7 +138,7 @@ export class AngaTree extends AngaElement {
         color: var(--anga-color-fg-muted, oklch(0.475 0.048 265.2));
         border: 0;
         cursor: pointer;
-        transition: transform 120ms ease;
+        transition: transform var(--anga-duration-fast, 120ms) var(--anga-ease-standard, ease);
       }
 
       .toggle.expanded {

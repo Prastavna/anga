@@ -189,7 +189,7 @@ export class AngaToast extends AngaElement {
         background: var(--anga-color-accent, oklch(0.289 0.062 263.9));
         transform-origin: left;
         animation-name: anga-toast-progress;
-        animation-timing-function: linear;
+        animation-timing-function: var(--anga-ease-linear, linear);
         animation-fill-mode: forwards;
       }
 

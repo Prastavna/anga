@@ -164,8 +164,8 @@ export class AngaDatePicker extends AngaElement {
           var(--anga-color-border-strong, oklch(0.829 0.025 265.6));
         border-radius: var(--anga-radius-md, 0);
         transition:
-          border-color 120ms ease,
-          box-shadow 120ms ease;
+          border-color var(--anga-duration-fast, 120ms) var(--anga-ease-standard, ease),
+          box-shadow var(--anga-duration-fast, 120ms) var(--anga-ease-standard, ease);
       }
 
       .control:focus-within {
@@ -224,7 +224,7 @@ export class AngaDatePicker extends AngaElement {
       }
 
       .chevron svg {
-        transition: transform 140ms ease;
+        transition: transform var(--anga-duration-medium, 160ms) var(--anga-ease-standard, ease);
       }
 
       .trigger[aria-expanded="true"] .chevron svg {

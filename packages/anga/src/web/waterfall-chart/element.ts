@@ -286,7 +286,7 @@ export class AngaWaterfallChart extends AngaElement {
       .plot > .loading {
         position: absolute;
         inset: 0;
-        z-index: 2;
+        z-index: var(--anga-z-raised, 1);
         background: var(--anga-chart-bg, var(--anga-color-bg));
       }
 

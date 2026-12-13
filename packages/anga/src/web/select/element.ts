@@ -109,8 +109,8 @@ export class AngaSelect extends AngaElement {
         line-height: 1.4;
         cursor: pointer;
         transition:
-          border-color 120ms ease,
-          box-shadow 120ms ease;
+          border-color var(--anga-duration-fast, 120ms) var(--anga-ease-standard, ease),
+          box-shadow var(--anga-duration-fast, 120ms) var(--anga-ease-standard, ease);
       }
 
       select:focus {

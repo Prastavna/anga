@@ -208,7 +208,7 @@ export class AngaDataTable extends AngaElement {
         position: absolute;
         inset-block-start: calc(100% + var(--anga-space-1, 0.25rem));
         inset-inline-end: 0;
-        z-index: 4;
+        z-index: var(--anga-z-dropdown, 100);
         display: flex;
         flex-direction: column;
         gap: var(--anga-space-1, 0.25rem);
@@ -232,7 +232,7 @@ export class AngaDataTable extends AngaElement {
       .loading {
         position: absolute;
         inset: 0;
-        z-index: 5;
+        z-index: var(--anga-z-overlay, 200);
         display: grid;
         place-items: center;
         padding: var(--anga-space-3, 0.75rem);
@@ -302,7 +302,7 @@ export class AngaDataTable extends AngaElement {
       .sticky {
         position: sticky;
         inset-inline-start: 0;
-        z-index: 2;
+        z-index: var(--anga-z-sticky, 10);
         background: var(--anga-color-bg, oklch(1 0 0));
       }
 
@@ -446,6 +446,16 @@ export class AngaDataTable extends AngaElement {
       .page-button:disabled {
         cursor: not-allowed;
         opacity: 0.55;
+      }
+
+      @media print {
+        thead {
+          display: table-header-group;
+        }
+
+        tr {
+          break-inside: avoid;
+        }
       }
     `,
   ];

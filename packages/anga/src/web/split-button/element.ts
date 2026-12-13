@@ -122,9 +122,9 @@ export class AngaSplitButton extends AngaElement {
         white-space: nowrap;
         cursor: pointer;
         transition:
-          background 120ms ease,
-          border-color 120ms ease,
-          box-shadow 120ms ease;
+          background var(--anga-duration-fast, 120ms) var(--anga-ease-standard, ease),
+          border-color var(--anga-duration-fast, 120ms) var(--anga-ease-standard, ease),
+          box-shadow var(--anga-duration-fast, 120ms) var(--anga-ease-standard, ease);
       }
 
       .primary {
@@ -145,7 +145,7 @@ export class AngaSplitButton extends AngaElement {
 
       .button:focus-visible {
         position: relative;
-        z-index: 1;
+        z-index: var(--anga-z-raised, 1);
         outline: var(--anga-focus-ring-width, 2px) solid
           var(--anga-focus-ring-color, rgb(0 0 0 / 0.18));
         outline-offset: 0;

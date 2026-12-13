@@ -209,8 +209,8 @@ export class AngaColorPicker extends AngaElement {
           var(--anga-color-border-strong, oklch(0.829 0.025 265.6));
         border-radius: var(--anga-radius-md, 0);
         transition:
-          border-color 120ms ease,
-          box-shadow 120ms ease;
+          border-color var(--anga-duration-fast, 120ms) var(--anga-ease-standard, ease),
+          box-shadow var(--anga-duration-fast, 120ms) var(--anga-ease-standard, ease);
       }
 
       .control:focus-within {

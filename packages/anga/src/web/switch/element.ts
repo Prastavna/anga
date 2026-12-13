@@ -101,7 +101,7 @@ export class AngaSwitch extends AngaElement {
         block-size: var(--anga-switch-height);
         border-radius: var(--anga-radius-pill, 0rem);
         background: var(--anga-color-track, oklch(0.829 0.025 265.6));
-        transition: background 140ms ease;
+        transition: background var(--anga-duration-medium, 160ms) var(--anga-ease-standard, ease);
       }
 
       .thumb {
@@ -113,8 +113,8 @@ export class AngaSwitch extends AngaElement {
         border-radius: var(--anga-radius-pill, 0rem);
         background: var(--anga-color-switch-thumb, var(--anga-color-bg, #fff));
         transition:
-          inset-inline-start 140ms ease,
-          background 140ms ease;
+          inset-inline-start var(--anga-duration-medium, 160ms) var(--anga-ease-standard, ease),
+          background var(--anga-duration-medium, 160ms) var(--anga-ease-standard, ease);
       }
 
       :host([checked]) .track {

@@ -133,8 +133,8 @@ export class AngaRadioGroup extends AngaElement {
           var(--anga-color-border-strong, oklch(0.829 0.025 265.6));
         border-radius: var(--anga-radius-pill, 50%);
         transition:
-          background 120ms ease,
-          border-color 120ms ease;
+          background var(--anga-duration-fast, 120ms) var(--anga-ease-standard, ease),
+          border-color var(--anga-duration-fast, 120ms) var(--anga-ease-standard, ease);
       }
 
       .dot::after {
@@ -144,7 +144,7 @@ export class AngaRadioGroup extends AngaElement {
         border-radius: var(--anga-radius-pill, 50%);
         background: var(--anga-color-accent, oklch(0.289 0.062 263.9));
         opacity: 0;
-        transition: opacity 120ms ease;
+        transition: opacity var(--anga-duration-fast, 120ms) var(--anga-ease-standard, ease);
       }
 
       .native:checked + .dot {

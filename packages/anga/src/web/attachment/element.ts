@@ -158,7 +158,7 @@ export class AngaAttachment extends AngaElement {
         display: block;
         block-size: 100%;
         background: var(--anga-color-accent, currentColor);
-        transition: inline-size 160ms ease;
+        transition: inline-size var(--anga-duration-medium, 160ms) var(--anga-ease-standard, ease);
       }
 
       .actions {

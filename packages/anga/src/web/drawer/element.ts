@@ -148,7 +148,7 @@ export class AngaDrawer extends AngaElement {
         position: fixed;
         inset-inline: 0;
         inset-block-end: 0;
-        z-index: 1;
+        z-index: var(--anga-z-raised, 1);
         display: flex;
         flex-direction: column;
         inline-size: min(var(--anga-drawer-width, 32rem), 100vw);
@@ -162,7 +162,7 @@ export class AngaDrawer extends AngaElement {
         border-start-start-radius: var(--anga-radius-lg, 0rem);
         border-start-end-radius: var(--anga-radius-lg, 0rem);
         box-shadow: var(--anga-shadow-dialog, 0 18px 48px -12px oklch(0.251 0.05 265 / 0.28));
-        transition: transform 160ms ease;
+        transition: transform var(--anga-duration-medium, 160ms) var(--anga-ease-standard, ease);
         touch-action: none;
       }
 

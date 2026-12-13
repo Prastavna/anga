@@ -96,7 +96,7 @@ export class AngaTimeline extends AngaElement {
 
       .marker {
         position: relative;
-        z-index: 1;
+        z-index: var(--anga-z-raised, 1);
         display: block;
         inline-size: var(--anga-timeline-marker-size, 1rem);
         block-size: var(--anga-timeline-marker-size, 1rem);
@@ -127,7 +127,7 @@ export class AngaTimeline extends AngaElement {
         inset-block-start: calc(var(--anga-timeline-marker-size, 1rem) + 0.25rem);
         inset-block-end: 0;
         inset-inline-start: calc(var(--anga-timeline-marker-size, 1rem) / 2);
-        z-index: 0;
+        z-index: var(--anga-z-base, 0);
         inline-size: var(--anga-border-width, 1px);
         background: var(--anga-color-border, oklch(0.891 0.016 266.3));
       }

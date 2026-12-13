@@ -54,7 +54,7 @@ export class AngaToaster extends AngaElement {
         position: fixed;
         inset-block-end: var(--anga-space-4, 1rem);
         inset-inline-end: var(--anga-space-4, 1rem);
-        z-index: var(--anga-toast-z-index, 1000);
+        z-index: var(--anga-toast-z-index, var(--anga-z-toast, 400));
         display: flex;
         flex-direction: column;
         gap: var(--anga-space-2, 0.5rem);

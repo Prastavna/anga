@@ -238,7 +238,7 @@ export const chartStyles = css`
 
   .tooltip {
     position: absolute;
-    z-index: 2;
+    z-index: var(--anga-z-raised, 1);
     max-inline-size: min(16rem, 100%);
     padding: var(--anga-space-1, 0.25rem) var(--anga-space-2, 0.5rem);
     border: 1px solid var(--anga-chart-tooltip-border, transparent);

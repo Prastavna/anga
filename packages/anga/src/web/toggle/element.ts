@@ -65,9 +65,9 @@ export class AngaToggle extends AngaElement {
         white-space: nowrap;
         cursor: pointer;
         transition:
-          background 120ms ease,
-          border-color 120ms ease,
-          color 120ms ease;
+          background var(--anga-duration-fast, 120ms) var(--anga-ease-standard, ease),
+          border-color var(--anga-duration-fast, 120ms) var(--anga-ease-standard, ease),
+          color var(--anga-duration-fast, 120ms) var(--anga-ease-standard, ease);
       }
 
       button:hover:not(:disabled) {

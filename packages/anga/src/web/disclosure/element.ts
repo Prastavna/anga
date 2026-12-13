@@ -101,7 +101,7 @@ export class AngaDisclosure extends AngaElement {
         display: inline-flex;
         flex: none;
         color: var(--anga-color-fg-muted, currentColor);
-        transition: transform 150ms ease;
+        transition: transform var(--anga-duration-medium, 160ms) var(--anga-ease-standard, ease);
       }
 
       .icon svg {

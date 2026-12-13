@@ -60,4 +60,92 @@ export const baseStyles = css`
       scroll-behavior: auto !important;
     }
   }
+
+  @media print {
+    :host {
+      color: black;
+      background: transparent;
+      box-shadow: none !important;
+    }
+  }
+
+  @media (forced-colors: active) {
+    :host {
+      forced-color-adjust: auto;
+    }
+
+    :focus-visible {
+      outline: 2px solid CanvasText;
+      outline-offset: 2px;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      border-color: ButtonText;
+    }
+
+    button:disabled,
+    input:disabled,
+    select:disabled,
+    textarea:disabled {
+      color: GrayText;
+    }
+
+    .control,
+    .panel,
+    .surface,
+    .popup,
+    .popover {
+      border-color: CanvasText;
+      background-color: Canvas;
+    }
+
+    .track {
+      border: 1px solid CanvasText;
+      background-color: Canvas;
+    }
+
+    .thumb {
+      background-color: ButtonText;
+    }
+
+    [aria-current="page"],
+    [aria-selected="true"],
+    [aria-checked="true"],
+    [aria-pressed="true"] {
+      background-color: Highlight;
+      color: HighlightText;
+    }
+
+    .bubble,
+    .root,
+    .handle,
+    .frame,
+    .kbd,
+    .indicator,
+    .skeleton,
+    .spinner {
+      border-color: CanvasText;
+    }
+
+    .root,
+    .bubble {
+      background-color: Canvas;
+    }
+
+    .fill,
+    .bar {
+      background-color: Highlight;
+    }
+
+    .skeleton {
+      background-color: ButtonFace;
+    }
+
+    a {
+      color: LinkText;
+    }
+  }
 `;

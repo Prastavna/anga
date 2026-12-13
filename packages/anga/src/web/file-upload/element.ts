@@ -149,8 +149,8 @@ export class AngaFileUpload extends AngaElement {
         cursor: pointer;
         text-align: center;
         transition:
-          border-color 120ms ease,
-          background 120ms ease;
+          border-color var(--anga-duration-fast, 120ms) var(--anga-ease-standard, ease),
+          background var(--anga-duration-fast, 120ms) var(--anga-ease-standard, ease);
       }
 
       .dropzone:hover {

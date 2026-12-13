@@ -133,7 +133,7 @@ export class AngaTable extends AngaElement {
       :host([sticky-header]) .head-cell {
         position: sticky;
         inset-block-start: 0;
-        z-index: 1;
+        z-index: var(--anga-z-sticky, 10);
         background: var(--anga-color-bg, oklch(1 0 0));
       }
 
@@ -197,6 +197,16 @@ export class AngaTable extends AngaElement {
         padding-block: var(--anga-space-6, 1.5rem);
         color: var(--anga-color-fg-muted, oklch(0.475 0.048 265.2));
         text-align: center;
+      }
+
+      @media print {
+        thead {
+          display: table-header-group;
+        }
+
+        tr {
+          break-inside: avoid;
+        }
       }
     `,
   ];

@@ -37,6 +37,29 @@ async function setMode(page: Page, mode: "light" | "dark") {
   await expect(page.locator("#theme")).toHaveAttribute("aria-pressed", String(mode === "dark"));
 }
 
+test("compact density tightens control height and space", async ({ page }) => {
+  const read = () =>
+    page.evaluate(() => {
+      const control = document.querySelector("anga-input")!.shadowRoot!.querySelector(".control")!;
+      return {
+        height: Number.parseFloat(getComputedStyle(control).blockSize),
+        space3: getComputedStyle(document.documentElement)
+          .getPropertyValue("--anga-space-3")
+          .trim(),
+      };
+    });
+
+  const before = await read();
+  await page.evaluate(() => {
+    document.documentElement.dataset.angaDensity = "compact";
+  });
+  const after = await read();
+
+  expect(before.height).toBe(36);
+  expect(after.height).toBe(32);
+  expect(after.space3).toBe("0.5rem");
+});
+
 test("palette switcher re-themes the page and components from tokens", async ({ page }) => {
   const root = page.locator("html");
   const markup = await page

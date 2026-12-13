@@ -54,7 +54,8 @@ export class AngaSpinner extends AngaElement {
           var(--anga-spinner-track, color-mix(in oklab, currentColor 20%, transparent));
         border-block-start-color: var(--anga-spinner-color, currentColor);
         border-radius: 50%;
-        animation: anga-spin var(--anga-spinner-duration, 700ms) linear infinite;
+        animation: anga-spin var(--anga-spinner-duration, var(--anga-duration-slower, 700ms))
+          var(--anga-ease-linear, linear) infinite;
       }
 
       @keyframes anga-spin {

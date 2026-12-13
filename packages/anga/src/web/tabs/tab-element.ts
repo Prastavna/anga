@@ -50,8 +50,8 @@ export class AngaTab extends LitElement {
       user-select: none;
       white-space: nowrap;
       transition:
-        color 120ms ease,
-        border-color 120ms ease;
+        color var(--anga-duration-fast, 120ms) var(--anga-ease-standard, ease),
+        border-color var(--anga-duration-fast, 120ms) var(--anga-ease-standard, ease);
     }
 
     :host(:hover) {

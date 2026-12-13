@@ -57,7 +57,7 @@ export class AngaSidebar extends AngaElement {
         background: var(--anga-color-bg, oklch(1 0 0));
         border-inline-end: var(--anga-border-width, 1px) solid
           var(--anga-color-border, oklch(0.891 0.016 266.3));
-        transition: inline-size 160ms ease;
+        transition: inline-size var(--anga-duration-medium, 160ms) var(--anga-ease-standard, ease);
       }
 
       :host([side="right"]) .root {

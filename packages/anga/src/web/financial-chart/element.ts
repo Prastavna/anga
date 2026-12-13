@@ -318,7 +318,7 @@ export class AngaFinancialChart extends AngaElement {
         border-radius: 50%;
         background: var(--anga-chart-bg, var(--anga-color-bg));
         pointer-events: none;
-        z-index: 4;
+        z-index: var(--anga-z-raised, 1);
       }
 
       .summary {

@@ -85,7 +85,7 @@ export class AngaProgress extends AngaElement {
         inline-size: 0;
         border-radius: inherit;
         background: var(--anga-progress-color, var(--anga-color-accent, currentColor));
-        transition: inline-size 220ms ease;
+        transition: inline-size var(--anga-duration-slow, 220ms) var(--anga-ease-standard, ease);
       }
 
       :host([tone="success"]) .fill {

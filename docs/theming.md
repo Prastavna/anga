@@ -150,6 +150,8 @@ base stylesheet is optional, but the token names are the supported surface.
 | Shape   | `--anga-radius-sm`, `-md`, `-lg`, `-pill`, `--anga-border-width`                                                                                                                                                                                                                                                                                    | Corners, pills and border weight.                    |
 | Control | `--anga-control-height`, `-sm`, `-lg`, `--anga-control-padding`                                                                                                                                                                                                                                                                                     | h-9 / h-8 / h-10 scale.                              |
 | Icon    | `--anga-icon-size`, `--anga-icon-color`, `--anga-icon-stroke-width`                                                                                                                                                                                                                                                                                 | Icon box, colour and outline weight.                 |
+| Motion  | `--anga-duration-fast`, `-medium`, `-slow`, `-slower`, `-pulse`, `--anga-ease-standard`, `-out`, `-in-out`, `-linear`                                                                                                                                                                                                                               | Shared timing for transitions and loops.             |
+| Stack   | `--anga-z-base`, `-raised`, `-sticky`, `-dropdown`, `-overlay`, `-modal`, `-toast`, `-tooltip`                                                                                                                                                                                                                                                      | In-flow layers. Top-layer surfaces ignore these.     |
 | Colour  | `--anga-color-fg`, `-fg-muted`, `--anga-color-bg`, `-bg-subtle`                                                                                                                                                                                                                                                                                     | Text and surfaces.                                   |
 |         | `--anga-color-border`, `-border-strong`, `--anga-color-track`, `--anga-color-switch-thumb`                                                                                                                                                                                                                                                          | Rules, inputs and the switch.                        |
 |         | `--anga-color-accent`, `-accent-fg`, `--anga-color-danger`, `-danger-fg`, `--anga-color-ring`                                                                                                                                                                                                                                                       | Actions, errors and focus.                           |
@@ -308,6 +310,43 @@ in `styles.css` and the palette files.
 The playground (`apps/playground`) is the reference: its page chrome is written
 with Tailwind, and Section 06 exercises token utilities, arbitrary properties,
 slotted utilities and a `::part()` override on the real components.
+
+## Density
+
+`data-anga-density="compact"` tightens the shared space scale and control
+heights. It works on the root or on a subtree:
+
+```html
+<html lang="en" data-anga-density="compact">
+  <section data-anga-density="compact">
+    <anga-input label="Compact field"></anga-input>
+  </section>
+</html>
+```
+
+Explicit size props still win because they set the control-height variables on
+the host. The default density is the unmarked state; there is no attribute to
+opt back in inside a compact subtree other than resetting the variables.
+
+## Print
+
+The base stylesheet hides overlays, menus, toasts, the tour and skeletons in
+print. Tables keep their header on each page, rows do not split, and cards and
+charts avoid a page break inside them.
+
+Components also print safely without the stylesheet: the shared base style
+removes shadows and sets text to black. For a custom print sheet, target the
+hosts:
+
+```css
+@media print {
+  anga-sheet,
+  anga-drawer,
+  anga-toast {
+    display: none !important;
+  }
+}
+```
 
 ## Server rendering
 

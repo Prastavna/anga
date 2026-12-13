@@ -98,7 +98,7 @@ export class AngaAccordionItem extends AngaElement {
         inline-size: 1rem;
         block-size: 1rem;
         color: var(--anga-color-fg-muted, currentColor);
-        transition: transform 140ms ease;
+        transition: transform var(--anga-duration-medium, 160ms) var(--anga-ease-standard, ease);
       }
 
       .icon svg {

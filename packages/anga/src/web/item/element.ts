@@ -69,8 +69,8 @@ export class AngaItem extends AngaElement {
         color: var(--anga-color-fg, oklch(0.251 0.05 265));
         text-decoration: none;
         transition:
-          background-color 140ms ease,
-          border-color 140ms ease;
+          background-color var(--anga-duration-medium, 160ms) var(--anga-ease-standard, ease),
+          border-color var(--anga-duration-medium, 160ms) var(--anga-ease-standard, ease);
       }
 
       :host([size="sm"]) .root {

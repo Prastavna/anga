@@ -161,7 +161,7 @@ export class AngaMessageScroller extends AngaElement {
         position: absolute;
         inset-inline: 0;
         inset-block-end: var(--anga-space-3, 0.75rem);
-        z-index: 1;
+        z-index: var(--anga-z-raised, 1);
         display: block;
         inline-size: max-content;
         max-inline-size: calc(100% - 2 * var(--anga-space-3, 0.75rem));
@@ -175,7 +175,7 @@ export class AngaMessageScroller extends AngaElement {
         font: inherit;
         font-size: var(--anga-font-size-sm, 0.875rem);
         cursor: pointer;
-        transition: opacity 120ms ease;
+        transition: opacity var(--anga-duration-fast, 120ms) var(--anga-ease-standard, ease);
       }
 
       .jump:hover {

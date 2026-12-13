@@ -61,9 +61,9 @@ export class AngaCard extends AngaElement {
         border-radius: var(--anga-radius-md, 0);
         color: inherit;
         transition:
-          border-color 140ms ease,
-          box-shadow 140ms ease,
-          transform 140ms ease;
+          border-color var(--anga-duration-medium, 160ms) var(--anga-ease-standard, ease),
+          box-shadow var(--anga-duration-medium, 160ms) var(--anga-ease-standard, ease),
+          transform var(--anga-duration-medium, 160ms) var(--anga-ease-standard, ease);
       }
 
       :host([size="sm"]) .root {
@@ -177,6 +177,12 @@ export class AngaCard extends AngaElement {
         align-items: center;
         justify-content: flex-end;
         gap: var(--anga-space-2, 0.5rem);
+      }
+
+      @media print {
+        :host {
+          break-inside: avoid;
+        }
       }
     `,
   ];

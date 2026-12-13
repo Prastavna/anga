@@ -116,8 +116,8 @@ export class AngaPromptInput extends AngaElement {
         background: var(--anga-color-bg, #fff);
         color: var(--anga-color-fg, CanvasText);
         transition:
-          border-color 120ms ease,
-          box-shadow 120ms ease;
+          border-color var(--anga-duration-fast, 120ms) var(--anga-ease-standard, ease),
+          box-shadow var(--anga-duration-fast, 120ms) var(--anga-ease-standard, ease);
       }
 
       .field:focus-within {
@@ -275,7 +275,8 @@ export class AngaPromptInput extends AngaElement {
         border: 2px solid currentColor;
         border-block-start-color: transparent;
         border-radius: 50%;
-        animation: anga-prompt-spin 700ms linear infinite;
+        animation: anga-prompt-spin var(--anga-duration-slower, 700ms)
+          var(--anga-ease-linear, linear) infinite;
       }
 
       @keyframes anga-prompt-spin {

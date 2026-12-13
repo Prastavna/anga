@@ -98,10 +98,10 @@ export class AngaButton extends AngaElement {
         white-space: nowrap;
         cursor: pointer;
         transition:
-          background 120ms ease,
-          border-color 120ms ease,
-          box-shadow 120ms ease,
-          transform 120ms ease;
+          background var(--anga-duration-fast, 120ms) var(--anga-ease-standard, ease),
+          border-color var(--anga-duration-fast, 120ms) var(--anga-ease-standard, ease),
+          box-shadow var(--anga-duration-fast, 120ms) var(--anga-ease-standard, ease),
+          transform var(--anga-duration-fast, 120ms) var(--anga-ease-standard, ease);
       }
 
       button:hover:not(:disabled) {
@@ -194,7 +194,8 @@ export class AngaButton extends AngaElement {
         border: 2px solid currentColor;
         border-block-start-color: transparent;
         border-radius: var(--anga-radius-pill, 50%);
-        animation: anga-button-spin 700ms linear infinite;
+        animation: anga-button-spin var(--anga-duration-slower, 700ms)
+          var(--anga-ease-linear, linear) infinite;
       }
 
       @keyframes anga-button-spin {

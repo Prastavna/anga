@@ -256,7 +256,7 @@ export class AngaPieChart extends AngaElement {
       .slice {
         stroke: var(--anga-chart-slice-stroke, var(--anga-color-bg));
         stroke-width: 1;
-        transition: opacity 160ms ease;
+        transition: opacity var(--anga-duration-medium, 160ms) var(--anga-ease-standard, ease);
       }
 
       .slice:hover {
@@ -428,7 +428,7 @@ export class AngaPieChart extends AngaElement {
       }
 
       .slices {
-        animation: pie-in 220ms ease-out both;
+        animation: pie-in var(--anga-duration-slow, 220ms) var(--anga-ease-out, ease-out) both;
         transform-box: fill-box;
         transform-origin: center;
       }

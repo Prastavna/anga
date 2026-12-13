@@ -190,8 +190,8 @@ export class AngaMultiSelect extends AngaElement {
         border-radius: var(--anga-radius-md, 0rem);
         cursor: text;
         transition:
-          border-color 120ms ease,
-          box-shadow 120ms ease;
+          border-color var(--anga-duration-fast, 120ms) var(--anga-ease-standard, ease),
+          box-shadow var(--anga-duration-fast, 120ms) var(--anga-ease-standard, ease);
       }
 
       .control:focus-within {
@@ -349,7 +349,7 @@ export class AngaMultiSelect extends AngaElement {
       }
 
       .chevron svg {
-        transition: transform 140ms ease;
+        transition: transform var(--anga-duration-medium, 160ms) var(--anga-ease-standard, ease);
       }
 
       .chevron[data-open="true"] svg {

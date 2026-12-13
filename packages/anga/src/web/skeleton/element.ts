@@ -56,7 +56,8 @@ export class AngaSkeleton extends AngaElement {
       }
 
       :host([animation="pulse"]) .skeleton {
-        animation: anga-skeleton-pulse 1.6s ease-in-out infinite;
+        animation: anga-skeleton-pulse var(--anga-duration-pulse, 1.6s)
+          var(--anga-ease-in-out, ease-in-out) infinite;
       }
 
       :host([animation="wave"]) .skeleton {
@@ -75,7 +76,8 @@ export class AngaSkeleton extends AngaElement {
           transparent
         );
         transform: translateX(-100%);
-        animation: anga-skeleton-wave 1.6s ease-in-out infinite;
+        animation: anga-skeleton-wave var(--anga-duration-pulse, 1.6s)
+          var(--anga-ease-in-out, ease-in-out) infinite;
       }
 
       @keyframes anga-skeleton-pulse {

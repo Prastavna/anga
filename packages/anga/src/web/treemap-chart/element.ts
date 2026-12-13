@@ -225,7 +225,7 @@ export class AngaTreemapChart extends AngaElement {
         stroke: var(--anga-chart-bg, var(--anga-color-bg));
         stroke-width: 1;
         shape-rendering: crispEdges;
-        transition: fill-opacity 140ms ease;
+        transition: fill-opacity var(--anga-duration-medium, 160ms) var(--anga-ease-standard, ease);
       }
 
       .node:hover {
@@ -289,7 +289,7 @@ export class AngaTreemapChart extends AngaElement {
       .plot > .loading {
         position: absolute;
         inset: 0;
-        z-index: 2;
+        z-index: var(--anga-z-raised, 1);
         background: var(--anga-chart-bg, var(--anga-color-bg));
       }
 

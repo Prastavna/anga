@@ -146,8 +146,8 @@ export class AngaCheckboxGroup extends AngaElement {
           var(--anga-color-border-strong, oklch(0.829 0.025 265.6));
         border-radius: var(--anga-radius-sm, 0rem);
         transition:
-          background 120ms ease,
-          border-color 120ms ease;
+          background var(--anga-duration-fast, 120ms) var(--anga-ease-standard, ease),
+          border-color var(--anga-duration-fast, 120ms) var(--anga-ease-standard, ease);
       }
 
       .box svg {

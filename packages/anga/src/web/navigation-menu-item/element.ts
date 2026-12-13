@@ -96,7 +96,7 @@ export class AngaNavigationMenuItem extends AngaElement {
         inline-size: 0.875rem;
         block-size: 0.875rem;
         color: var(--anga-color-fg-muted, currentColor);
-        transition: transform 140ms ease;
+        transition: transform var(--anga-duration-medium, 160ms) var(--anga-ease-standard, ease);
       }
 
       .indicator svg {
