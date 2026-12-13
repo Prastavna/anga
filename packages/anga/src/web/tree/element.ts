@@ -242,6 +242,38 @@ export class AngaTree extends AngaElement {
         padding-block: 0.5rem;
         color: var(--anga-color-fg-muted, oklch(0.475 0.048 265.2));
       }
+
+      @media (forced-colors: active) {
+        .checkbox {
+          border-color: ButtonText;
+        }
+
+        .checkbox[data-state="true"],
+        .checkbox[data-state="mixed"] {
+          background: Highlight;
+          color: HighlightText;
+          forced-color-adjust: none;
+        }
+
+        .item[aria-selected="true"] > .row {
+          background: Highlight;
+          color: HighlightText;
+          forced-color-adjust: none;
+        }
+
+        .item[data-drop] > .row {
+          outline: 2px solid Highlight;
+          outline-offset: -2px;
+        }
+
+        .toggle {
+          color: ButtonText;
+        }
+
+        .loading {
+          color: CanvasText;
+        }
+      }
     `,
   ];
 

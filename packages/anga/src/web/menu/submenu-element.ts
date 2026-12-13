@@ -134,6 +134,21 @@ export class AngaSubmenu extends AngaElement {
       .panel:not([open]):not(:popover-open) {
         display: none;
       }
+
+      @media (forced-colors: active) {
+        .row:focus-visible {
+          outline: 2px solid Highlight;
+          outline-offset: -2px;
+        }
+
+        .panel {
+          border-color: CanvasText;
+        }
+
+        .chevron {
+          color: ButtonText;
+        }
+      }
     `,
   ];
 

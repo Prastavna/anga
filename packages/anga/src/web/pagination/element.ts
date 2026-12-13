@@ -149,6 +149,15 @@ export class AngaPagination extends AngaElement {
         background: var(--anga-color-accent, oklch(0.289 0.062 263.9));
       }
 
+      @media (forced-colors: active) {
+        .current {
+          background: Highlight;
+          border-color: Highlight;
+          color: HighlightText;
+          forced-color-adjust: none;
+        }
+      }
+
       .ellipsis {
         align-items: center;
         justify-content: center;

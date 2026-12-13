@@ -184,6 +184,21 @@ listbox and dialogs use the native top layer, so there is deliberately no
 - **Forced colours win.** In Windows High Contrast, system colours take over and
   custom palettes are intentionally ignored.
 
+### Forced colours
+
+The shared base style gives native controls, focus rings, panels, tracks,
+selected states and destructive text a system-colour baseline. Components that
+carry state in a fill opt back into `Highlight` explicitly: switch, checkbox,
+radio, rating stars, selected tabs, the current page, the active stepper, the
+selected calendar day, tree checkboxes and the tree row selection. Chart lines
+and areas use `CanvasText` with a contrasting stroke, and the chart legend
+swatch keeps its series colour. Drag-and-drop drop markers switch to a
+`Highlight` outline. The colour-picker swatch keeps its real colour because it
+is content, not decoration.
+
+The browser suite emulates `forcedColors: active` and checks these states
+against the engine's resolved `Highlight`.
+
 ## Following an existing shadcn theme
 
 If the app already owns its own shadcn theme, load the bridge after the base

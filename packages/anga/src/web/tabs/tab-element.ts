@@ -74,6 +74,15 @@ export class AngaTab extends LitElement {
       cursor: not-allowed;
       pointer-events: none;
     }
+
+    @media (forced-colors: active) {
+      :host([aria-selected="true"]) {
+        background: Highlight;
+        border-block-end-color: Highlight;
+        color: HighlightText;
+        forced-color-adjust: none;
+      }
+    }
   `;
 
   override connectedCallback(): void {

@@ -188,6 +188,20 @@ export class AngaStepper extends AngaElement {
         color: var(--anga-color-accent-fg, #fff);
       }
 
+      @media (forced-colors: active) {
+        .step[data-state="active"] .indicator,
+        .step[data-state="complete"] .indicator {
+          background: Highlight;
+          border-color: Highlight;
+          color: HighlightText;
+          forced-color-adjust: none;
+        }
+
+        .connector {
+          background: CanvasText;
+        }
+      }
+
       .panel {
         min-inline-size: 0;
         color: var(--anga-color-fg, oklch(0.251 0.05 265));

@@ -212,6 +212,10 @@ describe("component manifests", () => {
           props.loading = false;
           props.editable = true;
         }
+        if (adapter.manifest.tag === "anga-tree" && part.name === "loading") {
+          props.items = [{ id: "lazy", label: "Lazy", hasChildren: true }];
+          props.expanded = [];
+        }
 
         const element = document.createElement(adapter.manifest.tag) as HTMLElement & {
           updateComplete?: Promise<unknown>;
@@ -224,6 +228,12 @@ describe("component manifests", () => {
           element.shadowRoot
             ?.querySelector("td.cell.editable")
             ?.dispatchEvent(new MouseEvent("dblclick", { bubbles: true, composed: true }));
+          await element.updateComplete;
+        }
+        if (adapter.manifest.tag === "anga-tree" && part.name === "loading") {
+          element.shadowRoot
+            ?.querySelector('[data-tree-id="lazy"] [part="toggle"]')
+            ?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
           await element.updateComplete;
         }
 

@@ -261,6 +261,13 @@ export class AngaColorPicker extends AngaElement {
         box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
       }
 
+      @media (forced-colors: active) {
+        /* The chosen colour is content, not decoration: keep it legible. */
+        .swatch-color {
+          forced-color-adjust: none;
+        }
+      }
+
       .text {
         flex: 1;
         min-inline-size: 0;

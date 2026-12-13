@@ -7,6 +7,8 @@ export const treeFixture: Record<string, unknown> = {
   selectionMode: "multiple",
   selected: ["a"],
   expanded: ["a"],
+  checkable: true,
+  checked: ["a1"],
   indent: 16,
   showLines: true,
 };

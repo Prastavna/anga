@@ -430,6 +430,25 @@ export class AngaCalendar extends AngaElement {
         outline-offset: -1px;
       }
 
+      @media (forced-colors: active) {
+        .day[aria-selected="true"] button,
+        .view-cell[aria-selected="true"] button {
+          background: Highlight;
+          color: HighlightText;
+          forced-color-adjust: none;
+        }
+
+        .day[data-in-range],
+        .view-cell[data-in-range] {
+          border: 1px solid CanvasText;
+        }
+
+        .day[data-range-preview] button,
+        .view-cell[data-range-preview] button {
+          outline: 1px dashed CanvasText;
+        }
+      }
+
       .day button:focus-visible,
       .view-cell button:focus-visible,
       .title-button:focus-visible {
